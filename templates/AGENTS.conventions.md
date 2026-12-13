@@ -101,6 +101,10 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - Reusable UI goes in function components with `attr` and `slot` in
   `__APP_WEB__/components/`; never duplicate markup between pages
 - Mobile-first and responsive on every page
+- Prefer what the browser does natively (`<dialog>`, the `popover` attribute, CSS transitions
+  and scroll features) over a JS hook written by hand. When the `modern-web-guidance` skill is
+  available, search it before writing JS or CSS for a UI behavior, and apply its guides within
+  these rules (theme colors only, no inline event handlers)
 - Accessibility: every input has a `label`, icon-only buttons have `aria-label`
 - Icons: always `<.icon name="lucide-...">` with a **literal, full name**
   (e.g. `lucide-shopping-cart`); never build icon names dynamically, because

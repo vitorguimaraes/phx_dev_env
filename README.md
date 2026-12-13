@@ -126,6 +126,7 @@ Além dos passos, há skills de apoio para as situações que aparecem no meio d
 | `/improve-codebase-architecture` | o código ficou difícil de mudar ou de testar | entre uma funcionalidade e outra; a refatoração escolhida vira uma spec e segue pelos passos 6 a 9 |
 | `/wayfinder` | uma ideia grande demais para uma spec | antes do passo 2; divide a ideia em decisões até cada parte virar uma spec |
 | `/wizard` | passos manuais que só você pode fazer (secrets da produção, serviços externos) | fora dos passos; gera um script que guia você e grava os valores no `.env` ou nos secrets do GitHub |
+| `modern-web-guidance` (opcional) | uma tela precisa de um modal, um popover ou uma animação | nos passos 5 e 7, sozinha: a IA usa o recurso nativo do navegador em vez de um hook de JS escrito à mão |
 
 [![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.png)](docs/fluxo-de-desenvolvimento.html)
 

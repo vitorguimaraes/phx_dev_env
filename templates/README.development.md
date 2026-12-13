@@ -191,6 +191,13 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
 - **Web Design Guidelines** (opcional): `npx skills add vercel-labs/agent-skills --skill
   web-design-guidelines`, para revisar a acessibilidade e a usabilidade das telas. As regras
   são genéricas (algumas são sobre React): aplique só o que fizer sentido
+- **Modern Web Guidance** (opcional), mantida pelas equipes do Chrome, do Edge, do Firefox e do
+  MDN: `/plugin marketplace add GoogleChrome/modern-web-guidance` e
+  `/plugin install modern-web-guidance@googlechrome`. Precisa do Node 22 ou mais novo no host
+  (o container não tem Node), porque a skill roda `npx -y modern-web-guidance@latest` a cada
+  busca: os guias vêm sempre na última versão, sem versão fixa (testada na `1.0.4`). Ela envia
+  telemetria anônima (as buscas, não os prompts); para desligar, grave
+  `{"telemetry": false}` em `~/.mwgrc` ou exporte `DISABLE_TELEMETRY=1`
 
 A tabela lista as skills da sequência principal (os passos 1 a 9) e as de apoio, usadas quando
 uma situação pede. O cenário de cada skill de apoio, e como ela volta para os passos, está em
@@ -221,6 +228,7 @@ uma situação pede. O cenário de cada skill de apoio, e como ela volta para os
 | `/wizard` | Matt Pocock | gera um script que guia você nos passos manuais (painéis de serviços, secrets, deploy) | fora dos passos, ao configurar a produção ou um serviço externo |
 | `/ask-matt` | Matt Pocock | indica qual skill do Matt Pocock usar | na dúvida sobre uma skill do Matt; para o passo atual, prefira o `/next-step` |
 | `/web-design-guidelines` | Vercel (opcional) | revisa a acessibilidade e a usabilidade | antes de marcar uma tela como `reviewed` |
+| `modern-web-guidance` | Google Chrome (opcional) | guias dos recursos nativos do navegador (`<dialog>`, popover, animações e rolagem em CSS), com a compatibilidade de cada um | passos 5 e 7, sozinha, quando uma tela precisa de um comportamento de interface |
 
 O plugin instala outras skills do Matt que ficam fora do fluxo: `grilling`, `domain-modeling`,
 `codebase-design` e `writing-for-agents` são chamadas pelas outras skills, sem você rodá-las;
@@ -546,6 +554,17 @@ você ao passo em que estava.
   combina com você as etapas e gera um script bash que abre cada página, diz o que copiar, pede
   cada valor (os secrets sem mostrá-los) e o grava no `.env` ou com `gh secret set`. O script é
   descartado no fim, ou fica em `scripts/` se for para repetir
+
+**`modern-web-guidance`: um comportamento que o navegador já resolve** (opcional)
+- *Cenário*: uma tela precisa de um modal, um menu ou um tooltip que abre por cima do
+  conteúdo, uma animação de entrada e saída ou uma rolagem com âncoras, e o caminho óbvio seria
+  um hook de JS escrito à mão
+- *No fluxo*: nos passos 5 e 7, sem você chamar. Antes de escrever o JS ou o CSS de um
+  comportamento, a IA busca o guia do recurso nativo (`<dialog>`, o atributo `popover`,
+  transições em CSS) e o aplica dentro das convenções do `AGENTS.md`: só cores do tema e nada
+  de `onclick=`, que a CSP bloqueia. Quando o recurso ainda não existe em todos os navegadores,
+  o guia diz qual é e traz a alternativa. Menos JS nos hooks é menos código para testar; o
+  passo continua de onde estava
 
 ## Trazer melhorias do template
 
