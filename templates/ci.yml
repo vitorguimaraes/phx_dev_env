@@ -11,8 +11,9 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    # same Elixir/OTP line as Dockerfile.dev (Debian based, so the actions run on it)
-    container: elixir:1.19
+    # the image of Dockerfile.dev and of the builder stage of Dockerfile (Debian based, so the
+    # actions run on it)
+    container: __DEV_IMAGE__
     env:
       MIX_ENV: test
     # db:start
@@ -31,15 +32,24 @@ jobs:
     # db:end
 
     steps:
+      # git for actions/checkout and the GitHub dependencies (lucide); build-essential for NIFs
+      - run: >
+          apt-get update && apt-get install -y --no-install-recommends
+          ca-certificates git build-essential
+
       - uses: actions/checkout@v7
 
+      # Dependabot and manual upgrades change one file at a time; the three must match
+      - run: ./scripts/check-images.sh
+
+      # the image is in the key: a new Elixir/OTP starts a new cache
       - uses: actions/cache@v6
         with:
           path: |
             deps
             _build
-          key: mix-${{ hashFiles('mix.lock') }}
-          restore-keys: mix-
+          key: mix-${{ hashFiles('Dockerfile.dev') }}-${{ hashFiles('mix.lock') }}
+          restore-keys: mix-${{ hashFiles('Dockerfile.dev') }}-
 
       - run: mix local.hex --force && mix local.rebar --force
       - run: mix deps.get

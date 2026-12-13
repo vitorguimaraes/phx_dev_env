@@ -84,6 +84,7 @@ source .env
 
 printf "\n== Generated files\n"
 check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE && ! -e .github/workflows/template.yml ]]'
+check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "scripts/dev.sh" test -x scripts/dev.sh
 check "no Heroicons left" bash -c '! grep -rqE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md'
 check "Lucide dependency" grep -q '{:lucide,' mix.exs
@@ -102,7 +103,7 @@ check "app port published only on 127.0.0.1" grep -qF -- '- "127.0.0.1:${APP_HOS
 check "Content-Security-Policy plug in the router" grep -q "plug ${module}Web.Plugs.ContentSecurityPolicy" "lib/${name}_web/router.ex"
 check "CSP nonce in the root layout" grep -q 'nonce={@csp_nonce}' "lib/${name}_web/components/layouts/root.html.heex"
 check "no template markers or placeholders left" bash -c \
-    '! grep -rqE "(db|auth):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml makefile AGENTS.md README.md .github .claude docs'
+    '! grep -rqE "(db|auth):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml Dockerfile.dev makefile AGENTS.md README.md .github .claude docs'
 check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(head -1 README.md) == '# ${module}' ]] && grep -q '^## Construção da aplicação' README.md && ! grep -q 'To start your Phoenix server' README.md"
 check "/design-system skill" bash -c "grep -q '^name: design-system' .claude/skills/design-system/SKILL.md && grep -q '${module}Web.Prototypes.ComponentsLive' .claude/skills/design-system/SKILL.md"
 check "/screens skill" grep -q "^name: screens" .claude/skills/screens/SKILL.md
@@ -132,11 +133,13 @@ if [[ "$use_ecto" == y ]]; then
     check "database names" bash -c "grep -qx DB_CONTAINER_NAME=${name}_db .env && grep -qx POSTGRES_DB=${name}_dev .env"
     check "database host in config" grep -q 'hostname: "db_service"' config/dev.exs config/test.exs
     check "database service in the CI" grep -q 'db_service:' .github/workflows/ci.yml
+    check "Dependabot updates the Postgres image" grep -q 'package-ecosystem: docker-compose' .github/dependabot.yml
     check "Ecto.Repo callbacks hint in AGENTS.md" grep -q "Ecto.Repo functions are callbacks" AGENTS.md
 else
     check "no database service" bash -c "! docker compose config --services | grep -qx db_service"
     check "no database variables" bash -c '! grep -qE "POSTGRES|DATABASE_URL|DB_" .env'
     check "no database in the CI" bash -c '! grep -q "db_service" .github/workflows/ci.yml'
+    check "no Postgres in Dependabot" bash -c '! grep -q "docker-compose" .github/dependabot.yml'
     check "no database rules in AGENTS.md" bash -c '! grep -q "The database host is" AGENTS.md && ! grep -q "Ecto.Repo functions" AGENTS.md'
 fi
 
@@ -174,6 +177,11 @@ check "sample prototype routed" grep -q 'live "/prototypes/sample", SampleLive' 
 printf "\n== mix setup and mix precommit\n"
 docker compose up -d
 in_app mix setup
+check "dev container runs the Elixir and OTP of the production Dockerfile" bash -c '
+    elixir=$(sed -nE "s/^ARG ELIXIR_VERSION=\"?([^\"]+)\"?$/\1/p" Dockerfile)
+    otp=$(sed -nE "s/^ARG OTP_VERSION=\"?([^\"]+)\"?$/\1/p" Dockerfile)
+    docker compose exec -T app_service elixir --version | grep -q "^Elixir $elixir " &&
+    [[ $(docker compose exec -T app_service sh -c "cat \$(erl -noshell -eval \"io:put_chars(code:root_dir()), halt().\")/releases/*/OTP_VERSION") == "$otp" ]]'
 # stage everything, so the changes made by mix precommit show up in git diff
 git add -A
 in_app mix precommit

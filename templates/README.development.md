@@ -144,7 +144,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | gitleaks | procura segredos commitados no histórico do git; o `.gitleaks.toml` libera só o `secret_key_base` de dev e test | job `secrets` da CI, a cada push e PR |
 | Trivy | procura vulnerabilidades altas e críticas, com correção publicada, na imagem de produção | job `image` da CI, no push para o `master` e toda segunda-feira |
 | `apt-get upgrade` no `Dockerfile` | atualiza os pacotes do Debian da imagem de produção, que vem fixada numa data | a cada build da imagem |
-| Dependabot | PRs semanais de atualização das dependências mix e das actions. Não atualiza as imagens do gitleaks e do Trivy, que estão fixadas no `ci.yml` | toda semana |
+| Dependabot | PRs semanais de atualização das dependências mix, das actions e da imagem do Postgres no `docker-compose.yaml`, quando há banco. Não atualiza as imagens do Elixir (veja o `AGENTS.md`), nem as do gitleaks e do Trivy, que estão fixadas no `ci.yml` | toda semana |
 | Portas em `127.0.0.1` | a app e o banco só aceitam conexões desta máquina | sempre, em dev |
 | `/security-review` | revisão do diff atrás do que as ferramentas não pegam: autorização, queries sem escopo, dados sensíveis em log | antes do PR, quando o diff toca `lib/`, `config/` ou as migrations (passo 8) |
 
@@ -152,13 +152,13 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 
 | Item | Para que serve | Quando é usado |
 |---|---|---|
-| GitHub Actions: job `checks` | roda o equivalente ao `mix precommit` num container `elixir:1.19`, com cache de `deps/` e `_build/` | a cada push e PR |
+| GitHub Actions: job `checks` | confere com o `scripts/check-images.sh` que o `Dockerfile`, o `Dockerfile.dev` e a CI usam a mesma imagem de Elixir; roda o equivalente ao `mix precommit` nessa imagem, com cache de `deps/` e `_build/` | a cada push e PR |
 <!-- db:start -->
 | Serviço `postgres:18-alpine` no job `checks` | o banco dos testes na CI | a cada push e PR |
 <!-- db:end -->
 | GitHub Actions: jobs `secrets` e `image` | o gitleaks; o build da release com o Trivy | `secrets` a cada push e PR; `image` no `master` e toda semana |
 | `Dockerfile` (`mix phx.gen.release --docker`) | imagem de produção com a release e o `bin/server` | no deploy e no job `image` |
-| `Dockerfile.dev` e `docker-compose.yaml` | imagem e serviços de desenvolvimento, com o usuário do host (os arquivos ficam no seu usuário) | sempre, em dev |
+| `Dockerfile.dev` e `docker-compose.yaml` | imagem e serviços de desenvolvimento, com o usuário do host (os arquivos ficam no seu usuário). A imagem é a do builder de produção (`hexpm/elixir`, Debian): mesmas versões de Elixir e OTP em dev, na CI e em produção | sempre, em dev |
 
 ## Construção da aplicação
 

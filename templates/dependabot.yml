@@ -18,3 +18,14 @@ updates:
       interval: weekly
     commit-message:
       prefix: "👷 ci"
+  # db:start
+  # the Postgres image of docker-compose.yaml (the one in ci.yml is updated with it, see AGENTS.md).
+  # The Elixir images are not here: Dependabot cannot read the production Dockerfile, and
+  # updating only Dockerfile.dev would break scripts/check-images.sh
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "📦 build"
+  # db:end

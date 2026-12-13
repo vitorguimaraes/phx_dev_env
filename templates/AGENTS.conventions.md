@@ -22,6 +22,11 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - `Dockerfile.dev` is the development image (used by `docker-compose.yaml`); `Dockerfile` is
   the production release image (`mix phx.gen.release --docker`). When adding a system package
   needed at runtime, add it to both
+- `Dockerfile.dev` and the CI container (`.github/workflows/ci.yml`) use the image of the builder
+  stage of `Dockerfile`, so development, CI and production run the same Elixir, OTP and Debian.
+  When upgrading them, change the three files in the same commit and run
+  `scripts/check-images.sh` (the CI runs it too); then rebuild the image with
+  `docker compose build app_service`
 
 ## Dependency docs
 
@@ -112,8 +117,13 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   `config/runtime.exs`. When the CI's gitleaks job finds one, tell the developer to revoke it
   first (it is already on GitHub), and only then remove it from the code
 - The CI also scans the production image with Trivy (on `master` and weekly). When it fails,
-  update the base images of the `Dockerfile` (the `BUILDER_IMAGE` and `RUNNER_IMAGE` versions);
-  when there is no fixed version yet, tell the developer
+  update the base images of the `Dockerfile` (the `ELIXIR_VERSION`, `OTP_VERSION` and
+  `DEBIAN_VERSION` args), together with `Dockerfile.dev` and the CI container (see "Development
+  environment"); when there is no fixed version yet, tell the developer
+<!-- db:start -->
+- When Dependabot updates the Postgres image of `docker-compose.yaml`, update the `db_service`
+  image of `.github/workflows/ci.yml` in the same pull request
+<!-- db:end -->
 - The Content-Security-Policy is set by `__APP_WEB__/plugs/content_security_policy.ex`, with a
   new nonce per request. Inline scripts need `nonce={@csp_nonce}`; prefer code in
   `assets/js` (or LiveView colocated hooks) and **never** use inline event handlers

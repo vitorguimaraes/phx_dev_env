@@ -255,6 +255,7 @@ sed -e "s/__POSTGRES_USER__/${POSTGRES_USER:-}/; s/__POSTGRES_PASSWORD__/${POSTG
     templates/ci.yml > .github/workflows/ci.yml
 keep_blocks db "$use_ecto" .github/workflows/ci.yml
 cp templates/dependabot.yml .github/dependabot.yml
+keep_blocks db "$use_ecto" .github/dependabot.yml
 cp templates/gitleaks.toml .gitleaks.toml
 
 # Brazilian Portuguese as the default locale, with the Ecto errors translated
@@ -468,6 +469,19 @@ sed -i '/AS final/,/apt-get install/ s/^RUN apt-get update \\$/RUN apt-get updat
 sed -n '/AS final/,$p' Dockerfile | grep -A1 '^RUN apt-get update' | grep -q 'apt-get upgrade -y' \
     || die "Could not add apt-get upgrade to the production Dockerfile."
 
+# development and the CI use the image of the builder stage, so they run the same Elixir, OTP
+# and Debian as production; scripts/check-images.sh keeps the three aligned in the CI
+dev_image=$(bash templates/check-images.sh --print) \
+    || die "Could not read the builder image from the production Dockerfile."
+elixir_version=$(sed -nE 's/^ARG ELIXIR_VERSION="?([^"]+)"?$/\1/p' Dockerfile)
+otp_version=$(sed -nE 's/^ARG OTP_VERSION="?([^"]+)"?$/\1/p' Dockerfile)
+sed "s|__DEV_IMAGE__|$dev_image|" templates/Dockerfile.dev > Dockerfile.dev
+sed -i "s|__DEV_IMAGE__|$dev_image|" .github/workflows/ci.yml
+mkdir -p scripts
+cp templates/check-images.sh scripts/check-images.sh
+chmod +x scripts/check-images.sh
+scripts/check-images.sh >/dev/null || die "Dockerfile.dev and ci.yml do not use the builder image."
+
 # format the changed files
 docker compose run --rm --no-deps app_service sh -c "mix format"
 
@@ -476,6 +490,11 @@ missing_icons=$(grep -rhoE 'hero-[a-z0-9-]+' lib priv/templates AGENTS.md | sort
 if [[ -n "$missing_icons" ]]; then
     printf "Warning: Heroicons without a Lucide equivalent in templates/icons/icons.map:\n%s\n" "$missing_icons"
 fi
+
+# rebuild the app image from the project's Dockerfile.dev. _build was compiled in the template's
+# image (Alpine, musl): compile it again in the new one
+rm -rf _build
+docker compose build app_service
 
 # stop services before renaming the folder (compose identifies the project by folder name)
 docker compose down
@@ -487,7 +506,6 @@ restore_hint="The project was created at $new_project_path, but the last steps d
 mv "$(pwd)" "$new_project_path"
 cd "$new_project_path"
 
-mkdir scripts
 mv dev.sh scripts/
 
 # the template's own files (its license, CI and Dependabot config are not the project's)

@@ -1,0 +1,35 @@
+# Development image. It uses the image of the builder stage of the production Dockerfile, so
+# development, the CI (.github/workflows/ci.yml) and production run the same Elixir, OTP and
+# Debian. When upgrading them, change Dockerfile, Dockerfile.dev and ci.yml together
+FROM __DEV_IMAGE__
+
+ENV LANG=C.UTF-8
+
+# git for third party dependencies
+# build-essential for NIFs (e.g. bcrypt_elixir)
+# inotify-tools for live reload
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates git build-essential inotify-tools \
+  && rm -rf /var/lib/apt/lists/*
+
+# create a user with the same UID/GID as the host user,
+# so files generated in the container are owned by you
+# (-o: the host ids may already exist in the image, e.g. the group 100 "users")
+ARG HOST_UID=1000
+ARG HOST_GID=1000
+RUN groupadd -o -g $HOST_GID app && useradd -m -o -u $HOST_UID -g $HOST_GID -s /bin/bash app
+
+ENV APP_HOME=/app
+RUN mkdir -p $APP_HOME && chown app:app $APP_HOME
+WORKDIR $APP_HOME
+
+USER app
+
+# IEx history folder (mounted as a volume); created here so it is owned by the app user
+RUN mkdir -p /home/app/.cache/erlang-history
+
+RUN mix local.hex --force && \
+    mix local.rebar --force
+
+ARG APP_PORT=4000
+EXPOSE $APP_PORT
