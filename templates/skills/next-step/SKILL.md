@@ -51,6 +51,11 @@ Before any spec, check Matt Pocock's skills, which steps 2 to 9 depend on:
   `/setup-matt-pocock-skills`, before any other skill of steps 2 to 9. It does not block the
   design system
 
+When every screen is `reviewed` and merged and the `security-audit` skill (Cloudflare) is among
+your available skills, add that a full audit with it fits before the first deploy or a release
+(see "Skills de apoio" in the `README.md`). Only mention it: the audit costs money and runs
+for hours, so the developer decides when to start it.
+
 Independently of the specs, the design system is a step of its own while it is `not defined`:
 recommend it in parallel with the domain and screens steps, never after the prototypes.
 

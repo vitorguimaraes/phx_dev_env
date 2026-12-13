@@ -147,6 +147,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | Dependabot | PRs semanais de atualização das dependências mix, das actions e da imagem do Postgres no `docker-compose.yaml`, quando há banco. Não atualiza as imagens do Elixir (veja o `AGENTS.md`), nem as do gitleaks e do Trivy, que estão fixadas no `ci.yml` | toda semana |
 | Portas em `127.0.0.1` | a app e o banco só aceitam conexões desta máquina | sempre, em dev |
 | `/security-review` | revisão do diff atrás do que as ferramentas não pegam: autorização, queries sem escopo, dados sensíveis em log | antes do PR, quando o diff toca `lib/`, `config/` ou as migrations (passo 8) |
+| `security-audit` (Cloudflare, opcional) | auditoria do código inteiro, com subagentes: a rota sem a verificação que as vizinhas fazem, o token expirado que ainda é aceito, a dependência vulnerável que o código de fato chama (ela lê o `mix.lock`) | antes do primeiro deploy, antes de releases e depois de uma funcionalidade grande |
 
 ### CI e entrega
 
@@ -198,6 +199,13 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
   busca: os guias vêm sempre na última versão, sem versão fixa (testada na `1.0.4`). Ela envia
   telemetria anônima (as buscas, não os prompts); para desligar, grave
   `{"telemetry": false}` em `~/.mwgrc` ou exporte `DISABLE_TELEMETRY=1`
+- **Auditoria de segurança da Cloudflare** (opcional), instalada para o seu usuário, não no
+  projeto. Precisa do Node 18 ou mais novo e do git no host:
+  `git clone https://github.com/cloudflare/security-audit-skill.git ~/src/security-audit-skill`,
+  `git -C ~/src/security-audit-skill checkout b76cf16` (o commit testado) e
+  `cp -rL ~/src/security-audit-skill/skills/security-audit ~/.claude/skills/security-audit`.
+  Copie em vez de criar um link: a skill não pode mudar no meio de uma auditoria. Para
+  atualizar, apague `~/.claude/skills/security-audit`, faça o `git pull` e copie de novo
 
 A tabela lista as skills da sequência principal (os passos 1 a 9) e as de apoio, usadas quando
 uma situação pede. O cenário de cada skill de apoio, e como ela volta para os passos, está em
@@ -228,6 +236,7 @@ uma situação pede. O cenário de cada skill de apoio, e como ela volta para os
 | `/wizard` | Matt Pocock | gera um script que guia você nos passos manuais (painéis de serviços, secrets, deploy) | fora dos passos, ao configurar a produção ou um serviço externo |
 | `/ask-matt` | Matt Pocock | indica qual skill do Matt Pocock usar | na dúvida sobre uma skill do Matt; para o passo atual, prefira o `/next-step` |
 | `/web-design-guidelines` | Vercel (opcional) | revisa a acessibilidade e a usabilidade | antes de marcar uma tela como `reviewed` |
+| `security-audit` | Cloudflare (opcional) | auditoria de segurança do código inteiro, com subagentes, e das dependências que o código chama | antes do primeiro deploy e de releases; nunca no lugar do `/security-review` do passo 8 |
 | `modern-web-guidance` | Google Chrome (opcional) | guias dos recursos nativos do navegador (`<dialog>`, popover, animações e rolagem em CSS), com a compatibilidade de cada um | passos 5 e 7, sozinha, quando uma tela precisa de um comportamento de interface |
 
 O plugin instala outras skills do Matt que ficam fora do fluxo: `grilling`, `domain-modeling`,
@@ -565,6 +574,22 @@ você ao passo em que estava.
   de `onclick=`, que a CSP bloqueia. Quando o recurso ainda não existe em todos os navegadores,
   o guia diz qual é e traz a alternativa. Menos JS nos hooks é menos código para testar; o
   passo continua de onde estava
+
+**`security-audit`: o app vai para produção** (opcional)
+- *Cenário*: antes do primeiro deploy, antes de uma release ou depois de uma funcionalidade
+  grande (autenticação, pagamentos, permissões). O `/security-review` do passo 8 lê só o diff;
+  esta auditoria lê o código inteiro e acha o que só aparece comparando as partes, como a rota
+  que esqueceu a verificação que as rotas vizinhas fazem
+- *No fluxo*: fora dos passos, numa conversa própria e com o trabalho commitado. Peça
+  "faça uma auditoria de segurança completa do código, no esforço medium". Antes de começar,
+  ela mostra o plano, o número de agentes, o tempo e o custo, e pede licença para consultar a
+  base de vulnerabilidades (OSV) com os nomes e as versões das dependências. Os autores mediram
+  de US$ 17 a 51 e de 1 a 2,5 horas num repositório médio, e de 20 a 40 minutos num pequeno. O
+  relatório fica fora do repositório (`~/security-audit-skill/<projeto>/`) e deve continuar
+  privado, porque lista falhas ainda não corrigidas. Cada achado confirmado vira um ticket com
+  o `/to-tickets` e segue pelos passos 7 a 9. Uma rodada acha cerca de metade do que rodadas
+  repetidas acham juntas: para código crítico, rode duas vezes. No PR, continue com o
+  `/security-review`
 
 ## Trazer melhorias do template
 

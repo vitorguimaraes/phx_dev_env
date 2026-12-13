@@ -126,6 +126,10 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - Before a pull request (or a direct push), run the `/security-review` skill when the changes
   touch `lib/`, `config/` or `priv/repo/migrations/`; fix what it finds, and ask the developer
   when a fix changes a rule. `/implement-spec` runs it once, at the end
+- When the `security-audit` skill (Cloudflare) is installed, it also matches requests for the
+  security review of a change: for the pull request, run `/security-review` instead. Run a
+  `security-audit` full audit only when the developer asks for one, and never fix its findings
+  directly: each confirmed finding becomes a ticket (`/to-tickets`)
 - **Never** commit secrets (API keys, tokens, passwords): they go in `.env` and are read in
   `config/runtime.exs`. When the CI's gitleaks job finds one, tell the developer to revoke it
   first (it is already on GitHub), and only then remove it from the code
