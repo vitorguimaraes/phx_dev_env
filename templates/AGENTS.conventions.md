@@ -106,6 +106,16 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   available, search it before writing JS or CSS for a UI behavior, and apply its guides within
   these rules (theme colors only, no inline event handlers)
 - Accessibility: every input has a `label`, icon-only buttons have `aria-label`
+- When reviewing with the `web-design-guidelines` skill (optional), these conventions win over
+  its rules, which assume React and English text:
+  - Text is Brazilian Portuguese: use sentence case ("Novo pedido", not Title Case), keep
+    first-person labels such as "Meus pedidos" and write "e", not "&"
+  - This is LiveView, not React: skip the hydration and `useState` rules; read `<Link>` as
+    `<.link>`, `onKeyDown` as `phx-keydown`, state in the URL as `handle_params/3` with `patch`,
+    and virtualized lists (`virtua`) as `stream/3` or pagination
+  - Format dates and numbers in Elixir (e.g. `Calendar.strftime/3`), not with a JS hook for
+    `Intl.*`
+  - Do not add `preconnect` or any other external origin (see "Security")
 - Icons: always `<.icon name="lucide-...">` with a **literal, full name**
   (e.g. `lucide-shopping-cart`); never build icon names dynamically, because
   Tailwind only generates CSS for names it finds in the source code

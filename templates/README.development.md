@@ -190,8 +190,10 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
   arquivos locais). Ele grava a escolha em `docs/agents/` e no `CLAUDE.md`. Enquanto ele não
   roda, o `/next-step` lembra você de rodá-lo
 - **Web Design Guidelines** (opcional): `npx skills add vercel-labs/agent-skills --skill
-  web-design-guidelines`, para revisar a acessibilidade e a usabilidade das telas. As regras
-  são genéricas (algumas são sobre React): aplique só o que fizer sentido
+  web-design-guidelines`, para revisar a acessibilidade e a usabilidade das telas. Precisa do
+  Node 22.20 ou mais novo no host (o container não tem Node), por causa do `npx skills`. As
+  regras são genéricas, pensadas para React e para texto em inglês: as exceções deste projeto
+  estão em "UI", no `AGENTS.md`
 - **Modern Web Guidance** (opcional), mantida pelas equipes do Chrome, do Edge, do Firefox e do
   MDN: `/plugin marketplace add GoogleChrome/modern-web-guidance` e
   `/plugin install modern-web-guidance@googlechrome`. Precisa do Node 22 ou mais novo no host
@@ -462,7 +464,8 @@ passa antes de cada commit. Um ticket está pronto quando os testes dos seus cri
 a rota real fica igual aos estados do protótipo que ele lista: a IA não vê a tela, então essa
 comparação é sua, no navegador. A tela vai para `implemented` quando fecha o último ticket
 dela; confira-a no navegador e marque-a como `reviewed` (se quiser, depois de
-`/web-design-guidelines lib/__APP___web/live`).
+`/web-design-guidelines lib/__APP___web/live lib/__APP___web/components`: o markup das telas
+prototipadas fica em `components/`).
 
 Para um bug difícil, use `/diagnosing-bugs`; para um comportamento avulso, sem spec, `/tdd`.
 
