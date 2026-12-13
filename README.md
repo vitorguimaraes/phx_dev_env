@@ -30,7 +30,7 @@ Para criar o projeto:
 - Instale o [`docker`](https://docs.docker.com/engine/install/) e o [`docker compose`](https://docs.docker.com/compose/install/)
 - Opcionalmente, instale o `make`, para rodar os comandos do makefile do projeto pelo host (`sudo apt install make` no Ubuntu)
 
-> No Ubuntu, o `run.sh` instala o Docker automaticamente se ele não estiver instalado (veja o [`docker.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/master/docker.sh)).  
+> No Ubuntu, o `run.sh` instala o Docker automaticamente se ele não estiver instalado (veja o [`docker.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/main/docker.sh)).  
 > Em outras distribuições Linux e no WSL2, instale o Docker manualmente antes de rodá-lo.
 
 Opcionalmente, o CLI [`gh`](https://cli.github.com/), para criar o repositório no GitHub (passo 5). As ferramentas para construir a aplicação estão no README do projeto.
@@ -44,7 +44,7 @@ No terminal, use o `git` para clonar o repositório.
 
 ### 2. Configure as variáveis do projeto no `.env`
 
-No `.env` ficam as variáveis do Postgres e algumas variáveis usadas no [`docker-compose.yaml`](https://github.com/VitorGuimaraes/phx_dev_env/blob/master/docker-compose.yaml).
+No `.env` ficam as variáveis do Postgres e algumas variáveis usadas no [`docker-compose.yaml`](https://github.com/VitorGuimaraes/phx_dev_env/blob/main/docker-compose.yaml).
 Os valores padrão funcionam como estão: o `run.sh` define sozinho os nomes, as portas e os ids de usuário.
 O usuário e a senha do Postgres aceitam só letras, números, `_`, `.` e `-`.
 
@@ -84,7 +84,7 @@ Depois, ele:
 - inicia um novo repositório git.
 
 Se o Docker for instalado pelo script, saia da sessão e entre de novo (para aplicar o grupo `docker`) e rode o `./run.sh` outra vez.  
-Veja o [`run.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/master/run.sh) para mais detalhes.  
+Veja o [`run.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/main/run.sh) para mais detalhes.  
 
 ### 4. Comece a desenvolver
 
@@ -120,9 +120,11 @@ Além dos passos, há skills de apoio para as situações que aparecem no meio d
 | Skill | Cenário | Como entra no fluxo |
 |---|---|---|
 | `/next-step` | você voltou ao projeto e não sabe em que passo está | lê o estado do projeto e diz qual skill rodar agora |
+| `/ask-matt` | uma situação que os passos não cobrem, e você quer saber se alguma skill do Matt ajuda | indica a skill do Matt; para o próximo passo, use o `/next-step`, e para telas, o `/prototype-screen` em vez do `/prototype` |
 | `/handoff` | a conversa ficou longa antes de o passo terminar (sobretudo nos passos 2 a 4, que rodam numa conversa só) | grava um resumo para uma conversa nova continuar o mesmo passo |
 | `/prototype` | uma regra de negócio só se decide experimentando | protótipo descartável da lógica, numa conversa à parte; a decisão volta ao passo 2 como ADR. Telas, só com o `/prototype-screen` |
 | `/diagnosing-bugs` | um bug difícil ou uma lentidão | reproduz, testa hipóteses e termina com um teste de regressão; depois, `/retro` |
+| `/tdd` avulso | uma mudança pequena demais para uma spec (um ajuste numa regra, um bug simples) | fora dos tickets, com o mesmo ciclo do passo 7; a mudança segue pelo passo 8 |
 | `/improve-codebase-architecture` | o código ficou difícil de mudar ou de testar | entre uma funcionalidade e outra; a refatoração escolhida vira uma spec e segue pelos passos 6 a 9 |
 | `/wayfinder` | uma ideia grande demais para uma spec | antes do passo 2; divide a ideia em decisões até cada parte virar uma spec |
 | `/wizard` | passos manuais que só você pode fazer (secrets da produção, serviços externos) | fora dos passos; gera um script que guia você e grava os valores no `.env` ou nos secrets do GitHub |

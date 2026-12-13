@@ -69,47 +69,47 @@
   "segments": [
     {
       "from": 150,
-      "to": 238,
+      "to": 268,
       "label": "0. Criar e publicar"
     },
     {
-      "from": 248,
-      "to": 366,
+      "from": 278,
+      "to": 396,
       "label": "1. Design system"
     },
     {
-      "from": 376,
-      "to": 466,
+      "from": 406,
+      "to": 496,
       "label": "2 a 4. Domínio, spec e telas"
     },
     {
-      "from": 476,
-      "to": 596,
+      "from": 506,
+      "to": 626,
       "label": "5. Protótipo"
     },
     {
-      "from": 606,
-      "to": 666,
+      "from": 636,
+      "to": 696,
       "label": "6. Tickets"
     },
     {
-      "from": 676,
-      "to": 896,
+      "from": 706,
+      "to": 926,
       "label": "7. Implementação"
     },
     {
-      "from": 906,
-      "to": 1096,
+      "from": 936,
+      "to": 1126,
       "label": "8. Pull request"
     },
     {
-      "from": 1106,
-      "to": 1166,
+      "from": 1136,
+      "to": 1196,
       "label": "9. Retrospectiva"
     },
     {
-      "from": 1176,
-      "to": 1236,
+      "from": 1206,
+      "to": 1266,
       "label": "10. Depois"
     }
   ],
@@ -139,10 +139,18 @@
       "variant": "security"
     },
     {
+      "id": "setup-skills",
+      "from": "voce",
+      "to": "ia",
+      "y": 255,
+      "label": "/setup-matt-pocock-skills",
+      "variant": "emphasis"
+    },
+    {
       "id": "ds-call",
       "from": "voce",
       "to": "ia",
-      "y": 263,
+      "y": 293,
       "label": "/design-system",
       "variant": "emphasis"
     },
@@ -150,7 +158,7 @@
       "id": "ds-skill",
       "from": "ia",
       "to": "skills",
-      "y": 293,
+      "y": 323,
       "label": "temas do daisyUI",
       "variant": "default"
     },
@@ -158,7 +166,7 @@
       "id": "ds-files",
       "from": "skills",
       "to": "projeto",
-      "y": 323,
+      "y": 353,
       "label": "app.css, /dev/components",
       "variant": "default"
     },
@@ -166,7 +174,7 @@
       "id": "ds-approve",
       "from": "voce",
       "to": "projeto",
-      "y": 353,
+      "y": 383,
       "label": "aprova: defined",
       "variant": "security"
     },
@@ -174,7 +182,7 @@
       "id": "spec-call",
       "from": "voce",
       "to": "ia",
-      "y": 391,
+      "y": 421,
       "label": "/grill-with-docs, /to-spec, /screens",
       "variant": "emphasis"
     },
@@ -182,7 +190,7 @@
       "id": "spec-skill",
       "from": "ia",
       "to": "skills",
-      "y": 421,
+      "y": 451,
       "label": "entrevista e critérios",
       "variant": "default"
     },
@@ -190,7 +198,7 @@
       "id": "spec-files",
       "from": "skills",
       "to": "projeto",
-      "y": 451,
+      "y": 481,
       "label": "GLOSSARY, spec, screens.md",
       "variant": "return"
     },
@@ -198,7 +206,7 @@
       "id": "proto-call",
       "from": "voce",
       "to": "ia",
-      "y": 491,
+      "y": 521,
       "label": "/prototype-screen pedidos",
       "variant": "emphasis"
     },
@@ -206,7 +214,7 @@
       "id": "proto-files",
       "from": "ia",
       "to": "projeto",
-      "y": 521,
+      "y": 551,
       "label": "/dev/prototypes: 3 estados",
       "variant": "default"
     },
@@ -214,7 +222,7 @@
       "id": "proto-check",
       "from": "ia",
       "to": "checks",
-      "y": 551,
+      "y": 581,
       "label": "mix precommit",
       "variant": "security"
     },
@@ -222,7 +230,7 @@
       "id": "proto-approve",
       "from": "voce",
       "to": "projeto",
-      "y": 581,
+      "y": 611,
       "label": "aprova: approved",
       "variant": "security"
     },
@@ -230,7 +238,7 @@
       "id": "tickets-call",
       "from": "voce",
       "to": "ia",
-      "y": 621,
+      "y": 651,
       "label": "/to-tickets",
       "variant": "emphasis"
     },
@@ -238,7 +246,7 @@
       "id": "tickets-out",
       "from": "skills",
       "to": "github",
-      "y": 651,
+      "y": 681,
       "label": "4 tracer bullets",
       "variant": "return"
     },
@@ -246,7 +254,7 @@
       "id": "impl-call",
       "from": "voce",
       "to": "ia",
-      "y": 691,
+      "y": 721,
       "label": "/implement 1",
       "variant": "emphasis"
     },
@@ -254,7 +262,7 @@
       "id": "impl-tdd",
       "from": "ia",
       "to": "skills",
-      "y": 721,
+      "y": 751,
       "label": "/tdd: teste que falha",
       "variant": "default",
       "note": "antes de usar Ecto.Enum e stream/4, lê a documentação em deps/"
@@ -263,7 +271,7 @@
       "id": "impl-code",
       "from": "skills",
       "to": "projeto",
-      "y": 791,
+      "y": 821,
       "label": "migration, contexto, LiveView",
       "variant": "default"
     },
@@ -271,7 +279,7 @@
       "id": "impl-check",
       "from": "ia",
       "to": "checks",
-      "y": 821,
+      "y": 851,
       "label": "precommit: Credo, Sobelow, testes",
       "variant": "security"
     },
@@ -279,7 +287,7 @@
       "id": "impl-green",
       "from": "checks",
       "to": "ia",
-      "y": 851,
+      "y": 881,
       "label": "verde",
       "variant": "return"
     },
@@ -287,15 +295,15 @@
       "id": "impl-commit",
       "from": "ia",
       "to": "projeto",
-      "y": 881,
-      "label": "/code-review e commit",
+      "y": 911,
+      "label": "commit, /code-review e correções",
       "variant": "default"
     },
     {
       "id": "pr-call",
       "from": "voce",
       "to": "ia",
-      "y": 921,
+      "y": 951,
       "label": "peça o PR",
       "variant": "emphasis"
     },
@@ -303,7 +311,7 @@
       "id": "pr-security",
       "from": "ia",
       "to": "skills",
-      "y": 951,
+      "y": 981,
       "label": "/security-review",
       "variant": "security",
       "note": "acha get_order! sem o scope do usuário; a IA corrige e testa"
@@ -312,7 +320,7 @@
       "id": "pr-open",
       "from": "skills",
       "to": "github",
-      "y": 1021,
+      "y": 1051,
       "label": "/pr",
       "variant": "emphasis"
     },
@@ -320,7 +328,7 @@
       "id": "pr-ci",
       "from": "github",
       "to": "checks",
-      "y": 1051,
+      "y": 1081,
       "label": "checks e secrets",
       "variant": "security"
     },
@@ -328,7 +336,7 @@
       "id": "merge-trivy",
       "from": "checks",
       "to": "github",
-      "y": 1081,
+      "y": 1111,
       "label": "merge: image e Trivy",
       "variant": "return"
     },
@@ -336,7 +344,7 @@
       "id": "retro-call",
       "from": "voce",
       "to": "ia",
-      "y": 1121,
+      "y": 1151,
       "label": "/retro",
       "variant": "emphasis"
     },
@@ -344,7 +352,7 @@
       "id": "retro-rule",
       "from": "ia",
       "to": "projeto",
-      "y": 1151,
+      "y": 1181,
       "label": "regra nova no AGENTS.md",
       "variant": "default"
     },
@@ -352,7 +360,7 @@
       "id": "dependabot",
       "from": "github",
       "to": "voce",
-      "y": 1191,
+      "y": 1221,
       "label": "PR semanal do Dependabot",
       "variant": "dashed"
     },
@@ -360,7 +368,7 @@
       "id": "next-step",
       "from": "voce",
       "to": "ia",
-      "y": 1221,
+      "y": 1251,
       "label": "/next-step ao retomar",
       "variant": "emphasis"
     }

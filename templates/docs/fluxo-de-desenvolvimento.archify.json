@@ -322,6 +322,7 @@
       "title": "De onde vem, no template",
       "items": [
         "templates/skills/*/SKILL.md → .claude/skills/",
+        "templates/claude-settings.json → .claude/settings.json (habilita o plugin do Matt Pocock)",
         "templates/AGENTS.conventions.md → AGENTS.md (o CLAUDE.md importa)",
         "templates/docs/ui/ → docs/ui/; templates/prototypes/ → dev/<app>_web/",
         "templates/ci.yml, dependabot.yml e gitleaks.toml → .github/ e .gitleaks.toml",
