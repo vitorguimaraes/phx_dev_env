@@ -166,6 +166,8 @@ Versões fixadas e onde ficam:
 | Actions do CI gerado | `checkout@v7`, `cache@v6`, `setup-buildx-action@v4`, `build-push-action@v7` | `templates/ci.yml` | à mão; o Dependabot atualiza nos projetos |
 | shellcheck e actionlint | v0.12.0, 1.7.12 | `.github/workflows/template.yml`, `e2e.sh` | à mão |
 | Skills do Matt Pocock | commit `49dd158` | `run.sh` (`mattpocock_skills_tested`), `templates/README.development.md` | à mão, depois de testar o fluxo |
+| Auditoria de segurança da Cloudflare (opcional) | commit `b76cf16` | `templates/README.development.md` (instalação) | à mão, depois de testar |
+| Modern Web Guidance (opcional) | testada na `1.0.4` | `templates/README.development.md` | sem versão fixa: a skill roda o `npx modern-web-guidance@latest` a cada busca |
 
 Para atualizar o Phoenix:
 
@@ -175,7 +177,7 @@ Para atualizar o Phoenix:
 4. Compare o `AGENTS.md` gerado pela versão antiga com o da nova (as usage rules do Phoenix mudam) e confira se as convenções ainda fazem sentido.
 5. Registre a versão nova no commit.
 
-A cada trimestre, atualize o gitleaks, o Trivy e as actions do `templates/ci.yml`, confira se o commit das skills do Matt Pocock mudou no marketplace (`~/.claude/plugins/marketplaces/claude-plugins-official/.claude-plugin/marketplace.json`) e rode o workflow `Template`.
+A cada trimestre, atualize o gitleaks, o Trivy e as actions do `templates/ci.yml`, confira se o commit das skills do Matt Pocock mudou no marketplace (`~/.claude/plugins/marketplaces/claude-plugins-official/.claude-plugin/marketplace.json`) e se a [auditoria da Cloudflare](https://github.com/cloudflare/security-audit-skill/commits) tem commits novos depois do `b76cf16`, e rode o workflow `Template`.
 
 Cada projeto gerado guarda em `.phx_dev_env` o commit do template de onde saiu; o README dele explica como trazer melhorias feitas aqui depois.
 
