@@ -143,6 +143,9 @@ O `e2e.sh` testa o `run.sh` de ponta a ponta: cria um projeto a partir de uma c�
 > ./e2e.sh --no-ecto  
 > ./e2e.sh --keep          # mantém o projeto para inspecioná-lo
 
+O workflow `Template` (`.github/workflows/template.yml`) roda o shellcheck nos scripts e o `e2e.sh` nos três modos a cada push e PR, e toda semana, porque as imagens e as dependências mudam sem nenhum commit aqui. Ele também pode ser rodado à mão, em Actions → Template → Run workflow.
+Se o repositório passar 60 dias sem commits, o GitHub desativa o agendamento: reative-o na aba Actions.
+
 ## Licença
 
 [MIT](LICENSE). O `run.sh` não copia esta licença para os projetos gerados.

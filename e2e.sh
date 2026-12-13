@@ -83,7 +83,7 @@ cd "$project"
 source .env
 
 printf "\n== Generated files\n"
-check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE ]]'
+check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE && ! -e .github/workflows/template.yml ]]'
 check "scripts/dev.sh" test -x scripts/dev.sh
 check "no Heroicons left" bash -c '! grep -rqE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md'
 check "Lucide dependency" grep -q '{:lucide,' mix.exs
@@ -120,6 +120,7 @@ check ".env ignored, .env.example created" bash -c 'grep -qx ".env" .gitignore &
 check "port registered" grep -q "^${name}	${APP_HOST_PORT}	" "$XDG_CONFIG_HOME/phx_dev_env/projects"
 check "docker-compose.yaml is valid" docker compose config -q
 check "CI workflow" test -f .github/workflows/ci.yml
+check "CI workflow passes actionlint" docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -no-color
 check "production and development Dockerfiles" bash -c 'test -f Dockerfile && test -f Dockerfile.dev && test -x rel/overlays/bin/server'
 check "commit hook enabled" bash -c '[[ $(git config core.hooksPath) == .githooks && -x .githooks/commit-msg ]]'
 check "commit hook accepts a valid message" bash -c 'printf "✨ feat(accounts): add login\n" > msg.tmp && .githooks/commit-msg msg.tmp'

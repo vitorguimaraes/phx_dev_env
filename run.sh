@@ -490,11 +490,12 @@ cd "$new_project_path"
 mkdir scripts
 mv dev.sh scripts/
 
-# the template's own files (its license is not the project's)
+# the template's own files (its license, CI and Dependabot config are not the project's)
 rm run.sh
 rm docker.sh
 rm e2e.sh
 rm LICENSE
+rm .github/workflows/template.yml
 rm -rf templates
 
 # delete old git files

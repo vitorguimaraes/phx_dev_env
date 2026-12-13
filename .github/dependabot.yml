@@ -1,0 +1,9 @@
+# Updates the actions of the template's own workflow (.github/workflows/template.yml). The
+# actions of templates/ci.yml are updated by hand here and by Dependabot in generated projects
+# (run.sh replaces this file with templates/dependabot.yml)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
