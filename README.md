@@ -147,6 +147,36 @@ O `e2e.sh` testa o `run.sh` de ponta a ponta: cria um projeto a partir de uma c�
 O workflow `Template` (`.github/workflows/template.yml`) roda o shellcheck nos scripts e o `e2e.sh` nos três modos a cada push e PR, e toda semana, porque as imagens e as dependências mudam sem nenhum commit aqui. Ele também pode ser rodado à mão, em Actions → Template → Run workflow.
 Se o repositório passar 60 dias sem commits, o GitHub desativa o agendamento: reative-o na aba Actions.
 
+### 8. Mantenha o template
+
+Versões fixadas e onde ficam:
+
+| Item | Versão atual | Onde | Atualizado por |
+|---|---|---|---|
+| `phx_new` | 1.8.16 | `Dockerfile.dev` (`PHX_VERSION`) | à mão |
+| Imagem que gera o projeto | `elixir:1.19-alpine` | `Dockerfile.dev` | tag móvel, de propósito: cada projeto novo pega o patch mais recente, e o workflow `Template` acusa quando isso quebra |
+| Imagem de dev e CI dos projetos | a do builder de produção (`hexpm/elixir`) | `templates/Dockerfile.dev`, `templates/ci.yml` | o `run.sh`, a partir do `Dockerfile` gerado pelo `phx.gen.release` |
+| Lucide | 1.66.0 | `run.sh` (`lucide_version`) | à mão |
+| Credo, Sobelow, mix_audit, mix_test_watch | `~> 1.7`, `~> 0.14`, `~> 2.1`, `~> 1.4` | `run.sh` | à mão; o Dependabot atualiza nos projetos |
+| Postgres | `18-alpine` | `docker-compose.yaml`, `templates/ci.yml` | à mão; o Dependabot atualiza o do compose nos projetos |
+| gitleaks | v8.30.1 | `templates/ci.yml` | à mão |
+| Trivy | 0.76.1 | `templates/ci.yml` | à mão; versões antigas deixam de baixar o banco de vulnerabilidades |
+| Actions do CI gerado | `checkout@v7`, `cache@v6`, `setup-buildx-action@v4`, `build-push-action@v7` | `templates/ci.yml` | à mão; o Dependabot atualiza nos projetos |
+| shellcheck e actionlint | v0.12.0, 1.7.12 | `.github/workflows/template.yml`, `e2e.sh` | à mão |
+| Skills do Matt Pocock | commit `49dd158` | `run.sh` (`mattpocock_skills_tested`), `templates/README.development.md` | à mão, depois de testar o fluxo |
+
+Para atualizar o Phoenix:
+
+1. Mude o `PHX_VERSION` no `Dockerfile.dev`.
+2. Rode `./e2e.sh --keep` e leia o aviso "Heroicons without a Lucide equivalent"; complete o `templates/icons/icons.map`.
+3. Rode o `e2e.sh` nos três modos. Se um passo do `run.sh` parar com "Could not …", ajuste o patch ao código novo do Phoenix.
+4. Compare o `AGENTS.md` gerado pela versão antiga com o da nova (as usage rules do Phoenix mudam) e confira se as convenções ainda fazem sentido.
+5. Registre a versão nova no commit.
+
+A cada trimestre, atualize o gitleaks, o Trivy e as actions do `templates/ci.yml`, confira se o commit das skills do Matt Pocock mudou no marketplace (`~/.claude/plugins/marketplaces/claude-plugins-official/.claude-plugin/marketplace.json`) e rode o workflow `Template`.
+
+Cada projeto gerado guarda em `.phx_dev_env` o commit do template de onde saiu; o README dele explica como trazer melhorias feitas aqui depois.
+
 ## Licença
 
 [MIT](LICENSE). O `run.sh` não copia esta licença para os projetos gerados.
