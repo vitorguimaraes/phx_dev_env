@@ -17,7 +17,7 @@ O template usa:
 - **Docker e Docker Compose:** criam o projeto e rodam tudo em containers, sem Elixir no host
 - **Shell script:** o `run.sh` gera o projeto, o `docker.sh` instala o Docker no Ubuntu e o `e2e.sh` testa o template de ponta a ponta
 - **CLI `gh`** (opcional): cria o repositório no GitHub (passo 5)
-- **[Archify](https://github.com/tt-a1i/archify):** gerou o diagrama do fluxo de desenvolvimento (passo 6)
+- **[Archify](https://github.com/tt-a1i/archify):** gerou os diagramas do fluxo de desenvolvimento e do exemplo de uso (passo 6)
 
 O projeto gerado usa Elixir, Phoenix e LiveView, PostgreSQL (opcional, com Ecto), Tailwind CSS e daisyUI, e GitHub Actions. A lista completa de bibliotecas e ferramentas de segurança, com para que serve cada uma e quando é usada, está em "Stack e ferramentas" no [`templates/README.development.md`](templates/README.development.md); as skills estão em "Construção da aplicação", no mesmo arquivo.
 
@@ -131,13 +131,13 @@ Além dos passos, há skills de apoio para as situações que aparecem no meio d
 | `security-audit` (opcional, da Cloudflare) | o app vai para produção, ou acabou de ganhar uma funcionalidade grande | fora dos passos: audita o código inteiro com subagentes; cada achado confirmado vira um ticket e segue pelos passos 7 a 9 |
 | `modern-web-guidance` (opcional) | uma tela precisa de um modal, um popover ou uma animação | nos passos 5 e 7, sozinha: a IA usa o recurso nativo do navegador em vez de um hook de JS escrito à mão |
 
-[![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.png)](docs/fluxo-de-desenvolvimento.html)
+[![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.svg)](docs/fluxo-de-desenvolvimento.html)
 
 A versão interativa, com tema claro e escuro, zoom e os cards das pastas, dos templates e das verificações, está em [`docs/fluxo-de-desenvolvimento.html`](docs/fluxo-de-desenvolvimento.html) (abra o arquivo no navegador; o GitHub mostra só o código-fonte).
 
 Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as bibliotecas e as verificações de cada etapa, leia o [exemplo de uso](docs/exemplo-de-uso.md): uma loja em que os clientes acompanham os próprios pedidos, do `./run.sh` ao merge.
 
-O diagrama foi gerado com a skill [Archify](https://github.com/tt-a1i/archify); a fonte é o [`templates/docs/fluxo-de-desenvolvimento.archify.json`](templates/docs/fluxo-de-desenvolvimento.archify.json). O diagrama do exemplo de uso tem a fonte em [`templates/docs/exemplo-de-uso.archify.json`](templates/docs/exemplo-de-uso.archify.json). Para atualizar qualquer um dos dois, edite o JSON e peça ao Claude Code para rodar o `finalize` do Archify de novo.
+O diagrama foi gerado com a skill [Archify](https://github.com/tt-a1i/archify); a fonte é o [`templates/docs/fluxo-de-desenvolvimento.archify.json`](templates/docs/fluxo-de-desenvolvimento.archify.json). O diagrama do exemplo de uso tem a fonte em [`templates/docs/exemplo-de-uso.archify.json`](templates/docs/exemplo-de-uso.archify.json). Para atualizar qualquer um dos dois, edite o JSON e peça ao Claude Code para rodar o `/archify`: ele gera o HTML com o `finalize` e exporta dele o SVG do README (`export-svg.mjs`, tema `auto`, que acompanha o tema claro ou escuro do GitHub). Os diagramas atuais foram gerados com o Archify 3.3.5.
 
 ### 7. Teste o template
 

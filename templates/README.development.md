@@ -168,7 +168,7 @@ A aplicação é construída com um agente de IA (Claude Code) e as
 feito uma vez, antes da primeira tela; os passos 2 a 9 se repetem a cada funcionalidade (a
 partir do 4, quando a spec já vem pronta).
 
-[![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.png)](docs/fluxo-de-desenvolvimento.html)
+[![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.svg)](docs/fluxo-de-desenvolvimento.html)
 
 A versão interativa, com tema claro e escuro, zoom e os cards das pastas, dos templates e das verificações, está em [`docs/fluxo-de-desenvolvimento.html`](docs/fluxo-de-desenvolvimento.html) (abra o arquivo no navegador; o GitHub mostra só o código-fonte).
 

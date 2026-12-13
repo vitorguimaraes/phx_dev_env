@@ -6,7 +6,7 @@ narrativo: os trechos são ilustrativos, e o que a IA escreve de fato varia de p
 projeto. O passo a passo de referência está em "Construção da aplicação" no `README.md`, e o
 que cada ferramenta faz está em "Stack e ferramentas".
 
-[![Sequência do exemplo: você, a IA, as skills e as verificações](exemplo-de-uso.png)](exemplo-de-uso.html)
+[![Sequência do exemplo: você, a IA, as skills e as verificações](exemplo-de-uso.svg)](exemplo-de-uso.html)
 
 A versão interativa do diagrama está em [`exemplo-de-uso.html`](exemplo-de-uso.html) (abra o
 arquivo no navegador).
