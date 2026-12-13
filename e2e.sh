@@ -95,6 +95,7 @@ check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e
 stamp_flags="--$([[ $use_ecto == y ]] || echo no-)ecto --uuid --$([[ $use_auth == y ]] || echo no-)auth"
 check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_commit=$PHX_DEV_ENV_COMMIT' .phx_dev_env && grep -qx 'phx_new=[0-9.]*' .phx_dev_env && grep -qx 'elixir=[0-9.]*' .phx_dev_env && grep -qx 'otp=[0-9.]*' .phx_dev_env && grep -qx 'mattpocock_skills_tested=[0-9a-f]*' .phx_dev_env && grep -qx 'flags=$stamp_flags' .phx_dev_env"
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
+check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "não pode ficar em branco" priv/templates/phx.gen.live/live_test.exs.eex && ! grep -q failed_render_change_message priv/templates/phx.gen.live/live_test.exs.eex'
 check "scripts/dev.sh" test -x scripts/dev.sh
 check "no Heroicons left" bash -c '! grep -rqE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md'
 check "Lucide dependency" grep -q '{:lucide,' mix.exs
@@ -192,6 +193,14 @@ check "dev container runs the Elixir and OTP of the production Dockerfile" bash 
     otp=$(sed -nE "s/^ARG OTP_VERSION=\"?([^\"]+)\"?$/\1/p" Dockerfile)
     docker compose exec -T app_service elixir --version | grep -q "^Elixir $elixir " &&
     [[ $(docker compose exec -T app_service sh -c "cat \$(erl -noshell -eval \"io:put_chars(code:root_dir()), halt().\")/releases/*/OTP_VERSION") == "$otp" ]]'
+# a resource from mix phx.gen.live (Lucide and pt_BR generator templates), checked by mix precommit
+if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
+    in_app mix phx.gen.live Catalog Product products name:string
+    # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
+    in_app mix ecto.migrate
+    sed -i 's|^\(    get "/", PageController, :home\)$|\1\n\n    live "/products", ProductLive.Index, :index\n    live "/products/new", ProductLive.Form, :new\n    live "/products/:id", ProductLive.Show, :show\n    live "/products/:id/edit", ProductLive.Form, :edit|' "lib/${name}_web/router.ex"
+    check "phx.gen.live resource routed" grep -q 'live "/products", ProductLive.Index, :index' "lib/${name}_web/router.ex"
+fi
 # stage everything, so the changes made by mix precommit show up in git diff
 git add -A
 in_app mix precommit

@@ -386,6 +386,16 @@ for file in $(grep -rlE 'hero-[a-z0-9-]+' deps/phoenix/priv/templates | grep -v 
 done
 [[ -d priv/templates ]] || die "Could not copy the Phoenix generator templates to priv/templates."
 
+# the LiveView tests of mix phx.gen.live expect the validation error in English, but the pages
+# render it in pt_BR (errors.po): expect the translated message
+live_test=priv/templates/phx.gen.live/live_test.exs.eex
+mkdir -p "$(dirname "$live_test")"
+# (already copied above when it renders icons)
+[[ -f "$live_test" ]] || cp "deps/phoenix/$live_test" "$live_test"
+sed -i 's/<%= Mix.Phoenix.Schema.failed_render_change_message(schema) %>/não pode ficar em branco/' "$live_test"
+grep -q 'não pode ficar em branco' "$live_test" && ! grep -q 'failed_render_change_message' "$live_test" \
+    || die "Could not translate the validation error expected in $live_test."
+
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
     docker compose run --rm --no-deps app_service sh -c \
