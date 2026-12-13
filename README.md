@@ -19,7 +19,7 @@ O template usa:
 - **CLI `gh`** (opcional): cria o repositório no GitHub (passo 5)
 - **[Archify](https://github.com/tt-a1i/archify):** gerou o diagrama do fluxo de desenvolvimento (passo 6)
 
-O projeto gerado usa Elixir, Phoenix e LiveView, PostgreSQL (opcional, com Ecto), Tailwind CSS e daisyUI, e GitHub Actions. A lista completa, com cada biblioteca, ferramenta de segurança e skill, para que serve e quando é usada, está em "Stack e ferramentas" no [`templates/README.development.md`](templates/README.development.md).
+O projeto gerado usa Elixir, Phoenix e LiveView, PostgreSQL (opcional, com Ecto), Tailwind CSS e daisyUI, e GitHub Actions. A lista completa de bibliotecas e ferramentas de segurança, com para que serve cada uma e quando é usada, está em "Stack e ferramentas" no [`templates/README.development.md`](templates/README.development.md); as skills estão em "Construção da aplicação", no mesmo arquivo.
 
 ## Primeiros passos
 
@@ -75,6 +75,7 @@ Depois, ele:
 - adiciona o `docs/ui/design-system.md` (definido na primeira tarefa de UI do projeto), o `docs/ui/screens.md` (inventário de telas) e o `docs/ui/themes/`, para os temas exportados do daisyUI;
 - prepara os protótipos de telas em `/dev/prototypes` (LiveViews com dados falsos em `dev/`, compiladas só em dev e test, fora da release; veja `templates/prototypes/`);
 - adiciona as skills `/design-system`, `/screens`, `/prototype-screen` e `/next-step` para o Claude Code (`.claude/skills/`), que aplicam os temas do daisyUI, transformam as user stories de uma spec em telas e as telas em protótipos, e dizem qual é o próximo passo;
+- habilita as [skills do Matt Pocock](https://github.com/mattpocock/skills) no `.claude/settings.json` do projeto: na primeira vez que o Claude Code é aberto na pasta, ele oferece instalar o plugin, e quem clonar o repositório recebe as mesmas skills;
 - substitui o `README.md` do projeto por um em português, com as instruções de desenvolvimento e os passos de construção da aplicação;
 - inicia um novo repositório git.
 
@@ -109,6 +110,18 @@ Para receber na hora os PRs de correção de segurança do Dependabot (sem esper
 ### 6. Construa a aplicação
 
 A aplicação é construída com o [Claude Code](https://claude.com/claude-code), aberto na pasta do projeto, e as [skills do Matt Pocock](https://github.com/mattpocock/skills): do design system e da spec aos protótipos, tickets, implementação guiada por testes e PR. O passo a passo, as ferramentas e por onde começar estão em "Construção da aplicação" no `README.md` do projeto (gerado a partir do [`templates/README.development.md`](templates/README.development.md)).
+
+Além dos passos, há skills de apoio para as situações que aparecem no meio do caminho. Cada uma tem o seu cenário e a forma como volta ao fluxo explicados em "Skills de apoio", no mesmo arquivo:
+
+| Skill | Cenário | Como entra no fluxo |
+|---|---|---|
+| `/next-step` | você voltou ao projeto e não sabe em que passo está | lê o estado do projeto e diz qual skill rodar agora |
+| `/handoff` | a conversa ficou longa antes de o passo terminar (sobretudo nos passos 2 a 4, que rodam numa conversa só) | grava um resumo para uma conversa nova continuar o mesmo passo |
+| `/prototype` | uma regra de negócio só se decide experimentando | protótipo descartável da lógica, numa conversa à parte; a decisão volta ao passo 2 como ADR. Telas, só com o `/prototype-screen` |
+| `/diagnosing-bugs` | um bug difícil ou uma lentidão | reproduz, testa hipóteses e termina com um teste de regressão; depois, `/retro` |
+| `/improve-codebase-architecture` | o código ficou difícil de mudar ou de testar | entre uma funcionalidade e outra; a refatoração escolhida vira uma spec e segue pelos passos 6 a 9 |
+| `/wayfinder` | uma ideia grande demais para uma spec | antes do passo 2; divide a ideia em decisões até cada parte virar uma spec |
+| `/wizard` | passos manuais que só você pode fazer (secrets da produção, serviços externos) | fora dos passos; gera um script que guia você e grava os valores no `.env` ou nos secrets do GitHub |
 
 [![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.png)](docs/fluxo-de-desenvolvimento.html)
 

@@ -18,7 +18,7 @@ pedido e saber em que etapa ele está. O projeto se chama `loja` e usa Ecto, UUI
 
 | Etapa | Skills | O que entra em ação |
 |---|---|---|
-| 0. Criar e publicar | — | `run.sh`, `gh`, a primeira CI, o Dependabot |
+| 0. Criar e publicar | `/setup-matt-pocock-skills` | `run.sh`, `gh`, a primeira CI, o Dependabot, o plugin das skills do Matt Pocock |
 | 1. Design system | `/design-system` | daisyUI, Tailwind, Figtree e Lato, `/dev/components` |
 | 2 a 4. Domínio, spec e telas | `/grill-with-docs`, `/research`, `/to-spec`, `/screens` | `GLOSSARY.md`, ADR, spec, `docs/ui/screens.md`, `docs/ui/flows/` |
 | 5. Protótipo | `/prototype-screen` | `/dev/prototypes`, Lucide, Gettext, `mix precommit` |
@@ -53,6 +53,17 @@ Trivy, que procura vulnerabilidades na imagem). A partir da semana seguinte, o D
 os PRs de atualização.
 
 Então suba os serviços e o servidor: `make up`, `make app.setup` e `make app`.
+
+**Você** abre o Claude Code na pasta `loja` e confia nela. Como o `run.sh` habilitou o plugin
+das skills do Matt Pocock no `.claude/settings.json`, o Claude Code oferece instalá-lo; você
+aceita e roda, uma vez:
+
+```
+/setup-matt-pocock-skills
+```
+
+**A IA** pergunta onde ficam as specs e os tickets. Você escolhe as issues do GitHub, já que o
+repositório foi criado com o `gh`, e ela grava a escolha em `docs/agents/` e no `CLAUDE.md`.
 
 ## 1. Design system
 
@@ -191,8 +202,9 @@ Antes de usar o `Ecto.Enum` e o `stream/4`, ela lê a documentação em `deps/`,
 `mix.lock`, como manda o `AGENTS.md`.
 
 Antes do commit, roda o `mix precommit`: compila com warnings como erros, formata, roda o Credo,
-o Sobelow, o `mix deps.audit`, o `mix hex.audit` e os testes. Então faz o `/code-review` (as
-convenções, a fidelidade à spec e a refatoração) e o commit, que o hook `commit-msg` valida:
+o Sobelow, o `mix deps.audit`, o `mix hex.audit` e os testes. Então faz o commit, que o hook
+`commit-msg` valida, roda o `/code-review` (o que foge das convenções e da spec, e os code
+smells) e commita as correções que ele apontar:
 
 ```
 ✨ feat(orders): list the customer's orders

@@ -107,6 +107,7 @@ check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(h
 check "/design-system skill" bash -c "grep -q '^name: design-system' .claude/skills/design-system/SKILL.md && grep -q '${module}Web.Prototypes.ComponentsLive' .claude/skills/design-system/SKILL.md"
 check "/screens skill" grep -q "^name: screens" .claude/skills/screens/SKILL.md
 check "/next-step skill" grep -q "^name: next-step" .claude/skills/next-step/SKILL.md
+check "Matt Pocock's skills plugin enabled" grep -q '"mattpocock-skills@claude-plugins-official": true' .claude/settings.json
 check "/prototype-screen skill" bash -c "grep -q '^name: prototype-screen' .claude/skills/prototype-screen/SKILL.md && grep -q 'dev/${name}_web/prototypes/' .claude/skills/prototype-screen/SKILL.md"
 check "docs/ui/themes folder for the generator export" bash -c 'test -f docs/ui/themes/.gitkeep && test ! -e design'
 check "prototype files" bash -c "test -f dev/${name}_web/prototypes.ex && test -f dev/${name}_web/prototypes/index_live.ex && test -f dev/${name}_web/prototypes/frame_live.ex && test -f test/${name}_web/prototypes_test.exs"

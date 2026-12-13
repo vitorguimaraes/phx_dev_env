@@ -205,6 +205,9 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - A prototype is a screen built with fake data, for the developer to review in the browser
   before the real one is built. Build and change them with the `prototype-screen` skill
   (`.claude/skills/prototype-screen/SKILL.md`; agents without skills follow that file)
+- Never use the UI branch of Matt Pocock's `prototype` skill (throwaway `?variant=` pages) for
+  a screen. That skill is only for logic questions (a business rule, a state model) during the
+  domain step, and its answer goes back to the spec as a decision
 - Prototypes live in `dev/__APP___web/prototypes/` (compiled in dev and test only, never in
   the release), use `__APP_MODULE__Web.Prototypes` and are routed in the `:prototypes` live
   session of the router, under `/dev/prototypes`; their `render/1` has `@impl true`

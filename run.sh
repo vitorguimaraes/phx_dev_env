@@ -268,6 +268,10 @@ for skill_dir in templates/skills/*/; do
         "${skill_dir}SKILL.md" > ".claude/skills/$skill/SKILL.md"
 done
 
+# Matt Pocock's skills (the rest of the workflow) enabled for the project: Claude Code offers to
+# install the plugin when the folder is first trusted, so every clone gets the same skills
+cp templates/claude-settings.json .claude/settings.json
+
 # fonts: Figtree (--font-sans) and Lato (--font-display), self-hosted, after the @source lines
 mkdir -p priv/static/fonts
 cp templates/fonts/*.woff2 templates/fonts/*-OFL.txt priv/static/fonts/

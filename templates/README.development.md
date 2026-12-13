@@ -177,13 +177,22 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
 
 - **Claude Code**, aberto na pasta do projeto. As skills do projeto ficam em `.claude/skills/`;
   o `/security-review` já vem com o Claude Code
-- **Skills do Matt Pocock**: no Claude Code, rode
-  `/plugin install mattpocock-skills@claude-plugins-official` e depois, uma vez no projeto,
-  `/setup-matt-pocock-skills`, para escolher onde ficam as specs e os tickets (issues do
-  GitHub, com o CLI `gh` logado, ou arquivos locais)
+- **Skills do Matt Pocock**: o plugin já vem habilitado no `.claude/settings.json` do projeto.
+  Na primeira vez que você abre o Claude Code na pasta e confia nela, ele oferece instalar o
+  plugin: aceite. Ele se atualiza sozinho, e quem clonar o repositório recebe as mesmas skills.
+  Se você recusou ou a oferta não apareceu, instale com
+  `/plugin install mattpocock-skills@claude-plugins-official`
+- **Configuração das skills do Matt** (uma vez por projeto): rode `/setup-matt-pocock-skills`
+  para escolher onde ficam as specs e os tickets (issues do GitHub, com o CLI `gh` logado, ou
+  arquivos locais). Ele grava a escolha em `docs/agents/` e no `CLAUDE.md`. Enquanto ele não
+  roda, o `/next-step` lembra você de rodá-lo
 - **Web Design Guidelines** (opcional): `npx skills add vercel-labs/agent-skills --skill
   web-design-guidelines`, para revisar a acessibilidade e a usabilidade das telas. As regras
   são genéricas (algumas são sobre React): aplique só o que fizer sentido
+
+A tabela lista as skills da sequência principal (os passos 1 a 9) e as de apoio, usadas quando
+uma situação pede. O cenário de cada skill de apoio, e como ela volta para os passos, está em
+[Skills de apoio](#skills-de-apoio).
 
 | Skill | Origem | Para que serve | Quando é usada |
 |---|---|---|---|
@@ -191,20 +200,34 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
 | `/grill-with-docs` | Matt Pocock | entrevista sobre a ideia; grava o vocabulário e as decisões | passo 2 |
 | `/research` | Matt Pocock | lê fontes em segundo plano e devolve um arquivo com citações | passo 2, quando uma pergunta depende de documentação |
 | `/to-questionnaire` | Matt Pocock | escreve as perguntas para quem tem a resposta | passo 2, quando ela está com outra pessoa |
+| `/prototype` | Matt Pocock | protótipo descartável de uma regra ou de um modelo de estados, para experimentar antes de decidir | passo 2, quando uma regra não se decide só conversando; nunca para telas |
 | `/to-spec` | Matt Pocock | escreve a spec com as user stories | passo 3 |
 | `/screens` | projeto | critérios de aceite, telas em `docs/ui/screens.md` e fluxos | passo 4 |
 | `/prototype-screen` | projeto | protótipo de uma tela com dados falsos, um estado por critério | passo 5 |
 | `/to-tickets` | Matt Pocock | fatia a spec em tracer bullets, com os bloqueios | passo 6 |
 | `/implement` e `/implement-spec` | Matt Pocock | implementam um ticket, ou a spec com subagentes | passo 7 |
 | `/tdd` | Matt Pocock | um teste, o mínimo de código, o próximo teste | dentro do passo 7, ou avulso |
-| `/code-review` | Matt Pocock | convenções, fidelidade à spec e refatoração | fim do passo 7 |
+| `/code-review` | Matt Pocock | aponta o que foge das convenções do projeto e da spec, e os code smells (nomes obscuros, duplicação, abstração sem uso) | fim do passo 7; o `/implement` corrige o que ele aponta |
 | `/security-review` | Claude Code | revisão de segurança do diff | passo 8 |
 | `/pr` | Matt Pocock | escreve o corpo do PR com as evidências e o risco | passo 8 |
 | `/retro` | Matt Pocock | melhorias no ambiente do agente | passo 9 |
 | `/next-step` | projeto | lê o estado do projeto e diz qual skill rodar | a qualquer momento, sobretudo ao retomar |
-| `/diagnosing-bugs` | Matt Pocock | laço de diagnóstico para bugs difíceis | quando surgir um bug assim |
-| `/ask-matt` | Matt Pocock | indica qual skill do Matt Pocock usar | na dúvida |
+| `/diagnosing-bugs` | Matt Pocock | laço de diagnóstico para bugs difíceis e lentidão | quando surgir um bug assim |
+| `/handoff` | Matt Pocock | resume a conversa num arquivo, para uma conversa nova continuar | quando a conversa fica longa antes de o passo terminar, sobretudo nos passos 2 a 4 |
+| `/improve-codebase-architecture` | Matt Pocock | procura módulos rasos e fronteiras mal colocadas e propõe refatorações num relatório HTML | entre uma funcionalidade e outra, a cada algumas delas ou quando o `/retro` aponta código difícil de testar |
+| `/wayfinder` | Matt Pocock | divide uma iniciativa grande em decisões, uma por ticket, até o caminho ficar claro | antes do passo 2, quando a ideia não cabe numa spec |
+| `/wizard` | Matt Pocock | gera um script que guia você nos passos manuais (painéis de serviços, secrets, deploy) | fora dos passos, ao configurar a produção ou um serviço externo |
+| `/ask-matt` | Matt Pocock | indica qual skill do Matt Pocock usar | na dúvida sobre uma skill do Matt; para o passo atual, prefira o `/next-step` |
 | `/web-design-guidelines` | Vercel (opcional) | revisa a acessibilidade e a usabilidade | antes de marcar uma tela como `reviewed` |
+
+O plugin instala outras skills do Matt que ficam fora do fluxo: `grilling`, `domain-modeling`,
+`codebase-design` e `writing-for-agents` são chamadas pelas outras skills, sem você rodá-las;
+`grill-me` é o `/grill-with-docs` sem gravar o glossário e os ADRs; `triage` organiza issues
+abertas por outras pessoas; `teach` e `wait-what` não têm papel nos passos.
+
+O `/prototype` do Matt também faz protótipos de tela, mas descartáveis e com variantes de
+layout. Neste projeto, toda tela é prototipada com o `/prototype-screen` (passo 5), que guarda
+um estado por critério de aceite e vira o componente da tela real; o `AGENTS.md` diz isso à IA.
 
 O `CLAUDE.md` importa o `AGENTS.md`, lido no início de cada conversa. Ele junta as usage rules
 do Phoenix (Elixir, Phoenix, Ecto, HEEx e LiveView, escritas pela equipe do Phoenix para a versão
@@ -268,7 +291,9 @@ rodar agora. Use-o ao retomar o projeto depois de uma pausa.
 | 9. Retrospectiva | a mesma do passo 7 | `/retro` | melhorias no ambiente do agente |
 
 Os passos 2 a 4 rodam numa única conversa, sem `/clear` nem `/compact`: a entrevista, a spec e
-as telas partem do mesmo raciocínio. A spec só está bem definida depois do passo 4, e só então
+as telas partem do mesmo raciocínio. Se essa conversa ficar longa demais antes do fim do passo
+4, não a compacte: rode `/handoff` e continue numa conversa nova a partir do arquivo que ele
+grava (veja [Skills de apoio](#skills-de-apoio)). A spec só está bem definida depois do passo 4, e só então
 as telas são prototipadas. A partir dali, cada passo começa numa conversa nova (`/clear`),
 porque tudo o que ele precisa já está salvo: a spec, o `GLOSSARY.md`, os ADRs, o
 `docs/ui/screens.md` e os protótipos aprovados.
@@ -321,6 +346,11 @@ Quando uma pergunta depende de leitura (a documentação de uma biblioteca, uma 
 peça um `/research <a pergunta>`: um agente lê as fontes em segundo plano e deixa um arquivo
 com as citações, que volta para a entrevista. Quando a resposta está com outra pessoa (um
 cliente, alguém do negócio), `/to-questionnaire` escreve as perguntas para ela.
+
+Quando uma regra só se decide experimentando (por quais etapas um pedido passa, quem pode
+mudar cada uma, o que acontece num cancelamento no meio do caminho), peça um `/prototype` da
+lógica numa conversa separada. A decisão volta para a entrevista e vira um ADR (veja
+[Skills de apoio](#skills-de-apoio)).
 
 ### 3. Spec
 
@@ -401,8 +431,9 @@ Duas formas, das quais você escolhe uma:
 - **Um ticket por vez** (recomendado para acompanhar cada passo): `/implement <ticket>`, com
   `/clear` entre um ticket e outro, começando pelos que não têm bloqueio. A IA constrói o
   ticket com `/tdd` (um teste numa seam combinada, o mínimo de código que o faz passar, e o
-  próximo teste; o primeiro ciclo é o tracer bullet do ticket), roda os testes, faz o
-  `/code-review` (as convenções do projeto, a fidelidade à spec e a refatoração) e o commit
+  próximo teste; o primeiro ciclo é o tracer bullet do ticket), roda os testes e faz o commit.
+  Então roda o `/code-review`, que aponta o que foge das convenções do projeto e da spec e os
+  code smells, corrige o que ele encontrou e faz um segundo commit com as correções
 - **A spec inteira**: `/implement-spec <spec>`. Subagentes trabalham em paralelo os tickets já
   desbloqueados, numa branch de integração, e um `/code-review` e um `/security-review` revisam
   tudo no fim
@@ -432,6 +463,87 @@ de que ela funciona e o risco do merge. A CI roda as mesmas verificações do
 propõe melhorias no ambiente, não no código: verificações automáticas (Credo, hooks, CI) para os
 erros mecânicos, regras no `AGENTS.md` para os de julgamento. Aplique as que fizerem sentido e
 comece a próxima funcionalidade pelo passo 2.
+
+O `/retro` melhora o ambiente; o código, ele não toca. Quando ele apontar código difícil de
+mudar ou de testar, ou a cada algumas funcionalidades, rode o `/improve-codebase-architecture`
+antes da próxima (veja [Skills de apoio](#skills-de-apoio)).
+
+### Skills de apoio
+
+Estas skills não são passos: resolvem situações que aparecem no meio do caminho e devolvem
+você ao passo em que estava.
+
+**`/next-step`: onde estou?**
+- *Cenário*: você voltou ao projeto depois de uma pausa, ou não sabe em que passo está uma
+  spec
+- *No fluxo*: a qualquer momento. Ele lê o design system, o glossário, as specs, as telas, os
+  tickets e o git, aponta o que estiver fora do fluxo e diz qual skill rodar agora. Não muda
+  nenhum arquivo
+
+**`/ask-matt`: qual skill do Matt serve?**
+- *Cenário*: uma situação que os passos não cobrem e você quer saber se alguma skill do Matt
+  ajuda
+- *No fluxo*: na dúvida. Ele conhece só as skills do Matt, não os passos deste projeto; para
+  saber o próximo passo, use o `/next-step`. Se ele sugerir o `/prototype` para uma tela, use o
+  `/prototype-screen`
+
+**`/handoff`: a conversa ficou longa**
+- *Cenário*: o passo ainda não terminou e a conversa já está longa. Acontece mais nos passos
+  2 a 4, que rodam numa conversa só, ou num ticket que exigiu muita investigação
+- *No fluxo*: rode `/handoff <o que falta fazer>`. Ele grava um resumo no diretório temporário
+  (`/tmp`), apontando para a spec, os ADRs e os commits em vez de copiá-los, e sugere as skills
+  da próxima conversa. Rode `/clear`, peça para a IA ler o arquivo e continue o passo de onde
+  parou. Prefira-o ao `/compact`, que resume sem você ver o que ficou
+
+**`/prototype`: uma regra que só se decide experimentando**
+- *Cenário*: no passo 2, uma regra de negócio ou um modelo de estados parece certo no papel,
+  mas você não tem certeza de que ele cobre os casos reais (as etapas de um pedido, quem pode
+  mudar cada uma, um cancelamento no meio do caminho)
+- *No fluxo*: rode `/handoff` na conversa do passo 2 e, numa conversa nova,
+  `/prototype <a pergunta>`. A IA escreve um arquivo HTML com a regra isolada e botões para cada
+  ação, que mostra o estado a cada clique; dá para mandá-lo a alguém do negócio. Você
+  experimenta até decidir, o protótipo fica numa branch `prototype/<nome>`, fora da `master`, e
+  outro `/handoff` leva a decisão de volta à conversa do passo 2, onde ela vira um ADR e entra
+  na spec. Só para lógica: telas são prototipadas com o `/prototype-screen` (passo 5)
+
+**`/diagnosing-bugs`: um bug difícil**
+- *Cenário*: um bug que você não consegue explicar nem reproduzir de primeira, ou uma
+  lentidão (uma query N+1, um LiveView que trava)
+- *No fluxo*: a qualquer momento, numa conversa própria. Antes de qualquer hipótese, ele monta
+  um comando que reproduz o bug (um teste que falha, um `curl`), testa uma hipótese por vez e
+  termina com a correção e um teste de regressão. Depois, rode o `/retro` para perguntar o que
+  teria evitado o bug
+
+**`/tdd` avulso: uma mudança pequena sem spec**
+- *Cenário*: um ajuste numa regra ou um bug simples, pequeno demais para passar pelos passos
+  2 a 6
+- *No fluxo*: fora dos tickets. O ciclo é o mesmo do passo 7 (combinar a seam, um teste, o
+  mínimo de código), e a mudança segue pelo passo 8
+
+**`/improve-codebase-architecture`: o código ficou difícil de mudar**
+- *Cenário*: mexer num context exige tocar em muitos arquivos, os testes não conseguem chegar
+  ao comportamento pela interface pública, ou o `/retro` apontou isso
+- *No fluxo*: entre uma funcionalidade e outra, numa conversa nova, nunca no meio de um
+  ticket. Ele olha primeiro o que mais mudou no `git log`, abre um relatório HTML com as
+  oportunidades (antes e depois, e a força de cada recomendação) e te entrevista sobre a que
+  você escolher, gravando os termos no `GLOSSARY.md`. A refatoração decidida vira uma spec
+  (`/to-spec`) e segue pelos passos 6 a 9, sem telas
+
+**`/wayfinder`: uma ideia grande demais para uma spec**
+- *Cenário*: uma iniciativa com muitas decisões em aberto, que não cabe numa conversa (um
+  módulo novo inteiro, uma migração de dados, a troca de um serviço externo)
+- *No fluxo*: antes do passo 2. Ele cria um mapa (uma issue, ou um arquivo no tracker local)
+  com uma decisão por ticket, resolvidas uma por conversa. Quando o caminho fica claro, cada
+  parte entra no fluxo como uma ideia (entrada B) ou uma spec pronta (entrada C)
+
+**`/wizard`: passos manuais que só você pode fazer**
+- *Cenário*: configurar um serviço externo (pagamento, e-mail), os secrets da produção
+  (`SECRET_KEY_BASE`, `DATABASE_URL`) ou os secrets da CI no GitHub
+- *No fluxo*: fora dos passos, quando uma funcionalidade depende de um serviço externo ou na
+  hora de pôr a imagem de produção no ar. A IA lê o `.env`, o `docker-compose.yaml` e a CI,
+  combina com você as etapas e gera um script bash que abre cada página, diz o que copiar, pede
+  cada valor (os secrets sem mostrá-los) e o grava no `.env` ou com `gh secret set`. O script é
+  descartado no fim, ou fica em `scripts/` se for para repetir
 
 ## Saiba mais
 

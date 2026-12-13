@@ -23,6 +23,8 @@ Read only what exists; a missing file is information, not an error.
   `Status`
 - The tickets of each spec (issues or files, as above) and which ones are open or blocked
 - `git status` and `git log --oneline -10`: uncommitted work and the current branch
+- Matt Pocock's skills: whether they are among your available skills (e.g. `grill-with-docs`),
+  and whether `docs/agents/issue-tracker.md` exists (written by `/setup-matt-pocock-skills`)
 
 ## 2. Find the step
 
@@ -38,7 +40,16 @@ For each spec, the first rule that matches is its step:
 | Open tickets | Implementation | `/implement <ticket>` for the first unblocked one (the skeleton first), or `/implement-spec <spec>` |
 | Screens `implemented` | Review | the developer checks them in the browser and sets `reviewed` (optionally after `/web-design-guidelines`) |
 | All tickets closed, branch not merged | Pull request | `/pr` |
-| All screens `reviewed` and merged | Retrospective / next feature | `/retro` in the implementation conversation, then `/grill-with-docs` for the next feature |
+| All screens `reviewed` and merged | Retrospective / next feature | `/retro` in the implementation conversation, then `/grill-with-docs` for the next feature; after a few merged features, or when a retro pointed to code that is hard to change or test, `/improve-codebase-architecture` first |
+
+Before any spec, check Matt Pocock's skills, which steps 2 to 9 depend on:
+
+- Not available: the plugin is enabled in `.claude/settings.json` but not installed. Tell the
+  developer to accept the install offer or run
+  `/plugin install mattpocock-skills@claude-plugins-official`, then restart Claude Code
+- Available, but no `docs/agents/issue-tracker.md`: the next step is
+  `/setup-matt-pocock-skills`, before any other skill of steps 2 to 9. It does not block the
+  design system
 
 Independently of the specs, the design system is a step of its own while it is `not defined`:
 recommend it in parallel with the domain and screens steps, never after the prototypes.
