@@ -24,7 +24,7 @@ Acesse [`localhost:__APP_HOST_PORT__`](http://localhost:__APP_HOST_PORT__) (`APP
   conhecidas), o `mix hex.audit` (dependências retiradas pelos autores) e os testes
 - **A cada push e pull request**, a CI (`.github/workflows/ci.yml`) roda as mesmas verificações
   e procura segredos commitados por engano (gitleaks)
-- **No push para o `master` e toda segunda-feira**, a CI gera a imagem de produção e procura
+- **No push para a `main` e toda segunda-feira**, a CI gera a imagem de produção e procura
   vulnerabilidades nela (Trivy)
 - **Toda semana**, o Dependabot (`.github/dependabot.yml`) abre um PR de atualização das
   dependências e das actions; a CI valida cada um
@@ -142,7 +142,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | `mix hex.audit` | avisa sobre pacotes retirados pelos autores | no `precommit` e na CI |
 | Content-Security-Policy com nonce | só roda script inline com o nonce da requisição; bloqueia `onclick=` e `javascript:` | em toda resposta HTML (`plugs/content_security_policy.ex`) |
 | gitleaks | procura segredos commitados no histórico do git; o `.gitleaks.toml` libera só o `secret_key_base` de dev e test | job `secrets` da CI, a cada push e PR |
-| Trivy | procura vulnerabilidades altas e críticas, com correção publicada, na imagem de produção | job `image` da CI, no push para o `master` e toda segunda-feira |
+| Trivy | procura vulnerabilidades altas e críticas, com correção publicada, na imagem de produção | job `image` da CI, no push para a `main` e toda segunda-feira |
 | `apt-get upgrade` no `Dockerfile` | atualiza os pacotes do Debian da imagem de produção, que vem fixada numa data | a cada build da imagem |
 | Dependabot | PRs semanais de atualização das dependências mix, das actions e da imagem do Postgres no `docker-compose.yaml`, quando há banco. Não atualiza as imagens do Elixir (veja o `AGENTS.md`), nem as do gitleaks e do Trivy, que estão fixadas no `ci.yml` | toda semana |
 | Portas em `127.0.0.1` | a app e o banco só aceitam conexões desta máquina | sempre, em dev |
@@ -157,7 +157,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 <!-- db:start -->
 | Serviço `postgres:18-alpine` no job `checks` | o banco dos testes na CI | a cada push e PR |
 <!-- db:end -->
-| GitHub Actions: jobs `secrets` e `image` | o gitleaks; o build da release com o Trivy | `secrets` a cada push e PR; `image` no `master` e toda semana |
+| GitHub Actions: jobs `secrets` e `image` | o gitleaks; o build da release com o Trivy | `secrets` a cada push e PR; `image` na `main` e toda semana |
 | `Dockerfile` (`mix phx.gen.release --docker`) | imagem de produção com a release e o `bin/server` | no deploy e no job `image` |
 | `Dockerfile.dev` e `docker-compose.yaml` | imagem e serviços de desenvolvimento, com o usuário do host (os arquivos ficam no seu usuário). A imagem é a do builder de produção (`hexpm/elixir`, Debian): mesmas versões de Elixir e OTP em dev, na CI e em produção | sempre, em dev |
 
@@ -521,7 +521,7 @@ você ao passo em que estava.
 - *No fluxo*: rode `/handoff` na conversa do passo 2 e, numa conversa nova,
   `/prototype <a pergunta>`. A IA escreve um arquivo HTML com a regra isolada e botões para cada
   ação, que mostra o estado a cada clique; dá para mandá-lo a alguém do negócio. Você
-  experimenta até decidir, o protótipo fica numa branch `prototype/<nome>`, fora da `master`, e
+  experimenta até decidir, o protótipo fica numa branch `prototype/<nome>`, fora da `main`, e
   outro `/handoff` leva a decisão de volta à conversa do passo 2, onde ela vira um ADR e entra
   na spec. Só para lógica: telas são prototipadas com o `/prototype-screen` (passo 5)
 
@@ -600,8 +600,8 @@ o template tinha mudanças não commitadas), as opções do `run.sh` e as versõ
 Para ver o que mudou no template desde então, num clone dele:
 
 ```bash
-git log --oneline <template_commit>..master
-git diff <template_commit>..master -- templates/ run.sh
+git log --oneline <template_commit>..main
+git diff <template_commit>..main -- templates/ run.sh
 ```
 
 Aplique à mão o que fizer sentido: o `templates/AGENTS.conventions.md` corresponde ao começo do

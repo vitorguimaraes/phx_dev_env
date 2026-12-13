@@ -389,7 +389,7 @@
       "items": [
         "precommit: compilação, Credo, Sobelow, auditorias e testes",
         "/security-review: autorização que as ferramentas não veem",
-        "CI: gitleaks no PR, Trivy na imagem do master"
+        "CI: gitleaks no PR, Trivy na imagem da main"
       ]
     },
     {

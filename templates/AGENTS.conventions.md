@@ -133,7 +133,7 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - **Never** commit secrets (API keys, tokens, passwords): they go in `.env` and are read in
   `config/runtime.exs`. When the CI's gitleaks job finds one, tell the developer to revoke it
   first (it is already on GitHub), and only then remove it from the code
-- The CI also scans the production image with Trivy (on `master` and weekly). When it fails,
+- The CI also scans the production image with Trivy (on `main` and weekly). When it fails,
   update the base images of the `Dockerfile` (the `ELIXIR_VERSION`, `OTP_VERSION` and
   `DEBIAN_VERSION` args), together with `Dockerfile.dev` and the CI container (see "Development
   environment"); when there is no fixed version yet, tell the developer

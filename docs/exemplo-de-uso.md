@@ -227,7 +227,7 @@ função por `get_order!(scope, id)`, acrescenta um teste para o caso e roda o `
 novo. Então usa o `/pr` para escrever o corpo do PR, com a mudança, as evidências e o risco do
 merge.
 
-Na CI, o PR passa pelo `checks` e pelo `secrets`. Depois do merge no `master`, o job `image`
+Na CI, o PR passa pelo `checks` e pelo `secrets`. Depois do merge na `main`, o job `image`
 gera a imagem de produção e o Trivy confirma que ela não tem vulnerabilidades altas ou críticas
 com correção publicada.
 

@@ -335,7 +335,7 @@
       "items": [
         "make app.precommit antes de cada commit (Credo, Sobelow, deps.audit, hex.audit, testes)",
         "CI em push e PR: as mesmas verificações e o gitleaks",
-        "Trivy na imagem de produção (master e semanal) e Dependabot semanal",
+        "Trivy na imagem de produção (main e semanal) e Dependabot semanal",
         "/next-step, a qualquer momento, diz onde o projeto está e o próximo passo"
       ]
     }

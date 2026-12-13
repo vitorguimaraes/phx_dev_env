@@ -134,6 +134,7 @@ check "docker-compose.yaml is valid" docker compose config -q
 check "CI workflow" test -f .github/workflows/ci.yml
 check "CI workflow passes actionlint" docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -no-color
 check "production and development Dockerfiles" bash -c 'test -f Dockerfile && test -f Dockerfile.dev && test -x rel/overlays/bin/server'
+check "git repository starts on main" bash -c '[[ $(git symbolic-ref HEAD) == refs/heads/main ]]'
 check "commit hook enabled" bash -c '[[ $(git config core.hooksPath) == .githooks && -x .githooks/commit-msg ]]'
 check "commit hook accepts a valid message" bash -c 'printf "✨ feat(accounts): add login\n" > msg.tmp && .githooks/commit-msg msg.tmp'
 check "commit hook rejects an invalid message" bash -c 'printf "add login\n" > msg.tmp && ! .githooks/commit-msg msg.tmp'

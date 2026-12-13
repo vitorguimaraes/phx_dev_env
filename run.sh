@@ -557,7 +557,10 @@ EOF
 
 # delete old git files
 rm -rf .git
-git init
+# the default branch is main; git older than 2.28 has no -b and ignores init.defaultBranch,
+# so symbolic-ref sets it there (the config only silences the hint on newer versions)
+git -c init.defaultBranch=main init
+git symbolic-ref HEAD refs/heads/main
 git config core.hooksPath .githooks
 
 # register the host ports (entries of deleted projects are dropped)
