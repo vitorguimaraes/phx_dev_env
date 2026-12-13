@@ -142,3 +142,7 @@ O `e2e.sh` testa o `run.sh` de ponta a ponta: cria um projeto a partir de uma c�
 > ./e2e.sh --auth --release   # com autenticação, gerando também a imagem de produção  
 > ./e2e.sh --no-ecto  
 > ./e2e.sh --keep          # mantém o projeto para inspecioná-lo
+
+## Licença
+
+[MIT](LICENSE). O `run.sh` não copia esta licença para os projetos gerados.

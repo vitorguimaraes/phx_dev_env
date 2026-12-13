@@ -83,7 +83,7 @@ cd "$project"
 source .env
 
 printf "\n== Generated files\n"
-check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates ]]'
+check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE ]]'
 check "scripts/dev.sh" test -x scripts/dev.sh
 check "no Heroicons left" bash -c '! grep -rqE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md'
 check "Lucide dependency" grep -q '{:lucide,' mix.exs
