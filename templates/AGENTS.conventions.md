@@ -40,6 +40,15 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   `deps/ecto/lib/ecto/repo.ex`
 <!-- db:end -->
 
+## Scope of changes
+
+- Change only what the task needs: do not rename, restructure or "improve" the code, comments
+  or files next to it, and follow the style of the code around the change. Every changed line
+  should trace back to the task. A refactoring is a task of its own (e.g. from
+  `/improve-codebase-architecture`), never a side effect of another one
+- Remove the imports, aliases, variables and functions that your change left unused. When you
+  notice dead code that was already there, tell the developer instead of deleting it
+
 ## Commits
 
 - Commit at the end of each completed task, only after
