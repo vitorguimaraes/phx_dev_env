@@ -74,6 +74,19 @@ for credential in "$POSTGRES_USER" "$POSTGRES_PASSWORD"; do
         || die "POSTGRES_USER and POSTGRES_PASSWORD in .env accept only letters, numbers, _, . and -."
 done
 
+# the template version this project comes from (e2e.sh copies the folder without .git and
+# passes it in PHX_DEV_ENV_COMMIT)
+if [[ -n "${PHX_DEV_ENV_COMMIT:-}" ]]; then
+    template_commit=$PHX_DEV_ENV_COMMIT
+elif template_commit=$(git rev-parse --short HEAD 2>/dev/null); then
+    # .env is meant to be edited; other changes mean an unreleased template
+    git diff --quiet HEAD -- . ':!.env' || template_commit+="-dirty"
+else
+    template_commit=unknown
+fi
+# read before Dockerfile.dev is replaced by the project's one
+phx_version=$(sed -nE 's/^ARG PHX_VERSION=(.*)/\1/p' Dockerfile.dev)
+
 # run the container with the host user, so generated files are owned by you
 sed -i "s/HOST_UID=.*/HOST_UID=$(id -u)/" .env
 sed -i "s/HOST_GID=.*/HOST_GID=$(id -g)/" .env
@@ -316,6 +329,8 @@ grep -q '"deps.audit"' mix.exs && grep -q '"hex.audit", "compile' mix.exs ||
 
 # Lucide icons instead of Heroicons (see templates/icons)
 lucide_version="1.66.0"
+# commit of Matt Pocock's skills plugin the workflow was tested with (recorded in .phx_dev_env)
+mattpocock_skills_tested="49dd158"
 
 # sed expressions from the hero -> lucide map (whole icon names only)
 icon_sed_args=()
@@ -515,6 +530,20 @@ rm e2e.sh
 rm LICENSE
 rm .github/workflows/template.yml
 rm -rf templates
+
+# the template version this project comes from (see "Trazer melhorias do template" in README.md)
+yes_no_flag() { if [[ $1 == y ]]; then echo "--$2"; else echo "--no-$2"; fi; }
+cat > .phx_dev_env <<EOF
+# phx_dev_env template this project was generated from (see "Trazer melhorias do template" in README.md)
+template_commit=$template_commit
+generated_at=$(date +%F)
+flags=$(yes_no_flag "$use_ecto" ecto) $(yes_no_flag "$use_uuid" uuid) $(yes_no_flag "$use_auth" auth)
+phx_new=$phx_version
+elixir=$elixir_version
+otp=$otp_version
+lucide=$lucide_version
+mattpocock_skills_tested=$mattpocock_skills_tested
+EOF
 
 # delete old git files
 rm -rf .git

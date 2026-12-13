@@ -76,6 +76,13 @@ in_app() {
 }
 
 printf "== run.sh %s (in %s)\n" "${run_flags[*]}" "$work"
+# the copy has no .git: tell run.sh which template version it comes from
+if template_commit=$(git rev-parse --short HEAD 2>/dev/null); then
+    git diff --quiet HEAD -- . ':!.env' || template_commit+="-dirty"
+else
+    template_commit=unknown
+fi
+export PHX_DEV_ENV_COMMIT=$template_commit
 mkdir "$template"
 tar --exclude=.git -cf - . | tar -xf - -C "$template"
 (cd "$template" && ./run.sh --name "$name" "${run_flags[@]}" </dev/null)
@@ -84,6 +91,9 @@ source .env
 
 printf "\n== Generated files\n"
 check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE && ! -e .github/workflows/template.yml ]]'
+# the run.sh flags, in the order written to .phx_dev_env
+stamp_flags="--$([[ $use_ecto == y ]] || echo no-)ecto --uuid --$([[ $use_auth == y ]] || echo no-)auth"
+check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_commit=$PHX_DEV_ENV_COMMIT' .phx_dev_env && grep -qx 'phx_new=[0-9.]*' .phx_dev_env && grep -qx 'elixir=[0-9.]*' .phx_dev_env && grep -qx 'otp=[0-9.]*' .phx_dev_env && grep -qx 'mattpocock_skills_tested=[0-9a-f]*' .phx_dev_env && grep -qx 'flags=$stamp_flags' .phx_dev_env"
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "scripts/dev.sh" test -x scripts/dev.sh
 check "no Heroicons left" bash -c '! grep -rqE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md'

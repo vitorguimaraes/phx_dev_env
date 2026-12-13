@@ -181,7 +181,9 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
   Na primeira vez que você abre o Claude Code na pasta e confia nela, ele oferece instalar o
   plugin: aceite. Ele se atualiza sozinho, e quem clonar o repositório recebe as mesmas skills.
   Se você recusou ou a oferta não apareceu, instale com
-  `/plugin install mattpocock-skills@claude-plugins-official`
+  `/plugin install mattpocock-skills@claude-plugins-official`. O fluxo abaixo foi testado com o
+  plugin no commit `49dd158` (`mattpocock_skills_tested` no `.phx_dev_env`): se uma skill citada
+  aqui não existir mais, confira o histórico do [repositório do plugin](https://github.com/mattpocock/skills)
 - **Configuração das skills do Matt** (uma vez por projeto): rode `/setup-matt-pocock-skills`
   para escolher onde ficam as specs e os tickets (issues do GitHub, com o CLI `gh` logado, ou
   arquivos locais). Ele grava a escolha em `docs/agents/` e no `CLAUDE.md`. Enquanto ele não
@@ -544,6 +546,24 @@ você ao passo em que estava.
   combina com você as etapas e gera um script bash que abre cada página, diz o que copiar, pede
   cada valor (os secrets sem mostrá-los) e o grava no `.env` ou com `gh secret set`. O script é
   descartado no fim, ou fica em `scripts/` se for para repetir
+
+## Trazer melhorias do template
+
+Este projeto foi gerado pelo [phx_dev_env](https://github.com/VitorGuimaraes/phx_dev_env). O
+`.phx_dev_env` registra o commit do template de onde ele saiu (`template_commit`; `-dirty` quando
+o template tinha mudanças não commitadas), as opções do `run.sh` e as versões usadas.
+
+Para ver o que mudou no template desde então, num clone dele:
+
+```bash
+git log --oneline <template_commit>..master
+git diff <template_commit>..master -- templates/ run.sh
+```
+
+Aplique à mão o que fizer sentido: o `templates/AGENTS.conventions.md` corresponde ao começo do
+`AGENTS.md`, o `templates/skills/` ao `.claude/skills/` e o `templates/ci.yml` ao
+`.github/workflows/ci.yml`. Não há sincronização automática, porque o projeto diverge do template
+desde o primeiro dia.
 
 ## Saiba mais
 
