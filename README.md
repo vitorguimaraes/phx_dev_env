@@ -23,13 +23,15 @@ O projeto gerado usa Elixir, Phoenix e LiveView, PostgreSQL (opcional, com Ecto)
 
 ## Primeiros passos
 
+O template funciona em Linux e no WSL2 (Windows). O macOS não é suportado: o `run.sh` usa o GNU sed e o `ss`.
+
 Para criar o projeto:
 
 - Instale o [`docker`](https://docs.docker.com/engine/install/) e o [`docker compose`](https://docs.docker.com/compose/install/)
 - Opcionalmente, instale o `make`, para rodar os comandos do makefile do projeto pelo host (`sudo apt install make` no Ubuntu)
 
 > No Ubuntu, o `run.sh` instala o Docker automaticamente se ele não estiver instalado (veja o [`docker.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/master/docker.sh)).  
-> Em outros sistemas, instale o Docker manualmente antes de rodá-lo.
+> Em outras distribuições Linux e no WSL2, instale o Docker manualmente antes de rodá-lo.
 
 Opcionalmente, o CLI [`gh`](https://cli.github.com/), para criar o repositório no GitHub (passo 5). As ferramentas para construir a aplicação estão no README do projeto.
 
@@ -44,6 +46,7 @@ No terminal, use o `git` para clonar o repositório.
 
 No `.env` ficam as variáveis do Postgres e algumas variáveis usadas no [`docker-compose.yaml`](https://github.com/VitorGuimaraes/phx_dev_env/blob/master/docker-compose.yaml).
 Os valores padrão funcionam como estão: o `run.sh` define sozinho os nomes, as portas e os ids de usuário.
+O usuário e a senha do Postgres aceitam só letras, números, `_`, `.` e `-`.
 
 ### 3. Rode o script
 

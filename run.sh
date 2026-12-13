@@ -40,13 +40,20 @@ done
 
 # stop at the first failing command, before the template is removed
 set -eE
+# git clean needs -x: the .gitignore copied from the Phoenix project ignores deps/ and _build/
 restore_hint="The template folder may be partially changed. To restore it and try again
-(this also discards your changes to .env):
-  docker compose down; git checkout -- . && git clean -fdx"
+(this also discards your changes to .env and deletes every untracked file):
+  docker compose down
+  git checkout -- .
+  git clean -ndx   # lists what will be deleted
+  git clean -fdx"
 trap 'printf "\nrun.sh failed at line %s.\n%s\n" "$LINENO" "$restore_hint" >&2' ERR
+# 1 once the template folder has been changed: from then on, errors show the restore hint
+changed=0
 
 die() {
     printf "%s\n" "$1" >&2
+    if ((changed)); then printf "\n%s\n" "$restore_hint" >&2; fi
     exit 1
 }
 
@@ -57,7 +64,15 @@ ask_yes_no() {
     if [[ "${answer:-$2}" =~ ^[Yy] ]]; then echo y; else echo n; fi
 }
 
+[[ "$(uname -s)" == Linux ]] || die "run.sh requires Linux or WSL2 (it uses GNU sed and ss)."
+
 source .env
+
+# the credentials go unescaped into sed expressions, Elixir strings and DATABASE_URL
+for credential in "$POSTGRES_USER" "$POSTGRES_PASSWORD"; do
+    [[ "$credential" =~ ^[A-Za-z0-9_.-]+$ ]] \
+        || die "POSTGRES_USER and POSTGRES_PASSWORD in .env accept only letters, numbers, _, . and -."
+done
 
 # run the container with the host user, so generated files are owned by you
 sed -i "s/HOST_UID=.*/HOST_UID=$(id -u)/" .env
@@ -67,6 +82,10 @@ sed -i "s/HOST_GID=.*/HOST_GID=$(id -g)/" .env
 if command -v docker >/dev/null && docker compose version >/dev/null 2>&1; then
     printf "Docker is already installed...\n"
 else
+    # docker.sh uses Docker's Ubuntu repository
+    if ! grep -qx 'ID=ubuntu' /etc/os-release; then
+        die "Docker is not installed. Install it (https://docs.docker.com/engine/install/) and run ./run.sh again."
+    fi
     printf "Installing Docker...\n"
     bash docker.sh
     printf "Log out and log in again (to apply the docker group), then run ./run.sh again.\n"
@@ -98,6 +117,9 @@ if [[ "$use_ecto" == n ]]; then
     use_auth=n
 fi
 [[ -n "$use_auth" ]] || use_auth=$(ask_yes_no "Do you want authentication (mix phx.gen.auth)? [y/N]" n)
+
+# the inputs are valid: from here on the template folder changes
+changed=1
 
 # stop and remove any running services of this project
 docker compose down --remove-orphans
@@ -145,7 +167,7 @@ if [[ "$use_ecto" == n ]]; then phx_flags+=" --no-ecto"; fi
 
 if ! docker compose run --rm --no-deps app_service sh -c "mix phx.new$phx_flags $project_name" \
    || [[ ! -d "$project_name" ]]; then
-    die "Failed to create Phoenix project. Nothing was changed."
+    die "Failed to create the Phoenix project."
 fi
 
 # keep (y) or remove (n) the blocks between "<tag>:start" and "<tag>:end" marker lines
