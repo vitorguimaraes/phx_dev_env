@@ -21,7 +21,7 @@
     validate_icon!(icon)
 
     ~H"""
-    <span class={[@name, @class]} />
+    <span class={[@name, @class]} aria-hidden="true" />
     """
   end
 

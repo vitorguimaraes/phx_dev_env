@@ -113,6 +113,11 @@ check "dependency docs rule in AGENTS.md" grep -q "^## Dependency docs" AGENTS.m
 check "app port published only on 127.0.0.1" grep -qF -- '- "127.0.0.1:${APP_HOST_PORT}:${APP_PORT}"' docker-compose.yaml
 check "Content-Security-Policy plug in the router" grep -q "plug ${module}Web.Plugs.ContentSecurityPolicy" "lib/${name}_web/router.ex"
 check "CSP nonce in the root layout" grep -q 'nonce={@csp_nonce}' "lib/${name}_web/components/layouts/root.html.heex"
+check "root layout in pt-BR" grep -q '<html lang="pt-BR"' "lib/${name}_web/components/layouts/root.html.heex"
+check "theme toggle buttons have accessible names" bash -c "[[ \$(grep -c 'aria-label={gettext(\"Usar o tema' lib/${name}_web/components/layouts.ex) == 3 ]]"
+check "skip link and logo description in the layout" bash -c "grep -q 'href=\"#main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'id=\"main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'alt={gettext(\"Página inicial\")}' lib/${name}_web/components/layouts.ex"
+check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
+check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
 check "no template markers or placeholders left" bash -c \
     '! grep -rqE "(db|auth):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml Dockerfile.dev makefile AGENTS.md README.md .github .claude docs'
 check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(head -1 README.md) == '# ${module}' ]] && grep -q '^## Construção da aplicação' README.md && ! grep -q 'To start your Phoenix server' README.md"

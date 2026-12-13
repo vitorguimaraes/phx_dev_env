@@ -443,6 +443,40 @@ if grep -E '<script' "$root_layout" | grep -v ' src=' | grep -qv 'nonce='; then
     die "Inline scripts without the CSP nonce in $root_layout."
 fi
 
+# the pages are in pt_BR: screen readers pick the pronunciation from the lang attribute
+sed -i 's/<html lang="en"/<html lang="pt-BR"/' "$root_layout"
+grep -q '<html lang="pt-BR"' "$root_layout" || die "Could not set the language of $root_layout."
+
+# accessible names for the icon-only buttons of the theme toggle (phx.new gives them none)
+layouts="lib/${project_name}_web/components/layouts.ex"
+for theme_label in "system:Usar o tema do sistema" "light:Usar o tema claro" "dark:Usar o tema escuro"; do
+    theme=${theme_label%%:*}
+    sed -i -E "s/^( *)data-phx-theme=\"$theme\"\$/&\n\1aria-label={gettext(\"${theme_label#*:}\")}/" "$layouts"
+done
+[[ $(grep -c 'aria-label={gettext("Usar o tema' "$layouts") == 3 ]] \
+    || die "Could not label the theme toggle buttons in $layouts."
+
+# a link to skip the header with the keyboard
+perl -pi -e 's/^( *)(<header class="navbar)/$1<a\n$1  href="#main-content"\n$1  class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"\n$1>\n$1  {gettext("Pular para o conteúdo")}\n$1<\/a>\n$1$2/; s/<main class=/<main id="main-content" class=/' "$layouts"
+grep -q 'href="#main-content"' "$layouts" && grep -q '<main id="main-content"' "$layouts" \
+    || die "Could not add the skip link to $layouts."
+
+# the header logo: a name for the link to the home page, and both dimensions (the SVG is 71x48)
+perl -pi -e 's#\Q<img src={~p"/images/logo.svg"} width="36" />\E#<img src={~p"/images/logo.svg"} alt={gettext("Página inicial")} width="36" height="24" />#' "$layouts"
+grep -q 'alt={gettext("Página inicial")}' "$layouts" || die "Could not describe the logo in $layouts."
+
+# animate only transform and opacity, and nothing under prefers-reduced-motion: the slider of
+# the theme toggle and the show/hide transitions of the flash messages
+perl -pi -e 's#\Q:left-1/3\E#:translate-x-full#; s#\Q:left-2/3\E#:translate-x-[200%]#; s#\Q:!left-0\E#:!translate-x-0#; s#\Qtransition-[left]\E#motion-safe:transition-transform#' "$layouts"
+grep -qF ':translate-x-full' "$layouts" && grep -qF ':translate-x-[200%]' "$layouts" \
+    && grep -qF ':!translate-x-0' "$layouts" && grep -qF 'motion-safe:transition-transform' "$layouts" \
+    || die "Could not change the animation of the theme toggle in $layouts."
+core_components="lib/${project_name}_web/components/core_components.ex"
+sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' "$core_components"
+[[ $(grep -cF '"motion-safe:transition-[opacity,translate,scale] ' "$core_components") == 2 ]] \
+    && ! grep -q 'transition-all' "$core_components" \
+    || die "Could not change the transitions in $core_components."
+
 # screen prototypes under /dev/prototypes (see templates/prototypes): LiveViews with fake data
 # in dev/, compiled in dev and test only
 perl -0pi -e 's/  defp elixirc_paths\(:test\), do: \["lib", "test\/support"\]\n/  # dev\/ holds the screen prototypes; it is not compiled in production\n  defp elixirc_paths(:test), do: ["lib", "test\/support", "dev"]\n  defp elixirc_paths(:dev), do: ["lib", "dev"]\n/' mix.exs
