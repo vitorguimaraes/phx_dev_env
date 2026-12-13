@@ -210,7 +210,7 @@ sed -i "s/http: .*/http: [ip: {0, 0, 0, 0}, port: $APP_PORT],/" "${project_name}
 rm -rf "${project_name}/.git"
 
 # copy phoenix project files to current path, including hidden files
-cp -r "${project_name}/." "$(pwd)"
+cp -R "${project_name}/." "$(pwd)"
 
 # delete the original project folder
 rm -rf "$project_name"
@@ -339,7 +339,8 @@ rm -f assets/vendor/heroicons.js
 sed -i 's/"hero-#{ICON}"/"lucide-#{ICON}"/; s/heroicons/lucide/g' assets/css/app.css
 
 # <.icon> component that validates the icon names in dev and test
-export ICON_COMPONENT=$(sed "s/__APP__/${project_name}/" templates/icons/icon_component.ex)
+ICON_COMPONENT=$(sed "s/__APP__/${project_name}/" templates/icons/icon_component.ex)
+export ICON_COMPONENT
 perl -0pi -e 's/  \@doc """\n  Renders a \[Heroicon\].*?\n  def icon\(%\{name: "hero-" <> _\} = assigns\) do\n.*?\n  end\n/$ENV{ICON_COMPONENT}\n/s' \
     "lib/${project_name}_web/components/core_components.ex"
 grep -q 'validate_icon!' "lib/${project_name}_web/components/core_components.ex" \
