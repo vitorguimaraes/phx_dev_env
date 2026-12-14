@@ -79,6 +79,7 @@ Depois, ele:
 - prepara os protótipos de telas em `/dev/prototypes` (LiveViews com dados falsos em `dev/`, compiladas só em dev e test, fora da release; veja `templates/prototypes/`);
 - adiciona as skills `/design-system`, `/screens`, `/prototype-screen` e `/next-step` para o Claude Code (`.claude/skills/`), que aplicam os temas do daisyUI, transformam as user stories de uma spec em telas e as telas em protótipos, e dizem qual é o próximo passo;
 - habilita as [skills do Matt Pocock](https://github.com/mattpocock/skills) no `.claude/settings.json` do projeto: na primeira vez que o Claude Code é aberto na pasta, ele oferece instalar o plugin, e quem clonar o repositório recebe as mesmas skills;
+- adiciona o `scripts/skill-signals.sh`, que sugere skills opcionais quando o projeto chega ao cenário de cada uma (dados pessoais, código grande, conversas compactadas, telas prontas), por um hook de início de sessão do Claude Code e pelo `/next-step`;
 - grava em `.phx_dev_env` de qual commit do template o projeto saiu, com as versões usadas;
 - substitui o `README.md` do projeto por um em português, com as instruções de desenvolvimento e os passos de construção da aplicação;
 - inicia um novo repositório git.
@@ -130,6 +131,7 @@ Além dos passos, há skills de apoio para as situações que aparecem no meio d
 | `/wizard` | passos manuais que só você pode fazer (secrets da produção, serviços externos) | fora dos passos; gera um script que guia você e grava os valores no `.env` ou nos secrets do GitHub |
 | `security-audit` (opcional, da Cloudflare) | o app vai para produção, ou acabou de ganhar uma funcionalidade grande | fora dos passos: audita o código inteiro com subagentes; cada achado confirmado vira um ticket e segue pelos passos 7 a 9 |
 | `modern-web-guidance` (opcional) | uma tela precisa de um modal, um popover ou uma animação | nos passos 5 e 7, sozinha: a IA usa o recurso nativo do navegador em vez de um hook de JS escrito à mão |
+| LGPD Skills, Graphify e Context Mode (opcionais) | o app guarda dados pessoais, o código ficou grande ou as conversas compactam | o projeto sugere quando o cenário chega; veja "Sugestão de skills opcionais", no mesmo arquivo |
 
 [![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.svg)](docs/fluxo-de-desenvolvimento.html)
 
@@ -170,6 +172,8 @@ Versões fixadas e onde ficam:
 | Skills do Matt Pocock | commit `49dd158` | `run.sh` (`mattpocock_skills_tested`), `templates/README.development.md` | à mão, depois de testar o fluxo |
 | Auditoria de segurança da Cloudflare (opcional) | commit `b76cf16` | `templates/README.development.md` (instalação) | à mão, depois de testar |
 | Modern Web Guidance (opcional) | testada na `1.0.4` | `templates/README.development.md` | sem versão fixa: a skill roda o `npx modern-web-guidance@latest` a cada busca |
+| LGPD Skills, Graphify e Context Mode (opcionais) | ainda não testadas com o fluxo | `templates/README.development.md` (instalação) | à mão, depois de testar |
+| Limites das sugestões de skills | `lib/` com 600 KB, 3 compactações em 14 dias | `templates/skill-signals.sh` | à mão |
 
 Para atualizar o Phoenix:
 

@@ -168,6 +168,24 @@ else
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'
 fi
 
+# suggestions of optional skills, with a home folder where no skill is installed
+check "skill suggestion hooks" bash -c 'python3 -m json.tool .claude/settings.json && grep -q "scripts/skill-signals.sh hook" .claude/settings.json && grep -q "scripts/skill-signals.sh compacted" .claude/settings.json'
+export SIGNALS="env HOME=$work/no-skills CLAUDE_CONFIG_DIR= CLAUDE_PROJECT_DIR=. scripts/skill-signals.sh"
+cp docs/ui/screens.md "$work/screens.md"
+if [[ "$use_auth" == y ]]; then
+    check "LGPD skills suggested for the users table" bash -c '$SIGNALS | grep -q "^lgpd-skills | personal data columns: email"'
+else
+    check "no skill suggested for a new project" bash -c '[[ -z $($SIGNALS) ]]'
+fi
+printf '\n## Lista\n\n- Status: specified\n' >>docs/ui/screens.md
+check "skill suggested for a specified screen" bash -c '$SIGNALS | grep -q "^modern-web-guidance | screens to build or review: 1 "'
+echo "modern-web-guidance never" >.claude/skill-suggestions
+check "a refused skill is not suggested again" bash -c '! $SIGNALS | grep -q "^modern-web-guidance"'
+echo "lgpd-skills never" >.claude/skill-suggestions
+check "the session start hook speaks once a week" bash -c '[[ -n $($SIGNALS hook) && -z $($SIGNALS hook) ]]'
+rm -f .claude/skill-suggestions .claude/skill-suggestions.shown
+cp "$work/screens.md" docs/ui/screens.md
+
 # a sample prototype, so mix precommit compiles, checks and renders a real one
 cat > "dev/${name}_web/prototypes/sample_live.ex" <<EOF
 defmodule ${module}Web.Prototypes.SampleLive do

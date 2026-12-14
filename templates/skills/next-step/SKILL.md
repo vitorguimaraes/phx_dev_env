@@ -1,14 +1,15 @@
 ---
 name: next-step
-description: Read the state of the project (design system, glossary, specs, screens, prototypes, tickets and the git branch) and tell the developer which step of the building workflow comes next and which skill to run. Use when the developer asks what to do next, where the project stands, which skill to use, or is picking the project up after a break.
+description: Read the state of the project (design system, glossary, specs, screens, prototypes, tickets and the git branch) and tell the developer which step of the building workflow comes next and which skill to run. It also judges and suggests the optional skills the project may need now. Use when the developer asks what to do next, where the project stands, which skill to use or install, or is picking the project up after a break.
 argument-hint: <optional spec, to look only at it>
 ---
 
 # Next step
 
 A read-only check of where the project stands in the building workflow of the `README.md`
-("Construção da aplicação"). It changes no file, runs no other skill and makes no commit: it
-reports and recommends, and the developer runs the next skill.
+("Construção da aplicação"). It runs no other skill and makes no commit: it reports and
+recommends, and the developer runs the next skill. The only file it may change is
+`.claude/skill-suggestions` (see "Optional skills").
 
 ## 1. Read the state
 
@@ -69,6 +70,28 @@ the LiveViews") instead of tracer bullets, a spec without a skeleton ticket, an 
 criterion that no ticket covers, a screen `implemented` while one of its tickets is open,
 uncommitted work, or `docs/ui/themes/` newer than the last change to `app.css`.
 
+## Optional skills
+
+`scripts/skill-signals.sh` lists the optional skills whose scenario has arrived and that are not
+installed, one `<skill> | <evidence> | <when>` line each (no output: nothing to suggest). Run it
+without arguments. A line is a signal, not a decision: check it first, and suggest at most one.
+
+| Skill | Suggest it when |
+|---|---|
+| `modern-web-guidance` | there are screens to build or review |
+| `web-design-guidelines` | there are screens waiting for the developer's review |
+| `security-audit` | the app is about to go to production or to a release. Say that it costs money and runs for hours |
+| `lgpd-skills` | the columns hold data of real people (not only of the developer's test accounts). Each gap it finds becomes a ticket |
+| `graphify` | finding code is already slow, not only because `lib/` is large. Ask the developer, or check whether a `/retro` pointed at navigation. Then try what needs no install first: `docker exec __APP_CONTAINER__ mix xref graph --format stats` (and `--format cycles`; a new project already reports one cycle, among the router, the layouts and the pages) and `/improve-codebase-architecture`. Its graph does not read HEEx templates |
+| `context-mode` | the compactions came from large tool output (logs, data, web pages). When they came from long conversations, recommend `/handoff` and smaller tickets instead |
+
+The install command of each one is in "Ferramentas", in the `README.md`: give it to the
+developer and do not run it. When the developer refuses one, add a line to
+`.claude/skill-suggestions`: `<skill> never`, or `<skill> <YYYY-MM-DD>` to stay quiet until that
+date (for "not now", three months from today). The same applies to a suggestion that started
+from the session start hook. When your check shows that a signal does not apply yet, say nothing
+and leave the file as it is.
+
 ## 3. Report
 
 In Brazilian Portuguese, short:
@@ -91,5 +114,7 @@ In Brazilian Portuguese, short:
 4. The problems found, if any
 5. **The next step**: one skill, with its argument, and whether it needs a new conversation
    (`/clear`). When two steps can run in parallel (the design system and a spec), say so
+6. At most one optional skill to install, with its evidence (see "Optional skills"); skip the
+   item when there is none
 
 Then stop and wait for the developer.

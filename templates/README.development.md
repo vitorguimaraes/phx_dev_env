@@ -148,6 +148,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | Portas em `127.0.0.1` | a app e o banco só aceitam conexões desta máquina | sempre, em dev |
 | `/security-review` | revisão do diff atrás do que as ferramentas não pegam: autorização, queries sem escopo, dados sensíveis em log | antes do PR, quando o diff toca `lib/`, `config/` ou as migrations (passo 8) |
 | `security-audit` (Cloudflare, opcional) | auditoria do código inteiro, com subagentes: a rota sem a verificação que as vizinhas fazem, o token expirado que ainda é aceito, a dependência vulnerável que o código de fato chama (ela lê o `mix.lock`) | antes do primeiro deploy, antes de releases e depois de uma funcionalidade grande |
+| LGPD Skills (opcional) | diagnóstico de privacidade do que o código de fato guarda, e os documentos (política de privacidade, registro das operações) | quando houver dados pessoais: no desenho e antes da produção |
 
 ### CI e entrega
 
@@ -208,6 +209,17 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
   `cp -rL ~/src/security-audit-skill/skills/security-audit ~/.claude/skills/security-audit`.
   Copie em vez de criar um link: a skill não pode mudar no meio de uma auditoria. Para
   atualizar, apague `~/.claude/skills/security-audit`, faça o `git pull` e copie de novo
+- **Skills para quando o projeto pedir** (opcionais, ainda não testadas com este fluxo): instale
+  quando a [sugestão](#sugestão-de-skills-opcionais) aparecer
+  - LGPD Skills: `/plugin marketplace add goul4rt/lgpd-skills` e
+    `/plugin install lgpd-skills@lgpd-skills`
+  - Graphify (precisa do `uv` ou do `pipx` no host): `uv tool install graphifyy`, com dois "y"
+    (os outros `graphify*` não são oficiais), e `graphify install`, que instala a skill para o seu
+    usuário e a registra no `~/.claude/CLAUDE.md`
+  - Context Mode (precisa do Node 24.15 ou mais novo no host):
+    `/plugin marketplace add mksglu/context-mode` e
+    `/plugin install context-mode@context-mode`. Ele instala hooks que mudam como o agente lê
+    arquivos grandes
 
 A tabela lista as skills da sequência principal (os passos 1 a 9) e as de apoio, usadas quando
 uma situação pede. O cenário de cada skill de apoio, e como ela volta para os passos, está em
@@ -240,6 +252,9 @@ uma situação pede. O cenário de cada skill de apoio, e como ela volta para os
 | `/web-design-guidelines` | Vercel (opcional) | revisa a acessibilidade e a usabilidade | antes de marcar uma tela como `reviewed` |
 | `security-audit` | Cloudflare (opcional) | auditoria de segurança do código inteiro, com subagentes, e das dependências que o código chama | antes do primeiro deploy e de releases; nunca no lugar do `/security-review` do passo 8 |
 | `modern-web-guidance` | Google Chrome (opcional) | guias dos recursos nativos do navegador (`<dialog>`, popover, animações e rolagem em CSS), com a compatibilidade de cada um | passos 5 e 7, sozinha, quando uma tela precisa de um comportamento de interface |
+| `lgpd-audit` | goul4rt (opcional) | diagnóstico de privacidade e LGPD do projeto | quando houver dados pessoais; cada lacuna vira um ticket |
+| `/graphify` | Graphify Labs (opcional) | grafo do código Elixir, para achar quem chama quem (não lê HEEx) | quando achar código já estiver lento |
+| `context-mode` | mksglu (opcional) | mantém saídas grandes de ferramentas fora da conversa | quando as conversas compactam por causa delas |
 
 O plugin instala outras skills do Matt que ficam fora do fluxo: `grilling`, `domain-modeling`,
 `codebase-design` e `writing-for-agents` são chamadas pelas outras skills, sem você rodá-las;
@@ -594,6 +609,32 @@ você ao passo em que estava.
   repetidas acham juntas: para código crítico, rode duas vezes. No PR, continue com o
   `/security-review`
 
+### Sugestão de skills opcionais
+
+Nem toda skill vale a pena desde o primeiro dia. O `scripts/skill-signals.sh` confere se o
+projeto chegou ao cenário de cada uma, e a IA sugere no máximo uma de cada vez, com a evidência.
+Ele só mede: não instala nada, e não sugere o que já está instalado.
+
+| Skill | O que o script mede | O que a IA confere antes de sugerir |
+|---|---|---|
+| `modern-web-guidance` | há telas a construir ou revisar | nada além disso |
+| `web-design-guidelines` | há tela `implemented` | nada além disso |
+| `security-audit` | todas as telas estão `reviewed` | se o app vai para produção ou para uma release |
+| LGPD Skills | colunas como `email`, `cpf` ou `phone` nas migrations | se os dados são de pessoas reais |
+| Graphify | `lib/` passa de 600 KB (cerca de 150 mil tokens) | se achar código já está lento; antes, tenta o `mix xref graph` e o `/improve-codebase-architecture` |
+| Context Mode | 3 compactações de conversa em 14 dias | se a causa foi saída grande de ferramentas; se não foi, `/handoff` e tickets menores |
+
+- **Quando aparece**: no começo de uma conversa, por um hook do `.claude/settings.json`, no
+  máximo uma vez por semana, e no `/next-step`. Para ver todas as sugestões, rode
+  `./scripts/skill-signals.sh` no host
+- **Recusar**: diga "não" ou "agora não" à IA, ou acrescente uma linha ao
+  `.claude/skill-suggestions` (commitado, vale para o time): `graphify never`, ou
+  `graphify 2027-03-01` para silenciar até a data
+- **Ajustar os limites**: os números são um ponto de partida, não uma regra do mercado. Eles
+  ficam no começo do script
+- **Hooks**: eles rodam o script também para quem clonar o repositório. Para desligar, remova a
+  seção `hooks` do `.claude/settings.json`
+
 ## Trazer melhorias do template
 
 Este projeto foi gerado pelo [phx_dev_env](https://github.com/VitorGuimaraes/phx_dev_env). O
@@ -608,9 +649,10 @@ git diff <template_commit>..main -- templates/ run.sh
 ```
 
 Aplique à mão o que fizer sentido: o `templates/AGENTS.conventions.md` corresponde ao começo do
-`AGENTS.md`, o `templates/skills/` ao `.claude/skills/` e o `templates/ci.yml` ao
-`.github/workflows/ci.yml`. Não há sincronização automática, porque o projeto diverge do template
-desde o primeiro dia.
+`AGENTS.md`, o `templates/skills/` ao `.claude/skills/`, o `templates/claude-settings.json` ao
+`.claude/settings.json`, o `templates/skill-signals.sh` ao `scripts/skill-signals.sh` e o
+`templates/ci.yml` ao `.github/workflows/ci.yml`. Não há sincronização automática, porque o
+projeto diverge do template desde o primeiro dia.
 
 ## Saiba mais
 

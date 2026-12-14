@@ -140,6 +140,9 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   security review of a change: for the pull request, run `/security-review` instead. Run a
   `security-audit` full audit only when the developer asks for one, and never fix its findings
   directly: each confirmed finding becomes a ticket (`/to-tickets`)
+- When the `lgpd-skills` (LGPD) skills are installed, use them to diagnose and to write the
+  documents (e.g. the privacy policy). Each gap that needs code becomes a ticket
+  (`/to-tickets`), built with this project's stack, not with the Prisma examples of the skills
 - **Never** commit secrets (API keys, tokens, passwords): they go in `.env` and are read in
   `config/runtime.exs`. When the CI's gitleaks job finds one, tell the developer to revoke it
   first (it is already on GitHub), and only then remove it from the code

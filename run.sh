@@ -301,12 +301,14 @@ for skill_dir in templates/skills/*/; do
     skill=$(basename "$skill_dir")
     mkdir -p ".claude/skills/$skill"
     sed -e "s/__APP_MODULE__/$app_module/g; s/__APP_HOST_PORT__/$APP_HOST_PORT/g; s/__APP__/$project_name/g" \
-        "${skill_dir}SKILL.md" > ".claude/skills/$skill/SKILL.md"
+        -e "s/__APP_CONTAINER__/$APP_CONTAINER_NAME/g" "${skill_dir}SKILL.md" > ".claude/skills/$skill/SKILL.md"
 done
 
 # Matt Pocock's skills (the rest of the workflow) enabled for the project: Claude Code offers to
-# install the plugin when the folder is first trusted, so every clone gets the same skills
+# install the plugin when the folder is first trusted, so every clone gets the same skills.
+# The session start hooks run scripts/skill-signals.sh, which suggests optional skills
 cp templates/claude-settings.json .claude/settings.json
+printf "\n# local state of scripts/skill-signals.sh\n.claude/compactions.log\n.claude/skill-suggestions.shown\n" >> .gitignore
 
 # fonts: Figtree (--font-sans) and Lato (--font-display), self-hosted, after the @source lines
 mkdir -p priv/static/fonts
@@ -538,7 +540,8 @@ sed "s|__DEV_IMAGE__|$dev_image|" templates/Dockerfile.dev > Dockerfile.dev
 sed -i "s|__DEV_IMAGE__|$dev_image|" .github/workflows/ci.yml
 mkdir -p scripts
 cp templates/check-images.sh scripts/check-images.sh
-chmod +x scripts/check-images.sh
+cp templates/skill-signals.sh scripts/skill-signals.sh
+chmod +x scripts/check-images.sh scripts/skill-signals.sh
 scripts/check-images.sh >/dev/null || die "Dockerfile.dev and ci.yml do not use the builder image."
 
 # format the changed files
