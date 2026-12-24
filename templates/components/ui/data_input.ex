@@ -215,10 +215,17 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   def filter(assigns) do
     ~H"""
     <div class="filter" role="radiogroup" aria-label={@label}>
-      <input class="btn filter-reset btn-sm" type="radio" name={@name} value="" aria-label="Todos" />
+      <%!-- daisyUI draws the reset square, for an "×": a word needs its own width --%>
+      <input
+        class="btn filter-reset btn-sm aspect-auto"
+        type="radio"
+        name={@name}
+        value=""
+        aria-label="Todos"
+      />
       <input
         :for={option <- @options}
-        class="btn btn-sm"
+        class="btn btn-sm checked:btn-neutral"
         type="radio"
         name={@name}
         value={option}
