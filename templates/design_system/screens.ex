@@ -124,6 +124,72 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :order, :map, doc: "what was typed in the form with repeated rows"
   attr :upload, Phoenix.LiveView.UploadConfig, doc: "of the form with an upload"
 
+  def screen(%{id: "login", variant: "cadastro"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"email" => ""}, as: :user))
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <h1 class="text-lg font-semibold">Criar conta</h1>
+        <p class="text-sm">Enviamos um link ao seu e-mail para confirmar a conta.</p>
+        <.form for={@form} id="register-form" phx-submit="register" class="flex flex-col">
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.button variant="primary" phx-disable-with="Criando…">Criar conta</.button>
+        </.form>
+        <p class="text-center text-sm">
+          Já tem conta? <.text_link href="#">Entrar</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
+  def screen(%{id: "login", variant: "recuperacao"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"email" => ""}, as: :user))
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <h1 class="text-lg font-semibold">Recuperar senha</h1>
+        <p class="text-sm">Informe o e-mail da conta para receber o link de uma senha nova.</p>
+        <.form for={@form} id="recover-form" phx-submit="recover" class="flex flex-col">
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.button variant="primary" phx-disable-with="Enviando…">Enviar link</.button>
+        </.form>
+        <p class="text-center text-sm">
+          <.text_link href="#">Voltar para o login</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
+  def screen(%{id: "login", variant: "confira-email"} = assigns) do
+    assigns = assign(assigns, email: "ana.souza@exemplo.com.br")
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <div class="flex flex-col items-center gap-2 text-center">
+          <.icon name="lucide-mail-check" class="size-10" />
+          <h1 class="text-lg font-semibold">Confira seu e-mail</h1>
+          <p class="text-sm">
+            Se houver uma conta para <strong class="break-all">{@email}</strong>, o link chega em
+            alguns minutos.
+          </p>
+        </div>
+        <.button phx-click="resend-link" phx-disable-with="Enviando…">Reenviar o link</.button>
+        <p class="text-center text-sm">
+          <.text_link href="#">Usar outro e-mail</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
   def screen(%{id: "login"} = assigns) do
     assigns = assign(assigns, form: to_form(%{"email" => "", "password" => ""}, as: :user))
 
@@ -133,9 +199,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.card>
         <h1 class="text-lg font-semibold">Entrar</h1>
         <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col">
-          <.input field={@form[:email]} type="email" label="E-mail" />
-          <.input field={@form[:password]} type="password" label="Senha" />
-          <.button variant="primary">Entrar</.button>
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.input
+            field={@form[:password]}
+            type="password"
+            label="Senha"
+            autocomplete="current-password"
+          />
+          <.button variant="primary" phx-disable-with="Entrando…">Entrar</.button>
         </.form>
         <.divider>ou</.divider>
         <.button>Receber um link por e-mail</.button>

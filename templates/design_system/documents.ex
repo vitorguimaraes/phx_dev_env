@@ -380,7 +380,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     #{pattern.states}
     #{variants(pattern)}
-    #{example(pattern, Screens.source(pattern.id))}\
+    #{example(pattern, Screens.source(pattern.id), pattern.notes)}\
     """
   end
 
@@ -409,15 +409,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     Estrutura, componentes e estados em [#{pattern.title}](#{pattern.id}.md).
 
-    #{example(pattern, Screens.source(pattern.id, variant.id))}\
+    #{example(pattern, Screens.source(pattern.id, variant.id), variant.notes)}\
     """
   end
 
-  defp example(pattern, code) do
+  defp example(pattern, code, notes) do
     """
     ## Ao copiar
 
-    #{Enum.map_join(copy_notes(pattern, code), "", &"- #{&1}\n")}
+    #{Enum.map_join(copy_notes(pattern, code) ++ notes, "", &"- #{&1}\n")}
     ## Exemplo
 
     Tela de referência, com dados de exemplo. Código em `#{Screens.path()}`.

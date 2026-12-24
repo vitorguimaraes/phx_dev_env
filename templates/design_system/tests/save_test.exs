@@ -98,6 +98,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/padroes/login.md") =~ "<.card"
     # and what changes when it goes into the application
     assert read(root, "design/padroes/login.md") =~ ~s(width="sm">`, que já dá a largura)
+    # what phx.gen.auth already has, so the AI does not build it again
+    assert read(root, "design/padroes/login.md") =~ "não gera recuperação de senha"
+    assert read(root, "design/padroes/login-cadastro.md") =~ "`register`"
+    assert read(root, "design/padroes/login-recuperacao.md") =~ "exista ou não a conta"
+    assert read(root, "design/padroes/login-confira-email.md") =~ "`resend-link`"
     assert read(root, "design/padroes/lista.md") =~ "`export-csv`, `export-pdf`, `search`, `page`"
     assert read(root, "design/padroes/lista-sem-resultado.md") =~ "## Ao copiar"
     selection = read(root, "design/padroes/lista-selecao.md")

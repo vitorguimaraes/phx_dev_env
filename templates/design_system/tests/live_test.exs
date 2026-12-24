@@ -762,10 +762,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       for %{id: variant} <- pattern.variants do
         view |> element("#variant-#{variant}") |> render_click()
 
-        assert_patched(
-          view,
-          ~p"/design-system?#{[section: "screens", screen: pattern.id, variant: variant]}"
-        )
+        # login is the screen shown without `?screen=`
+        screen = if pattern.id != "login", do: pattern.id
+        params = [section: "screens", screen: screen, variant: variant]
+        assert_patched(view, ~p"/design-system?#{Enum.filter(params, &elem(&1, 1))}")
 
         assert has_element?(view, ~s(#variant-#{variant}[aria-current="true"]))
         assert has_element?(view, "#screen-code-#{pattern.id}-#{variant} pre")
@@ -964,6 +964,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     for pattern <- Patterns.all(), %{id: variant} <- pattern.variants do
       assert {:ok, _view, _html} =
                live(conn, ~p"/design-system/preview/#{pattern.id}?variant=#{variant}")
+    end
+
+    for {variant, title} <- [
+          {"cadastro", "Criar conta"},
+          {"recuperacao", "Recuperar senha"},
+          {"confira-email", "Confira seu e-mail"}
+        ] do
+      {:ok, view, _html} = live(conn, ~p"/design-system/preview/login?variant=#{variant}")
+      assert has_element?(view, "h1", title)
     end
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=sem-resultado")

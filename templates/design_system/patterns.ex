@@ -2,21 +2,59 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   @moduledoc """
   The screen patterns: the example screens of the preview and `design/padroes/<id>.md`. A
   variant is another screen of the same pattern, in `design/padroes/<id>-<variant>.md`.
-  `width` is the one of `<Layouts.app>`, and `public` a page without the header of the app.
+  `width` is the one of `<Layouts.app>`, `public` a page without the header of the app, and
+  `notes` what to know when copying the screen that its code does not say.
   """
 
   def all do
     [
-      pattern("login", "Login", "Entrar na conta ou pedir o link de acesso.",
+      pattern("login", "Login", "Entrar na conta, criar uma ou recuperar o acesso.",
         components: ~w(card input button link divider logo),
         width: "sm",
         structure: [
           "Cartão central com largura máxima de 24rem, logo acima do título",
           "Um formulário com um campo por linha e a ação principal em largura total",
-          "Links secundários abaixo do formulário"
+          "Links secundários abaixo do formulário",
+          "Cadastro, recuperação e “Confira seu e-mail” usam o mesmo cartão"
         ],
         states:
-          "Enviando (botão desabilitado com loading), erro de credenciais em alert acima do formulário"
+          "Enviando (botão desabilitado com loading), erro de credenciais em alert acima do formulário",
+        notes: [
+          "Com `phx.gen.auth`, entrar, cadastrar e confirmar já existem em `live/user_live/`: " <>
+            "ajuste essas telas em vez de criar outras.",
+          "O login gerado entra por senha ou por link no e-mail, e envia o formulário ao " <>
+            "controller: mantenha o `action` e o `phx-trigger-action`, que criam a sessão.",
+          "O `phx.gen.auth` não gera recuperação de senha, porque o link no e-mail já resolve a " <>
+            "senha esquecida: não crie esse fluxo sem um pedido."
+        ],
+        variants: [
+          variant(
+            "cadastro",
+            "Cadastro",
+            "Criar a conta, só com o e-mail: o link enviado a confirma."
+          ),
+          variant(
+            "recuperacao",
+            "Recuperar senha",
+            "Só quando o projeto entra por senha e pediu a recuperação.",
+            [
+              "Com `phx.gen.auth`, não crie esta tela sem um pedido: entrar por link no e-mail " <>
+                "já resolve a senha esquecida.",
+              "Responda sempre igual, exista ou não a conta: mostre “Confira seu e-mail” e só " <>
+                "envie a mensagem se houver conta. Nunca diga que o e-mail não foi encontrado.",
+              "Ponha o link “Esqueceu a senha?” abaixo do campo de senha, no login."
+            ]
+          ),
+          variant(
+            "confira-email",
+            "Confira seu e-mail",
+            "Depois de pedir um link: cadastro, entrada por link ou recuperação de senha.",
+            [
+              "Ao pedir um link ou recuperar a senha, mantenha o “Se houver uma conta”: o texto " <>
+                "não revela quem tem conta. Logo após o cadastro, pode afirmar que o link foi enviado."
+            ]
+          )
+        ]
       ),
       pattern("painel", "Painel", "Visão geral com indicadores e itens recentes.",
         components: ~w(header stat card table badge progress),
@@ -165,9 +203,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   end
 
   defp pattern(id, title, when_to_use, extra) do
-    %{id: id, title: title, when: when_to_use, variants: [], width: nil, public: false}
+    %{id: id, title: title, when: when_to_use, variants: [], width: nil, public: false, notes: []}
     |> Map.merge(Map.new(extra))
   end
 
-  defp variant(id, title, when_to_use), do: %{id: id, title: title, when: when_to_use}
+  # `notes` are added to the ones read from the code, under "Ao copiar"
+  defp variant(id, title, when_to_use, notes \\ []),
+    do: %{id: id, title: title, when: when_to_use, notes: notes}
 end
