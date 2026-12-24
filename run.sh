@@ -575,6 +575,18 @@ export PROTOTYPE_ROUTES="
 "
 perl -0pi -e 's/(forward "\/mailbox", Plug.Swoosh.MailboxPreview,\n.*?\n    end\n  end\n)/$1$ENV{PROTOTYPE_ROUTES}/s' "$router"
 grep -q 'live_session :prototypes do' "$router" || die "Could not add the prototype routes to $router."
+# the URLs the app builds, like the links of its emails, use the port published on the host
+# (docker-compose.yaml passes it), not the one the server listens on inside the container
+export HOST_URL_CONFIG="  # URLs built by the app, like the links of its emails, use the port published on the host
+  # (APP_HOST_PORT in .env); the server listens on PORT, inside the container
+  if port = System.get_env(\"APP_HOST_PORT\") do
+    config :${project_name}, ${web_module}.Endpoint, url: [port: String.to_integer(port)]
+  end
+
+"
+perl -0pi -e 's/^(if config_env\(\) == :dev do\n)/$1$ENV{HOST_URL_CONFIG}/m' config/runtime.exs
+grep -qF 'System.get_env("APP_HOST_PORT")' config/runtime.exs \
+    || die "Could not set the port of the URLs in config/runtime.exs."
 live_reload_line=$(grep -n '(controllers|live|components)' config/runtime.exs | cut -d: -f1)
 [[ -n "$live_reload_line" ]] || die "Could not find the live_reload patterns in config/runtime.exs."
 sed -i "${live_reload_line}s/\$/,/" config/runtime.exs

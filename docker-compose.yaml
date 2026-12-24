@@ -25,6 +25,8 @@ services:
       # db:end
       SECRET_KEY_BASE: ${SECRET_KEY_BASE}
       PORT: ${APP_PORT}
+      # port published on the host, used in the URLs the app builds (config/runtime.exs)
+      APP_HOST_PORT: ${APP_HOST_PORT}
       # keep the IEx history between sessions (stored in the iex_history volume)
       ERL_AFLAGS: "-kernel shell_history enabled"
     ports:

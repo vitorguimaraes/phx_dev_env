@@ -297,6 +297,8 @@ for _ in $(seq 60); do
     sleep 2
 done
 check "home page responds 200" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url) == 200 ]]"
+# the address logged by the endpoint is the one of the links in the emails
+check "URLs built by the app use the port of the host" in_app grep -q "at $url\$" /tmp/server.log
 # every inline script has the nonce of the response header and there are no inline handlers
 csp_page_ok() {
     local headers body nonce
