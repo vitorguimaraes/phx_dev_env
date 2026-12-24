@@ -27,7 +27,10 @@ Acesse [`localhost:__APP_HOST_PORT__`](http://localhost:__APP_HOST_PORT__) (`APP
 
 - **Antes de cada commit**, `make app.precommit`: compila com warnings como erros, formata o
   código e roda o Credo, o Sobelow, o `mix deps.audit` (dependências com vulnerabilidades
-  conhecidas), o `mix hex.audit` (dependências retiradas pelos autores) e os testes
+  conhecidas), o `mix hex.audit` (dependências retiradas pelos autores) e os testes. Um deles,
+  o `interface_rules_test.exs`, reprova uma tela com botão, campo, tabela ou formulário em HTML,
+  classe de componente escrita à mão ou cor fora do tema: use o componente de
+  `design/componentes/`. A lista de exceções dele só cresce com a sua aprovação
 - **A cada push e pull request**, a CI (`.github/workflows/ci.yml`) roda as mesmas verificações
   e procura segredos commitados por engano (gitleaks)
 - **No push para a `main` e toda segunda-feira**, a CI gera a imagem de produção e procura
@@ -376,7 +379,8 @@ sobre marca e não escolhe cores, fontes nem logo por você.
    seção, a tela de exemplo e a largura: recarregar ou abrir o link volta ao mesmo lugar, mas sem
    as mudanças não salvas
 3. Confira em **Telas e estados** as telas de exemplo, em 320, 768 e 1280 px e com o claro e o
-   escuro lado a lado
+   escuro lado a lado. Acima da prévia ficam as variações de cada uma (busca sem resultado,
+   etapa com erro, exclusão ampla...)
 4. Clique em **Salvar**. A página valida os valores, lista os arquivos que vão mudar e, com
    contraste abaixo do mínimo, pede confirmação. Se o CSS não compilar, a versão anterior volta
 5. Confira com `git status` e `git diff` e faça o commit
@@ -389,9 +393,9 @@ página. O **Salvar** grava:
 | `design/tokens.json` | a fonte da verdade (formato Design Tokens); a página reabre a partir dele |
 | `assets/css/theme.css` | gerado: temas do daisyUI, fontes e tipografia; o `app.css` o importa |
 | `priv/static/fonts/` e `priv/static/images/` | as fontes em uso e o logo |
-| `design/DESIGN.md`, `design/componentes/`, `design/padroes/` | as regras e o índice, um arquivo por componente e um por padrão de tela |
+| `design/DESIGN.md`, `design/componentes/`, `design/padroes/` | as regras e o índice, um arquivo por componente, um por padrão de tela e um por variação |
 | `design/DECISOES.md` | as escolhas, os padrões assumidos e os alertas de contraste aceitos |
-| `AGENTS.md` | a seção “Interface”, que manda a IA ler `design/` antes de criar uma tela |
+| `AGENTS.md` | a seção “Interface”, que manda a IA ler `design/` antes de criar uma tela e diz qual padrão seguir em cada caso |
 
 Não edite à mão os arquivos gerados: ajuste na página e salve de novo. Para os seus textos,
 `design/DECISOES.md` preserva o que estiver fora do trecho marcado, e um arquivo novo em
@@ -429,7 +433,8 @@ deste fluxo: a entrada C). A IA:
 1. Completa os critérios de aceite Given/When/Then de cada story com interface (caminho
    principal, estado vazio e erros), perguntando o que a spec não diz, e os grava na spec
 2. Propõe as telas (uma por rota), mostra quais stories cada uma cobre e recomenda
-   `Prototype: required` ou `none` para cada; você decide
+   `Prototype: required` ou `none` para cada, além do `Pattern` (o padrão de `design/padroes/`
+   que a tela segue); você decide
 3. Depois da sua confirmação, escreve as entradas em `docs/ui/screens.md` (status `specified`)
    e, quando há duas ou mais telas, o fluxo em `docs/ui/flows/` (lugares, ações e um diagrama)
 
@@ -440,7 +445,8 @@ Com isso a spec está bem definida. Rode `/clear` antes do próximo passo.
 Só para as telas com `Prototype: required`, uma conversa por tela. `/prototype-screen <tela>`
 (o nome ou a rota):
 
-1. A IA constrói a tela com dados falsos em `/dev/prototypes`, com um estado por critério de
+1. A IA constrói a tela com dados falsos em `/dev/prototypes`, seguindo o padrão do campo
+   `Pattern` (quando nenhum serve, pergunta antes de inventar), com um estado por critério de
    aceite (preenchido, vazio, erro...), e muda o status dela para `prototyped`
 2. Abra os links que ela te passar (a lista fica em
    [`localhost:__APP_HOST_PORT__/dev/prototypes`](http://localhost:__APP_HOST_PORT__/dev/prototypes)):
