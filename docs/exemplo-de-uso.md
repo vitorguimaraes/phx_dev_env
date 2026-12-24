@@ -78,8 +78,10 @@ os componentes e as telas de exemplo em 320 px e nos dois temas. Então clica em
 lista dos arquivos que vão mudar e confirma.
 
 **A página** grava o `assets/css/theme.css`, o `design/tokens.json`, a fonte e o logo, o
-`design/DESIGN.md` com um arquivo por componente e por padrão de tela, o `design/DECISOES.md` e a
-seção “Interface” do `AGENTS.md`.
+`design/DESIGN.md` com um arquivo por componente, por padrão de tela e por variação de tela, o
+`design/DECISOES.md` e a seção “Interface” do `AGENTS.md`. Essa seção traz o mapa “Qual tela
+seguir”, do que a tela precisa mostrar até o modelo (por exemplo, “Vários registros” →
+`design/padroes/lista.md`).
 
 **Você** confere com `git diff` e faz o commit. A partir daí, toda tela que a IA cria usa só
 esses componentes, cores e fontes.
