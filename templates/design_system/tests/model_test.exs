@@ -350,6 +350,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
     assert CSS.theme_css(model) =~ ".btn:is(.phx-submit-loading, .phx-click-loading):disabled"
   end
 
+  test "a button grows with a label of two lines", %{model: model} do
+    css = CSS.theme_css(model)
+
+    assert css =~ ~r/:where\(\.btn:not\(\.btn-square, \.btn-circle\)\) \{\s+height: max-content;/
+    assert css =~ "min-height: var(--size);"
+  end
+
   describe "weights a family lacks" do
     defp family(weights) do
       faces =

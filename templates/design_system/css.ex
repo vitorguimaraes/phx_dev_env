@@ -74,6 +74,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
 
     /* correções sobre o daisyUI. Em :where(), para as classes utilitárias continuarem valendo */
     @layer utilities {
+      /* o botão do daisyUI tem altura fixa, e um rótulo de duas linhas saía dela: --size passa a
+         ser o mínimo. max-content não estica o botão ao lado de algo mais alto, e o recuo cabe na
+         folga de uma linha só */
+      :where(.btn:not(.btn-square, .btn-circle)) {
+        height: max-content;
+        min-height: var(--size);
+        max-width: 100%;
+        padding-block: clamp(0px, (var(--size) - 1lh) / 2 - var(--border, 1px), 0.25rem);
+      }
+
       /* a borda do cartão vem em base-200, quase igual ao fundo */
       :where(.card-border, .card-dash) {
         border-color: var(--color-base-300);
