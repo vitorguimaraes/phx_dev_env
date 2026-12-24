@@ -102,6 +102,7 @@ check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_co
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "não pode ficar em branco" priv/templates/phx.gen.live/live_test.exs.eex && ! grep -q failed_render_change_message priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.live confirms a delete in a modal" bash -c 'grep -q "<.modal " priv/templates/phx.gen.live/index.ex.eex && ! grep -q data-confirm priv/templates/phx.gen.live/index.ex.eex'
+check "phx.gen.live screens in Portuguese" bash -c '! grep -qE "Listing |New <%|Edit <%|Show <%|Save <%|>(Cancel|Edit|Show)<|Delete|This cannot|Saving|Use this form|This is a" priv/templates/phx.gen.live/{index,form,show}.ex.eex priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons
@@ -243,10 +244,11 @@ check "dev container runs the Elixir and OTP of the production Dockerfile" bash 
     [[ $(docker compose exec -T app_service sh -c "cat \$(erl -noshell -eval \"io:put_chars(code:root_dir()), halt().\")/releases/*/OTP_VERSION") == "$otp" ]]'
 # a resource from mix phx.gen.live (Lucide and pt_BR generator templates), checked by mix precommit
 if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
-    in_app mix phx.gen.live Catalog Product products name:string
+    in_app mix phx.gen.live Catalog Product products name:string kind:enum:simple:kit tags:array:string
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     sed -i 's|^\(    get "/", PageController, :home\)$|\1\n\n    live "/products", ProductLive.Index, :index\n    live "/products/new", ProductLive.Form, :new\n    live "/products/:id", ProductLive.Show, :show\n    live "/products/:id/edit", ProductLive.Form, :edit|' "lib/${name}_web/router.ex"
+    check "select of the generated form in Portuguese" bash -c "grep -qF 'prompt=\"Escolha uma opção\"' lib/${name}_web/live/product_live/form.ex && grep -qF '{\"Opção 1\"' lib/${name}_web/live/product_live/form.ex"
     check "phx.gen.live resource routed" grep -q 'live "/products", ProductLive.Index, :index' "lib/${name}_web/router.ex"
 fi
 # stage everything, so the changes made by mix precommit show up in git diff

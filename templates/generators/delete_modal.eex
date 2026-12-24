@@ -1,8 +1,8 @@
           <.link phx-click={show_modal("delete-#{id}")}>
-            Delete
+            Excluir
           </.link>
-          <.modal id={"delete-#{id}"} title="Delete <%= schema.human_singular %>?" close_label="Cancel">
-            This cannot be undone.
+          <.modal id={"delete-#{id}"} title="Excluir <%= String.downcase(schema.human_singular) %>?" close_label="Cancelar">
+            Essa ação não pode ser desfeita.
             <:actions>
               <.button
                 variant="error"
@@ -12,7 +12,7 @@
                   |> hide("##{id}")
                 }
               >
-                Delete
+                Excluir
               </.button>
             </:actions>
           </.modal>

@@ -439,7 +439,7 @@ index=priv/templates/phx.gen.live/index.ex.eex
 [[ -f "$index" ]] || cp "deps/phoenix/$index" "$index"
 DELETE_MODAL=$(<templates/generators/delete_modal.eex) perl -0pi -e \
     's/ +<\.link\n +phx-click=\{JS\.push\("delete".*?<\/\.link>(?=\n)/$ENV{DELETE_MODAL}/s' "$index"
-perl -pi -e 's/^( +)assert index_live \|> element\("#(<%= schema\.collection %>-.*?\}) a", "Delete"\) \|> render_click\(\)$/$1assert index_live\n$1       |> element("#delete-$2 button", "Delete")\n$1       |> render_click()\n/' \
+perl -pi -e 's/^( +)assert index_live \|> element\("#(<%= schema\.collection %>-.*?\}) a", "Delete"\) \|> render_click\(\)$/$1assert index_live\n$1       |> element("#delete-$2 button", "Excluir")\n$1       |> render_click()\n/' \
     "$live_test"
 grep -qF '<.modal id={"delete-#{id}"}' "$index" && ! grep -q 'data-confirm' "$index" \
     && grep -qF 'element("#delete-<%= schema.collection %>' "$live_test" \
@@ -452,6 +452,46 @@ DELETE_MODAL=$(<templates/generators/delete_modal_html.eex) perl -0pi -e \
     "$html_index"
 grep -qF '<.modal' "$html_index" && ! grep -q 'data-confirm' "$html_index" \
     || die "Could not confirm the delete in a modal in $html_index."
+
+# the screens of mix phx.gen.live in Portuguese. The gender of the resource is not known: the
+# texts avoid the words that depend on it, as in "Adicionar product"
+singular='<%= String.downcase(schema.human_singular) %>'
+form=priv/templates/phx.gen.live/form.ex.eex
+show=priv/templates/phx.gen.live/show.ex.eex
+[[ -f "$show" ]] || cp "deps/phoenix/$show" "$show"
+
+# the generator writes the prompt of a select and the sample options of a list in the fields
+# themselves, not in the templates: translate them where a template prints the fields
+translate_inputs() { # template, indentation
+    local replace='IO.iodata_to_binary() |> String.replace("Choose a value", "Escolha uma opção")'
+    replace+=' |> String.replace(~s({"Option ), ~s({"Opção ))'
+    swap "$1" "<%= Mix.Tasks.Phx.Gen.Html.indent_inputs(inputs, $2) %>" \
+        "<%= inputs |> Mix.Tasks.Phx.Gen.Html.indent_inputs($2) |> $replace %>"
+}
+translate_inputs "$form" 8
+
+swap "$index" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
+swap "$index" 'New <%= schema.human_singular %>' "Adicionar $singular"
+swap "$index" '>Show</.link>' '>Ver</.link>'
+swap "$index" '>Edit</.link>' '>Editar</.link>'
+
+swap "$form" 'Use this form to manage <%= schema.singular %> records in your database.' \
+    'Preencha os campos e salve.'
+swap "$form" 'phx-disable-with="Saving..."' 'phx-disable-with="Salvando…"'
+swap "$form" 'Save <%= schema.human_singular %>' "Salvar $singular"
+swap "$form" '>Cancel</.button>' '>Cancelar</.button>'
+swap "$form" '"Edit <%= schema.human_singular %>"' "\"Editar $singular\""
+swap "$form" '"New <%= schema.human_singular %>"' "\"Adicionar $singular\""
+
+swap "$show" 'This is a <%= schema.singular %> record from your database.' 'Dados deste registro.'
+swap "$show" 'Edit <%= schema.singular %>' "Editar $singular"
+swap "$show" '"Show <%= schema.human_singular %>"' "\"Detalhes de $singular\""
+
+swap "$live_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
+swap "$live_test" 'New <%= schema.human_singular %>' "Adicionar $singular"
+swap "$live_test" 'Edit <%= schema.human_singular %>' "Editar $singular"
+swap "$live_test" 'Show <%= schema.human_singular %>' "Detalhes de $singular"
+swap "$live_test" 'a", "Edit")' 'a", "Editar")'
 
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
