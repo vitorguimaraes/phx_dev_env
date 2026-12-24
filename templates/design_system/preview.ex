@@ -197,7 +197,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
        page: 2,
        selected: ["1042", "1041"],
        expense: Screens.new_expense(),
-       order: Screens.new_order()
+       order: Screens.new_order(),
+       account: %{"name" => ""}
      )
      |> allow_upload(:receipt, Screens.upload_options())}
   end
@@ -249,6 +250,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   def handle_event("validate", %{"expense" => expense}, socket),
     do: {:noreply, assign(socket, expense: expense)}
 
+  def handle_event("validate", %{"account" => account}, socket),
+    do: {:noreply, assign(socket, account: account)}
+
   def handle_event("validate", %{"order" => order}, socket) do
     rows =
       order
@@ -277,10 +281,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   def handle_event("remove-upload", %{"ref" => ref}, socket),
     do: {:noreply, cancel_upload(socket, :receipt, ref)}
 
-  # long enough to see the button say "Salvando…"
+  # long enough to see the button say "Salvando…"; the modal of an edit closes once it is saved
   def handle_event("save", _params, socket) do
     Process.sleep(1_000)
-    {:noreply, socket}
+    {:noreply, push_hide_modal(socket, "edit-delivery")}
   end
 
   # the other forms and buttons of the examples do nothing
@@ -300,6 +304,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
         expense={@expense}
         order={@order}
         upload={@uploads.receipt}
+        account={@account}
       />
     </div>
     """

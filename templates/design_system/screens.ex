@@ -64,6 +64,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     ]
   }
 
+  # of the screens with a modal and with steps
+  @addresses [
+    %{id: "1", name: "Casa", street: "Rua das Acácias, 120, São José"},
+    %{id: "2", name: "Trabalho", street: "Avenida Brasil, 900, sala 42"}
+  ]
+
+  @delivery %{"name" => "Ana Souza", "address" => "Rua das Acácias, 120", "phone" => ""}
+
   def new_expense, do: @new_expense
   def new_order, do: @new_order
 
@@ -123,6 +131,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :expense, :map, doc: "what was typed in the form with an upload"
   attr :order, :map, doc: "what was typed in the form with repeated rows"
   attr :upload, Phoenix.LiveView.UploadConfig, doc: "of the form with an upload"
+  attr :account, :map, doc: "what was typed to confirm that the account is deleted"
 
   def screen(%{id: "login", variant: "cadastro"} = assigns) do
     assigns = assign(assigns, form: to_form(%{"email" => ""}, as: :user))
@@ -133,7 +142,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.card>
         <h1 class="text-lg font-semibold">Criar conta</h1>
         <p class="text-sm">Enviamos um link ao seu e-mail para confirmar a conta.</p>
-        <.form for={@form} id="register-form" phx-submit="register" class="flex flex-col">
+        <.form for={@form} id="register-form" phx-submit="register" class="flex flex-col" novalidate>
           <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
           <.button variant="primary" phx-disable-with="Criando…">Criar conta</.button>
         </.form>
@@ -154,7 +163,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.card>
         <h1 class="text-lg font-semibold">Recuperar senha</h1>
         <p class="text-sm">Informe o e-mail da conta para receber o link de uma senha nova.</p>
-        <.form for={@form} id="recover-form" phx-submit="recover" class="flex flex-col">
+        <.form for={@form} id="recover-form" phx-submit="recover" class="flex flex-col" novalidate>
           <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
           <.button variant="primary" phx-disable-with="Enviando…">Enviar link</.button>
         </.form>
@@ -198,7 +207,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
       <.card>
         <h1 class="text-lg font-semibold">Entrar</h1>
-        <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col">
+        <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col" novalidate>
           <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
           <.input
             field={@form[:password]}
@@ -273,6 +282,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         phx-change="search"
         phx-submit="search"
         class="w-full max-w-xs"
+        novalidate
       >
         <.input field={@form[:q]} type="search" label="Buscar por cliente" />
       </.form>
@@ -349,6 +359,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         phx-change="search"
         phx-submit="search"
         class="flex flex-wrap items-end justify-between gap-3"
+        novalidate
       >
         <div class="w-full max-w-xs">
           <.input field={@form[:q]} type="search" label="Buscar por cliente" />
@@ -453,7 +464,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     ~H"""
     <div class="mx-auto w-full max-w-xl space-y-4">
       <.header>Nova despesa</.header>
-      <.form for={@form} id="expense-form" phx-change="validate" phx-submit="save" class="space-y-3">
+      <.form for={@form} id="expense-form" phx-change="validate" phx-submit="save" class="space-y-3" novalidate>
         <.input field={@form[:description]} label="Descrição" />
         <.upload upload={@upload} label="Comprovante" hint="PDF ou imagem, até 2 MB" />
         <div class="flex justify-end gap-2">
@@ -476,7 +487,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.alert :if={@invalid?} kind="error" title="Há itens para corrigir">
         Veja os campos marcados abaixo.
       </.alert>
-      <.form for={@form} id="order-form" phx-change="validate" phx-submit="save" class="space-y-3">
+      <.form for={@form} id="order-form" phx-change="validate" phx-submit="save" class="space-y-3" novalidate>
         <.input field={@form[:customer]} label="Cliente" />
         <.fieldset legend="Itens">
           <.inputs_for :let={item} field={@form[:items]}>
@@ -530,6 +541,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         phx-change="validate"
         phx-submit="save"
         class="space-y-3"
+        novalidate
       >
         <.fieldset legend="Contato">
           <.input field={@form[:name]} label="Nome" />
@@ -552,9 +564,270 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "modal", variant: "exclusao"} = assigns) do
+    assigns = assign(assigns, addresses: @addresses)
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Endereços
+        <:actions><.button variant="primary">Novo endereço</.button></:actions>
+      </.header>
+      <.table id="addresses" rows={@addresses}>
+        <:col :let={address} label="Nome">{address.name}</:col>
+        <:col :let={address} label="Endereço">{address.street}</:col>
+        <:action :let={address}>
+          <.button variant="ghost" size="sm" phx-click={show_modal("delete-address-#{address.id}")}>
+            Excluir<span class="sr-only"> o endereço {address.name}</span>
+          </.button>
+          <.modal
+            id={"delete-address-#{address.id}"}
+            title={"Excluir o endereço #{address.name}?"}
+            close_label="Voltar"
+          >
+            Os pedidos já feitos continuam com ele. Essa ação não pode ser desfeita.
+            <:actions>
+              <.button
+                variant="error"
+                phx-click={
+                  JS.push("delete-address", value: %{id: address.id})
+                  |> hide_modal("delete-address-#{address.id}")
+                }
+              >
+                Excluir endereço
+              </.button>
+            </:actions>
+          </.modal>
+        </:action>
+      </.table>
+    </div>
+    """
+  end
+
+  def screen(%{id: "modal", variant: "exclusao-ampla"} = assigns) do
+    assigns = assign_new(assigns, :account, fn -> %{"name" => ""} end)
+    assigns = assign(assigns, form: to_form(assigns.account, as: :account))
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>Conta</.header>
+      <.card title="Apagar a conta">
+        <p class="text-sm">Os 128 pedidos e os 3 acessos são apagados junto.</p>
+        <:actions>
+          <.button variant="error" phx-click={show_modal("delete-account")}>Apagar conta</.button>
+        </:actions>
+      </.card>
+      <.modal id="delete-account" title="Apagar a conta da Loja Aurora?" close_label="Voltar">
+        <p>
+          Os 128 pedidos e os 3 acessos são apagados. Essa ação não pode ser desfeita.
+        </p>
+        <.form
+          for={@form}
+          id="delete-account-form"
+          phx-change="validate"
+          phx-submit="delete-account"
+          class="mt-3"
+          novalidate
+        >
+          <.input field={@form[:name]} label="Digite Loja Aurora para confirmar" autocomplete="off" />
+        </.form>
+        <:actions>
+          <.button
+            variant="error"
+            form="delete-account-form"
+            disabled={@form[:name].value != "Loja Aurora"}
+            phx-disable-with="Apagando…"
+          >
+            Apagar conta
+          </.button>
+        </:actions>
+      </.modal>
+    </div>
+    """
+  end
+
+  def screen(%{id: "modal"} = assigns) do
+    assigns = assign(assigns, form: to_form(@delivery, as: :delivery))
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Pedido 1042
+        <:subtitle>Criado em 14 de outubro</:subtitle>
+        <:actions>
+          <.button variant="primary" phx-click={show_modal("edit-delivery")}>Editar entrega</.button>
+        </:actions>
+      </.header>
+      <.card title="Entrega">
+        <.list>
+          <:item title="Destinatário">Ana Souza</:item>
+          <:item title="Endereço">Rua das Acácias, 120</:item>
+          <:item title="Telefone">Não informado</:item>
+        </.list>
+      </.card>
+      <.modal id="edit-delivery" title="Editar a entrega" close_label="Cancelar">
+        <.form for={@form} id="delivery-form" phx-submit="save" novalidate>
+          <.input field={@form[:name]} label="Destinatário" />
+          <.input field={@form[:address]} label="Endereço" />
+          <.input field={@form[:phone]} type="tel" label="Telefone" />
+        </.form>
+        <:actions>
+          <.button variant="primary" form="delivery-form" phx-disable-with="Salvando…">
+            Salvar entrega
+          </.button>
+        </:actions>
+      </.modal>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas", variant: "erro"} = assigns) do
+    params = %{"zip" => "0100", "address" => "Rua das Acácias, 120", "shipping" => "normal"}
+    errors = [zip: {"precisa ter 8 números", []}]
+    assigns = assign(assigns, form: to_form(params, as: :delivery, errors: errors))
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step done>Cliente</:step>
+        <:step current>Entrega</:step>
+        <:step>Revisão</:step>
+      </.steps>
+      <.alert kind="error" title="Corrija 1 campo para continuar">O CEP precisa de atenção.</.alert>
+      <.form
+        for={@form}
+        id="delivery-step"
+        phx-change="validate"
+        phx-submit="next"
+        class="space-y-3"
+        novalidate
+      >
+        <.input field={@form[:zip]} label="CEP" inputmode="numeric" />
+        <.input field={@form[:address]} label="Endereço" />
+        <.radio_group
+          name={@form[:shipping].name}
+          value={@form[:shipping].value}
+          legend="Envio"
+          options={[{"Normal, 5 dias", "normal"}, {"Expresso, 1 dia", "express"}]}
+        />
+        <div class="flex justify-between gap-2">
+          <.button variant="ghost" patch={~p"/design-system/preview/etapas"}>Voltar</.button>
+          <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas", variant: "revisao"} = assigns) do
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step done>Cliente</:step>
+        <:step done>Entrega</:step>
+        <:step current>Revisão</:step>
+      </.steps>
+      <.card title="Cliente">
+        <.list>
+          <:item title="Nome">Ana Souza</:item>
+          <:item title="E-mail">ana@example.com</:item>
+        </.list>
+        <:actions>
+          <.button variant="ghost" size="sm" patch={~p"/design-system/preview/etapas"}>
+            Alterar<span class="sr-only"> o cliente</span>
+          </.button>
+        </:actions>
+      </.card>
+      <.card title="Entrega">
+        <.list>
+          <:item title="Endereço">Rua das Acácias, 120, 01001-000</:item>
+          <:item title="Envio">Normal, 5 dias</:item>
+        </.list>
+        <:actions>
+          <.button variant="ghost" size="sm" patch={~p"/design-system/preview/etapas?variant=erro"}>
+            Alterar<span class="sr-only"> a entrega</span>
+          </.button>
+        </:actions>
+      </.card>
+      <div class="flex justify-between gap-2">
+        <.button variant="ghost" patch={~p"/design-system/preview/etapas?variant=erro"}>Voltar</.button>
+        <.button variant="primary" phx-click="send-order" phx-disable-with="Enviando…">
+          Enviar pedido
+        </.button>
+      </div>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas"} = assigns) do
+    params = %{"name" => "Ana Souza", "email" => "ana@example.com"}
+    assigns = assign(assigns, form: to_form(params, as: :customer))
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step current>Cliente</:step>
+        <:step>Entrega</:step>
+        <:step>Revisão</:step>
+      </.steps>
+      <.form
+        for={@form}
+        id="customer-step"
+        phx-change="validate"
+        phx-submit="next"
+        class="space-y-3"
+        novalidate
+      >
+        <.input field={@form[:name]} label="Nome" />
+        <.input field={@form[:email]} type="email" label="E-mail" />
+        <div class="flex justify-between gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "sucesso"} = assigns) do
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>
+        Pedido enviado
+        <:subtitle>Pedido 1043</:subtitle>
+      </.header>
+      <.alert kind="success" title="Recebemos o pedido">
+        O comprovante chega a ana@example.com em alguns minutos.
+      </.alert>
+      <.card title="Resumo">
+        <.list>
+          <:item title="Cliente">Ana Souza</:item>
+          <:item title="Envio">Normal, 5 dias</:item>
+          <:item title="Total">R$ 249,90</:item>
+        </.list>
+      </.card>
+      <div class="flex flex-wrap justify-end gap-2">
+        <.button variant="ghost" navigate={~p"/design-system/preview/etapas"}>Fazer outro pedido</.button>
+        <.button variant="primary" navigate={~p"/design-system/preview/detalhe"}>
+          Acompanhar o pedido
+        </.button>
+      </div>
+    </div>
+    """
+  end
+
   def screen(%{id: "configuracoes"} = assigns) do
     params = %{"name" => "Ana Souza", "language" => "pt", "weekly" => true}
-    assigns = assign(assigns, form: to_form(params, as: :profile))
+    assigns = assign_new(assigns, :account, fn -> %{"name" => ""} end)
+
+    assigns =
+      assign(assigns,
+        form: to_form(params, as: :profile),
+        delete_form: to_form(assigns.account, as: :account)
+      )
 
     ~H"""
     <div class="mx-auto w-full max-w-2xl space-y-4">
@@ -565,7 +838,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:tab patch={~p"/design-system/preview/configuracoes"}>Cobrança</:tab>
       </.tabs>
       <.card title="Perfil">
-        <.form for={@form} id="profile-form" phx-submit="save-profile">
+        <.form for={@form} id="profile-form" phx-submit="save-profile" novalidate>
           <.input field={@form[:name]} label="Nome" />
           <.input
             field={@form[:language]}
@@ -581,8 +854,33 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </.card>
       <.card title="Apagar a conta">
         <p class="text-sm">Os dados são removidos e não podem ser recuperados.</p>
-        <:actions><.button variant="error">Apagar conta</.button></:actions>
+        <:actions>
+          <.button variant="error" phx-click={show_modal("delete-account")}>Apagar conta</.button>
+        </:actions>
       </.card>
+      <.modal id="delete-account" title="Apagar a conta de Ana Souza?" close_label="Voltar">
+        <p>Os dados são removidos. Essa ação não pode ser desfeita.</p>
+        <.form
+          for={@delete_form}
+          id="delete-account-form"
+          phx-change="validate"
+          phx-submit="delete-account"
+          class="mt-3"
+          novalidate
+        >
+          <.input field={@delete_form[:name]} label="Digite Ana Souza para confirmar" autocomplete="off" />
+        </.form>
+        <:actions>
+          <.button
+            variant="error"
+            form="delete-account-form"
+            disabled={@delete_form[:name].value != "Ana Souza"}
+            phx-disable-with="Apagando…"
+          >
+            Apagar conta
+          </.button>
+        </:actions>
+      </.modal>
     </div>
     """
   end
@@ -649,7 +947,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             <span class="text-sm text-base-content/70 line-through">R$ 399</span>
             <.badge color="success">Oferta</.badge>
           </p>
-          <.form for={@form} id="buy-form" phx-submit="add-to-cart" class="space-y-3">
+          <.form for={@form} id="buy-form" phx-submit="add-to-cart" class="space-y-3" novalidate>
             <.radio_group
               name={@form[:size].name}
               value={@form[:size].value}
@@ -679,7 +977,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         Planos
         <:subtitle>Troque de plano quando quiser</:subtitle>
       </.header>
-      <.form for={@form} id="billing-form" phx-change="change-billing">
+      <.form for={@form} id="billing-form" phx-change="change-billing" novalidate>
         <.toggle field={@form[:yearly]} label="Cobrança anual (2 meses grátis)" />
       </.form>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">

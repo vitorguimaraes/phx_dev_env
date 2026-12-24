@@ -69,7 +69,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
           "Se dá para desfazer, não confirme: execute e avise com `flash`. Ao apagar ou cancelar um item, o título faz a pergunta e o botão repete o verbo, nunca \"Sim\" e \"Não\". Se for irreversível e amplo (conta, muitos itens), diga a consequência e peça para digitar o nome ou a quantidade. Com formulário, o botão de salvar leva `form` com o id dele, e a LiveView fecha com `push_hide_modal(socket, id)` só depois de salvar.",
         when_not:
           "Edição com mais de 3 campos, ou que se queira abrir por link: use uma página de formulário.",
-        states: "Fechado e aberto; o foco fica dentro dele.",
+        states:
+          "Fechado e aberto. Abre com o foco no primeiro campo ou, sem campo, no botão que fecha.",
         keyboard: "Esc fecha; Tab percorre só o que está dentro.",
         example: ~S"""
         <.button phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>

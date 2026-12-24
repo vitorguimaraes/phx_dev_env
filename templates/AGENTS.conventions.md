@@ -237,6 +237,9 @@ Antes de criar uma tela, leia o arquivo do modelo e siga a estrutura dele.
 - Vários registros → design/padroes/lista.md
 - Um registro → design/padroes/detalhe.md
 - Criar ou editar → design/padroes/formulario.md
+- Edição curta ou exclusão → design/padroes/modal.md
+- Tarefa longa com ordem fixa → design/padroes/etapas.md
+- Fim de um fluxo → design/padroes/sucesso.md
 - Preferências → design/padroes/configuracoes.md
 - Página pública → design/padroes/landing.md
 - Um produto à venda → design/padroes/produto.md

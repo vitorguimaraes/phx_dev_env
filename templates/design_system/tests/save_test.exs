@@ -117,6 +117,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert detail =~ "`push_hide_modal/2`"
     assert detail =~ ~s|<.table :if={@tab == "itens"}|
     assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
+    assert read(root, "design/padroes/modal-exclusao.md") =~ "`delete-address`"
+    assert read(root, "design/padroes/etapas-revisao.md") =~ "design/padroes/sucesso.md"
     attachment = read(root, "design/padroes/formulario-arquivo.md")
     assert attachment =~ "`validate`, `save`, `remove-upload`"
     assert attachment =~ "`consume_uploaded_entries/3`"

@@ -320,6 +320,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     end
   end
 
+  test "every form of the screens leaves the validation to the server" do
+    for {id, variant} <- screens(),
+        [form] <- Regex.scan(~r/<\.form\b[^>]*>/, Screens.source(id, variant)) do
+      assert form =~ "novalidate", "#{id} #{variant}"
+    end
+  end
+
   test "the code of the screens uses only components the app has" do
     for {id, variant} <- screens(),
         [_, component] <- Regex.scan(~r/<\.([a-z0-9_]+)/, Screens.source(id, variant)) do

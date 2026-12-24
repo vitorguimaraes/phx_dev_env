@@ -2,7 +2,7 @@
             Delete
           </.link>
           <.modal id={"delete-#{id}"} title="Delete <%= schema.human_singular %>?" close_label="Cancel">
-            <p class="font-normal">This cannot be undone.</p>
+            This cannot be undone.
             <:actions>
               <.button
                 variant="error"

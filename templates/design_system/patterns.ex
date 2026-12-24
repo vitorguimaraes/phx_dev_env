@@ -126,6 +126,82 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           )
         ]
       ),
+      pattern("modal", "Modal", "Editar poucos campos ou confirmar uma exclusão sem sair da tela.",
+        map: "Edição curta ou exclusão",
+        components: ~w(header card list table modal input button),
+        structure: [
+          "A tela continua atrás, com o botão que abre o modal, que nunca abre sozinho",
+          "O título diz a ação; numa confirmação, é uma pergunta",
+          "Ações no fim: a que conclui repete o verbo, e “Cancelar” ou “Voltar” fecha"
+        ],
+        states:
+          "Fechado, aberto, enviando, erro no campo (continua aberto), concluído (fecha e avisa com flash)",
+        variants: [
+          variant(
+            "exclusao",
+            "Exclusão",
+            "Apagar ou cancelar um item: o título pergunta e o botão repete o verbo."
+          ),
+          variant(
+            "exclusao-ampla",
+            "Exclusão ampla",
+            "Irreversível e amplo (a conta, muitos itens): diga a consequência e peça para digitar " <>
+              "o nome ou a quantidade.",
+            [
+              "Confira o texto digitado de novo no servidor, em `delete-account`: o botão " <>
+                "desabilitado não protege nada."
+            ]
+          )
+        ]
+      ),
+      pattern("etapas", "Etapas", "Uma tarefa longa em partes de ordem fixa, uma dependendo da outra.",
+        map: "Tarefa longa com ordem fixa",
+        components: ~w(header steps input radio card list alert button),
+        width: "xl",
+        structure: [
+          "Título, `steps` com a etapa atual e só os campos da etapa",
+          "Voltar à esquerda e Continuar à direita; Continuar valida a etapa antes de avançar",
+          "A última etapa revisa tudo, com “Alterar” em cada parte, e o botão diz a ação real"
+        ],
+        states: "Primeira etapa, etapa com erro, revisão, enviando",
+        notes: [
+          "Cada etapa é uma `live_action` da mesma LiveView, com a própria rota: o que já foi " <>
+            "validado fica nos assigns, e avançar ou voltar é um `push_patch/2` ou `patch`.",
+          "Quem abrir uma etapa adiante sem os dados anteriores volta para a primeira."
+        ],
+        variants: [
+          variant(
+            "erro",
+            "Etapa com erro",
+            "Continuar com um campo inválido: a etapa não avança e diz o que corrigir."
+          ),
+          variant(
+            "revisao",
+            "Revisão",
+            "A última etapa: tudo o que foi informado, antes de concluir.",
+            [
+              "Depois de enviar, leve à tela de sucesso (`design/padroes/sucesso.md`) com " <>
+                "`push_navigate/2`."
+            ]
+          )
+        ]
+      ),
+      pattern("sucesso", "Sucesso", "O fim de um fluxo (etapas, compra, cadastro).",
+        map: "Fim de um fluxo",
+        components: ~w(header alert card list button),
+        width: "xl",
+        structure: [
+          "Título que diz o que houve, com o identificador no subtítulo",
+          "O que acontece agora, em um alerta de sucesso, e o resumo em um cartão",
+          "O próximo passo como ação principal e, no máximo, mais uma saída"
+        ],
+        states: "Só o estado normal",
+        notes: [
+          "A tela tem rota própria, com o id do que foi criado: recarregar mostra o mesmo.",
+          "Salvar e continuar no app não pede esta tela: basta o `flash`, de volta à lista ou ao " <>
+            "detalhe."
+        ]
+      ),
       pattern("configuracoes", "Configurações", "Preferências da conta ou do projeto.",
         map: "Preferências",
         components: ~w(tab card input toggle select button),
@@ -208,6 +284,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   def groups do
     [
       {"No app", ~w(login painel lista detalhe formulario configuracoes)},
+      {"Fluxos", ~w(modal etapas sucesso)},
       {"Venda", ~w(landing produto precos)},
       {"Estados", ~w(vazio carregando erro sem-permissao offline)}
     ]

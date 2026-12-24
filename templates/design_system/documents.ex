@@ -467,8 +467,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
         "Depois de executar a ação em massa, esvazie a seleção, feche a confirmação com " <>
           "`push_hide_modal/2` e avise com `flash`, dizendo a quantidade com `ngettext`.",
       String.contains?(code, "show_modal(") and not String.contains?(code, "<.bulk_actions") &&
-        "Depois de executar a ação confirmada, feche a confirmação com `push_hide_modal/2` e " <>
-          "avise com `flash`.",
+        "Depois de executar a ação do modal, feche-o com `push_hide_modal/2` e avise com " <>
+          "`flash`; se der erro, ele continua aberto.",
+      String.contains?(code, "<.form") &&
+        "`novalidate` deixa o erro por conta do servidor, embaixo do campo e em português: " <>
+          "mantenha o atributo e valide tudo no changeset.",
       String.contains?(code, "/design-system") &&
         "Troque os endereços `/design-system` pelas rotas do app."
     ]
@@ -530,7 +533,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
   defp event_note(code) do
     events =
-      ~r/(?:phx-click|phx-change|phx-submit|on_click)="([a-z-]+)"/
+      ~r/(?:(?:phx-click|phx-change|phx-submit|on_click)="|JS\.push\(")([a-z-]+)"/
       |> Regex.scan(code, capture: :all_but_first)
       |> List.flatten()
 

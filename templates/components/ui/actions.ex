@@ -151,7 +151,7 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   def modal(%{inline: true} = assigns) do
     ~H"""
     <div id={@id} role="group" aria-labelledby={"#{@id}-title"}>
-      <div class="modal-box mx-auto scale-100 opacity-100">
+      <div class="modal-box mx-auto scale-100 text-left text-base font-normal opacity-100">
         <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
         <div class="py-3">{render_slot(@inner_block)}</div>
         <div class="modal-action">
@@ -172,19 +172,26 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
       phx-hook=".Modal"
       phx-mounted={JS.ignore_attributes(["open"])}
     >
-      <div class="modal-box">
+      <div class="modal-box text-left text-base font-normal">
         <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
         <div class="py-3">{render_slot(@inner_block)}</div>
         <div class="modal-action">
           {render_slot(@actions)}
-          <form method="dialog"><button class="btn">{@close_label}</button></form>
+          <form method="dialog"><button class="btn" data-close>{@close_label}</button></form>
         </div>
       </div>
     </dialog>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Modal">
       export default {
         mounted() {
-          this.el.addEventListener("ui:show-modal", () => this.el.showModal())
+          this.el.addEventListener("ui:show-modal", () => {
+            this.el.showModal()
+            // with no field to fill in, the focus goes to the button that closes: Enter must not
+            // confirm what cannot be undone
+            if (!this.el.querySelector("input:not([type=hidden]), select, textarea")) {
+              this.el.querySelector("[data-close]").focus()
+            }
+          })
           this.el.addEventListener("ui:hide-modal", () => this.el.close())
           // sent by push_hide_modal/2 to every modal of the page
           this.handleEvent("ui:hide-modal", ({id}) => id === this.el.id && this.el.close())
