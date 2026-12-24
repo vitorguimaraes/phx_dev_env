@@ -415,7 +415,7 @@ git config core.hooksPath .githooks</code></pre></div>
       <div class="code"><pre><code>/screens &lt;spec&gt;</code></pre></div>
       <ol>
         <li>A IA completa os critérios Given/When/Then de cada story com interface (caminho principal, estado vazio e erros).</li>
-        <li>Propõe as telas, uma por rota, e recomenda <code>Prototype: required</code> ou <code>none</code>. Você decide.</li>
+        <li>Propõe as telas, uma por rota, e para cada uma o <code>Pattern</code> (o modelo de <code>design/padroes/</code> que ela segue, no protótipo e na tela real) e <code>Prototype: required</code> ou <code>none</code>. Você decide.</li>
         <li>Grava as telas como <code>specified</code> e, com duas ou mais, desenha o fluxo.</li>
       </ol>
       <p>Depois, rode <code>/clear</code>.</p>
@@ -426,7 +426,7 @@ git config core.hooksPath .githooks</code></pre></div>
       <ul class="meta"><li><b>Sessão</b>uma por tela <code>required</code></li><li><b>Resultado</b>protótipo aprovado</li></ul>
       <div class="code"><pre><code>/prototype-screen &lt;nome ou rota da tela&gt;</code></pre></div>
       <ol>
-        <li>A IA constrói a tela com dados falsos, um estado por critério de aceite (<code>prototyped</code>), e confere cada um no navegador com o <code>playwright-cli</code>.</li>
+        <li>A IA constrói a tela seguindo o modelo do <code>Pattern</code> (se o campo não apontar nenhum, pergunta qual seguir), com dados falsos e um estado por critério de aceite (<code>prototyped</code>), e confere cada um no navegador com o <code>playwright-cli</code>.</li>
         <li>Abra <code>/dev/prototypes</code>: a barra de baixo troca os estados e o tema, e “Mobile and desktop” mostra os dois tamanhos. Peça ajustes. Se um ajuste mudar uma regra, a IA atualiza a spec antes.</li>
         <li>Mude o status para <code>approved</code> em <code>docs/ui/screens.md</code>. A IA move o markup para um componente, que o LiveView real vai usar.</li>
       </ol>
