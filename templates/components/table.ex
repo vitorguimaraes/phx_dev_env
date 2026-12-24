@@ -109,7 +109,7 @@
               <span :if={col[:label]} class="shrink-0 font-semibold sm:hidden" aria-hidden="true">
                 {col[:label]}
               </span>
-              <div class="min-w-0 max-sm:ml-auto max-sm:text-right">
+              <div class="min-w-0 max-sm:ml-auto max-sm:text-right max-sm:wrap-anywhere">
                 {render_slot(col, @row_item.(row))}
               </div>
             </td>
