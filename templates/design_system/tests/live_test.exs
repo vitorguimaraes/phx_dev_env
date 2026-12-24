@@ -4,6 +4,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
   import Phoenix.LiveViewTest
 
+  alias __APP_WEB_MODULE__.DesignSystem.Patterns
   alias __APP_WEB_MODULE__.DesignSystem.Tokens
 
   @theme_css """
@@ -513,6 +514,63 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     assert render_hook(view, "copied", %{"ok" => true}) =~ "CSS copiado."
     refute view |> element("#new-theme") |> render_click() =~ "CSS copiado."
+  end
+
+  test "opens one tool panel at a time, collapses it and keeps the choice", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system")
+    assert has_element?(view, "#panel-cores:not(.hidden)")
+
+    view |> element("#tool-fontes") |> render_click()
+    assert has_element?(view, "#panel-fontes:not(.hidden)")
+    assert has_element?(view, "#panel-cores.hidden")
+
+    view |> element("#swatch-primary") |> render_click()
+    view |> element("#close-panel") |> render_click()
+    assert has_element?(view, "#editor.hidden")
+    # the color picker goes with the panel
+    refute has_element?(view, "#color-dialog")
+
+    [state] = attributes(view, "#state input", "value")
+    {:ok, fresh, _html} = live(build_conn(), ~p"/design-system")
+    render_hook(fresh, "recover", %{"state" => state})
+    assert has_element?(fresh, "#editor.hidden")
+  end
+
+  test "every example screen is one click away", %{conn: conn} do
+    assert Enum.sort(Enum.flat_map(Patterns.groups(), &elem(&1, 1))) ==
+             Enum.sort(Patterns.ids())
+
+    {:ok, view, _html} = live(conn, ~p"/design-system")
+    view |> element("#board-telas") |> render_click()
+
+    for id <- Patterns.ids(), do: assert(has_element?(view, "#screen-#{id}"))
+    refute has_element?(view, "select[name=screen]")
+
+    view |> element("#screen-painel") |> render_click()
+    assert has_element?(view, ~s(#screen-painel[aria-current="page"]))
+    assert [src] = attributes(view, "#preview-frame-0", "src")
+    assert src =~ "screen=painel"
+  end
+
+  test "warns about the weights a family has no file for", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system")
+
+    for weight <- ~w(Regular Medium Black) do
+      name = "Marca-#{weight}.woff2"
+
+      view
+      |> file_input("#font-upload", :font, [
+        %{name: name, content: "wOF2 #{weight}", type: "font/woff2"}
+      ])
+      |> render_upload(name)
+    end
+
+    refute has_element?(view, "#role-sans-weights")
+    view |> form("#role-sans", %{"family" => "Marca"}) |> render_change()
+
+    note = view |> element("#role-sans-weights") |> render()
+    assert note =~ "Faltam os pesos 600 e 700: aparece o 500."
+    assert note =~ "Adicione o SemiBold (600) e o Bold (700)."
   end
 
   test "the preview shows the logo being edited", %{conn: conn} do

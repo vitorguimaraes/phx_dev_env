@@ -65,10 +65,10 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  selector: "4px"
-  field: "4px"
+  selector: "8px"
+  field: "8px"
   md: "6px"
-  box: "8px"
+  box: "12px"
 spacing:
   "1": "4px"
   "2": "8px"
@@ -122,19 +122,21 @@ components:
   menu-item-selected:
     backgroundColor: "{colors.graphite}"
     textColor: "{colors.graphite-content}"
-  status-saved:
-    backgroundColor: "oklch(48% 0.12 150 / 0.1)"
+  rail-item:
+    backgroundColor: "transparent"
+    textColor: "oklch(24% 0.01 265 / 0.7)"
+    typography: "{typography.label}"
+    rounded: "{rounded.field}"
+    width: "64px"
+  board-tab-selected:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.box}"
-    padding: "12px"
-  status-unsaved:
-    backgroundColor: "oklch(80% 0.15 80 / 0.15)"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.box}"
-    padding: "12px"
+    typography: "{typography.control}"
+    rounded: "9999px"
+    height: "28px"
   swatch:
-    rounded: "{rounded.box}"
-    size: "66px"
+    rounded: "{rounded.field}"
+    height: "56px"
   dialog:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
@@ -145,9 +147,10 @@ components:
 
 # Design System: phx_dev_env /design-system
 
-This documents the panel of the `/design-system` page: the theme list, the controls, the preview
-toolbar and the dialogs. The preview inside the iframe shows the theme being edited and is not
-part of this system. The generated application's own system lives in its `design/` folder.
+This documents the panel of the `/design-system` page: the top bar, the rail of tools and their
+panel, the list of example screens and the dialogs. The preview inside the iframe shows the theme
+being edited and is not part of this system. The generated application's own system lives in its
+`design/` folder.
 
 ## Overview
 
@@ -158,9 +161,9 @@ only thing meant to have a personality. The bench is white and cool gray, set in
 of the machine, so that a color, a typeface or a corner radius in the preview reads as a choice
 and never as part of the tool.
 
-It is a tool for one sitting, so it is dense and flat: small type, compact controls, hairline
-separators and everything in view at once. Each choice shows its measure next to it, a contrast
-ratio or a size in pixels, and the tool reports rather than decides.
+It is arranged like a design studio: what acts on the whole design system in one bar, the tools in
+a labeled rail, one of them open at a time, and the rest of the window for the preview. The tool
+speaks in plain words ("Principal", "Legível") and keeps the measures one step away.
 
 It is not a marketing page, not a dashboard loaded with cards, not a step-by-step wizard, and
 never a mirror of the theme under edit.
@@ -168,17 +171,18 @@ never a mirror of the theme under edit.
 **Key Characteristics:**
 
 - One light appearance of its own, whatever theme is edited or saved.
-- Three columns on a single screen: themes, controls, preview.
+- A top bar, a rail of tools, one collapsible panel and a preview that takes what is left.
 - Flat surfaces divided by 1px lines and two tones of gray.
 - Compact type (12px for most of it) and 32px controls.
-- Measures next to choices, with state spelled out in words or icons.
+- Plain names and answers, with state spelled out in words or icons.
 
 ### Named Rules
 
-**The Own Light Rule.** The panel never takes colors, fonts or corners from the theme being
+**The Own Light Rule.** The panel never takes colors, fonts, sizes or corners from the theme being
 edited.
 
-**The One Screen Rule.** Every control stays on one screen. Nothing is split into steps.
+**The One Click Rule.** Tools, boards and example screens are all in sight and one click away.
+Nothing is split into steps, and no list of screens hides in a dropdown.
 
 ## Colors
 
@@ -192,175 +196,192 @@ the panel's root element, apart from the theme of the application.
 
 ### Neutral
 
-- **Paper** (oklch(100% 0 0)): the theme list, the controls column, inputs and dialogs.
-- **Mist** (oklch(97% 0.002 265)): the preview area, default buttons, slider wells and lists
-  inside dialogs.
-- **Rule** (oklch(91% 0.004 265)): column borders, section hairlines and the preview frame.
+- **Paper** (oklch(100% 0 0)): the top bar, the rail, the panel, the screen list, inputs and
+  dialogs.
+- **Mist** (oklch(97% 0.002 265)): default buttons, the board tabs, slider wells and lists inside
+  dialogs.
+- **Rule** (oklch(91% 0.004 265)): region borders, section hairlines and the preview frame. Half
+  of it, over Paper, is the background of the preview area.
 - **Ink** (oklch(24% 0.01 265)): all text. Secondary text is Ink at 70%.
-- **Graphite** (oklch(27% 0.02 265)): today it marks the selected theme, preview board, width and
-  comparison, and also fills the border-width badge.
+- **Graphite** (oklch(27% 0.02 265)): the open tool, the selected theme, example screen, width and
+  comparison, the logo mark of the top bar and the border-width badge.
 
 ### Status
 
-- **Success** (oklch(48% 0.12 150)): the "Salvo." box, as a border and a 10% tint.
-- **Warning** (oklch(80% 0.15 80)): the unsaved boxes as a border and a 15% tint, and the solid
-  contrast warning in the save dialog, with dark brown text.
-- **Error** (oklch(50% 0.2 25)): failing contrast ratios, field errors and error alerts.
+- **Success** (oklch(48% 0.12 150)): the dot of "Salvo" and the "Legível" answer under a color.
+- **Warning** (oklch(80% 0.15 80)): the unsaved dot, **Corrigir leitura** and the solid contrast
+  warning in the save dialog, with dark brown text.
+- **Error** (oklch(50% 0.2 25)): field errors, error alerts and a theme name not applied.
 - **Info** (oklch(48% 0.14 245)): informational toasts.
 
 The panel also declares a secondary and an accent color; its own controls don't use them.
 
-How blue and graphite are split is a description of the page today, not a rule for new work.
-
 ## Typography
 
 **Body Font:** the system sans (ui-sans-serif, system-ui, sans-serif), for text and headings.
-**Mono Font:** the system mono (ui-monospace, SFMono-Regular, Menlo, monospace), for contrast
-ratios, color values, CSS and file paths. The panel sets it for itself, so the code font of the
-saved theme doesn't reach it.
+**Mono Font:** the system mono (ui-monospace, SFMono-Regular, Menlo, monospace), for color tokens
+and values, CSS and file paths. The panel sets it for itself, so the code font of the saved theme
+doesn't reach it. Neither does the saved base size: the root of this page stays at the browser's
+size.
 
 The scale is small and close: hierarchy comes from weight more than from size.
 
 ### Hierarchy
 
 - **Dialog title** (700, 1.125rem): the heading of each dialog.
-- **Title** (700, 1rem): "Temas" at the top of the theme list.
-- **Body** (400, 0.875rem): running text in dialogs.
-- **Action** (600, 0.875rem): **Salvar**.
-- **Control** (600, 0.75rem): every small button and tab.
-- **Section heading** (600, 0.75rem): Cores, Raio, Efeitos and the other control groups.
-- **Label** (400, 0.75rem): field labels, help text, menu items and inputs.
-- **Value** (400, 0.75rem, mono): ratios, color values and paths.
-- **Micro** (400, 0.6875rem): suggestion buttons and the size illustrations.
+- **Title** (700, 1rem): the name of the open tool.
+- **Body** (400, 0.875rem): running text in dialogs, the status and the screen list.
+- **Action** (600, 0.875rem): **Salvar** and the theme menu button.
+- **Control** (600, 0.75rem): every small button and the selected board.
+- **Section heading** (600, 0.75rem): Fontes, Raio, the color groups and the screen groups.
+- **Label** (400, 0.75rem): rail items, board tabs, field labels, help text, menu items and inputs.
+- **Value** (400, 0.75rem, mono): color tokens, values and paths.
+- **Micro** (400, 0.6875rem): the size illustrations.
 
 ## Layout
 
-From 1024px up, the page is three full-height columns that scroll on their own: the theme list
-(192px wide, 12px padding), the controls (320px, 16px padding, 20px between groups) and the
-preview, which takes the rest on Mist with 12px padding.
+From 1024px up, the page is the height of the window. The top bar spans it; under it, from left to
+right: the rail (80px), the panel (320px, 16px padding), the preview (the rest) and, on Telas, the
+screen list (208px). The panel, the preview and the screen list scroll on their own.
 
-The controls column has two parts. The **save bar** (Salvar, the history row and the status box,
-16px by 12px padding, a 1px Rule line under it) holds what acts on the whole design system and
-never scrolls. Below it scroll the theme's name, Aleatório and CSS, and the control groups.
+The **top bar** holds, from left to right: the theme menu, undo, redo and restore; the board tabs,
+centered; widths, comparison, the save status, help and **Salvar**. Below 1440px the board tabs
+move to a second row of the bar.
 
-Below 1024px the columns stack: the theme list is capped at 384px and scrolls, the controls
-follow in a left-aligned column of at most 384px, so the swatches stay small, and the preview
-takes a full screen height. The save bar sticks to the top while the controls are on screen,
-if the viewport is at least 40rem tall.
+The **panel** collapses from its own button or from the rail button of the open tool, and the
+preview takes its place. Collapsed, it stays in the page, so an upload under way is not lost.
 
-Nothing absolutely positioned may stretch the document: the columns are positioned containers
-and the page clips at the window from 1024px up.
+Below 1024px the regions stack: the rail becomes a row whose buttons share the width, the panel
+follows with its controls in a column of at most 384px, then the screen list, as wrapping rows,
+and the preview takes a full screen height. The top bar wraps and the board tabs scroll sideways.
 
-Spacing steps are multiples of 4px. Related buttons sit 8px apart and share the row. The history
-row (Desfazer, Refazer, Restaurar) wraps rather than squeeze its icons.
-The preview toolbar is two wrapping rows: the board tabs, then widths, comparison and, on Telas,
-the sample screen. Widths of 320, 768 and 1280px are scaled down to fit, never up. A skip link,
-"Ir para a prévia", jumps past the controls.
+Nothing absolutely positioned may stretch the document: the panel is a positioned container and
+the page clips at the window from 1024px up.
+
+Spacing steps are multiples of 4px. Widths of 320, 768 and 1280px are scaled down to fit, never
+up. Two skip links, "Ir para o editor" and "Ir para a prévia", come first in the tab order.
 
 ## Elevation & Depth
 
 Flat. Depth and noise are off, so buttons and fields cast no visible shadow. Regions are told
-apart by 1px Rule lines and by Paper against Mist. Only what covers the page is lifted.
+apart by 1px Rule lines and by Paper against the gray of the preview area. Only what covers the
+page is lifted.
 
 ### Shadow Vocabulary
 
 - **Dialog** (`box-shadow: 0 25px 50px -12px oklch(0% 0 0 / 0.25)`): dialogs, over a 40% black
   backdrop.
+- **Menu** (Tailwind's `shadow-xl`): the theme menu.
 - **Skip link** (Tailwind's large shadow): only while the link has focus.
+- **Board tab** (Tailwind's small shadow): the selected tab inside its Mist track.
 - **Frame ring** (`box-shadow: 0 0 0 1px` in Rule): the preview at a fixed width.
 
 ## Shapes
 
-Gently rounded and consistent: 4px on buttons, inputs, menu rows and selectors; 8px on boxes,
-dialogs, swatches and the preview frame; 6px on the radius options and theme thumbnails. Circles
-are kept for color dots. Borders are 1px; the radius options use a 2px corner stroke to draw the
-shape they set.
+Softly rounded and consistent: 8px on buttons, inputs, menu rows, rail items and color tiles; 12px
+on boxes, dialogs and the preview frame; full circles on the board tabs and color dots. Borders
+are 1px; the radius options use a 2px corner stroke to draw the shape they set.
 
 ## Components
 
-Icons are Lucide, 16px by default and 12px beside text in lists and ratios.
+Icons are Lucide, 16px by default, 20px in the rail and 12px inside small buttons.
 
 ### Buttons
 
 Compact and quiet.
 
 - **Default** (32px, 12px side padding, Mist): most actions, with an icon and a label.
-- **Save** (40px, full width, Command Blue): the largest target in the controls. While it checks
-  the files its label reads "Conferindo..." and it ignores the pointer.
-- **Selected** (Graphite): board tabs with `aria-current`, widths and comparison with
-  `aria-pressed`. Widths are joined into one segmented group.
-- **Ghost and square** (32px; 24px in font rows): close, remove and icon-only actions, each with
-  an accessible name.
+- **Save** (40px, Command Blue): at the end of the top bar. While it checks the files its label
+  reads "Conferindo..." and it ignores the pointer.
+- **Selected** (Graphite): the open tool and the comparison and width with `aria-pressed`, the
+  example screen with `aria-current`.
+- **Ghost and square** (32px; 24px in font rows): undo, redo, restore, help, widths, close and
+  remove, each with an accessible name.
 - **States:** hover darkens the fill by 7%; press nudges it 0.5px down; keyboard focus draws a
   2px outline offset by 2px; disabled is Ink at 10% with text at 20%. Color changes take 0.2s,
   ease-out.
 
+### Theme menu
+
+A button in the top bar with a four-dot thumbnail, "Tema" and the name. It opens a popover with
+the themes (the selected one in Graphite, "padrão" and "escuro" written beside them), the name of
+the current one, Novo, Duplicar, Importar and Remover, and the daisyUI themes to copy from. A name
+that was not applied keeps a warning icon on the button.
+
+### Rail of tools
+
+Labeled icons in a column: Cores, Forma, Fontes, Logo, Opções and, at the foot, CSS. The open tool
+is Graphite; a second click closes it.
+
+### Board tabs
+
+Rounded tabs in a Mist track; the current one is Paper with a small shadow.
+
+### Color tiles
+
+Two columns, grouped as Marca, Estados and Fundo e texto. Each tile shows the color with its name
+in the text color it is read with; an "Aa" in the corner picks that text color. Under it, one
+answer: **Legível** with a check, or a warning button, **Corrigir leitura** (the text on the color)
+and **Corrigir como texto** (the color used as text, followed by what happens if it stays). The
+ratio and the change are in the button's title; the ratio also shows in the color picker.
+
 ### Inputs and selects
 
-Paper with a 1px border in Ink at 50% (3:1 or more), 32px tall, 4px corners. Placeholders are
+Paper with a 1px border in Ink at 50% (3:1 or more), 32px tall, 8px corners. Placeholders are
 Ink at 70% and unchecked checkboxes take the same border. Keyboard focus adds a 2px Ink outline.
 Errors are Error-colored text below the field, announced as alerts, and the field keeps what was
-typed.
+typed. A font family with no 600 or 700 file says what shows instead, under its select.
 
-### Theme list
+### Screen list
 
-Rows of 32px with a four-dot thumbnail of the theme, its name and marks for the default and dark
-themes. The selected row is Graphite. Keyboard focus adds a 2px inner outline.
+Every example screen in sight, grouped as No app, Venda and Estados; the current one is Graphite.
+Above the preview, its title and when to use it.
 
 ### Section heading
 
 A 16px icon at 60% Ink, the name and a hairline running to the edge of the column.
-
-### Color swatches
-
-Square buttons showing the color itself, with an "A" set in the paired text color. Under each
-pair: the name, the contrast ratio in mono (bold Error with a triangle below 4.5:1) and, when it
-fails, a **Sugestão** button previewing the fixed pair. A second row, "como texto", gives the
-ratio of the color used as text; below 4.5:1 it says what follows ("A IA não usará como texto.")
-in bold Ink with the triangle, since the choice is allowed. Neutral reads "cor de superfície".
 
 ### Sliders, toggles and checkboxes
 
 Extra-small range sliders inside Mist wells that show the value in pixels; small toggles (33 by
 20px) at the right of a two-line row; extra-small checkboxes for font weights.
 
-### Status box
+### Save status
 
-The answer to "did I save?": a tinted, bordered box under the actions saying "Ainda não salvo.",
-"Há alterações não salvas." or "Salvo.", with a link explaining how saving works. It keeps one
-height (86px) for the three messages, so the controls below don't move.
+The answer to "did I save?", beside **Salvar**: a dot and "Salvo", "Não salvo" or "Nunca salvo".
+The full sentence is its title and what screen readers hear, and a help button beside it explains
+how saving works.
 
 ### Dialogs
 
-Paper, 8px corners, 24px padding, a title with a close button. 672px wide by default and 896px
+Paper, 12px corners, 24px padding, a title with a close button. 672px wide by default and 896px
 for font files. They trap focus, close with Escape or the backdrop, hand the focus back to the
 button that opened them and open in 0.3s, ease-out.
 
 ### Color picker
 
-Not modal, so the preview stays in sight and usable. It takes the place of the scrolling controls,
-under the save bar; below 1024px it is a sheet at the foot of the window, at most 60% of its
-height, with the dialog shadow cast upwards. The title ("Title" style), the fields and the
-contrast stay put, and the palette scrolls under them, one row per hue and one column per shade,
-in round dots of up to 24px. It closes with its button or Escape, and the focus returns to the
-swatch.
+Not modal, so the preview stays in sight and usable. It takes the place of the panel's controls;
+below 1024px it is a sheet at the foot of the window, at most 60% of its height, with the dialog
+shadow cast upwards. The title (the color's name, with its token), the fields and the contrast
+stay put, and the palette scrolls under them, one row per hue and one column per shade, in round
+dots of up to 24px. It closes with its button or Escape, and the focus returns to the tile.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** keep the panel's own values on its root element, apart from the application theme.
-- **Do** keep every control on one screen, grouped under section headings.
-- **Do** show the measure next to the choice: the ratio beside the color, pixels beside the size.
-- **Do** pair a state color with words or an icon, as the ratios and status box do.
+- **Do** keep the preview as the largest thing on the screen.
+- **Do** answer in words ("Legível") and keep the number at hand (title, picker, save dialog).
+- **Do** pair a state color with words or an icon, as the color answers and the status do.
 - **Do** keep interface text in Brazilian Portuguese.
 - **Do** keep a visible 2px outline on keyboard focus.
 
 ### Don't:
 
-- **Don't** let the panel inherit colors, fonts or corners from the theme being edited.
+- **Don't** let the panel inherit colors, fonts, sizes or corners from the theme being edited.
 - **Don't** make it look like a marketing page: no gradients, huge headings, illustrations or
   sales copy.
 - **Don't** load it with nested cards, shadows or ornaments that compete with the preview.
-- **Don't** hide controls behind a step-by-step wizard.
-- **Don't** change a user's color without them accepting the suggestion.
+- **Don't** hide controls behind a step-by-step wizard, or screens behind a dropdown.
+- **Don't** change a user's color without them asking for it.

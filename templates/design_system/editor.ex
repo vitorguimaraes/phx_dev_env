@@ -1,7 +1,7 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
   @moduledoc """
-  The controls of `/design-system`, laid out like the daisyUI theme generator: the list of
-  themes and, next to it, the colors, shapes, fonts, typography and logo.
+  The controls of `/design-system`: the theme menu of the top bar, and the colors, shapes,
+  fonts, typography and logo of the tool panel. Colors are named by what they do.
   """
   use __APP_WEB_MODULE__, :html
 
@@ -22,72 +22,178 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     {"size-selector", "Seletores", "checkbox, toggle, badge", [4, 5, 6, 7, 8]}
   ]
 
+  # the colors by group, with the names of the page; each solid color also has its -content
+  @color_groups [
+    {"Marca",
+     [
+       {"primary", "Principal"},
+       {"secondary", "Secundária"},
+       {"accent", "Destaque"},
+       {"neutral", "Neutra"}
+     ]},
+    {"Estados",
+     [{"info", "Informação"}, {"success", "Sucesso"}, {"warning", "Atenção"}, {"error", "Erro"}]},
+    {"Fundo e texto",
+     [
+       {"base-100", "Fundo"},
+       {"base-200", "Fundo alternado"},
+       {"base-300", "Divisórias"},
+       {"base-content", "Texto"}
+     ]}
+  ]
+
+  @color_names for {_, colors} <- @color_groups, color <- colors, into: %{}, do: color
+
+  @weight_names %{600 => "SemiBold (600)", 700 => "Bold (700)"}
+
+  @doc """
+  The name of a color on the page, e.g. "Principal" or "Texto sobre principal".
+  """
+  def color_name(color) do
+    case Map.fetch(@color_names, color) do
+      {:ok, name} ->
+        name
+
+      :error ->
+        base = String.replace_suffix(color, "-content", "")
+        "Texto sobre " <> String.downcase(Map.fetch!(@color_names, base))
+    end
+  end
+
   attr :themes, :list, required: true
   attr :selected, :string, required: true
+  attr :theme, :map, required: true
   attr :presets, :list, required: true
+  attr :name_error, :any, default: nil, doc: "the name not applied and why"
 
-  def theme_list(assigns) do
+  def theme_menu(assigns) do
     ~H"""
-    <nav aria-label="Temas" class="space-y-4">
-      <h1 class="text-base font-bold">Temas</h1>
+    <div>
+      <button
+        type="button"
+        id="theme-menu-button"
+        popovertarget="theme-menu"
+        style="anchor-name:--theme-menu"
+        class="btn min-w-44 justify-between"
+      >
+        <span class="flex items-center gap-2">
+          <.dots variables={@theme.vars} />
+          <span class="text-xs font-normal text-base-content/70">Tema</span>
+          <span class="max-w-32 truncate">{@selected}</span>
+        </span>
+        <span :if={@name_error} class="text-error">
+          <.icon name="lucide-triangle-alert" /><span class="sr-only">nome não aplicado</span>
+        </span>
+        <.icon name="lucide-chevron-down" />
+      </button>
+      <div
+        popover
+        id="theme-menu"
+        style="position-anchor:--theme-menu"
+        class="dropdown mt-1 max-h-[80dvh] w-80 space-y-3 overflow-y-auto rounded-box border border-base-300 bg-base-100 p-3 text-base-content shadow-xl"
+      >
+        <nav aria-label="Temas">
+          <ul id="themes" class="menu menu-sm w-full p-0">
+            <li :for={theme <- @themes}>
+              <button
+                type="button"
+                id={"theme-#{theme.name}"}
+                phx-click="select"
+                phx-value-name={theme.name}
+                aria-pressed={to_string(theme.name == @selected)}
+                class={["min-h-8", theme.name == @selected && "menu-active"]}
+              >
+                <.dots variables={theme.vars} />
+                <span class="min-w-0 flex-1 truncate text-left">{theme.name}</span>
+                <span :if={theme.default} class="text-xs">padrão</span>
+                <span :if={theme.prefersdark} class="text-xs">escuro</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
 
-      <%!-- both ways of adding a theme, above the long list of presets --%>
-      <div class="space-y-2">
-        <button type="button" id="new-theme" phx-click="new-theme" class="btn btn-sm btn-block">
-          <.icon name="lucide-plus" /> Novo tema
-        </button>
-        <button
-          type="button"
-          id="open-import"
-          phx-click={JS.push_focus() |> JS.push("dialog", value: %{name: "import"})}
-          class="btn btn-sm btn-block"
-        >
-          <.icon name="lucide-file-up" /> Importar tema
-        </button>
-      </div>
+        <form id="rename" phx-submit="rename" phx-change="noop">
+          <label class="block">
+            <span class="text-xs text-base-content/70">Nome do tema</span>
+            <input
+              name="name"
+              value={if @name_error, do: elem(@name_error, 0), else: @selected}
+              maxlength="30"
+              pattern="[a-z][a-z0-9\-]*"
+              title="Letras minúsculas, números e hífen, começando por uma letra"
+              phx-blur="rename"
+              aria-invalid={@name_error && "true"}
+              aria-describedby={@name_error && "name-error"}
+              class={["input input-sm validator w-full", @name_error && "input-error"]}
+            />
+          </label>
+          <p :if={@name_error} id="name-error" role="alert" class="mt-1 text-xs text-error">
+            {elem(@name_error, 1)}
+          </p>
+        </form>
 
-      <div>
-        <h2 class="mb-1 px-2 text-xs font-bold text-base-content/70">Meus temas</h2>
-        <ul id="themes" class="menu menu-sm w-full p-0">
-          <li :for={theme <- @themes}>
-            <button
-              type="button"
-              id={"theme-#{theme.name}"}
-              phx-click="select"
-              phx-value-name={theme.name}
-              aria-pressed={to_string(theme.name == @selected)}
-              class={["min-h-8", theme.name == @selected && "menu-active"]}
-            >
-              <.dots variables={theme.vars} />
-              <span class="min-w-0 flex-1 truncate">{theme.name}</span>
-              <span :if={theme.default} title="Tema padrão">
-                <.icon name="lucide-star" class="size-3" /><span class="sr-only">padrão</span>
-              </span>
-              <span :if={theme.prefersdark} title="Tema escuro padrão">
-                <.icon name="lucide-moon" class="size-3" />
-                <span class="sr-only">escuro padrão</span>
-              </span>
-            </button>
-          </li>
-        </ul>
-      </div>
+        <div class="grid grid-cols-2 gap-1">
+          <button type="button" id="new-theme" phx-click="new-theme" class="btn btn-sm">
+            <.icon name="lucide-plus" /> Novo
+          </button>
+          <button type="button" id="duplicate" phx-click="duplicate" class="btn btn-sm">
+            <.icon name="lucide-copy" /> Duplicar
+          </button>
+          <%!-- the menu closes: it would stay above the dialog --%>
+          <button
+            type="button"
+            id="open-import"
+            popovertarget="theme-menu"
+            popovertargetaction="hide"
+            phx-click={
+              JS.push_focus(to: "#theme-menu-button")
+              |> JS.push("dialog", value: %{name: "import"})
+            }
+            class="btn btn-sm"
+          >
+            <.icon name="lucide-file-up" /> Importar
+          </button>
+          <button
+            type="button"
+            id="remove-theme"
+            phx-click="remove-theme"
+            data-confirm={remove_question(@theme)}
+            data-next="duplicate"
+            disabled={length(@themes) == 1}
+            class="btn btn-sm"
+          >
+            <.icon name="lucide-trash" /> Remover
+          </button>
+        </div>
 
-      <div :if={@presets != []}>
-        <h2 class="mb-1 px-2 text-xs font-bold text-base-content/70">Temas do daisyUI</h2>
-        <p class="mb-1 px-2 text-xs text-base-content/70">
-          Clique para copiar as cores e a forma para o tema selecionado.
-        </p>
-        <ul id="presets" class="menu menu-sm w-full p-0">
-          <li :for={preset <- @presets}>
-            <button type="button" phx-click="preset" phx-value-name={preset.name} class="min-h-8">
-              <.dots variables={preset.variables} /> {preset.name}
-            </button>
-          </li>
-        </ul>
+        <div :if={@presets != []}>
+          <h2 class="text-xs font-semibold">Temas do daisyUI</h2>
+          <p class="mb-1 text-xs text-base-content/70">
+            Clique para copiar as cores e a forma para o tema selecionado.
+          </p>
+          <ul id="presets" class="grid max-h-40 grid-cols-2 gap-1 overflow-y-auto">
+            <li :for={preset <- @presets}>
+              <button
+                type="button"
+                phx-click="preset"
+                phx-value-name={preset.name}
+                class="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1 text-xs hover:bg-base-200"
+              >
+                <.dots variables={preset.variables} />
+                <span class="truncate">{preset.name}</span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
-    </nav>
+    </div>
     """
   end
+
+  defp remove_question(%{name: name, default: true}),
+    do: "Remover o tema #{name}? Outro tema passa a ser o padrão."
+
+  defp remove_question(%{name: name}), do: "Remover o tema #{name}?"
 
   attr :variables, :map, required: true
 
@@ -122,140 +228,124 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
   attr :theme, :map, required: true
 
   def colors(assigns) do
-    contrasts = Theme.contrasts(assigns.theme)
-
     assigns =
-      assign(assigns,
-        contrasts: contrasts,
-        failing:
-          for(pair <- contrasts, pair.required, not pair.pass, into: MapSet.new(), do: pair.text),
-        rows: Enum.chunk_every(Theme.solid_colors(), 2)
-      )
+      assign(assigns, groups: @color_groups, contrasts: Theme.contrasts(assigns.theme))
 
     ~H"""
-    <section aria-label="Cores" class="space-y-3">
-      <.heading icon="lucide-paint-bucket" title="Cores" />
-
-      <div>
-        <div class="grid grid-cols-4 gap-2">
-          <.swatch
-            :for={shade <- ~w(100 200 300)}
-            color={"base-" <> shade}
-            background={"base-" <> shade}
-            text="base-content"
-            label={shade}
-            theme={@theme}
-            warn={false}
-          />
-          <.swatch
-            color="base-content"
-            background="base-200"
-            text="base-content"
-            label="A"
-            theme={@theme}
-            warn={"base-content" in @failing}
-          />
-        </div>
-        <p class="text-xs text-base-content/70">base · texto sobre 100, 200 e 300:</p>
-        <ul class="flex flex-wrap gap-x-4">
-          <li :for={pair <- required(@contrasts, "base-content")}>
-            <.ratio pair={pair} label={String.replace_prefix(pair.background, "base-", "")} />
-          </li>
-        </ul>
-        <.suggestion
-          :for={pair <- Enum.take(Enum.reject(required(@contrasts, "base-content"), & &1.pass), 1)}
-          theme={@theme}
-          pair={pair}
-        />
-      </div>
-
-      <div :for={row <- @rows} class="grid grid-cols-2 gap-2">
-        <div :for={color <- row}>
-          <div class="grid grid-cols-2 gap-2">
-            <.swatch
-              color={color}
-              background={color}
-              text={color <> "-content"}
-              label=""
-              theme={@theme}
-              warn={false}
-            />
-            <.swatch
-              color={color <> "-content"}
-              background={color}
-              text={color <> "-content"}
-              label="A"
-              theme={@theme}
-              warn={(color <> "-content") in @failing}
-            />
+    <section aria-label="Cores" class="space-y-4">
+      <div :for={{group, colors} <- @groups}>
+        <h3 class="mb-1.5 text-xs font-semibold">{group}</h3>
+        <div class="grid grid-cols-2 items-start gap-2">
+          <div :for={{color, name} <- colors} class="space-y-1">
+            <div class="relative">
+              <.swatch
+                color={color}
+                label={name}
+                theme={@theme}
+                class="flex h-14 w-full items-end p-2 text-left text-xs font-semibold"
+              />
+              <.swatch
+                :if={(color <> "-content") in Theme.colors()}
+                color={color <> "-content"}
+                label="Aa"
+                theme={@theme}
+                class="absolute right-1 top-1 grid size-6 place-items-center text-xs font-bold"
+              />
+            </div>
+            <.verdict color={color} theme={@theme} contrasts={@contrasts} />
           </div>
-          <p class="flex flex-wrap items-center justify-between gap-x-2 text-xs">
-            <span class="text-base-content/70">{color}</span>
-            <.ratio :for={pair <- required(@contrasts, color <> "-content")} pair={pair} label="" />
-          </p>
-          <.suggestion
-            :for={pair <- failing(@contrasts, color <> "-content")}
-            theme={@theme}
-            pair={pair}
-          />
-          <%= for pair <- as_text(@contrasts, color) do %>
-            <p class="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs">
-              <span class="text-base-content/70">como texto</span>
-              <.ratio pair={pair} label="" />
-            </p>
-            <p :if={!pair.pass} class="text-xs">{consequence(pair)}</p>
-            <.suggestion :if={!pair.pass} theme={@theme} pair={pair} />
-          <% end %>
-          <p :if={color not in Theme.as_text_colors()} class="mt-1 text-xs text-base-content/70">
-            cor de superfície
-          </p>
         </div>
       </div>
-
       <p class="text-xs text-base-content/70">
-        O mínimo é 4.5:1 para texto. "Como texto" é a cor em links e estilos suaves ou de
-        contorno, no pior fundo onde aparece. Nenhuma cor muda sem você aceitar a sugestão.
+        "Aa" muda a cor do texto. O mínimo para ler é 4.5:1, e nenhuma cor muda sem você pedir.
       </p>
     </section>
     """
   end
 
-  defp required(contrasts, text), do: Enum.filter(contrasts, &(&1.required and &1.text == text))
-
-  defp failing(contrasts, text), do: Enum.reject(required(contrasts, text), & &1.pass)
-
-  defp as_text(contrasts, color),
-    do: Enum.filter(contrasts, &(&1.text == color and Theme.as_text?(&1)))
-
-  # what happens when a color is not readable as text: the components always paint the required
-  # ones, and design/DESIGN.md forbids the others
-  defp consequence(%{required: true}), do: "Mensagens de erro ficam ilegíveis."
-  defp consequence(_pair), do: "A IA não usará como texto."
-
-  attr :pair, :map, required: true
+  attr :color, :string, required: true
   attr :label, :string, required: true
+  attr :theme, :map, required: true
+  attr :class, :string, required: true
 
-  defp ratio(assigns) do
+  defp swatch(assigns) do
     ~H"""
-    <span class={[
-      "whitespace-nowrap font-mono text-xs",
-      not @pair.pass && "font-bold",
-      not @pair.pass && @pair.required && "text-error"
-    ]}>
-      <span :if={@label != ""} class="font-sans font-normal text-base-content/70">{@label}</span>
-      {Theme.format_ratio(@pair.ratio)}:1
-      <.icon :if={not @pair.pass} name="lucide-triangle-alert" class="size-3" />
-      <span :if={not @pair.pass} class="sr-only">abaixo de 4.5:1</span>
-    </span>
+    <button
+      type="button"
+      id={"swatch-#{@color}"}
+      phx-click="pick"
+      phx-value-color={@color}
+      aria-label={"#{color_name(@color)} (#{@color})"}
+      title={"#{color_name(@color)}: #{@theme.vars["--color-" <> @color]}"}
+      class={[
+        "cursor-pointer rounded-lg border border-base-content/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content",
+        @class
+      ]}
+      style={swatch_style(@theme, @color)}
+    >
+      {@label}
+    </button>
     """
+  end
+
+  # the background and the text each color is read with
+  defp swatch_style(theme, color) do
+    {background, text} =
+      cond do
+        color == "base-content" -> {color, "base-100"}
+        String.ends_with?(color, "-content") -> {String.replace_suffix(color, "-content", ""), color}
+        String.starts_with?(color, "base-") -> {color, "base-content"}
+        true -> {color, color <> "-content"}
+      end
+
+    "background-color: #{theme.vars["--color-" <> background]}; color: #{theme.vars["--color-" <> text]}"
+  end
+
+  attr :color, :string, required: true
+  attr :theme, :map, required: true
+  attr :contrasts, :list, required: true
+
+  # one answer per color: readable, or what to do about each of the two ways it can fail
+  defp verdict(assigns) do
+    pairs = pairs_of(assigns.contrasts, assigns.color)
+
+    assigns =
+      assign(assigns,
+        pairs: pairs,
+        failing: pairs |> Enum.reject(& &1.pass) |> Enum.uniq_by(&Theme.as_text?/1)
+      )
+
+    ~H"""
+    <p :if={@pairs != [] and @failing == []} class="flex items-center gap-1 text-xs text-success">
+      <.icon name="lucide-check" class="size-3.5" /> Legível
+    </p>
+    <.fix :for={pair <- @failing} theme={@theme} pair={pair} />
+    """
+  end
+
+  # what the components paint with the color: the text on it and the color itself as text
+  defp pairs_of(contrasts, "base-content"),
+    do: Enum.filter(contrasts, &(&1.required and &1.text == "base-content"))
+
+  defp pairs_of(contrasts, color) do
+    Enum.filter(contrasts, fn pair ->
+      (pair.required and pair.text == color <> "-content") or
+        (pair.text == color and Theme.as_text?(pair))
+    end)
   end
 
   attr :theme, :map, required: true
   attr :pair, :map, required: true
 
-  defp suggestion(assigns) do
-    changes = Theme.suggestion(assigns.theme, assigns.pair)
-    assigns = assign(assigns, changes: changes, preview: preview(assigns, changes))
+  defp fix(assigns) do
+    as_text? = Theme.as_text?(assigns.pair)
+
+    assigns =
+      assign(assigns,
+        changes: Theme.suggestion(assigns.theme, assigns.pair),
+        as_text?: as_text?,
+        label: if(as_text?, do: "Corrigir como texto", else: "Corrigir leitura")
+      )
 
     ~H"""
     <button
@@ -265,65 +355,27 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
       phx-click="suggest"
       phx-value-pair={@pair.id}
       data-next={"swatch-" <> @pair.text}
-      aria-label={"Sugestão Aa #{Theme.format_ratio(@preview.ratio)} para #{Theme.describe(@pair)}"}
-      title={Enum.map_join(@changes, ", ", fn {color, value} -> "#{color}: #{value}" end)}
-      class="btn btn-xs mt-1 h-auto min-h-6 flex-wrap justify-start gap-1 font-normal"
+      aria-label={"#{@label}: #{Theme.describe(@pair)}, hoje #{Theme.format_ratio(@pair.ratio)}:1"}
+      title={"Contraste #{Theme.format_ratio(@pair.ratio)}:1. Muda " <> changes_text(@changes)}
+      class="btn btn-warning btn-xs h-auto min-h-6 w-full flex-nowrap gap-1 px-1"
     >
-      Sugestão
-      <span
-        class="rounded-sm border border-base-content/20 px-1 font-bold"
-        style={"background-color: #{@preview.background}; color: #{@preview.text}"}
-      >
-        Aa {Theme.format_ratio(@preview.ratio)}
-      </span>
+      <.icon name="lucide-triangle-alert" class="size-3 shrink-0" /> {@label}
     </button>
-    <p :if={!@changes} class="text-xs text-base-content/70">
-      Sem sugestão: ajuste as cores do fundo.
-    </p>
+    <p :if={!@changes} class="text-xs">Difícil de ler: ajuste as cores do fundo.</p>
+    <p :if={@as_text?} class="text-xs">{consequence(@pair)}</p>
     """
   end
 
-  # how the pair looks with the suggestion
-  defp preview(_assigns, nil), do: nil
+  defp changes_text(changes),
+    do: Enum.map_join(changes, ", ", fn {color, value} -> "#{color} para #{value}" end)
 
-  defp preview(%{theme: theme, pair: pair}, changes) do
-    theme =
-      Enum.reduce(changes, theme, fn {color, value}, theme ->
-        Theme.put_color(theme, color, value)
-      end)
-
-    %{
-      text: theme.vars["--color-" <> pair.text],
-      background: theme.vars["--color-" <> pair.background],
-      ratio: Enum.find(Theme.contrasts(theme), &(&1.id == pair.id)).ratio
-    }
-  end
-
-  attr :color, :string, required: true
-  attr :background, :string, required: true
-  attr :text, :string, required: true
-  attr :label, :string, required: true
-  attr :theme, :map, required: true
-  attr :warn, :boolean, required: true
-
-  defp swatch(assigns) do
-    ~H"""
-    <button
-      type="button"
-      id={"swatch-#{@color}"}
-      phx-click="pick"
-      phx-value-color={@color}
-      aria-label={"Cor #{@color}" <> if(@warn, do: ", contraste abaixo de 4.5:1", else: "")}
-      title={"#{@color}: #{@theme.vars["--color-" <> @color]}"}
-      class="relative flex aspect-square w-full cursor-pointer items-center justify-center rounded-lg border border-base-content/15 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content"
-      style={"background-color: #{@theme.vars["--color-" <> @background]}; color: #{@theme.vars["--color-" <> @text]}"}
-    >
-      {@label}
-    </button>
-    """
-  end
+  # what happens when a color is not readable as text: the components always paint the required
+  # ones, and design/DESIGN.md forbids the others
+  defp consequence(%{required: true}), do: "Mensagens de erro ficam ilegíveis."
+  defp consequence(_pair), do: "A IA não usará como texto."
 
   attr :theme, :map, required: true
+  attr :base, :integer, required: true, doc: "the base size, what 1rem measures"
 
   def shape(assigns) do
     assigns = assign(assigns, radius: @radius, sizes: @sizes)
@@ -399,14 +451,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
             >
               <span
                 class="w-1 rounded-full bg-base-content"
-                style={"height: #{pixels(@theme, name) * factor}px"}
+                style={"height: #{pixels(@theme, name, @base) * factor}px"}
               ></span>
               <span class="font-bold">{size}</span>
-              <span>{round(pixels(@theme, name) * factor)}</span>
+              <span>{round(pixels(@theme, name, @base) * factor)}</span>
             </div>
           </div>
           <div class="min-w-0 flex-1 text-center">
-            <p class="text-xl font-bold">{Color.number(pixels(@theme, name), 2)} px</p>
+            <p class="text-xl font-bold">{Color.number(pixels(@theme, name, @base), 2)} px</p>
             <input
               type="range"
               name="step"
@@ -414,7 +466,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
               max={length(Theme.options(name)) - 1}
               value={step(@theme, name)}
               aria-label={"Tamanho base: #{label}"}
-              aria-valuetext={"#{Color.number(pixels(@theme, name), 2)} pixels"}
+              aria-valuetext={"#{Color.number(pixels(@theme, name, @base), 2)} pixels"}
               class="range range-xs h-6 w-full"
             />
           </div>
@@ -559,6 +611,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
         <select id={"role-#{role.token}-family"} name="family" class="select select-sm w-full">
           {Phoenix.HTML.Form.options_for_select(@families, role.family)}
         </select>
+        <.weight_note token={role.token} family={Fonts.family(@fonts, role.family)} />
         <label for={"role-#{role.token}-usage"} class="mt-1 block text-xs text-base-content/70">
           Quando usar <span class="sr-only">font-{role.token}</span>
         </label>
@@ -647,6 +700,53 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     </section>
     """
   end
+
+  attr :token, :string, required: true
+  attr :family, :map, default: nil, doc: "nil for the families of the system"
+
+  # the components ask for 600 and 700: say what shows when the family has no file for them
+  defp weight_note(assigns) do
+    missing = if assigns.family, do: Fonts.missing_weights(assigns.family), else: []
+    weights = for {weight, _, _} <- missing, do: weight
+
+    assigns =
+      assign(assigns,
+        missing: missing,
+        weights: weights,
+        # another bold weight is as good; a lighter one, a much heavier one or a faked one is not
+        warn?: Enum.any?(missing, fn {_, how, used} -> how != :shows or used not in 600..700 end)
+      )
+
+    ~H"""
+    <p
+      :if={@missing != []}
+      id={"role-#{@token}-weights"}
+      role="status"
+      class={["mt-1 flex gap-1 text-xs", !@warn? && "text-base-content/70"]}
+    >
+      <.icon :if={@warn?} name="lucide-triangle-alert" class="size-3.5 shrink-0" />
+      <span>
+        {missing_text(@weights)}: aparece {shown_text(@missing)}.
+        <span :if={@warn?}>Adicione o {Enum.map_join(@weights, " e o ", &weight_name/1)}.</span>
+      </span>
+    </p>
+    """
+  end
+
+  defp missing_text([weight]), do: "Falta o peso #{weight}"
+  defp missing_text(weights), do: "Faltam os pesos #{Enum.join(weights, " e ")}"
+
+  defp shown_text(missing) do
+    missing
+    |> Enum.map(fn
+      {_, :faux, used} -> "o #{used} engrossado pelo navegador"
+      {_, _, used} -> "o #{used}"
+    end)
+    |> Enum.uniq()
+    |> Enum.join(" e ")
+  end
+
+  defp weight_name(weight), do: Map.fetch!(@weight_names, weight)
 
   attr :typography, :map, required: true
 
@@ -774,8 +874,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     do: Enum.find_index(Theme.options(name), &(&1 == theme.vars["--" <> name])) || 0
 
   # rem of a base size, in pixels
-  defp pixels(theme, name) do
+  defp pixels(theme, name, base) do
     {rem, "rem"} = Float.parse(theme.vars["--" <> name])
-    rem * 16
+    rem * base
   end
 end

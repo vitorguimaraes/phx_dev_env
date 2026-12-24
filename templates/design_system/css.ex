@@ -49,7 +49,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
         font-family: var(--font-display);
         letter-spacing: var(--heading-tracking);
       }
-    }
+
+      /* a altura de linha é do texto corrido: os controles não esticam com ela */
+      .btn,
+      .input,
+      .select,
+      .tab,
+      .badge,
+      .menu li > * {
+        line-height: 1.5;
+      }
+    #{root_rule(model.typography)}}
 
     /* o menu do daisyUI só muda o fundo no foco: o teclado precisa de um contorno */
     .menu li > :focus-visible {
@@ -60,7 +70,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
   end
 
   @doc """
-  The variables of one theme as the preview applies them: colors, shape, fonts and type scale.
+  The variables of one theme as the preview applies them: colors, shape, fonts and type scale,
+  and the size of the root.
   """
   def variables(%Model{} = model, theme) do
     fonts =
@@ -70,7 +81,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
     Enum.sort(theme.vars) ++
       fonts ++
       TypeScale.variables(model.typography) ++
-      [{"--heading-tracking", tracking(model)}, {"color-scheme", theme.scheme}]
+      [
+        {"--heading-tracking", tracking(model)},
+        {"color-scheme", theme.scheme},
+        {"font-size", TypeScale.root_size(model.typography)}
+      ]
+  end
+
+  # the base size, only when it is not the one of the browser. The editor keeps its own
+  defp root_rule(%{base: 16}), do: ""
+
+  defp root_rule(typography) do
+    """
+
+      /* o tamanho base; o painel do /design-system não muda com ele */
+      html:not(:has(#design-system)) {
+        font-size: #{TypeScale.root_size(typography)};
+      }
+    """
   end
 
   defp tracking(model), do: "#{Color.number(model.typography.tracking, 3)}em"

@@ -119,6 +119,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
 
   def ids, do: Enum.map(all(), & &1.id)
 
+  @doc """
+  Every pattern by where it shows up, as listed beside the preview.
+  """
+  def groups do
+    [
+      {"No app", ~w(login painel lista detalhe formulario configuracoes)},
+      {"Venda", ~w(landing produto precos)},
+      {"Estados", ~w(vazio carregando erro sem-permissao offline)}
+    ]
+  end
+
   defp pattern(id, title, when_to_use, extra),
     do: Map.merge(%{id: id, title: title, when: when_to_use}, Map.new(extra))
 end

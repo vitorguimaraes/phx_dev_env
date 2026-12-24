@@ -150,7 +150,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Boards do
             <tbody>
               <tr :for={step <- @steps}>
                 <td class="font-mono">text-{step.name}</td>
-                <td class="font-mono">{step.size}rem</td>
+                <td class="whitespace-nowrap font-mono">
+                  {step.size}rem · {round(step.size * @model.typography.base)} px
+                </td>
                 <td class="font-mono">{step.line_height}</td>
                 <td
                   class={["whitespace-nowrap", step.heading? && "font-display font-bold"]}

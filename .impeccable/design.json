@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T00:07:51Z",
+  "generatedAt": "2026-12-24T02:53:33Z",
   "title": "Design System: phx_dev_env /design-system",
   "extensions": {
     "colorMeta": {
@@ -252,35 +252,35 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "The top of the theme list."
+        "purpose": "The name of the open tool."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text in dialogs."
+        "purpose": "Running text in dialogs, the status and the screen list."
       },
       "action": {
         "displayName": "Action",
-        "purpose": "Salvar."
+        "purpose": "Salvar and the theme menu button."
       },
       "control": {
         "displayName": "Control",
-        "purpose": "Small buttons and tabs."
+        "purpose": "Small buttons and the selected board."
       },
       "section-heading": {
         "displayName": "Section heading",
-        "purpose": "Control groups."
+        "purpose": "Control, color and screen groups."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Field labels, help text, menu items and inputs."
+        "purpose": "Rail items, board tabs, field labels, help text, menu items and inputs."
       },
       "value": {
         "displayName": "Value",
-        "purpose": "Ratios, color values and paths, in mono."
+        "purpose": "Color tokens, values and paths, in mono."
       },
       "micro": {
         "displayName": "Micro",
-        "purpose": "Suggestion buttons and the size illustrations."
+        "purpose": "The size illustrations."
       }
     },
     "shadows": [
@@ -293,6 +293,16 @@
         "name": "frame-ring",
         "value": "0 0 0 1px oklch(91% 0.004 265)",
         "purpose": "The preview at a fixed width."
+      },
+      {
+        "name": "menu",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "The theme menu."
+      },
+      {
+        "name": "board-tab",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "The selected board tab."
       }
     ],
     "motion": [
@@ -319,25 +329,33 @@
       "name": "Save Button",
       "kind": "button",
       "refersTo": "button-save",
-      "description": "Full-width action that writes the design system.",
+      "description": "The action of the top bar that writes the design system.",
       "html": "<button class=\"ds-save\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/></svg> Salvar</button>",
-      "css": ".ds-save { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid oklch(48% 0.2 265); border-radius: 4px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 600 0.875rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; width: 287px; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-save:hover { background: oklch(44.6% 0.186 265); border-color: oklch(44.6% 0.186 265); } .ds-save:focus-visible { outline: 2px solid oklch(48% 0.2 265); outline-offset: 2px; } .ds-save:active { translate: 0 .5px; background: oklch(45.6% 0.19 265); }"
+      "css": ".ds-save { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid oklch(48% 0.2 265); border-radius: 8px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 600 0.875rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-save:hover { background: oklch(44.6% 0.186 265); border-color: oklch(44.6% 0.186 265); } .ds-save:focus-visible { outline: 2px solid oklch(48% 0.2 265); outline-offset: 2px; } .ds-save:active { translate: 0 .5px; background: oklch(45.6% 0.19 265); }"
     },
     {
       "name": "Default Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Most actions in the panel.",
-      "html": "<button class=\"ds-btn\">Restaurar</button>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid oklch(97% 0.002 265); border-radius: 4px; background: oklch(97% 0.002 265); color: oklch(24% 0.01 265); font: 600 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-btn:hover { background: oklch(90.2% 0.0019 265); border-color: oklch(90.2% 0.0019 265); } .ds-btn:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; } .ds-btn:active { translate: 0 .5px; background: oklch(92.2% 0.0019 265); }"
+      "description": "Most actions of the theme menu, the panel and the dialogs.",
+      "html": "<button class=\"ds-btn\">Sortear cores</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid oklch(97% 0.002 265); border-radius: 8px; background: oklch(97% 0.002 265); color: oklch(24% 0.01 265); font: 600 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-btn:hover { background: oklch(90.2% 0.0019 265); border-color: oklch(90.2% 0.0019 265); } .ds-btn:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; } .ds-btn:active { translate: 0 .5px; background: oklch(92.2% 0.0019 265); }"
     },
     {
-      "name": "Selected Tab",
+      "name": "Board Tab",
       "kind": "nav",
-      "refersTo": "button-selected",
-      "description": "The current preview board, width or comparison.",
+      "refersTo": "board-tab-selected",
+      "description": "The preview board in sight.",
       "html": "<button class=\"ds-tab\" aria-current=\"page\">Visão geral</button>",
-      "css": ".ds-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid oklch(27% 0.02 265); border-radius: 4px; background: oklch(27% 0.02 265); color: oklch(98% 0 0); font: 600 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-tab:hover { background: oklch(25.1% 0.0186 265); border-color: oklch(25.1% 0.0186 265); } .ds-tab:focus-visible { outline: 2px solid oklch(27% 0.02 265); outline-offset: 2px; } .ds-tab:active { translate: 0 .5px; background: oklch(25.7% 0.019 265); }"
+      "css": ".ds-tab { height: 28px; padding: 0 12px; border: 0; border-radius: 9999px; background: oklch(100% 0 0); color: oklch(24% 0.01 265); font: 600 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1); cursor: pointer; } .ds-tab:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; }"
+    },
+    {
+      "name": "Rail Item",
+      "kind": "nav",
+      "refersTo": "rail-item",
+      "description": "A tool of the rail; the open one is Graphite.",
+      "html": "<button class=\"ds-rail\" aria-pressed=\"true\">Cores</button>",
+      "css": ".ds-rail { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; padding: 8px 0; border: 0; border-radius: 8px; background: oklch(27% 0.02 265); color: oklch(98% 0 0); font: 600 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-rail:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; }"
     },
     {
       "name": "Text Input",
@@ -345,23 +363,22 @@
       "refersTo": "input",
       "description": "Names and values.",
       "html": "<input class=\"ds-input\" value=\"light\" aria-label=\"Nome do tema\">",
-      "css": ".ds-input { height: 32px; padding: 0 12px; border: 1px solid oklch(24% 0.01 265 / 0.5); border-radius: 4px; background: oklch(100% 0 0); color: oklch(24% 0.01 265); font: 400 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; border-color: oklch(24% 0.01 265); }"
+      "css": ".ds-input { height: 32px; padding: 0 12px; border: 1px solid oklch(24% 0.01 265 / 0.5); border-radius: 8px; background: oklch(100% 0 0); color: oklch(24% 0.01 265); font: 400 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; border-color: oklch(24% 0.01 265); }"
     },
     {
       "name": "Theme Row",
       "kind": "nav",
       "refersTo": "menu-item",
-      "description": "A theme in the list, with its thumbnail.",
+      "description": "A theme in the menu, with its thumbnail.",
       "html": "<button class=\"ds-row\"><span class=\"ds-dots\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span> dark</button>",
-      "css": ".ds-row { display: flex; align-items: center; gap: 8px; width: 167px; height: 32px; padding: 4px 10px; border: 0; border-radius: 4px; background: transparent; color: oklch(24% 0.01 265); font: 400 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-row:hover { background: oklch(24% 0.01 265 / 0.1); } .ds-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; } .ds-row:active { background: oklch(27% 0.02 265); color: oklch(98% 0 0); } .ds-dots { display: grid; grid-template-columns: 6px 6px; gap: 2px; padding: 2px; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid oklch(91% 0.004 265); border-radius: 6px; background: oklch(100% 0 0); } .ds-dots i { width: 6px; height: 6px; border-radius: 50%; background: oklch(27% 0.02 265); } .ds-dots i:nth-child(2) { background: oklch(48% 0.2 265); }"
+      "css": ".ds-row { display: flex; align-items: center; gap: 8px; width: 167px; height: 32px; padding: 4px 10px; border: 0; border-radius: 8px; background: transparent; color: oklch(24% 0.01 265); font: 400 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-row:hover { background: oklch(24% 0.01 265 / 0.1); } .ds-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; } .ds-row:active { background: oklch(27% 0.02 265); color: oklch(98% 0 0); } .ds-dots { display: grid; grid-template-columns: 6px 6px; gap: 2px; padding: 2px; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid oklch(91% 0.004 265); border-radius: 6px; background: oklch(100% 0 0); } .ds-dots i { width: 6px; height: 6px; border-radius: 50%; background: oklch(27% 0.02 265); } .ds-dots i:nth-child(2) { background: oklch(48% 0.2 265); }"
     },
     {
-      "name": "Status Box",
-      "kind": "card",
-      "refersTo": "status-saved",
+      "name": "Save Status",
+      "kind": "custom",
       "description": "Whether the page matches what is saved.",
-      "html": "<div class=\"ds-status\" role=\"status\"><b>Salvo.</b> É o que o app usa.</div>",
-      "css": ".ds-status { width: 287px; box-sizing: border-box; padding: 12px; border: 1px solid oklch(48% 0.12 150); border-radius: 8px; background: oklch(48% 0.12 150 / 0.1); color: oklch(24% 0.01 265); font: 400 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; }"
+      "html": "<p class=\"ds-status\" role=\"status\"><span aria-hidden=\"true\"></span>Salvo</p>",
+      "css": ".ds-status { display: flex; align-items: center; gap: 8px; margin: 0; color: oklch(24% 0.01 265); font: 400 0.875rem/1.43 ui-sans-serif, system-ui, sans-serif; } .ds-status span { width: 8px; height: 8px; border-radius: 50%; background: oklch(48% 0.12 150); }"
     },
     {
       "name": "Section Heading",
@@ -371,55 +388,55 @@
       "css": ".ds-heading { display: flex; align-items: center; gap: 8px; width: 287px; margin: 0; color: oklch(24% 0.01 265); font: 600 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; } .ds-heading span { flex: 1; height: 1px; background: oklch(91% 0.004 265); }"
     },
     {
-      "name": "Contrast Pair",
+      "name": "Color Tile",
       "kind": "custom",
       "refersTo": "swatch",
-      "description": "A color with its text color and measured ratio.",
-      "html": "<div class=\"ds-pair\"><button class=\"ds-swatch\" aria-label=\"Cor primary-content\">A</button><span class=\"ds-ratio\">2.75:1 abaixo de 4.5:1</span></div>",
-      "css": ".ds-pair { display: flex; flex-direction: column; gap: 4px; } .ds-swatch { width: 66px; height: 66px; border: 1px solid oklch(24% 0.01 265 / 0.15); border-radius: 8px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 600 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-swatch:hover { border-color: oklch(24% 0.01 265 / 0.4); } .ds-swatch:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; } .ds-swatch:active { translate: 0 .5px; } .ds-ratio { color: oklch(50% 0.2 25); font: 700 0.75rem/1.34 ui-monospace, SFMono-Regular, Menlo, monospace; }"
+      "description": "A color with its name, the pick of its text color and the answer about reading it.",
+      "html": "<div class=\"ds-tile\"><button class=\"ds-swatch\">Principal</button><button class=\"ds-text\" aria-label=\"Texto sobre principal\">Aa</button><span class=\"ds-answer\">✓ Legível</span></div>",
+      "css": ".ds-tile { position: relative; display: flex; flex-direction: column; gap: 4px; width: 140px; } .ds-swatch { display: flex; align-items: flex-end; height: 56px; padding: 8px; border: 1px solid oklch(24% 0.01 265 / 0.15); border-radius: 8px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 600 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-text { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 1px solid oklch(24% 0.01 265 / 0.15); border-radius: 8px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 700 0.75rem/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-swatch:focus-visible, .ds-text:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; } .ds-answer { color: oklch(48% 0.12 150); font: 400 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; }"
     }
   ],
   "narrative": {
     "northStar": "The Neutral Bench",
-    "overview": "The panel is a plain workbench under even light. What sits on it, the theme being edited, is the only thing meant to have a personality. The bench is white and cool gray, set in the system font of the machine, so that a color, a typeface or a corner radius in the preview reads as a choice and never as part of the tool.\n\nIt is a tool for one sitting, so it is dense and flat: small type, compact controls, hairline separators and everything in view at once. Each choice shows its measure next to it, a contrast ratio or a size in pixels, and the tool reports rather than decides.\n\nIt is not a marketing page, not a dashboard loaded with cards, not a step-by-step wizard, and never a mirror of the theme under edit.",
+    "overview": "The panel is a plain workbench under even light. What sits on it, the theme being edited, is the only thing meant to have a personality. The bench is white and cool gray, set in the system font of the machine, so that a color, a typeface or a corner radius in the preview reads as a choice and never as part of the tool.\n\nIt is arranged like a design studio: what acts on the whole design system in one bar, the tools in a labeled rail, one of them open at a time, and the rest of the window for the preview. The tool speaks in plain words (\"Principal\", \"Legível\") and keeps the measures one step away.\n\nIt is not a marketing page, not a dashboard loaded with cards, not a step-by-step wizard, and never a mirror of the theme under edit.",
     "keyCharacteristics": [
       "One light appearance of its own, whatever theme is edited or saved.",
-      "Three columns on a single screen: themes, controls, preview.",
+      "A top bar, a rail of tools, one collapsible panel and a preview that takes what is left.",
       "Flat surfaces divided by 1px lines and two tones of gray.",
       "Compact type (12px for most of it) and 32px controls.",
-      "Measures next to choices, with state spelled out in words or icons."
+      "Plain names and answers, with state spelled out in words or icons."
     ],
     "rules": [
       {
         "name": "The Own Light Rule",
-        "body": "The panel never takes colors, fonts or corners from the theme being edited.",
+        "body": "The panel never takes colors, fonts, sizes or corners from the theme being edited.",
         "section": "overview"
       },
       {
-        "name": "The One Screen Rule",
-        "body": "Every control stays on one screen. Nothing is split into steps.",
+        "name": "The One Click Rule",
+        "body": "Tools, boards and example screens are all in sight and one click away. Nothing is split into steps, and no list of screens hides in a dropdown.",
         "section": "overview"
       }
     ],
     "dos": [
       "Do keep the panel's own values on its root element, apart from the application theme.",
-      "Do keep every control on one screen, grouped under section headings.",
-      "Do show the measure next to the choice: the ratio beside the color, pixels beside the size.",
-      "Do pair a state color with words or an icon, as the ratios and status box do.",
+      "Do keep the preview as the largest thing on the screen.",
+      "Do answer in words (\"Legível\") and keep the number at hand (title, picker, save dialog).",
+      "Do pair a state color with words or an icon, as the color answers and the status do.",
       "Do keep interface text in Brazilian Portuguese.",
       "Do keep a visible 2px outline on keyboard focus."
     ],
     "donts": [
-      "Don't let the panel inherit colors, fonts or corners from the theme being edited.",
+      "Don't let the panel inherit colors, fonts, sizes or corners from the theme being edited.",
       "Don't make it look like a marketing page: no gradients, huge headings, illustrations or sales copy.",
       "Don't load it with nested cards, shadows or ornaments that compete with the preview.",
-      "Don't hide controls behind a step-by-step wizard.",
-      "Don't change a user's color without them accepting the suggestion."
+      "Don't hide controls behind a step-by-step wizard, or screens behind a dropdown.",
+      "Don't change a user's color without them asking for it."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "22937f2b6f7458454af26b7bd407a4c205a12eae5589fa5365479174c1d76c95"
+    "digest": "41aa40e9550bac154728f26c463ca8868bf9174443a9eac06cc8b37c6f68da77"
   }
 }

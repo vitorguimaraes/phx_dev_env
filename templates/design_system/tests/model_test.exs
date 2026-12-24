@@ -317,6 +317,66 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
                "[data-theme=noite], [data-theme=noite] *));"
   end
 
+  test "the base size is the size of the root, and the steps are multiples of it", %{
+    model: model
+  } do
+    refute CSS.theme_css(model) =~ "html:not(:has(#design-system))"
+
+    model = %{model | typography: TypeScale.put(model.typography, :base, "18")}
+    css = CSS.theme_css(model)
+
+    # the editor at /design-system keeps its own size
+    assert css =~ ~r/html:not\(:has\(#design-system\)\) \{\s+font-size: 112\.5%;/
+    assert css =~ "--text-base: 1rem;"
+
+    [theme | _] = model.themes
+    assert {"font-size", "112.5%"} in CSS.variables(model, theme)
+  end
+
+  test "the line height of the text does not stretch the controls", %{model: model} do
+    assert CSS.theme_css(model) =~ ~r/\.menu li > \* \{\s+line-height: 1\.5;/
+  end
+
+  describe "weights a family lacks" do
+    defp family(weights) do
+      faces =
+        for weight <- weights,
+            do: %{file: "marca-#{weight}.woff2", weight: weight, style: "normal", range: nil}
+
+      %{name: "Marca", source: "upload", faces: faces}
+    end
+
+    test "a medium file takes the place of a black one" do
+      family = family(~w(300 400 500 900))
+
+      assert Fonts.missing_weights(family) == [{600, :stand_in, 500}, {700, :stand_in, 500}]
+
+      assert Fonts.face_css([family]) =~
+               ~r/marca-500\.woff2"\) format\("woff2"\);\s+font-weight: 600 700;/
+    end
+
+    test "says what shows, without a rule more, when nothing heavy would take over" do
+      for {weights, missing} <- [
+            {~w(400 700), [{600, :shows, 700}]},
+            {~w(400 900), [{600, :shows, 900}, {700, :shows, 900}]},
+            {~w(400 500), [{600, :faux, 500}, {700, :faux, 500}]}
+          ] do
+        family = family(weights)
+        assert Fonts.missing_weights(family) == missing
+        assert length(String.split(Fonts.face_css([family]), "@font-face")) == 3
+      end
+
+      assert Fonts.missing_weights(family(["100 900"])) == []
+    end
+
+    test "the extra rule does not change the file when the CSS is read back" do
+      css = Fonts.face_css([family(~w(400 500 900))])
+
+      assert [%{faces: faces}] = Fonts.from_css(css, fn _ -> true end).families
+      assert Enum.map(faces, & &1.weight) == ~w(400 500 900)
+    end
+  end
+
   describe "logo" do
     test "takes the four formats by their content" do
       assert Logo.check(<<0x89, "PNG\r\n", 0x1A, "\n", 0, 0>>) == {:ok, "png"}

@@ -342,23 +342,29 @@ sobre marca e não escolhe cores, fontes nem logo por você.
 
 1. Suba os serviços e o servidor (`docker compose up -d` e `make app`) e abra
    [`localhost:__APP_HOST_PORT__/design-system`](http://localhost:__APP_HOST_PORT__/design-system)
-2. Ajuste. A prévia, à direita, muda na hora, e o app continua como está:
-   - **Temas**: o projeto começa com `light` e `dark`. Crie, renomeie, duplique ou remova temas,
-     diga qual é o padrão e qual é o do modo escuro, parta de um tema pronto do daisyUI ou
-     importe um
-   - **Cores**: cada cor com o seu `-content`, em OKLCH ou hex. O contraste aparece ao lado, e
-     abaixo de 4,5:1 a página oferece uma **Sugestão**: nenhuma cor muda sem você aceitar.
-     **Como texto** mede a cor em links e estilos suaves ou de contorno; a que não chega a 4,5:1
-     fica proibida como texto em `design/DESIGN.md`. Os temas iniciais passam em todos os pares
-   - **Raio, tamanhos, borda e efeitos** de cada tema, e **Aleatório** para sortear
+2. Ajuste. A prévia muda na hora, e o app continua como está. No alto ficam o tema, o
+   desfazer, as pranchas, as larguras e o **Salvar**; à esquerda, as ferramentas, com um painel
+   aberto de cada vez:
+   - **Tema** (menu no alto): o projeto começa com `light` e `dark`. Crie, renomeie, duplique ou
+     remova temas, parta de um tema pronto do daisyUI ou importe um
+   - **Cores**: cada cor pelo que faz, em OKLCH ou hex; o "Aa" muda a cor do texto sobre ela. Cada
+     uma diz **Legível** ou oferece **Corrigir leitura** (contraste abaixo de 4,5:1): nenhuma cor
+     muda sem você pedir. **Corrigir como texto** vale para a cor em links e estilos suaves ou de
+     contorno; a que não chega a 4,5:1 fica proibida como texto em `design/DESIGN.md`. Os temas
+     iniciais passam em todos os pares. **Sortear cores** troca as cores e o raio
+   - **Forma**: raio, tamanhos, borda e efeitos de cada tema
    - **Fontes**: texto, títulos e código, do sistema, do Google Fonts (baixadas e servidas pelo
-     projeto) ou enviadas em WOFF2, com os pesos. Dá para criar outros papéis, cada um com
-     quando usar. Envie só fontes com licença para web
-   - **Tipografia**: tamanho base, escala, altura de linha e espaçamento entre letras dos títulos
+     projeto) ou enviadas em WOFF2, com os pesos. Dá para criar outros papéis, cada um com quando
+     usar. Envie só fontes com licença para web. Os componentes pedem os pesos 600 e 700: quando a
+     família não os tem, a página avisa. Em **Tipografia**: o tamanho base (o `1rem` do app, então
+     componentes e espaços crescem junto), a escala, a altura de linha do texto e o espaçamento
+     entre letras dos títulos
    - **Logo** (opcional): SVG, PNG, JPG ou WebP, gravado exatamente como foi enviado. Sem logo,
      o cabeçalho mostra o nome do projeto
-3. Confira a prévia nas abas (visão geral, cores, tipografia, forma e espaço, componentes e
-   telas), em 320, 768 e 1280 px, e com **Claro × escuro** lado a lado
+   - **Opções**: qual tema é o padrão, qual é o do modo escuro e o esquema de cada um
+3. Confira a prévia nas pranchas (visão geral, cores, tipografia, forma e espaço, componentes e
+   telas, com a lista das telas de exemplo ao lado), em 320, 768 e 1280 px, e com o claro e o
+   escuro lado a lado
 4. Clique em **Salvar**. A página valida os valores, lista os arquivos que vão mudar e, com
    contraste abaixo do mínimo, pede confirmação. Se o CSS não compilar, a versão anterior volta
 5. Confira com `git status` e `git diff` e faça o commit

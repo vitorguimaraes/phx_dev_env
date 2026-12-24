@@ -6,6 +6,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   use __APP_WEB_MODULE__, :html
 
   alias __APP_WEB_MODULE__.DesignSystem.Color
+  alias __APP_WEB_MODULE__.DesignSystem.Editor
   alias __APP_WEB_MODULE__.DesignSystem.Palette
   alias __APP_WEB_MODULE__.DesignSystem.Theme
 
@@ -187,7 +188,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
     >
       <div class="space-y-3 border-b border-base-300 p-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="color-dialog-title" class="text-base font-bold">Cor de {@color}</h2>
+          <h2 id="color-dialog-title" class="text-base font-bold">
+            {Editor.color_name(@color)}
+            <code class="text-xs font-normal text-base-content/70">{@color}</code>
+          </h2>
           <button
             type="button"
             phx-click="close"

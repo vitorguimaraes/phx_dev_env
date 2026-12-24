@@ -83,7 +83,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     ## Tipografia
 
     Texto base de #{model.typography.base} px, altura de linha #{Color.number(model.typography.line_height, 3)}, espaçamento
-    entre letras dos títulos de #{Color.number(model.typography.tracking, 3)} em.
+    entre letras dos títulos de #{Color.number(model.typography.tracking, 3)} em. O texto base é o tamanho da raiz da
+    página: `1rem` vale #{model.typography.base} px, e os componentes, medidos em rem, crescem junto.
 
     | Classe | Tamanho | Uso |
     | --- | --- | --- |

@@ -1,7 +1,8 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Live do
   @moduledoc """
-  The design system generator at `/design-system`, in dev only: the controls on one side and,
-  in an iframe of the same origin, the preview that a hook restyles on every change.
+  The design system generator at `/design-system`, in dev only: the actions in a top bar, a rail
+  of tools with one panel open at a time and, in an iframe of the same origin, the preview that a
+  hook restyles on every change.
   """
   use __APP_WEB_MODULE__, :live_view
 
@@ -18,6 +19,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
   alias __APP_WEB_MODULE__.DesignSystem.Theme
   alias __APP_WEB_MODULE__.DesignSystem.Save
   alias __APP_WEB_MODULE__.DesignSystem.Tokens
+  alias __APP_WEB_MODULE__.DesignSystem.Toolbar
   alias __APP_WEB_MODULE__.DesignSystem.TypeScale
   alias __APP_WEB_MODULE__.Endpoint
 
@@ -30,12 +32,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
     {"telas", "Telas"}
   ]
 
-  @widths [{"fit", "Ajustar"}, {"320", "320"}, {"768", "768"}, {"1280", "1280"}]
+  @widths ~w(fit 320 768 1280)
+
+  # id, label and icon of the tools of the rail, each with its panel
+  @tools [
+    {"cores", "Cores", "lucide-palette"},
+    {"forma", "Forma", "lucide-square-round-corner"},
+    {"fontes", "Fontes", "lucide-type"},
+    {"logo", "Logo", "lucide-image"},
+    {"tema", "Opções", "lucide-settings"}
+  ]
 
   @colors Theme.colors()
 
   # the panel keeps its own look, whatever theme is being edited or is saved
-  @panel "color-scheme: light; --color-base-100: oklch(100% 0 0); --color-base-200: oklch(97% 0.002 265); --color-base-300: oklch(91% 0.004 265); --color-base-content: oklch(24% 0.01 265); --color-primary: oklch(48% 0.2 265); --color-primary-content: oklch(98% 0.01 265); --color-secondary: oklch(50% 0.03 265); --color-secondary-content: oklch(98% 0 0); --color-accent: oklch(50% 0.2 320); --color-accent-content: oklch(98% 0 0); --color-neutral: oklch(27% 0.02 265); --color-neutral-content: oklch(98% 0 0); --color-info: oklch(48% 0.14 245); --color-info-content: oklch(98% 0 0); --color-success: oklch(48% 0.12 150); --color-success-content: oklch(98% 0 0); --color-warning: oklch(80% 0.15 80); --color-warning-content: oklch(22% 0.04 80); --color-error: oklch(50% 0.2 25); --color-error-content: oklch(98% 0 0); --radius-box: 0.5rem; --radius-field: 0.25rem; --radius-selector: 0.25rem; --size-field: 0.25rem; --size-selector: 0.25rem; --border: 1px; --depth: 0; --noise: 0; --font-sans: ui-sans-serif, system-ui, sans-serif; --font-display: ui-sans-serif, system-ui, sans-serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; --default-mono-font-family: ui-monospace, SFMono-Regular, Menlo, monospace; --heading-tracking: 0em; --text-xs: 0.75rem; --text-xs--line-height: 1.34; --text-sm: 0.875rem; --text-sm--line-height: 1.43; --text-base: 1rem; --text-base--line-height: 1.5; --text-lg: 1.125rem; --text-lg--line-height: 1.55; --text-xl: 1.25rem; --text-xl--line-height: 1.4; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5"
+  @panel "color-scheme: light; --color-base-100: oklch(100% 0 0); --color-base-200: oklch(97% 0.002 265); --color-base-300: oklch(91% 0.004 265); --color-base-content: oklch(24% 0.01 265); --color-primary: oklch(48% 0.2 265); --color-primary-content: oklch(98% 0.01 265); --color-secondary: oklch(50% 0.03 265); --color-secondary-content: oklch(98% 0 0); --color-accent: oklch(50% 0.2 320); --color-accent-content: oklch(98% 0 0); --color-neutral: oklch(27% 0.02 265); --color-neutral-content: oklch(98% 0 0); --color-info: oklch(48% 0.14 245); --color-info-content: oklch(98% 0 0); --color-success: oklch(48% 0.12 150); --color-success-content: oklch(98% 0 0); --color-warning: oklch(80% 0.15 80); --color-warning-content: oklch(22% 0.04 80); --color-error: oklch(50% 0.2 25); --color-error-content: oklch(98% 0 0); --radius-box: 0.75rem; --radius-field: 0.5rem; --radius-selector: 0.5rem; --size-field: 0.25rem; --size-selector: 0.25rem; --border: 1px; --depth: 0; --noise: 0; --font-sans: ui-sans-serif, system-ui, sans-serif; --font-display: ui-sans-serif, system-ui, sans-serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; --default-mono-font-family: ui-monospace, SFMono-Regular, Menlo, monospace; --heading-tracking: 0em; --text-xs: 0.75rem; --text-xs--line-height: 1.34; --text-sm: 0.875rem; --text-sm--line-height: 1.43; --text-base: 1rem; --text-base--line-height: 1.5; --text-lg: 1.125rem; --text-lg--line-height: 1.55; --text-xl: 1.25rem; --text-xl--line-height: 1.4; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5"
 
   # daisyUI draws fields at 1.5:1; here their borders reach 3:1 and the placeholders 4.5:1
   @fields [
@@ -65,7 +76,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
      |> assign(history: %History{}, selected: hd(model.themes).name, saved: saved(root))
      # what a reload of the page would bring back
      |> assign(baseline: model)
-     |> assign(board: "visao-geral", screen: "login", width: "fit", compare: false)
+     |> assign(board: "visao-geral", screen: "login", width: "fit", compare: false, tool: "cores")
      |> assign(dialog: nil, load_error: load_error, role_error: nil)
      # what was typed and not accepted stays in its field, to be corrected
      |> assign(typed_color: nil, name_error: nil, import_css: "", import_error: nil)
@@ -370,7 +381,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
     end
   end
 
-  # preview
+  # tools and preview
+
+  # a second click on the open tool collapses its panel
+  def handle_event("tool", %{"name" => name}, socket) do
+    if List.keymember?(@tools, name, 0),
+      do: {:noreply, open_tool(socket, if(name != socket.assigns.tool, do: name))},
+      else: {:noreply, socket}
+  end
 
   def handle_event("board", %{"board" => board}, socket) do
     if List.keymember?(@boards, board, 0),
@@ -385,7 +403,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
   end
 
   def handle_event("width", %{"width" => width}, socket) do
-    if List.keymember?(@widths, width, 0),
+    if width in @widths,
       do: {:noreply, assign(socket, width: width)},
       else: {:noreply, socket}
   end
@@ -403,6 +421,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         socket
         |> change(fn _ -> model end)
         |> assign(selected: (Model.theme(model, sent["selected"]) || hd(model.themes)).name)
+        |> open_tool(if(List.keymember?(@tools, sent["tool"], 0), do: sent["tool"]))
 
       {:noreply,
        Enum.reduce(~w(board screen width), socket, fn key, socket ->
@@ -484,6 +503,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       do: message,
       else: message <> " Ignorados, por terem valor não aceito: #{Enum.join(ignored, ", ")}."
   end
+
+  # the color picker takes the place of the colors: it does not outlive their panel
+  defp open_tool(%{assigns: %{dialog: {:color, _}}} = socket, tool),
+    do: assign(socket, tool: tool, dialog: nil)
+
+  defp open_tool(socket, tool), do: assign(socket, tool: tool)
 
   defp change(socket, fun, key \\ nil) do
     %{model: model, history: history} = socket.assigns
@@ -602,7 +627,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       selected: assigns.selected,
       board: assigns.board,
       screen: assigns.screen,
-      width: assigns.width
+      width: assigns.width,
+      tool: assigns.tool
     })
   end
 
@@ -621,7 +647,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         fields: @fields,
         widths: @widths,
         boards: @boards,
-        screens: Patterns.all(),
+        tools: @tools,
+        tool_label: Enum.find_value(@tools, fn {id, label, _} -> id == assigns.tool && label end),
+        pattern: Enum.find(Patterns.all(), &(&1.id == assigns.screen)),
         picking: match?({:color, _}, assigns.dialog)
       )
 
@@ -632,335 +660,256 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       data-unsaved={@unsaved}
       style={@panel}
       class={[
-        "relative min-h-screen bg-base-100 text-base-content lg:flex lg:h-screen lg:overflow-clip",
+        "relative flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-clip",
         @fields
       ]}
     >
       <a
-        :for={{href, label} <- [{"#save", "Ir para o editor"}, {"#preview-area", "Ir para a prévia"}]}
+        :for={{href, label} <- [{"#tools", "Ir para o editor"}, {"#preview-area", "Ir para a prévia"}]}
         href={href}
         class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"
       >
         {label}
       </a>
 
-      <aside class="relative border-base-300 p-3 max-lg:max-h-96 max-lg:overflow-y-auto max-lg:border-b lg:w-48 lg:shrink-0 lg:overflow-y-auto lg:border-r">
-        <Editor.theme_list themes={@model.themes} selected={@selected} presets={@presets} />
-      </aside>
-
-      <section
-        id="editor"
-        aria-label="Editor do tema"
-        class="border-base-300 max-lg:border-b lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-r"
+      <%!-- what acts on the whole design system; the boards get their own row when narrower --%>
+      <header
+        id="save-bar"
+        class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 px-4 py-2 min-[90rem]:grid min-[90rem]:grid-cols-[1fr_auto_1fr]"
       >
-        <%!-- what acts on the whole design system stays in sight while the controls scroll --%>
-        <div
-          id="save-bar"
-          class="z-10 space-y-2 border-b border-base-300 bg-base-100 px-4 py-3 max-lg:*:max-w-sm max-lg:[@media(min-height:40rem)]:sticky max-lg:[@media(min-height:40rem)]:top-0"
-        >
-          <button
-            type="button"
-            id="save"
-            phx-click={JS.push_focus() |> JS.push("save")}
-            class="btn btn-primary btn-block phx-click-loading:pointer-events-none"
+        <div class="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            class="grid size-8 place-items-center rounded-lg bg-neutral text-neutral-content max-sm:hidden"
           >
-            <span class="contents phx-click-loading:hidden">
-              <.icon name="lucide-save" /> Salvar
-            </span>
-            <span class="hidden phx-click-loading:contents">Conferindo...</span>
-          </button>
-          <div class="flex flex-wrap gap-2">
+            <.icon name="lucide-swatch-book" />
+          </span>
+          <h1 class="sr-only">Design system</h1>
+          <Editor.theme_menu
+            themes={@model.themes}
+            selected={@selected}
+            theme={@theme}
+            presets={@presets}
+            name_error={@name_error}
+          />
+          <Toolbar.history history={@history} />
+        </div>
+        <div class="flex min-w-0 justify-center max-[90rem]:order-last max-[90rem]:basis-full">
+          <Toolbar.board_tabs boards={@boards} board={@board} />
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-3 max-[90rem]:ml-auto">
+          <Toolbar.preview_tools widths={@widths} width={@width} compare={@compare} />
+          <Toolbar.status status={@status} />
+          <Toolbar.save_button />
+        </div>
+      </header>
+
+      <div class="flex min-h-0 flex-1 max-lg:flex-col">
+        <Toolbar.tool_rail tools={@tools} tool={@tool} />
+
+        <%!-- collapsed, the panel stays in the page: an upload under way is not lost --%>
+        <section
+          id="editor"
+          aria-label="Editor do tema"
+          class={
+            if @tool,
+              do: "border-base-300 max-lg:border-b lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-r",
+              else: "hidden"
+          }
+        >
+          <div class="flex items-center justify-between border-b border-base-300 px-4 py-2">
+            <h2 class="font-bold">{@tool_label}</h2>
             <button
               type="button"
-              id="undo"
-              phx-click="undo"
-              data-next="redo"
-              disabled={@history.past == []}
-              class="btn btn-sm flex-1 gap-1 px-1.5"
+              id="close-panel"
+              phx-click="tool"
+              phx-value-name={@tool}
+              data-next={@tool && "tool-#{@tool}"}
+              aria-label="Recolher o painel"
+              title="Recolher o painel"
+              class="btn btn-ghost btn-sm btn-square"
             >
-              <.icon name="lucide-undo-2" /> Desfazer
-            </button>
-            <button
-              type="button"
-              id="redo"
-              phx-click="redo"
-              data-next="undo"
-              disabled={@history.future == []}
-              class="btn btn-sm flex-1 gap-1 px-1.5"
-            >
-              <.icon name="lucide-redo-2" /> Refazer
-            </button>
-            <button
-              type="button"
-              id="revert"
-              phx-click="revert"
-              title="Voltar ao que o app usa"
-              class="btn btn-sm flex-1 gap-1 px-1.5"
-            >
-              <.icon name="lucide-rotate-ccw" /> Restaurar
+              <.icon name="lucide-panel-left-close" />
             </button>
           </div>
-          <.save_badge status={@status} />
-        </div>
 
-        <%!-- the color picker takes this place, so the preview stays in sight --%>
-        <div class="relative lg:min-h-0 lg:flex-1">
-          <div
-            id="controls"
-            class={[
-              "relative space-y-5 p-4 max-lg:*:max-w-sm max-lg:**:scroll-mt-52 lg:h-full lg:overflow-y-auto",
-              @picking && "lg:invisible"
-            ]}
-          >
-            <div :if={@load_error} role="alert" class="alert alert-error text-xs">
-              {@load_error}. A página abriu com o CSS atual.
-            </div>
-
-            <div>
-              <div class="flex items-end gap-1">
-                <form id="rename" phx-submit="rename" phx-change="noop" class="min-w-0 flex-1">
-                  <label class="block">
-                    <span class="text-xs text-base-content/70">Nome do tema</span>
-                    <input
-                      name="name"
-                      value={if @name_error, do: elem(@name_error, 0), else: @selected}
-                      maxlength="30"
-                      pattern="[a-z][a-z0-9\-]*"
-                      title="Letras minúsculas, números e hífen, começando por uma letra"
-                      phx-blur="rename"
-                      aria-invalid={@name_error && "true"}
-                      aria-describedby={@name_error && "name-error"}
-                      class={["input input-sm validator w-full", @name_error && "input-error"]}
-                    />
-                  </label>
-                </form>
+          <%!-- the color picker takes this place, so the preview stays in sight --%>
+          <div class="relative lg:min-h-0 lg:flex-1">
+            <div
+              id="controls"
+              class={[
+                "relative p-4 max-lg:*:max-w-sm lg:h-full lg:overflow-y-auto",
+                @picking && "lg:invisible"
+              ]}
+            >
+              <div id="panel-cores" class={["space-y-4", @tool != "cores" && "hidden"]}>
+                <Editor.colors theme={@theme} />
                 <button
                   type="button"
-                  id="duplicate"
-                  phx-click="duplicate"
-                  title="Duplicar o tema"
-                  aria-label="Duplicar o tema"
-                  class="btn btn-sm btn-square"
+                  id="random"
+                  phx-click="random"
+                  title="Sorteia as cores e o raio"
+                  class="btn btn-sm btn-block"
                 >
-                  <.icon name="lucide-copy" />
-                </button>
-                <button
-                  type="button"
-                  id="remove-theme"
-                  phx-click="remove-theme"
-                  data-confirm={remove_question(@theme)}
-                  data-next="duplicate"
-                  title="Remover o tema"
-                  aria-label="Remover o tema"
-                  disabled={length(@model.themes) == 1}
-                  class="btn btn-sm btn-square"
-                >
-                  <.icon name="lucide-trash" />
+                  <.icon name="lucide-dices" /> Sortear cores
                 </button>
               </div>
-              <p :if={@name_error} id="name-error" role="alert" class="mt-1 text-xs text-error">
-                {elem(@name_error, 1)}
-              </p>
+              <div id="panel-forma" class={["space-y-5", @tool != "forma" && "hidden"]}>
+                <Editor.shape theme={@theme} base={@model.typography.base} />
+              </div>
+              <div id="panel-fontes" class={["space-y-5", @tool != "fontes" && "hidden"]}>
+                <Editor.fonts
+                  fonts={@model.fonts}
+                  upload={@uploads.font}
+                  error={@role_error}
+                  downloading={@downloading}
+                />
+                <Editor.typography typography={@model.typography} />
+              </div>
+              <div id="panel-logo" class={[@tool != "logo" && "hidden"]}>
+                <Editor.logo logo={logo_url(@model.logo)} upload={@uploads.logo} />
+              </div>
+              <div id="panel-tema" class={[@tool != "tema" && "hidden"]}>
+                <Editor.options theme={@theme} />
+              </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                id="random"
-                phx-click="random"
-                title="Sorteia as cores e o raio"
-                class="btn btn-sm"
-              >
-                <.icon name="lucide-dices" /> Aleatório
-              </button>
-              <button
-                type="button"
-                id="show-css"
-                phx-click={JS.push_focus() |> JS.push("dialog", value: %{name: "css"})}
-                class="btn btn-sm"
-              >
-                <.icon name="lucide-braces" /> CSS
-              </button>
-            </div>
-
-            <Editor.colors theme={@theme} />
-            <Editor.shape theme={@theme} />
-            <Editor.options theme={@theme} />
-            <Editor.fonts
-              fonts={@model.fonts}
-              upload={@uploads.font}
-              error={@role_error}
-              downloading={@downloading}
+            <Dialogs.picker
+              :if={@picking}
+              color={elem(@dialog, 1)}
+              theme={@theme}
+              typed={@typed_color}
             />
-            <Editor.typography typography={@model.typography} />
-            <Editor.logo logo={logo_url(@model.logo)} upload={@uploads.logo} />
-
-            <%!-- what a reconnection gets back --%>
-            <form id="state" phx-change="noop" phx-auto-recover="recover">
-              <input type="hidden" name="state" value={state(assigns)} />
-            </form>
           </div>
+        </section>
 
-          <Dialogs.picker
-            :if={@picking}
-            color={elem(@dialog, 1)}
-            theme={@theme}
-            typed={@typed_color}
-          />
-        </div>
-      </section>
+        <%!-- before the preview, to be read and tabbed first; beside it on wide screens --%>
+        <Toolbar.screen_list :if={@board == "telas"} screen={@screen} class="lg:order-last" />
 
-      <main
-        id="preview-area"
-        class="flex min-w-0 flex-1 flex-col gap-2 bg-base-200 p-3 max-lg:h-screen"
-      >
-        <nav aria-label="Pranchas" class="flex flex-wrap gap-1">
-          <button
-            :for={{id, title} <- @boards}
-            type="button"
-            id={"board-#{id}"}
-            phx-click="board"
-            phx-value-board={id}
-            aria-current={id == @board && "page"}
-            class={["btn btn-sm lg:max-xl:px-1.5", id == @board && "btn-neutral"]}
-          >
-            {title}
-          </button>
-        </nav>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Largura da prévia" class="join">
-            <button
-              :for={{value, label} <- @widths}
-              type="button"
-              id={"width-#{value}"}
-              phx-click="width"
-              phx-value-width={value}
-              aria-pressed={to_string(value == @width)}
-              class={["btn btn-sm join-item", value == @width && "btn-neutral"]}
-            >
-              {label}
-            </button>
-          </div>
-          <button
-            type="button"
-            id="compare"
-            phx-click="compare"
-            aria-pressed={to_string(@compare)}
-            class={["btn btn-sm", @compare && "btn-neutral"]}
-          >
-            <.icon name="lucide-columns-2" /> Claro × escuro
-          </button>
-          <form :if={@board == "telas"} id="screen-form" phx-change="screen">
-            <select name="screen" aria-label="Tela de exemplo" class="select select-sm">
-              {Phoenix.HTML.Form.options_for_select(Enum.map(@screens, &{&1.title, &1.id}), @screen)}
-            </select>
-          </form>
-        </div>
-
-        <div
-          id="preview"
-          phx-hook=".Preview"
-          data-preview={preview_data(@model, @shown)}
-          data-width={@width}
-          class="flex min-h-0 flex-1 gap-3"
+        <main
+          id="preview-area"
+          class={[
+            "flex min-w-0 flex-1 flex-col gap-2 bg-base-300/50 p-3 max-lg:h-screen",
+            (@board == "telas" && "lg:px-4 lg:pt-4") || "lg:p-6"
+          ]}
         >
+          <div :if={@load_error} role="alert" class="alert alert-error text-xs">
+            {@load_error}. A página abriu com o CSS atual.
+          </div>
+          <p :if={@board == "telas"} class="text-sm">
+            <b>{@pattern.title}.</b>
+            <span class="text-base-content/70">{@pattern.when}</span>
+          </p>
+
           <div
-            :for={{theme, index} <- Enum.with_index(@shown)}
-            :if={connected?(@socket)}
-            data-frame
-            class="flex min-w-0 flex-1 flex-col"
+            id="preview"
+            phx-hook=".Preview"
+            data-preview={preview_data(@model, @shown)}
+            data-width={@width}
+            class="flex min-h-0 flex-1 gap-3"
           >
-            <p :if={@compare} class="mb-1 flex text-xs font-medium">
-              <span class="truncate">{theme.name}</span>
-              <span :if={theme.name == @selected} class="shrink-0">&nbsp;· em edição</span>
-              <span :if={length(@shown) == 1} class="shrink-0 text-base-content/70">
-                &nbsp;· nenhum tema {other_scheme_label(theme.scheme)} para comparar
-              </span>
-            </p>
-            <div data-box class="min-h-0 flex-1 overflow-hidden rounded-box border border-base-300">
-              <iframe
-                id={"preview-frame-#{index}"}
-                data-theme={theme.name}
-                src={preview_src(assigns, theme)}
-                title={"Prévia do tema #{theme.name}"}
-                class="block h-full w-full bg-base-100"
-              ></iframe>
+            <div
+              :for={{theme, index} <- Enum.with_index(@shown)}
+              :if={connected?(@socket)}
+              data-frame
+              class="flex min-w-0 flex-1 flex-col"
+            >
+              <p :if={@compare} class="mb-1 flex text-xs font-medium">
+                <span class="truncate">{theme.name}</span>
+                <span :if={theme.name == @selected} class="shrink-0">&nbsp;· em edição</span>
+                <span :if={length(@shown) == 1} class="shrink-0 text-base-content/70">
+                  &nbsp;· nenhum tema {other_scheme_label(theme.scheme)} para comparar
+                </span>
+              </p>
+              <div data-box class="min-h-0 flex-1 overflow-hidden rounded-box border border-base-300">
+                <iframe
+                  id={"preview-frame-#{index}"}
+                  data-theme={theme.name}
+                  src={preview_src(assigns, theme)}
+                  title={"Prévia do tema #{theme.name}"}
+                  class="block h-full w-full bg-base-100"
+                ></iframe>
+              </div>
             </div>
           </div>
-        </div>
-        <script :type={Phoenix.LiveView.ColocatedHook} name=".Preview">
-          // applies the variables of the theme to the document of each preview frame, without
-          // reloading it or recompiling any CSS, and fits the frames to the chosen width
-          export default {
-            mounted() {
-              this.onLoad = event => this.apply(event.target)
-              this.observer = new ResizeObserver(() => this.layout())
-              this.observer.observe(this.el)
-              this.updated()
-            },
-            updated() {
-              this.el.querySelectorAll("iframe").forEach(frame => {
-                if (!frame.watched) {
-                  frame.watched = true
-                  frame.addEventListener("load", this.onLoad)
+          <script :type={Phoenix.LiveView.ColocatedHook} name=".Preview">
+            // applies the variables of the theme to the document of each preview frame, without
+            // reloading it or recompiling any CSS, and fits the frames to the chosen width
+            export default {
+              mounted() {
+                this.onLoad = event => this.apply(event.target)
+                this.observer = new ResizeObserver(() => this.layout())
+                this.observer.observe(this.el)
+                this.updated()
+              },
+              updated() {
+                this.el.querySelectorAll("iframe").forEach(frame => {
+                  if (!frame.watched) {
+                    frame.watched = true
+                    frame.addEventListener("load", this.onLoad)
+                  }
+                  this.apply(frame)
+                })
+                this.layout()
+              },
+              destroyed() {
+                this.observer.disconnect()
+              },
+              apply(frame) {
+                const doc = frame.contentDocument
+                if (!doc || !doc.head || doc.URL === "about:blank") return
+                this.keepLinks(doc)
+                const data = JSON.parse(this.el.dataset.preview)
+                const variables = data.themes[frame.dataset.theme]
+                if (!variables) return
+                const root = doc.documentElement
+                root.setAttribute("data-theme", frame.dataset.theme)
+                variables.forEach(([name, value]) => root.style.setProperty(name, value))
+                let fonts = doc.getElementById("ds-fonts")
+                if (!fonts) {
+                  fonts = doc.createElement("style")
+                  fonts.id = "ds-fonts"
+                  doc.head.appendChild(fonts)
                 }
-                this.apply(frame)
-              })
-              this.layout()
-            },
-            destroyed() {
-              this.observer.disconnect()
-            },
-            apply(frame) {
-              const doc = frame.contentDocument
-              if (!doc || !doc.head || doc.URL === "about:blank") return
-              this.keepLinks(doc)
-              const data = JSON.parse(this.el.dataset.preview)
-              const variables = data.themes[frame.dataset.theme]
-              if (!variables) return
-              const root = doc.documentElement
-              root.setAttribute("data-theme", frame.dataset.theme)
-              variables.forEach(([name, value]) => root.style.setProperty(name, value))
-              let fonts = doc.getElementById("ds-fonts")
-              if (!fonts) {
-                fonts = doc.createElement("style")
-                fonts.id = "ds-fonts"
-                doc.head.appendChild(fonts)
+                if (fonts.textContent !== data.fonts) fonts.textContent = data.fonts
+              },
+              keepLinks(doc) {
+                // the links of the examples must not take the frame elsewhere
+                if (doc.keptLinks) return
+                doc.keptLinks = true
+                doc.addEventListener("click", event => {
+                  const link = event.target.closest("a[href]")
+                  if (link && !link.getAttribute("href").startsWith("#")) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                  }
+                }, true)
+              },
+              layout() {
+                const width = parseInt(this.el.dataset.width, 10)
+                this.el.querySelectorAll("[data-box]").forEach(box => {
+                  const frame = box.querySelector("iframe")
+                  if (!width) {
+                    frame.style.cssText = ""
+                    return
+                  }
+                  const scale = Math.min(1, box.clientWidth / width)
+                  const left = Math.max(0, (box.clientWidth - width * scale) / 2)
+                  frame.style.cssText =
+                    `width:${width}px;max-width:none;height:${box.clientHeight / scale}px;` +
+                    `margin-left:${left}px;transform:scale(${scale});transform-origin:top left;` +
+                    "box-shadow:0 0 0 1px var(--color-base-300)"
+                })
               }
-              if (fonts.textContent !== data.fonts) fonts.textContent = data.fonts
-            },
-            keepLinks(doc) {
-              // the links of the examples must not take the frame elsewhere
-              if (doc.keptLinks) return
-              doc.keptLinks = true
-              doc.addEventListener("click", event => {
-                const link = event.target.closest("a[href]")
-                if (link && !link.getAttribute("href").startsWith("#")) {
-                  event.preventDefault()
-                  event.stopPropagation()
-                }
-              }, true)
-            },
-            layout() {
-              const width = parseInt(this.el.dataset.width, 10)
-              this.el.querySelectorAll("[data-box]").forEach(box => {
-                const frame = box.querySelector("iframe")
-                if (!width) {
-                  frame.style.cssText = ""
-                  return
-                }
-                const scale = Math.min(1, box.clientWidth / width)
-                const left = Math.max(0, (box.clientWidth - width * scale) / 2)
-                frame.style.cssText =
-                  `width:${width}px;max-width:none;height:${box.clientHeight / scale}px;` +
-                  `margin-left:${left}px;transform:scale(${scale});transform-origin:top left;` +
-                  "box-shadow:0 0 0 1px var(--color-base-300)"
-              })
             }
-          }
-        </script>
-      </main>
+          </script>
+        </main>
+      </div>
+
+      <%!-- what a reconnection gets back --%>
+      <form id="state" class="hidden" phx-change="noop" phx-auto-recover="recover">
+        <input type="hidden" name="state" value={state(assigns)} />
+      </form>
 
       <Dialogs.help :if={@dialog == "help"} />
       <Dialogs.css :if={@dialog == "css"} css={CSS.theme_css(@model)} />
@@ -986,11 +935,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         export default {
           beforeUpdate() {
             this.focused = document.activeElement
+            // read before the patch: closing the panel takes the attribute away with it
+            this.next = this.focused?.dataset.next
           },
           updated() {
             const control = this.focused
-            if (!control || (control.isConnected && !control.disabled)) return
-            document.getElementById(control.dataset.next)?.focus()
+            // a control of a collapsed panel is still there, but not on screen
+            const usable = control?.isConnected && !control.disabled && control.checkVisibility()
+            if (!control || usable) return
+            document.getElementById(this.next)?.focus()
           },
           mounted() {
             this.warn = event => {
@@ -1010,43 +963,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
     """
   end
 
-  defp remove_question(%{name: name, default: true}),
-    do: "Remover o tema #{name}? Outro tema passa a ser o padrão."
-
-  defp remove_question(%{name: name}), do: "Remover o tema #{name}?"
-
   defp other_scheme_label("light"), do: "escuro"
   defp other_scheme_label("dark"), do: "claro"
-
-  attr :status, :atom, required: true
-
-  defp save_badge(assigns) do
-    ~H"""
-    <%!-- one height for the three messages: the controls below must not move --%>
-    <div
-      id="status"
-      role="status"
-      class={[
-        "flex min-h-[5.375rem] flex-col justify-center rounded-box border p-3 text-xs",
-        @status == :saved && "border-success bg-success/10",
-        @status != :saved && "border-warning bg-warning/15"
-      ]}
-    >
-      <p :if={@status == :never}>
-        <b>Ainda não salvo.</b> O app usa o tema inicial até você salvar.
-      </p>
-      <p :if={@status == :changed}>
-        <b>Há alterações não salvas.</b> O app continua com o que foi salvo antes.
-      </p>
-      <p :if={@status == :saved}><b>Salvo.</b> É o que o app usa.</p>
-      <button
-        type="button"
-        phx-click={JS.push_focus() |> JS.push("dialog", value: %{name: "help"})}
-        class="link mt-1 min-h-6 self-start"
-      >
-        Como funciona o salvar?
-      </button>
-    </div>
-    """
-  end
 end

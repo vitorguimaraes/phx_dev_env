@@ -55,6 +55,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
   ]
 
   @weight_options [100, 200, 300, 400, 500, 600, 700, 800, 900]
+  # the weights that the components ask for: 600 (buttons, titles) and 700 (table headers)
+  @component_weights [600, 700]
 
   # names taken by the fixed roles and by Tailwind's font weight classes (font-bold, ...)
   @reserved ~w(sans display mono thin extralight light normal medium semibold bold extrabold black)
@@ -271,11 +273,33 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
   def used_files(fonts), do: for(family <- used(fonts), face <- family.faces, do: face.file)
 
   @doc """
-  The `@font-face` rules of the families, with the URL of each file given by `url`.
+  The weights that the components ask for and the family has no file for, as
+  `{weight, how, used}`, with the weight that shows instead:
+
+    * `:stand_in` - a medium or semibold file takes the place of the extra bold or black one
+      that the browser would pick (see `face_css/2`)
+    * `:shows` - the browser picks that file
+    * `:faux` - there is no file that bold: the browser thickens a lighter one
+  """
+  def missing_weights(%{faces: faces}) do
+    faces =
+      case Enum.filter(faces, &(&1.style == "normal")) do
+        [] -> faces
+        normal -> normal
+      end
+
+    for weight <- @component_weights,
+        {how, used} <- [substitute(faces, weight)],
+        do: {weight, how, used}
+  end
+
+  @doc """
+  The `@font-face` rules of the families, with the URL of each file given by `url`. A family with
+  no semibold or bold file gets one more rule, so that a heavy file is not used in their place.
   """
   def face_css(families, url \\ &"/fonts/#{&1}") do
     Enum.map_join(
-      for(family <- families, face <- family.faces, do: {family.name, face}),
+      for(family <- families, face <- family.faces ++ stand_ins(family), do: {family.name, face}),
       "\n",
       fn {name, face} ->
         format = Map.fetch!(@formats, face.file |> Path.extname() |> String.trim_leading("."))
@@ -299,13 +323,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
   `exists?` finds are kept.
   """
   def from_css(css, exists?) do
-    fonts =
+    faces =
       for [_, body] <- Regex.scan(~r/@font-face\s*\{([^}]*)\}/, css),
           {name, face} <- [css_face(body)],
           valid_file?(face.file) and exists?.(face.file),
-          reduce: default() do
-        fonts -> add_face(fonts, name, "upload", face)
-      end
+          do: {name, face}
+
+    fonts =
+      faces
+      # a file is listed again for the weights it stands in for: its first rule is its own
+      |> Enum.uniq_by(fn {_name, face} -> face.file end)
+      |> Enum.reduce(default(), fn {name, face}, fonts ->
+        add_face(fonts, name, "upload", face)
+      end)
 
     declared =
       for [_, block] <- Regex.scan(~r/@theme[^{;]*\{([^}]*)\}/, css),
@@ -418,6 +448,61 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
   end
 
   def sanitize_usage(_usage), do: ""
+
+  # the copies of the faces that answer for the semibold and bold weights the family lacks
+  defp stand_ins(%{faces: faces}) do
+    faces
+    |> Enum.group_by(& &1.style)
+    |> Enum.sort()
+    |> Enum.flat_map(fn {_style, faces} -> style_stand_ins(faces) end)
+  end
+
+  defp style_stand_ins(faces) do
+    missing =
+      for weight <- @component_weights,
+          {:stand_in, used} <- [substitute(faces, weight)],
+          do: {used, weight}
+
+    missing
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.flat_map(&copies(faces, &1))
+  end
+
+  defp copies(faces, {used, weights}) do
+    range = weights |> Enum.min_max() |> weight_range()
+    for face <- faces, elem(bounds(face), 1) == used, do: %{face | weight: range}
+  end
+
+  # what shows when `weight` is asked for and no face has it, or nil. It follows the font matching
+  # of CSS above 500: the next heavier face, else the next lighter one
+  defp substitute(faces, weight) do
+    bounds = Enum.map(faces, &bounds/1)
+    heavier = Enum.min(for({min, _} <- bounds, min > weight, do: min), fn -> nil end)
+    lighter = Enum.max(for({_, max} <- bounds, max < weight, do: max), fn -> nil end)
+
+    if Enum.any?(bounds, fn {min, max} -> weight >= min and weight <= max end),
+      do: nil,
+      else: fallback(heavier, lighter)
+  end
+
+  # an extra bold or black file gives way to a medium or semibold one
+  defp fallback(heavier, lighter)
+       when is_integer(heavier) and heavier >= 800 and is_integer(lighter) and lighter >= 500,
+       do: {:stand_in, lighter}
+
+  defp fallback(nil, lighter) when lighter >= 600, do: {:shows, lighter}
+  defp fallback(nil, lighter), do: {:faux, lighter}
+  defp fallback(heavier, _lighter), do: {:shows, heavier}
+
+  defp bounds(face) do
+    case face.weight |> String.split() |> Enum.map(&String.to_integer/1) do
+      [weight] -> {weight, weight}
+      [min, max] -> {min, max}
+    end
+  end
+
+  defp weight_range({weight, weight}), do: "#{weight}"
+  defp weight_range({min, max}), do: "#{min} #{max}"
 
   defp download_family(root, family, weights, italic?, request) do
     axis =

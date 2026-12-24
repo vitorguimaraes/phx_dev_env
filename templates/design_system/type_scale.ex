@@ -2,6 +2,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.TypeScale do
   @moduledoc """
   The typography controls: base size, scale ratio, line height of the body text and letter
   spacing of the headings, and the Tailwind `--text-*` steps they produce.
+
+  The base size is the font size of the root of the document: everything measured in rem follows
+  it, the fixed sizes of the daisyUI components included. The steps are multiples of it.
   """
   alias __APP_WEB_MODULE__.DesignSystem.Color
 
@@ -34,13 +37,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.TypeScale do
   def put(typography, _key, _value), do: typography
 
   @doc """
+  The font size of the root of the document, a percentage so that the reader's own setting still
+  counts.
+  """
+  def root_size(%{base: base}), do: "#{Color.number(base * 100 / 16, 4)}%"
+
+  @doc """
   Every step with its size in rem, line height, letter spacing in em and whether it is a
   heading.
   """
   def steps(typography) do
     for {name, index} <- Enum.with_index(@steps) do
       heading? = name in @headings
-      size = size(typography, index) * typography.base / 16
+      size = size(typography, index)
 
       %{
         name: name,
