@@ -121,6 +121,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
   end
 
   def handle_event("remove-theme", _params, socket) do
+    socket = assign(socket, dialog: nil)
+
     case Model.remove_theme(socket.assigns.model, socket.assigns.selected) do
       {:ok, model} -> {:noreply, socket |> assign(name_error: nil) |> change(fn _ -> model end)}
       {:error, message} -> {:noreply, put_flash(socket, :error, message)}
@@ -332,7 +334,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
     end
   end
 
-  def handle_event("dialog", %{"name" => name}, socket) when name in ~w(help css files import),
+  def handle_event("dialog", %{"name" => name}, socket) when name in ~w(help css files import remove),
     do: {:noreply, assign(socket, dialog: name, import_error: nil)}
 
   def handle_event("close", _params, socket), do: {:noreply, assign(socket, dialog: nil)}

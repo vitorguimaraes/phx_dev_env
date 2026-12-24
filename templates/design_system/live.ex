@@ -427,6 +427,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       </form>
 
       <Dialogs.help :if={@dialog == "help"} flash={@flash} />
+      <Dialogs.remove_theme :if={@dialog == "remove"} theme={@theme} flash={@flash} />
       <Dialogs.css :if={@dialog == "css"} css={CSS.theme_css(@model)} flash={@flash} />
       <Dialogs.import_theme
         :if={@dialog == "import"}

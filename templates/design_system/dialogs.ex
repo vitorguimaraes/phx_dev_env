@@ -71,6 +71,34 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
     """
   end
 
+  attr :theme, :map, required: true
+  attr :flash, :map, required: true
+
+  def remove_theme(assigns) do
+    ~H"""
+    <.dialog id="remove-dialog" class="max-w-md" flash={@flash}>
+      <:title>Remover o tema {@theme.name}?</:title>
+      <p class="text-sm">
+        <span :if={@theme.default}>Outro tema passa a ser o padrão.</span>
+        Dá para voltar com Desfazer.
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" phx-click="close" class="btn btn-ghost btn-sm" autofocus>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          id="confirm-remove"
+          phx-click="remove-theme"
+          class="btn btn-error btn-sm"
+        >
+          <.icon name="lucide-trash" /> Remover
+        </button>
+      </div>
+    </.dialog>
+    """
+  end
+
   attr :flash, :map, required: true
 
   def help(assigns) do

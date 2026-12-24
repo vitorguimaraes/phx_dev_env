@@ -133,6 +133,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "#confirm-save .lucide-save")
   end
 
+  test "removing a theme asks in a dialog of the editor", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+
+    refute has_element?(view, "#remove-theme[data-confirm]")
+    view |> element("#remove-theme") |> render_click()
+    assert has_element?(view, "#remove-dialog h2", "Remover o tema light?")
+    assert theme(view, "light")
+
+    view |> element("#confirm-remove") |> render_click()
+    refute theme(view, "light")
+    refute has_element?(view, "#remove-dialog")
+  end
+
   test "creates, renames, duplicates and removes themes, with undo and redo", %{conn: conn} do
     {:ok, view, _html} = open(conn)
 
