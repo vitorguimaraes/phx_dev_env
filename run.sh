@@ -550,6 +550,10 @@ sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' 
 [[ $(grep -cF '"motion-safe:transition-[opacity,translate,scale] ' "$core_components") == 2 ]] \
     && ! grep -q 'transition-all' "$core_components" \
     || die "Could not change the transitions in $core_components."
+# the flash of Phoenix is 320 px wide, more than a narrow screen has beside the margin of the toast
+sed -i 's/max-w-80 sm:max-w-96/max-w-[calc(100vw-2rem)] sm:max-w-96/' "$core_components"
+grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
+    || die "Could not limit the width of the flash in $core_components."
 
 # screen prototypes under /dev/prototypes (see templates/prototypes) and the design system
 # generator at /design-system (see templates/design_system): LiveViews in dev/, compiled in dev
