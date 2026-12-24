@@ -7,7 +7,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.Actions, only: [bulk_actions: 1, dropdown: 1, push_hide_modal: 2]
   import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
-  import __APP_WEB_MODULE__.UI.DataInput, only: [upload: 1]
+  import __APP_WEB_MODULE__.UI.DataInput, only: [filter: 1, upload: 1]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
@@ -264,6 +264,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     assert class =~ "text-base-content/70"
     assert [class] = document |> LazyHTML.query("a[href='/a']") |> LazyHTML.attribute("class")
     refute class =~ "text-base-content/70"
+  end
+
+  # daisyUI collapses the reset without a choice, and it kept the focus of the keyboard
+  test "the reset of a filter never has a focus that cannot be seen" do
+    assigns = %{}
+
+    assert [class] =
+             ~H|<.filter name="status" label="Status" options={["Pagos"]} />|
+             |> rendered_to_string()
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query("input.filter-reset")
+             |> LazyHTML.attribute("class")
+
+    assert class =~ "[.filter:not(:has(:checked))_&]:not-focus:invisible"
+
+    for shown <- ~w(w-auto scale-100 opacity-100) do
+      assert class =~ "focus-visible:#{shown}"
+    end
   end
 
   test "the LiveView can close a modal" do

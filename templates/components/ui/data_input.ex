@@ -220,9 +220,16 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   def filter(assigns) do
     ~H"""
     <div class="filter" role="radiogroup" aria-label={@label}>
-      <%!-- daisyUI draws the reset square, for an "×": a word needs its own width --%>
+      <%!-- daisyUI draws the reset square, for an "×": a word needs its own width.
+          Without a choice it collapses the reset, which would still take the focus of the
+          keyboard: out of the tab order then, and shown if the arrows go back to it --%>
       <input
-        class="btn filter-reset btn-sm aspect-auto"
+        class={[
+          "btn filter-reset btn-sm aspect-auto",
+          "[.filter:not(:has(:checked))_&]:not-focus:invisible",
+          "focus-visible:me-1 focus-visible:w-auto focus-visible:scale-100 focus-visible:opacity-100",
+          "focus-visible:border-(length:--border) focus-visible:px-(--btn-p)"
+        ]}
         type="radio"
         name={@name}
         value=""
