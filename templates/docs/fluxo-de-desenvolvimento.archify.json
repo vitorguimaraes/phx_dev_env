@@ -168,7 +168,7 @@
     {
       "id": "retro",
       "lane": "ship",
-      "col": 2,
+      "col": 1,
       "type": "backend",
       "label": "/retro",
       "sublabel": "melhora o ambiente"
@@ -176,7 +176,7 @@
     {
       "id": "pr",
       "lane": "ship",
-      "col": 3,
+      "col": 2,
       "type": "backend",
       "label": "/pr",
       "sublabel": "CI verde"
@@ -184,7 +184,7 @@
     {
       "id": "secreview",
       "lane": "ship",
-      "col": 4,
+      "col": 3,
       "type": "cloud",
       "label": "/security-review",
       "sublabel": "diff com código"
@@ -192,10 +192,18 @@
     {
       "id": "review",
       "lane": "ship",
-      "col": 5,
+      "col": 4,
       "type": "security",
       "label": "Você confere",
       "sublabel": "→ reviewed"
+    },
+    {
+      "id": "screentest",
+      "lane": "ship",
+      "col": 5,
+      "type": "frontend",
+      "label": "/test-screens",
+      "sublabel": "bugs · consistência"
     }
   ],
   "edges": [
@@ -274,10 +282,17 @@
       "variant": "emphasis"
     },
     {
-      "id": "implement-review",
+      "id": "implement-screentest",
       "from": "implement",
-      "to": "review",
+      "to": "screentest",
       "label": "implemented",
+      "variant": "emphasis"
+    },
+    {
+      "id": "screentest-review",
+      "from": "screentest",
+      "to": "review",
+      "label": "corrige",
       "variant": "emphasis"
     },
     {
@@ -335,6 +350,7 @@
       "title": "Verificações",
       "items": [
         "make app.precommit antes de cada commit (Credo, Sobelow, deps.audit, hex.audit, testes)",
+        "Navegador: playwright-cli em cada tela e /test-screens no conjunto, fora da CI",
         "CI em push e PR: as mesmas verificações e o gitleaks",
         "Trivy na imagem de produção (main e semanal) e Dependabot semanal",
         "/next-step, a qualquer momento, diz onde o projeto está e o próximo passo"

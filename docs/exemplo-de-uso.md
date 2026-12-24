@@ -21,12 +21,13 @@ pedido e saber em que etapa ele está. O projeto se chama `loja` e usa Ecto, UUI
 | 0. Criar e publicar | `/setup-matt-pocock-skills` | `run.sh`, `gh`, a primeira CI, o Dependabot, o plugin das skills do Matt Pocock |
 | 1. Design system | — | a página `/design-system`, daisyUI, Tailwind, Figtree e Lato |
 | 2 a 4. Domínio, spec e telas | `/grill-with-docs`, `/research`, `/to-spec`, `/screens` | `GLOSSARY.md`, ADR, spec, `docs/ui/screens.md`, `docs/ui/flows/` |
-| 5. Protótipo | `/prototype-screen` | `/dev/prototypes`, Lucide, Gettext, `mix precommit` |
+| 5. Protótipo | `/prototype-screen` | `/dev/prototypes`, Lucide, Gettext, `mix precommit`, `playwright-cli` |
 | 6. Tickets | `/to-tickets` | tracer bullets |
-| 7. Implementação | `/implement`, `/tdd`, `/code-review` | Ecto, scopes, streams, LiveViewTest, a regra do `deps/`, o `precommit` inteiro, o hook `commit-msg` |
-| 8. PR | `/security-review`, `/pr` | a CI (`checks`, `secrets`, `image` com o Trivy) |
-| 9. Retrospectiva | `/retro` | `AGENTS.md` |
-| 10. Depois | `/next-step`, `/diagnosing-bugs` | Dependabot |
+| 7. Implementação | `/implement`, `/tdd`, `/code-review` | Ecto, scopes, streams, LiveViewTest, a regra do `deps/`, o `precommit` inteiro, o hook `commit-msg`, `playwright-cli` |
+| 8. Teste das telas | `/test-screens` | `playwright-cli`, os critérios de aceite, o `design/` e o `GLOSSARY.md` |
+| 9. PR | `/security-review`, `/pr` | a CI (`checks`, `secrets`, `image` com o Trivy) |
+| 10. Retrospectiva | `/retro` | `AGENTS.md` |
+| 11. Depois | `/next-step`, `/diagnosing-bugs` | Dependabot |
 
 ## 0. Criar e publicar
 
@@ -148,7 +149,8 @@ Numa conversa nova:
 etapas variadas). Ela usa só o design system: os componentes do daisyUI, os ícones do Lucide
 (`lucide-package` para o pedido, `lucide-truck` para `enviado`) e `gettext` em todo texto. Roda
 o `mix precommit`, cujo teste dos protótipos renderiza todos os estados, marca a tela como
-`prototyped` e faz o commit.
+`prototyped` e faz o commit. Antes de passar os links, ela usa os três estados no navegador com o
+`playwright-cli` (320 e 1280 px, temas, teclado, console) e corrige o que encontrar.
 
 **Você** abre `localhost:4000/dev/prototypes/orders`, troca os estados e o tema na barra de
 ferramentas e vê a tela no celular e no desktop. Você pede "mostre a data prevista de entrega
@@ -209,19 +211,48 @@ smells) e commita as correções que ele apontar:
 ✨ feat(orders): list the customer's orders
 ```
 
-**Você** compara `/orders` com o estado `filled` do protótipo no navegador, porque a IA não vê a
-tela. Os tickets 2 a 4 seguem igual, com `/clear` entre eles. Quando o último ticket da tela
-fecha, ela vai para `implemented`, e você a marca como `reviewed` depois de conferi-la.
+**A IA** compara `/orders` com o estado `filled` do protótipo no navegador, entrando com uma
+conta de teste, e diz o que conferiu. Os tickets 2 a 4 seguem igual, com `/clear` entre eles.
+Quando o último ticket da tela fecha, ela vai para `implemented`.
 
-## 8. Pull request
+## 8. Teste das telas
 
-**Você** pede o PR. Como o diff toca `lib/` e as migrations, a IA roda antes o
+Depois do commit do último ticket, numa conversa nova:
+
+```
+/test-screens docs/specs/pedidos.md
+```
+
+**A IA** lê os critérios de aceite, o `design/` e o `GLOSSARY.md`, cria duas contas de teste
+(os links de acesso chegam em `/dev/mailbox`), executa cada critério em `/orders` e
+`/orders/:id`, tenta quebrar as duas telas (recarregar, voltar, o endereço do pedido de outra
+conta) e as compara. Então entrega a lista, sem mudar o código:
+
+> 1. **alta** — `/orders`, 320 px: o número do pedido e a etapa se sobrepõem. Esperado: nada
+>    cortado nem sobreposto a partir de 320 px (`design/DESIGN.md`)
+> 2. **baixa** — a data prevista aparece como `20/12/2026` na lista e como `2026-12-20` no
+>    detalhe
+> 3. **baixa** — o detalhe volta para a lista por um botão "Retornar"; o resto do app usa
+>    "Voltar"
+>
+> Critérios: 6 de 6 passaram. Não testado: o e-mail de aviso, que ainda não tem tela.
+
+**Você** pede a correção das três. A IA corrige no componente, e não tela por tela, acrescenta um
+teste de LiveView para a data e o texto do botão (a sobreposição só se vê no navegador, e ela
+confere de novo lá), faz o commit e grava `Tested: <commit>` nas duas telas. Você as confere no
+navegador e as marca como `reviewed`.
+
+## 9. Pull request
+
+**Você** pede o PR, na mesma conversa. Como o diff toca `lib/` e as migrations, a IA roda antes o
 `/security-review`, que encontra o que as ferramentas automáticas não pegam:
 
-> `Orders.get_order!/1`, usado em `OrderLive.Show`, busca o pedido só pelo id, sem o scope do
-> usuário. Um cliente que souber o id de outro pedido consegue abri-lo.
+> Um `handle_event` de `OrderLive.Show` busca o pedido com `Orders.get_order!/1`, pelo id que
+> vem do navegador e sem o scope do usuário. A tela só envia o id do próprio pedido, mas um
+> evento forjado lê o de outro cliente.
 
-O Sobelow não detecta isso, porque a query é válida: o erro é de autorização. A IA troca a
+O teste das telas não vê isso, porque pela tela só aparecem os próprios pedidos. O Sobelow
+também não, porque a query é válida: o erro é de autorização. A IA troca a
 função por `get_order!(scope, id)`, acrescenta um teste para o caso e roda o `precommit` de
 novo. Então usa o `/pr` para escrever o corpo do PR, com a mudança, as evidências e o risco do
 merge.
@@ -230,9 +261,9 @@ Na CI, o PR passa pelo `checks` e pelo `secrets`. Depois do merge na `main`, o j
 gera a imagem de produção e o Trivy confirma que ela não tem vulnerabilidades altas ou críticas
 com correção publicada.
 
-## 9. Retrospectiva
+## 10. Retrospectiva
 
-Na conversa do último ticket, antes do `/clear`, `/retro`. A IA aponta o que travou o trabalho e
+Na conversa do PR, antes do `/clear`, `/retro`. A IA aponta o que travou o trabalho e
 propõe uma melhoria no ambiente, não no código, por exemplo:
 
 > O `get_order!` sem scope só apareceu no `/security-review`. Proponho uma regra no `AGENTS.md`:
@@ -240,7 +271,7 @@ propõe uma melhoria no ambiente, não no código, por exemplo:
 
 Você aplica as que fizerem sentido, e a próxima funcionalidade começa na etapa 2.
 
-## 10. Depois
+## 11. Depois
 
 - Ao voltar ao projeto depois de uma pausa, `/next-step` lê o design system, as specs, o
   `docs/ui/screens.md`, os tickets e o git, e diz qual skill rodar agora

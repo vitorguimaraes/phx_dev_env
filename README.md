@@ -86,7 +86,8 @@ Depois, ele:
 - prepara os protótipos de telas em `/dev/prototypes` (LiveViews com dados falsos em `dev/`, compiladas só em dev e test, fora da release; veja `templates/prototypes/`);
 - prepara o gerador do design system em `/design-system` (LiveView em `dev/`; veja `templates/design_system/`), com uma seção por assunto no menu lateral: vários temas, cores em OKLCH ou hex com o nível do WCAG, raio, tamanhos, borda e efeitos, fontes (sistema, Google Fonts, WOFF2 ou TTF), tipografia, logo (com opções de cores tiradas dele, incluindo o texto sobre os botões), ícones, cada componente com o código para a IA e as telas de exemplo (lista, detalhe, formulário, modal, etapas, sucesso e outras, com as variações de cada uma), com prévia em iframe em 320, 768 e 1280 px. O **Salvar** grava o `theme.css`, o `design/tokens.json` e os arquivos que a IA lê (`design/` e a seção “Interface” do `AGENTS.md`, com o mapa de qual tela de exemplo seguir em cada caso);
 - cria um componente de função para cada componente do daisyUI (`templates/components/`), os mesmos que a prévia usa;
-- adiciona as skills `/screens`, `/prototype-screen` e `/next-step` para o Claude Code (`.claude/skills/`), que transformam as user stories de uma spec em telas e as telas em protótipos, e dizem qual é o próximo passo;
+- adiciona as skills `/screens`, `/prototype-screen`, `/test-screens` e `/next-step` para o Claude Code (`.claude/skills/`), que transformam as user stories de uma spec em telas e as telas em protótipos, testam as telas prontas e dizem qual é o próximo passo;
+- inclui a skill `playwright-cli` (Microsoft), com a qual a IA testa a usabilidade e a interface das telas no navegador; o programa é instalado no host (`npm install -g @playwright/cli@0.1.27`);
 - habilita as [skills do Matt Pocock](https://github.com/mattpocock/skills) no `.claude/settings.json` do projeto: na primeira vez que o Claude Code é aberto na pasta, ele oferece instalar o plugin, e quem clonar o repositório recebe as mesmas skills;
 - adiciona o `scripts/skill-signals.sh`, que sugere skills opcionais quando o projeto chega ao cenário de cada uma (dados pessoais, código grande, conversas compactadas, telas prontas), por um hook de início de sessão do Claude Code e pelo `/next-step`;
 - grava em `.phx_dev_env` de qual commit do template o projeto saiu, com as versões usadas;
@@ -142,7 +143,9 @@ Para receber na hora os PRs de correção de segurança do Dependabot (sem esper
 
 ### 6. Construa a aplicação
 
-A aplicação é construída com o [Claude Code](https://claude.com/claude-code), aberto na pasta do projeto, e as [skills do Matt Pocock](https://github.com/mattpocock/skills): do design system e da spec aos protótipos, tickets, implementação guiada por testes e PR. O passo a passo, as ferramentas e por onde começar estão em "Construção da aplicação" no `README.md` do projeto (gerado a partir do [`templates/README.development.md`](templates/README.development.md)).
+A aplicação é construída com o [Claude Code](https://claude.com/claude-code), aberto na pasta do projeto, e as [skills do Matt Pocock](https://github.com/mattpocock/skills): do design system e da spec aos protótipos, tickets, implementação guiada por testes, teste das telas e PR. O passo a passo, as ferramentas e por onde começar estão em "Construção da aplicação" no `README.md` do projeto (gerado a partir do [`templates/README.development.md`](templates/README.development.md)).
+
+Depois do último ticket de uma spec vem o teste das telas (passo 8): numa conversa nova, o `/test-screens` executa os critérios de aceite no navegador, tenta quebrar as telas e as compara entre si, atrás de bugs e de inconsistências. Ele relata antes de mexer no código, e as correções que você escolher entram no PR.
 
 Além dos passos, há skills de apoio para as situações que aparecem no meio do caminho. Cada uma tem o seu cenário e a forma como volta ao fluxo explicados em "Skills de apoio", no mesmo arquivo:
 
@@ -153,11 +156,12 @@ Além dos passos, há skills de apoio para as situações que aparecem no meio d
 | `/handoff` | a conversa ficou longa antes de o passo terminar (sobretudo nos passos 2 a 4, que rodam numa conversa só) | grava um resumo para uma conversa nova continuar o mesmo passo |
 | `/prototype` | uma regra de negócio só se decide experimentando | protótipo descartável da lógica, numa conversa à parte; a decisão volta ao passo 2 como ADR. Telas, só com o `/prototype-screen` |
 | `/diagnosing-bugs` | um bug difícil ou uma lentidão | reproduz, testa hipóteses e termina com um teste de regressão; depois, `/retro` |
-| `/tdd` avulso | uma mudança pequena demais para uma spec (um ajuste numa regra, um bug simples) | fora dos tickets, com o mesmo ciclo do passo 7; a mudança segue pelo passo 8 |
-| `/improve-codebase-architecture` | o código ficou difícil de mudar ou de testar | entre uma funcionalidade e outra; a refatoração escolhida vira uma spec e segue pelos passos 6 a 9 |
+| `/tdd` avulso | uma mudança pequena demais para uma spec (um ajuste numa regra, um bug simples) | fora dos tickets, com o mesmo ciclo do passo 7; a mudança segue pelo passo 9 |
+| `/improve-codebase-architecture` | o código ficou difícil de mudar ou de testar | entre uma funcionalidade e outra; a refatoração escolhida vira uma spec e segue pelos passos 6 a 10 |
 | `/wayfinder` | uma ideia grande demais para uma spec | antes do passo 2; divide a ideia em decisões até cada parte virar uma spec |
 | `/wizard` | passos manuais que só você pode fazer (secrets da produção, serviços externos) | fora dos passos; gera um script que guia você e grava os valores no `.env` ou nos secrets do GitHub |
-| `security-audit` (opcional, da Cloudflare) | o app vai para produção, ou acabou de ganhar uma funcionalidade grande | fora dos passos: audita o código inteiro com subagentes; cada achado confirmado vira um ticket e segue pelos passos 7 a 9 |
+| `security-audit` (opcional, da Cloudflare) | o app vai para produção, ou acabou de ganhar uma funcionalidade grande | fora dos passos: audita o código inteiro com subagentes; cada achado confirmado vira um ticket e segue pelos passos 7 a 10 |
+| `playwright-cli` | uma tela ou um protótipo foi construído ou alterado | nos passos 5 e 7, sozinha: a IA usa a tela no navegador antes de você revisar; no passo 8, pelo `/test-screens` |
 | `modern-web-guidance` (opcional) | uma tela precisa de um modal, um popover ou uma animação | nos passos 5 e 7, sozinha: a IA usa o recurso nativo do navegador em vez de um hook de JS escrito à mão |
 | LGPD Skills, Graphify e Context Mode (opcionais) | o app guarda dados pessoais, o código ficou grande ou as conversas compactam | o projeto sugere quando o cenário chega; veja "Sugestão de skills opcionais", no mesmo arquivo |
 
@@ -167,7 +171,7 @@ A versão interativa, com tema claro e escuro, zoom e os cards das pastas, dos t
 
 Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as bibliotecas e as verificações de cada etapa, leia o [exemplo de uso](docs/exemplo-de-uso.md): uma loja em que os clientes acompanham os próprios pedidos, do `./run.sh` ao merge.
 
-O diagrama foi gerado com a skill [Archify](https://github.com/tt-a1i/archify); a fonte é o [`templates/docs/fluxo-de-desenvolvimento.archify.json`](templates/docs/fluxo-de-desenvolvimento.archify.json). O diagrama do exemplo de uso tem a fonte em [`templates/docs/exemplo-de-uso.archify.json`](templates/docs/exemplo-de-uso.archify.json). Para atualizar qualquer um dos dois, edite o JSON e peça ao Claude Code para rodar o `/archify`: ele gera o HTML com o `finalize` e exporta dele o SVG do README (`export-svg.mjs`, tema `auto`, que acompanha o tema claro ou escuro do GitHub). Os diagramas atuais foram gerados com o Archify 3.3.5.
+O diagrama foi gerado com a skill [Archify](https://github.com/tt-a1i/archify); a fonte é o [`templates/docs/fluxo-de-desenvolvimento.archify.json`](templates/docs/fluxo-de-desenvolvimento.archify.json). O diagrama do exemplo de uso tem a fonte em [`templates/docs/exemplo-de-uso.archify.json`](templates/docs/exemplo-de-uso.archify.json). Para atualizar qualquer um dos dois, edite o JSON e peça ao Claude Code para rodar o `/archify`: ele gera o HTML com o `finalize` e exporta dele o SVG do README (`export-svg.mjs`, tema `auto`, que acompanha o tema claro ou escuro do GitHub). Os diagramas atuais foram gerados com o Archify 3.4.0.
 
 ### 7. Teste o template
 
@@ -197,6 +201,7 @@ Versões fixadas e onde ficam:
 | Trivy | 0.76.1 | `templates/ci.yml` | à mão; versões antigas deixam de baixar o banco de vulnerabilidades |
 | Actions do CI gerado | `checkout@v7`, `cache@v6`, `setup-buildx-action@v4`, `build-push-action@v7` | `templates/ci.yml` | à mão; o Dependabot atualiza nos projetos |
 | shellcheck e actionlint | v0.12.0, 1.7.12 | `.github/workflows/template.yml`, `e2e.sh` | à mão |
+| Playwright CLI e a skill | 0.1.27 | `.claude/skills/playwright-cli/`, `README.md`, `templates/README.development.md` | à mão: instale a versão nova, rode `playwright-cli install --skills` na raiz do template e mantenha o `LICENSE` na pasta |
 | Skills do Matt Pocock | commit `49dd158` | `run.sh` (`mattpocock_skills_tested`), `templates/README.development.md` | à mão, depois de testar o fluxo |
 | Auditoria de segurança da Cloudflare (opcional) | commit `b76cf16` | `templates/README.development.md` (instalação) | à mão, depois de testar |
 | Modern Web Guidance (opcional) | testada na `1.0.4` | `templates/README.development.md` | sem versão fixa: a skill roda o `npx modern-web-guidance@latest` a cada busca |

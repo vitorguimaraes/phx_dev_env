@@ -138,6 +138,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 |---|---|---|
 | ExUnit, `Phoenix.LiveViewTest` e LazyHTML | testes de unidade e de LiveView; o LazyHTML lê o HTML renderizado | `make app.test`, no `precommit` e na CI |
 | `mix_test_watch` | roda os testes a cada mudança | `make app.test.watch` |
+| Playwright CLI (skill `playwright-cli`) | a IA testa a usabilidade, a interface e o JavaScript das telas no navegador | nos passos 5, 7 e 8; não roda na CI |
 | `compile --warnings-as-errors` | transforma warnings em erros, inclusive funções que não existem ou foram descontinuadas | no `precommit` e na CI |
 | `mix format` | formatação padrão do Elixir | no `precommit` e no `make app.test` |
 | Credo | consistência e legibilidade do código | no `precommit` e na CI; `make app.credo` roda no modo strict |
@@ -156,7 +157,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | `apt-get upgrade` no `Dockerfile` | atualiza os pacotes do Debian da imagem de produção, que vem fixada numa data | a cada build da imagem |
 | Dependabot | PRs semanais de atualização das dependências mix, das actions e da imagem do Postgres no `docker-compose.yaml`, quando há banco. Não atualiza as imagens do Elixir (veja o `AGENTS.md`), nem as do gitleaks e do Trivy, que estão fixadas no `ci.yml` | toda semana |
 | Portas em `127.0.0.1` | a app e o banco só aceitam conexões desta máquina | sempre, em dev |
-| `/security-review` | revisão do diff atrás do que as ferramentas não pegam: autorização, queries sem escopo, dados sensíveis em log | antes do PR, quando o diff toca `lib/`, `config/` ou as migrations (passo 8) |
+| `/security-review` | revisão do diff atrás do que as ferramentas não pegam: autorização, queries sem escopo, dados sensíveis em log | antes do PR, quando o diff toca `lib/`, `config/` ou as migrations (passo 9) |
 | `security-audit` (Cloudflare, opcional) | auditoria do código inteiro, com subagentes: a rota sem a verificação que as vizinhas fazem, o token expirado que ainda é aceito, a dependência vulnerável que o código de fato chama (ela lê o `mix.lock`) | antes do primeiro deploy, antes de releases e depois de uma funcionalidade grande |
 | LGPD Skills (opcional) | diagnóstico de privacidade do que o código de fato guarda, e os documentos (política de privacidade, registro das operações) | quando houver dados pessoais: no desenho e antes da produção |
 
@@ -176,7 +177,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 
 A aplicação é construída com um agente de IA (Claude Code) e as
 [skills do Matt Pocock](https://github.com/mattpocock/skills), nos passos abaixo. O passo 1 é
-feito uma vez, antes da primeira tela; os passos 2 a 9 se repetem a cada funcionalidade (a
+feito uma vez, antes da primeira tela; os passos 2 a 10 se repetem a cada funcionalidade (a
 partir do 4, quando a spec já vem pronta).
 
 [![Fluxo de desenvolvimento: entradas, portão, skills de cada etapa e entrega](docs/fluxo-de-desenvolvimento.svg)](docs/fluxo-de-desenvolvimento.html)
@@ -200,6 +201,10 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
   para escolher onde ficam as specs e os tickets (issues do GitHub, com o CLI `gh` logado, ou
   arquivos locais). Ele grava a escolha em `docs/agents/` e no `CLAUDE.md`. Enquanto ele não
   roda, o `/next-step` lembra você de rodá-lo
+- **Playwright CLI**, da Microsoft: a skill já vem no projeto (`.claude/skills/playwright-cli/`)
+  e deixa a IA usar as telas no navegador. O programa é instalado no host, uma vez por máquina:
+  `npm install -g @playwright/cli@0.1.27`. Precisa do Node 20 ou mais novo e do Google Chrome no
+  host. Sem o programa, a IA avisa que não conferiu a tela no navegador
 - **Web Design Guidelines** (opcional): `npx skills add vercel-labs/agent-skills --skill
   web-design-guidelines`, para revisar a acessibilidade e a usabilidade das telas. Precisa do
   Node 22.20 ou mais novo no host (o container não tem Node), por causa do `npx skills`. As
@@ -231,7 +236,7 @@ Para ver o fluxo aplicado a uma funcionalidade inteira, com as skills, as biblio
     `/plugin install context-mode@context-mode`. Ele instala hooks que mudam como o agente lê
     arquivos grandes
 
-A tabela lista as skills da sequência principal (os passos 1 a 9) e as de apoio, usadas quando
+A tabela lista as skills da sequência principal (os passos 1 a 10) e as de apoio, usadas quando
 uma situação pede. O cenário de cada skill de apoio, e como ela volta para os passos, está em
 [Skills de apoio](#skills-de-apoio).
 
@@ -248,9 +253,10 @@ uma situação pede. O cenário de cada skill de apoio, e como ela volta para os
 | `/implement` e `/implement-spec` | Matt Pocock | implementam um ticket, ou a spec com subagentes | passo 7 |
 | `/tdd` | Matt Pocock | um teste, o mínimo de código, o próximo teste | dentro do passo 7, ou avulso |
 | `/code-review` | Matt Pocock | aponta o que foge das convenções do projeto e da spec, e os code smells (nomes obscuros, duplicação, abstração sem uso) | fim do passo 7; o `/implement` corrige o que ele aponta |
-| `/security-review` | Claude Code | revisão de segurança do diff | passo 8 |
-| `/pr` | Matt Pocock | escreve o corpo do PR com as evidências e o risco | passo 8 |
-| `/retro` | Matt Pocock | melhorias no ambiente do agente | passo 9 |
+| `/test-screens` | projeto | testa as telas juntas no navegador, atrás de bugs e de inconsistências entre elas | passo 8 |
+| `/security-review` | Claude Code | revisão de segurança do diff | passo 9 |
+| `/pr` | Matt Pocock | escreve o corpo do PR com as evidências e o risco | passo 9 |
+| `/retro` | Matt Pocock | melhorias no ambiente do agente | passo 10 |
 | `/next-step` | projeto | lê o estado do projeto e diz qual skill rodar | a qualquer momento, sobretudo ao retomar |
 | `/diagnosing-bugs` | Matt Pocock | laço de diagnóstico para bugs difíceis e lentidão | quando surgir um bug assim |
 | `/handoff` | Matt Pocock | resume a conversa num arquivo, para uma conversa nova continuar | quando a conversa fica longa antes de o passo terminar, sobretudo nos passos 2 a 4 |
@@ -258,8 +264,9 @@ uma situação pede. O cenário de cada skill de apoio, e como ela volta para os
 | `/wayfinder` | Matt Pocock | divide uma iniciativa grande em decisões, uma por ticket, até o caminho ficar claro | antes do passo 2, quando a ideia não cabe numa spec |
 | `/wizard` | Matt Pocock | gera um script que guia você nos passos manuais (painéis de serviços, secrets, deploy) | fora dos passos, ao configurar a produção ou um serviço externo |
 | `/ask-matt` | Matt Pocock | indica qual skill do Matt Pocock usar | na dúvida sobre uma skill do Matt; para o passo atual, prefira o `/next-step` |
+| `playwright-cli` | Microsoft (no projeto) | usa as telas no navegador: larguras, temas, teclado, fluxo principal e erros do console | passos 5 e 7, sozinha, antes de você revisar; passo 8, pelo `/test-screens` |
 | `/web-design-guidelines` | Vercel (opcional) | revisa a acessibilidade e a usabilidade | antes de marcar uma tela como `reviewed` |
-| `security-audit` | Cloudflare (opcional) | auditoria de segurança do código inteiro, com subagentes, e das dependências que o código chama | antes do primeiro deploy e de releases; nunca no lugar do `/security-review` do passo 8 |
+| `security-audit` | Cloudflare (opcional) | auditoria de segurança do código inteiro, com subagentes, e das dependências que o código chama | antes do primeiro deploy e de releases; nunca no lugar do `/security-review` do passo 9 |
 | `modern-web-guidance` | Google Chrome (opcional) | guias dos recursos nativos do navegador (`<dialog>`, popover, animações e rolagem em CSS), com a compatibilidade de cada um | passos 5 e 7, sozinha, quando uma tela precisa de um comportamento de interface |
 | `lgpd-audit` | goul4rt (opcional) | diagnóstico de privacidade e LGPD do projeto | quando houver dados pessoais; cada lacuna vira um ticket |
 | `/graphify` | Graphify Labs (opcional) | grafo do código Elixir, para achar quem chama quem (não lê HEEx) | quando achar código já estiver lento |
@@ -311,6 +318,8 @@ system estar salvo e de a tela estar listada em `docs/ui/screens.md`.
                              ▼
               /implement <ticket>  ou  /implement-spec <spec>   (/tdd, /code-review)
                              ▼
+              /test-screens <spec>       (bugs e inconsistências entre as telas)
+                             ▼
               tela no navegador → `reviewed`
                              ▼
               /security-review → /pr → /retro → próxima ideia (B)
@@ -331,8 +340,9 @@ rodar agora. Use-o ao retomar o projeto depois de uma pausa.
 | 5. Protótipo | uma por tela | `/prototype-screen` | protótipos aprovados em `/dev/prototypes` |
 | 6. Tickets | nova | `/to-tickets` | tracer bullets, começando pelo esqueleto, com os seus bloqueios |
 | 7. Implementação | uma por ticket | `/implement` ou `/implement-spec` | código, testes e revisão |
-| 8. Pull request | a mesma do passo 7 | `/security-review` e `/pr` | o PR, e a CI verde |
-| 9. Retrospectiva | a mesma do passo 7 | `/retro` | melhorias no ambiente do agente |
+| 8. Teste das telas | nova, uma vez por spec | `/test-screens` | os bugs e as inconsistências, e as correções que você escolher |
+| 9. Pull request | a mesma do passo 8 (ou do 7) | `/security-review` e `/pr` | o PR, e a CI verde |
+| 10. Retrospectiva | a mesma do passo 9 | `/retro` | melhorias no ambiente do agente |
 
 Os passos 2 a 4 rodam numa única conversa, sem `/clear` nem `/compact`: a entrevista, a spec e
 as telas partem do mesmo raciocínio. Se essa conversa ficar longa demais antes do fim do passo
@@ -340,7 +350,7 @@ as telas partem do mesmo raciocínio. Se essa conversa ficar longa demais antes 
 grava (veja [Skills de apoio](#skills-de-apoio)). A spec só está bem definida depois do passo 4, e só então
 as telas são prototipadas. A partir dali, cada passo começa numa conversa nova (`/clear`),
 porque tudo o que ele precisa já está salvo: a spec, o `GLOSSARY.md`, os ADRs, o
-`docs/ui/screens.md` e os protótipos aprovados.
+`docs/ui/screens.md` e os protótipos aprovados. Só o 9 e o 10 continuam a conversa anterior.
 
 ### 1. Design system
 
@@ -448,14 +458,16 @@ Só para as telas com `Prototype: required`, uma conversa por tela. `/prototype-
 1. A IA constrói a tela com dados falsos em `/dev/prototypes`, seguindo o padrão do campo
    `Pattern` (quando nenhum serve, pergunta antes de inventar), com um estado por critério de
    aceite (preenchido, vazio, erro...), e muda o status dela para `prototyped`
-2. Abra os links que ela te passar (a lista fica em
+2. Antes de te passar os links, ela confere cada estado no navegador com o `playwright-cli`
+   e corrige o que encontrar
+3. Abra os links que ela te passar (a lista fica em
    [`localhost:__APP_HOST_PORT__/dev/prototypes`](http://localhost:__APP_HOST_PORT__/dev/prototypes)):
    a barra de ferramentas embaixo troca os estados e o tema, e "Mobile and desktop" mostra a
    tela nos dois tamanhos. Peça ajustes até ficar certo. Se um ajuste mudar uma regra (um
    estado novo, outro texto de erro, outro dado na tela), a IA atualiza os critérios na spec e
    a entrada em `docs/ui/screens.md` antes da aprovação: o protótipo nunca decide uma regra
    sozinho
-3. Mude o status para `approved` em `docs/ui/screens.md`. Então a IA move o markup para um
+4. Mude o status para `approved` em `docs/ui/screens.md`. Então a IA move o markup para um
    function component em `lib/__APP___web/components/`, que o LiveView real vai renderizar com
    os dados reais; o protótipo continua como o catálogo dos estados da tela. Ela também sugere
    como os estados viram tickets (o principal é o esqueleto), ponto de partida do passo 6
@@ -508,17 +520,41 @@ Duas formas, das quais você escolhe uma:
 
 Em todos os casos, cada critério de aceite ganha um teste de LiveView e o `make app.precommit`
 passa antes de cada commit. Um ticket está pronto quando os testes dos seus critérios passam e
-a rota real fica igual aos estados do protótipo que ele lista: a IA não vê a tela, então essa
-comparação é sua, no navegador. A tela vai para `implemented` quando fecha o último ticket
-dela; confira-a no navegador e marque-a como `reviewed` (se quiser, depois de
-`/web-design-guidelines lib/__APP___web/live lib/__APP___web/components`: o markup das telas
-prototipadas fica em `components/`).
+a rota real fica igual aos estados do protótipo que ele lista: a IA compara as duas no
+navegador com o `playwright-cli` e diz o que conferiu, mas a palavra final é sua. A tela vai
+para `implemented` quando fecha o último ticket dela. Depois do último ticket da spec, siga para
+o passo 8.
 
 Para um bug difícil, use `/diagnosing-bugs`; para um comportamento avulso, sem spec, `/tdd`.
 
-### 8. Pull request
+### 8. Teste das telas
 
-Peça o PR (ou faça o push direto, se trabalhar sem PRs). Antes, quando a mudança toca código
+Uma vez por spec com telas, depois do commit do último ticket e antes do PR, numa conversa nova
+(`/clear`) e com o app no ar: `/test-screens <spec>`. Nos passos 5 e 7, quem constrói uma tela
+confere só aquela tela; aqui a IA olha o conjunto, sem a conversa de quem construiu. Ela:
+
+1. Lê os critérios de aceite, o `docs/ui/screens.md`, os fluxos, o `design/` e o `GLOSSARY.md`
+2. Executa cada critério no navegador e tenta quebrar as telas: entradas inválidas e longas,
+   duplo clique em salvar, voltar e recarregar, um registro que não existe ou é de outro usuário
+3. Compara as telas entre si: títulos, posição e texto das ações, estados vazios e de erro,
+   confirmações, formatos de data e dinheiro e os termos do glossário
+4. Entrega a lista de problemas por gravidade, com os passos para reproduzir e a captura de
+   tela, e diz o que não conseguiu testar. Ela não muda o código antes de você responder
+
+Você escolhe o que corrigir. Cada correção de comportamento ganha um teste de LiveView quando dá
+para reproduzir o bug ali, porque a checagem no navegador não roda na CI; o que ficar para
+depois vira ticket. No fim, a IA grava `Tested: <commit>` na entrada de cada tela testada. Então
+confira as telas no navegador e marque-as como `reviewed` (se quiser, depois de
+`/web-design-guidelines lib/__APP___web/live lib/__APP___web/components`: o markup das telas
+prototipadas fica em `components/`).
+
+Fora da sequência, ela também testa uma tela só, quando você desconfia dela:
+`/test-screens <rota>`.
+
+### 9. Pull request
+
+Peça o PR (ou faça o push direto, se trabalhar sem PRs), na conversa do passo 8. Num ticket que
+não fecha a spec, ou numa mudança sem tela, na conversa do passo 7. Antes, quando a mudança toca código
 (`lib/`, `config/` ou as migrations), a IA roda o `/security-review`, que procura no diff o que
 as ferramentas automáticas não pegam (autorização errada, query sem o escopo do usuário,
 upload sem validação, dados sensíveis em log), e corrige o que ele encontrar. Então ela usa a
@@ -526,9 +562,10 @@ skill `/pr` sozinha: o corpo mostra a mudança no menor formato visual possível
 de que ela funciona e o risco do merge. A CI roda as mesmas verificações do
 `make app.precommit` e procura segredos commitados (gitleaks).
 
-### 9. Retrospectiva
+### 10. Retrospectiva
 
-`/retro`, na conversa da implementação, antes do `/clear`. A IA aponta o que travou o agente e
+`/retro`, na conversa do PR, antes do `/clear`. Como o passo 8 começa numa conversa nova, se algo
+travou a implementação do último ticket, rode-o também antes desse `/clear`. A IA aponta o que travou o agente e
 propõe melhorias no ambiente, não no código: verificações automáticas (Credo, hooks, CI) para os
 erros mecânicos, regras no `AGENTS.md` para os de julgamento. Aplique as que fizerem sentido e
 comece a próxima funcionalidade pelo passo 2.
@@ -587,7 +624,7 @@ você ao passo em que estava.
 - *Cenário*: um ajuste numa regra ou um bug simples, pequeno demais para passar pelos passos
   2 a 6
 - *No fluxo*: fora dos tickets. O ciclo é o mesmo do passo 7 (combinar a seam, um teste, o
-  mínimo de código), e a mudança segue pelo passo 8
+  mínimo de código), e a mudança segue pelo passo 9
 
 **`/improve-codebase-architecture`: o código ficou difícil de mudar**
 - *Cenário*: mexer num context exige tocar em muitos arquivos, os testes não conseguem chegar
@@ -596,7 +633,7 @@ você ao passo em que estava.
   ticket. Ele olha primeiro o que mais mudou no `git log`, abre um relatório HTML com as
   oportunidades (antes e depois, e a força de cada recomendação) e te entrevista sobre a que
   você escolher, gravando os termos no `GLOSSARY.md`. A refatoração decidida vira uma spec
-  (`/to-spec`) e segue pelos passos 6 a 9, sem telas
+  (`/to-spec`) e segue pelos passos 6 a 10, sem telas (e sem o 8)
 
 **`/wayfinder`: uma ideia grande demais para uma spec**
 - *Cenário*: uma iniciativa com muitas decisões em aberto, que não cabe numa conversa (um
@@ -614,6 +651,16 @@ você ao passo em que estava.
   cada valor (os secrets sem mostrá-los) e o grava no `.env` ou com `gh secret set`. O script é
   descartado no fim, ou fica em `scripts/` se for para repetir
 
+**`playwright-cli`: a tela usada como um usuário a usaria**
+- *Cenário*: uma tela ou um protótipo foi construído ou alterado. Os testes de LiveView
+  conferem o HTML e os eventos, mas não veem o layout nem executam o JavaScript dos hooks
+- *No fluxo*: nos passos 5 e 7, sem você chamar, com o app no ar. A IA percorre os estados em
+  320 px e no desktop, nos temas claro e escuro, navega pelo teclado, faz o fluxo principal com
+  um erro de propósito e olha o console. Ela corrige o que encontrar e diz o que conferiu. No
+  passo 8, o `/test-screens` a usa para testar o conjunto das telas. Você também pode pedir a
+  qualquer momento ("teste a usabilidade da tela de pedidos"). Não substitui os testes nem a sua
+  revisão
+
 **`modern-web-guidance`: um comportamento que o navegador já resolve** (opcional)
 - *Cenário*: uma tela precisa de um modal, um menu ou um tooltip que abre por cima do
   conteúdo, uma animação de entrada e saída ou uma rolagem com âncoras, e o caminho óbvio seria
@@ -627,7 +674,7 @@ você ao passo em que estava.
 
 **`security-audit`: o app vai para produção** (opcional)
 - *Cenário*: antes do primeiro deploy, antes de uma release ou depois de uma funcionalidade
-  grande (autenticação, pagamentos, permissões). O `/security-review` do passo 8 lê só o diff;
+  grande (autenticação, pagamentos, permissões). O `/security-review` do passo 9 lê só o diff;
   esta auditoria lê o código inteiro e acha o que só aparece comparando as partes, como a rota
   que esqueceu a verificação que as rotas vizinhas fazem
 - *No fluxo*: fora dos passos, numa conversa própria e com o trabalho commitado. Peça
@@ -637,7 +684,7 @@ você ao passo em que estava.
   de US$ 17 a 51 e de 1 a 2,5 horas num repositório médio, e de 20 a 40 minutos num pequeno. O
   relatório fica fora do repositório (`~/security-audit-skill/<projeto>/`) e deve continuar
   privado, porque lista falhas ainda não corrigidas. Cada achado confirmado vira um ticket com
-  o `/to-tickets` e segue pelos passos 7 a 9. Uma rodada acha cerca de metade do que rodadas
+  o `/to-tickets` e segue pelos passos 7 a 10. Uma rodada acha cerca de metade do que rodadas
   repetidas acham juntas: para código crítico, rode duas vezes. No PR, continue com o
   `/security-review`
 
@@ -677,11 +724,12 @@ Para ver o que mudou no template desde então, num clone dele:
 
 ```bash
 git log --oneline <template_commit>..main
-git diff <template_commit>..main -- templates/ run.sh
+git diff <template_commit>..main -- templates/ run.sh .claude/skills/
 ```
 
 Aplique à mão o que fizer sentido: o `templates/AGENTS.conventions.md` corresponde ao começo do
-`AGENTS.md`, o `templates/skills/` ao `.claude/skills/`, o `templates/claude-settings.json` ao
+`AGENTS.md`, o `templates/skills/` ao `.claude/skills/` (a `playwright-cli`
+vem do `.claude/skills/` do template), o `templates/claude-settings.json` ao
 `.claude/settings.json`, o `templates/skill-signals.sh` ao `scripts/skill-signals.sh` e o
 `templates/ci.yml` ao `.github/workflows/ci.yml`. Não há sincronização automática, porque o
 projeto diverge do template desde o primeiro dia.
