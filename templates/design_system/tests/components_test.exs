@@ -9,7 +9,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
   import __APP_WEB_MODULE__.UI.DataInput, only: [upload: 1]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
-  import __APP_WEB_MODULE__.UI.Navigation, only: [text_link: 1]
+  import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
   alias __APP_WEB_MODULE__.DesignSystem.Catalog
   alias __APP_WEB_MODULE__.DesignSystem.Gallery
@@ -244,6 +244,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     assert Enum.count(LazyHTML.query(document, "li button[type=button][phx-click]")) == 2
     assert Enum.count(LazyHTML.query(document, "li a[href='/']")) == 1
     assert Enum.count(LazyHTML.query(document, "li.border-t button.text-error")) == 1
+  end
+
+  # daisyUI fades them to half of the text color, too light to read
+  test "an inactive tab has a text color of its own" do
+    assigns = %{}
+
+    document =
+      ~H"""
+      <.tabs label="Conta">
+        <:tab patch="/a" active>Perfil</:tab>
+        <:tab patch="/b">Segurança</:tab>
+      </.tabs>
+      """
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+
+    assert [class] = document |> LazyHTML.query("a[href='/b']") |> LazyHTML.attribute("class")
+    assert class =~ "text-base-content/70"
+    assert [class] = document |> LazyHTML.query("a[href='/a']") |> LazyHTML.attribute("class")
+    refute class =~ "text-base-content/70"
   end
 
   test "the LiveView can close a modal" do

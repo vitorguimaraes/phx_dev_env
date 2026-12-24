@@ -233,7 +233,13 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
       <.link
         :for={tab <- @tab}
         patch={tab.patch}
-        class={["tab", tab[:active] && "tab-active"]}
+        class={
+          [
+            "tab",
+            # daisyUI fades the inactive ones to 50%, below 4.5:1 against the page
+            (tab[:active] && "tab-active") || "text-base-content/70 hover:text-base-content"
+          ]
+        }
         aria-current={tab[:active] && "page"}
       >
         {render_slot(tab)}
