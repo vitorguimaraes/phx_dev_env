@@ -28,7 +28,7 @@ Acesse [`localhost:__APP_HOST_PORT__`](http://localhost:__APP_HOST_PORT__) (`APP
 - **Antes de cada commit**, `make app.precommit`: compila com warnings como erros, formata o
   código e roda o Credo, o Sobelow, o `mix deps.audit` (dependências com vulnerabilidades
   conhecidas), o `mix hex.audit` (dependências retiradas pelos autores) e os testes. Um deles,
-  o `interface_rules_test.exs`, reprova uma tela com botão, campo, tabela ou formulário em HTML,
+  o `interface_rules_test.exs`, reprova uma tela (ou um protótipo dela) com botão, campo, tabela ou formulário em HTML,
   classe de componente escrita à mão, cor fora do tema ou `data-confirm`: use o componente de
   `design/componentes/`. A lista de exceções dele só cresce com a sua aprovação
 - **A cada push e pull request**, a CI (`.github/workflows/ci.yml`) roda as mesmas verificações

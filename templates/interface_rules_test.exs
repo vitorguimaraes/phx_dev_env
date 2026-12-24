@@ -2,11 +2,15 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
   @moduledoc """
   The rules of design/DESIGN.md that the code itself shows: a screen uses the components of the
   application, never an element or a class of theirs written by hand, only theme colors, and a
-  <.modal> to confirm, never `data-confirm`.
+  <.modal> to confirm, never `data-confirm`. A prototype is a screen, under the same rules.
   """
   use ExUnit.Case, async: true
 
   @web "lib/__APP___web"
+
+  @prototypes "dev/__APP___web/prototypes"
+  # the pages that list and frame the prototypes, not screens of the application
+  @prototype_pages ~w(index_live.ex frame_live.ex)
 
   # the files that define components and the pages that Phoenix generates, relative to @web. Add
   # one only with the developer's approval
@@ -46,11 +50,7 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
   test "the screens use the components of the application and the colors of the theme" do
     assert File.dir?(@web)
 
-    violations =
-      for file <- Path.wildcard("#{@web}/**/*.{ex,heex}"),
-          not String.starts_with?(Path.relative_to(file, @web), @exceptions),
-          violation <- violations(file),
-          do: violation
+    violations = for file <- screens(), violation <- violations(file), do: violation
 
     assert violations == [], """
     Screens are built with the components of design/componentes/ and the colors of the theme:
@@ -59,6 +59,20 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
 
     A file that defines components goes in @exceptions, with the developer's approval.
     """
+  end
+
+  defp screens do
+    in_the_app =
+      for file <- Path.wildcard("#{@web}/**/*.{ex,heex}"),
+          not String.starts_with?(Path.relative_to(file, @web), @exceptions),
+          do: file
+
+    prototypes =
+      for file <- Path.wildcard("#{@prototypes}/**/*.{ex,heex}"),
+          Path.relative_to(file, @prototypes) not in @prototype_pages,
+          do: file
+
+    in_the_app ++ prototypes
   end
 
   defp violations(file) do

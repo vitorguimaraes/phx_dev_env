@@ -271,14 +271,28 @@ defmodule ${module}Web.LooseLive do
   end
 end
 EOF
+loose_prototype="dev/${name}_web/prototypes/loose_live.ex"
+cat > "$loose_prototype" <<EOF
+defmodule ${module}Web.Prototypes.LooseLive do
+  use ${module}Web, :live_view
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <button>Salvar</button>
+    """
+  end
+end
+EOF
 report=$(in_app mix test "test/${name}_web/interface_rules_test.exs" 2>&1) && refused=n || refused=y
 check "the interface rules test fails on a loose screen" test "$refused" = y
 for found in '<button> written by hand' 'class "btn"' 'class "bg-red-500"'; do
     check "the interface rules test reports: $found" grep -qF "loose_live.ex:9: $found" <<< "$report"
 done
 check "the interface rules test refuses data-confirm" grep -qF "loose_live.ex:10: data-confirm" <<< "$report"
+check "the interface rules test refuses a loose prototype" grep -qF "prototypes/loose_live.ex:7: <button> written by hand" <<< "$report"
 check "the interface rules test ignores comments" bash -c '! grep -q "<form> written" <<< "$1"' _ "$report"
-rm "$loose"
+rm "$loose" "$loose_prototype"
 
 printf "\n== Saving the design system\n"
 save="alias ${module}Web.DesignSystem.{Model, Save}
