@@ -988,6 +988,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       assert has_element?(view, "h1", title)
     end
 
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/login?variant=erro")
+    assert has_element?(view, "[role=alert]", "E-mail ou senha incorretos.")
+
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=sem-resultado")
     assert has_element?(view, "button", "Limpar busca")
 

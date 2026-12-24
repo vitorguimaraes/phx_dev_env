@@ -55,6 +55,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
               "Ao pedir um link ou recuperar a senha, mantenha o “Se houver uma conta”: o texto " <>
                 "não revela quem tem conta. Logo após o cadastro, pode afirmar que o link foi enviado."
             ]
+          ),
+          variant(
+            "erro",
+            "Erro de credenciais",
+            "A entrada falhou: o e-mail ou a senha não conferem.",
+            [
+              "Não diga se o errado é o e-mail ou a senha: a resposta não pode revelar quem tem conta.",
+              "Com `phx.gen.auth`, o erro vem do controller em `put_flash(:error, …)`, que vira o " <>
+                "aviso do canto: troque a chave por `:login_error`, leia-a com " <>
+                "`Phoenix.Flash.get/2` em `UserLive.Login` e ajuste os dois testes que a conferem."
+            ]
           )
         ]
       ),

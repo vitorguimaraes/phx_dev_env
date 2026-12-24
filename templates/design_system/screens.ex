@@ -202,6 +202,39 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "login", variant: "erro"} = assigns) do
+    # the e-mail stays as typed, the password does not
+    assigns =
+      assign(assigns,
+        form: to_form(%{"email" => "ana.souza@exemplo.com.br", "password" => ""}, as: :user)
+      )
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <h1 class="text-lg font-semibold">Entrar</h1>
+        <.alert kind="error" title="Não foi possível entrar">E-mail ou senha incorretos.</.alert>
+        <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col" novalidate>
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.input
+            field={@form[:password]}
+            type="password"
+            label="Senha"
+            autocomplete="current-password"
+          />
+          <.button variant="primary" phx-disable-with="Entrando…">Entrar</.button>
+        </.form>
+        <.divider>ou</.divider>
+        <.button>Receber um link por e-mail</.button>
+        <p class="text-center text-sm">
+          Não tem conta? <.text_link href="#">Criar conta</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
   def screen(%{id: "login"} = assigns) do
     assigns = assign(assigns, form: to_form(%{"email" => "", "password" => ""}, as: :user))
 
