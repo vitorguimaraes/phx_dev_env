@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 975 652" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" style="--flow-cycle: 9.723s; width: 975px; height: 652px; min-width: 0px;" width="975" height="652" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 983 652" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" style="--flow-cycle: 9.723s; width: 983px; height: 652px; min-width: 0px;" width="983" height="652" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -448,13 +448,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.234% { opacity: var(--flow-peak, 0.9); }
-  8.757% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  10.403%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  8.977% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  10.623%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  8.757% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  18.014%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  8.977% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  18.234%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -647,9 +647,9 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  14.105% { filter: var(--ambient-node-base-filter, none); }
-  15.34%, 18.425% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  26.448% { filter: var(--ambient-node-base-filter, none); }
+  14.326% { filter: var(--ambient-node-base-filter, none); }
+  15.56%, 18.646% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  26.668% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -735,7 +735,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="975" height="652" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="983" height="652" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1147,286 +1147,286 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Swimlanes -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="919" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="927" height="104" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / Design system</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="919" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="927" height="104" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="198" class="t-muted" font-size="10" font-weight="600">02 / Domínio, spec e telas</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="919" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="927" height="104" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="322" class="t-muted" font-size="10" font-weight="600">03 / Protótipo e construção</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="424" width="919" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="424" width="927" height="104" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="446" class="t-muted" font-size="10" font-weight="600">04 / Revisão e entrega</text>
 
         <!-- Phase headers -->
-        <path d="M 66.00000000000003 35 H 469.20000000000005" class="a-default phase-rule" stroke-width="1" stroke-linecap="round" fill="none"/>
-        <rect x="240.8" y="27" width="53.6" height="16" rx="8" class="c-mask phase-chip"/>
-        <text x="267.6" y="38.5" class="t-muted" font-size="8" font-weight="600" text-anchor="middle" letter-spacing=".04em">Definir</text>
-        <path d="M 546.4 35 H 622.4" class="a-security phase-rule" stroke-width="1" stroke-linecap="round" fill="none"/>
-        <rect x="560" y="27" width="48.8" height="16" rx="8" class="c-mask phase-chip"/>
-        <text x="584.4" y="38.5" class="t-security" font-size="8" font-weight="600" text-anchor="middle" letter-spacing=".04em">Portão</text>
-        <path d="M 704.8 35 H 938.8" class="a-emphasis phase-rule" stroke-width="1" stroke-linecap="round" fill="none"/>
-        <rect x="763.8" y="27" width="116" height="16" rx="8" class="c-mask phase-chip"/>
-        <text x="821.8" y="38.5" class="t-backend" font-size="8" font-weight="600" text-anchor="middle" letter-spacing=".04em">Construir e entregar</text>
+        <path d="M 70.00000000000003 35 H 477.20000000000005" class="a-default phase-rule" stroke-width="1" stroke-linecap="round" fill="none"/>
+        <rect x="246.8" y="27" width="53.6" height="16" rx="8" class="c-mask phase-chip"/>
+        <text x="273.6" y="38.5" class="t-muted" font-size="8" font-weight="600" text-anchor="middle" letter-spacing=".04em">Definir</text>
+        <path d="M 554.4 35 H 630.4" class="a-security phase-rule" stroke-width="1" stroke-linecap="round" fill="none"/>
+        <rect x="568" y="27" width="48.8" height="16" rx="8" class="c-mask phase-chip"/>
+        <text x="592.4" y="38.5" class="t-security" font-size="8" font-weight="600" text-anchor="middle" letter-spacing=".04em">Portão</text>
+        <path d="M 712.8 35 H 946.8" class="a-emphasis phase-rule" stroke-width="1" stroke-linecap="round" fill="none"/>
+        <rect x="771.8" y="27" width="116" height="16" rx="8" class="c-mask phase-chip"/>
+        <text x="829.8" y="38.5" class="t-backend" font-size="8" font-weight="600" text-anchor="middle" letter-spacing=".04em">Construir e entregar</text>
 
         <!-- Workflow groups -->
 
 
         <!-- Edge paths -->
-        <path data-edge-from="ds" data-edge-to="gallery" data-edge-label="galeria" data-edge-key="0" data-edge-id="ds-gallery" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="294,119;532.4,119" d="M 294 119 L 532.4 119" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="gallery" data-edge-to="gate" data-edge-label="defined" data-edge-key="1" data-edge-id="gallery-gate" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="584.4,145;584.4,217" d="M 584.4 145 L 584.4 217" class="a-security" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="gate" data-edge-to="proto" data-edge-label="required" data-edge-key="2" data-edge-id="gate-proto" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="584.4,269;584.4,341" d="M 584.4 269 L 584.4 341" class="a-security" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
-        <path data-edge-from="gate" data-edge-to="tickets" data-edge-label="none" data-edge-key="3" data-edge-id="gate-tickets" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="630.4,243;742.8,243;742.8,341" d="M 630.4 243 L 734.8 243 Q 742.8 243 742.8 251 L 742.8 341" class="a-dashed" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="grill" data-edge-to="screens" data-edge-label="mesma conversa" data-edge-key="4" data-edge-id="grill-screens" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="300,243;385.2,243" d="M 300 243 L 385.2 243" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="idea" data-edge-to="grill" data-edge-key="5" data-edge-id="idea-grill" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="150,243;196,243" d="M 150 243 L 196 243" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="implement" data-edge-to="review" data-edge-label="implemented" data-edge-key="6" data-edge-id="implement-review" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="900.8,393;900.8,465" d="M 900.8 393 L 900.8 465" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="pr" data-edge-to="retro" data-edge-key="7" data-edge-id="pr-retro" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="538.4,491;477.2,491" d="M 538.4 491 L 477.2 491" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="proto" data-edge-to="tickets" data-edge-label="approved" data-edge-key="8" data-edge-id="proto-tickets" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="640.4,367;696.8,367" d="M 640.4 367 L 696.8 367" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="ready" data-edge-to="screens" data-edge-label="conversa nova" data-edge-key="9" data-edge-id="ready-screens" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="296,367;431.2,367;431.2,269" d="M 296 367 L 423.2 367 Q 431.2 367 431.2 359 L 431.2 269" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="retro" data-edge-to="idea" data-edge-label="próxima ideia" data-edge-key="10" data-edge-id="retro-idea" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="385.2,491;20,491;20,243;58,243" d="M 385.2 491 L 28 491 Q 20 491 20 483 L 20 251 Q 20 243 28 243 L 58 243" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="review" data-edge-to="secreview" data-edge-label="reviewed" data-edge-key="11" data-edge-id="review-secreview" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="854.8,491;794.8,491" d="M 854.8 491 L 794.8 491" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="screens" data-edge-to="gate" data-edge-label="specified" data-edge-key="12" data-edge-id="screens-gate" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="477.2,243;538.4,243" d="M 477.2 243 L 538.4 243" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="secreview" data-edge-to="pr" data-edge-key="13" data-edge-id="secreview-pr" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="690.8,491;630.4,491" d="M 690.8 491 L 630.4 491" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="themes" data-edge-to="ds" data-edge-label="salva" data-edge-key="14" data-edge-id="themes-ds" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="160,119;202,119" d="M 160 119 L 202 119" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="tickets" data-edge-to="implement" data-edge-label="um por vez" data-edge-key="15" data-edge-id="tickets-implement" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="788.8,367;854.8,367" d="M 788.8 367 L 854.8 367" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="ds" data-edge-to="gallery" data-edge-label="revisão" data-edge-key="0" data-edge-id="ds-gallery" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="302,119;546.4,119" d="M 302 119 L 546.4 119" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="gallery" data-edge-to="gate" data-edge-label="salvo" data-edge-key="1" data-edge-id="gallery-gate" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="592.4,145;592.4,217" d="M 592.4 145 L 592.4 217" class="a-security" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="gate" data-edge-to="proto" data-edge-label="required" data-edge-key="2" data-edge-id="gate-proto" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="592.4,269;592.4,341" d="M 592.4 269 L 592.4 341" class="a-security" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead-security)"/>
+        <path data-edge-from="gate" data-edge-to="tickets" data-edge-label="none" data-edge-key="3" data-edge-id="gate-tickets" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="638.4,243;750.8,243;750.8,341" d="M 638.4 243 L 742.8 243 Q 750.8 243 750.8 251 L 750.8 341" class="a-dashed" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="grill" data-edge-to="screens" data-edge-label="mesma conversa" data-edge-key="4" data-edge-id="grill-screens" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="308,243;393.2,243" d="M 308 243 L 393.2 243" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="idea" data-edge-to="grill" data-edge-key="5" data-edge-id="idea-grill" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="154,243;204,243" d="M 154 243 L 204 243" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="implement" data-edge-to="review" data-edge-label="implemented" data-edge-key="6" data-edge-id="implement-review" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="908.8,393;908.8,465" d="M 908.8 393 L 908.8 465" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="pr" data-edge-to="retro" data-edge-key="7" data-edge-id="pr-retro" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="546.4,491;485.2,491" d="M 546.4 491 L 485.2 491" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="proto" data-edge-to="tickets" data-edge-label="approved" data-edge-key="8" data-edge-id="proto-tickets" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="648.4,367;704.8,367" d="M 648.4 367 L 704.8 367" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="ready" data-edge-to="screens" data-edge-label="conversa nova" data-edge-key="9" data-edge-id="ready-screens" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="304,367;439.2,367;439.2,269" d="M 304 367 L 431.2 367 Q 439.2 367 439.2 359 L 439.2 269" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="retro" data-edge-to="idea" data-edge-label="próxima ideia" data-edge-key="10" data-edge-id="retro-idea" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="393.2,491;20,491;20,243;62,243" d="M 393.2 491 L 28 491 Q 20 491 20 483 L 20 251 Q 20 243 28 243 L 62 243" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="review" data-edge-to="secreview" data-edge-label="reviewed" data-edge-key="11" data-edge-id="review-secreview" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="862.8,491;802.8,491" d="M 862.8 491 L 802.8 491" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="screens" data-edge-to="gate" data-edge-label="specified" data-edge-key="12" data-edge-id="screens-gate" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="485.2,243;546.4,243" d="M 485.2 243 L 546.4 243" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="secreview" data-edge-to="pr" data-edge-key="13" data-edge-id="secreview-pr" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="698.8,491;638.4,491" d="M 698.8 491 L 638.4 491" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="themes" data-edge-to="ds" data-edge-label="clica" data-edge-key="14" data-edge-id="themes-ds" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="168,119;210,119" d="M 168 119 L 210 119" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="tickets" data-edge-to="implement" data-edge-label="um por vez" data-edge-key="15" data-edge-id="tickets-implement" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="796.8,367;862.8,367" d="M 796.8 367 L 862.8 367" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 
         <!-- Nodes -->
-        <g id="node-themes" data-node-id="themes" data-node-label="A · Temas daisyUI" tabindex="0" role="button" aria-label="Focus A · Temas daisyUI, docs/ui/themes/, Design system › Definir" aria-pressed="false" data-node-kind="external" data-node-sublabel="docs/ui/themes/" data-node-context="Design system › Definir">
-          <title>A · Temas daisyUI · docs/ui/themes/ · Design system › Definir</title>
-          <rect x="48" y="93" width="112" height="52" rx="8" class="c-mask"/>
-          <rect x="48" y="93" width="112" height="52" rx="8" class="c-external" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+        <g id="node-themes" data-node-id="themes" data-node-label="A · /design-system" tabindex="0" role="button" aria-label="Focus A · /design-system, página: você escolhe, Design system › Definir" aria-pressed="false" data-node-kind="external" data-node-sublabel="página: você escolhe" data-node-context="Design system › Definir">
+          <title>A · /design-system · página: você escolhe · Design system › Definir</title>
+          <rect x="48" y="93" width="120" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="93" width="120" height="52" rx="8" class="c-external" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(54 99) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="104" y="124.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">A · Temas daisyUI</text>
-          <text x="104" y="138.9" class="t-muted" font-size="8" text-anchor="middle">docs/ui/themes/</text>
+          <text data-node-label="" x="108" y="124.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">A · /design-system</text>
+          <text x="108" y="139.1" class="t-muted" font-size="8" text-anchor="middle">página: você escolhe</text>
         </g>
 
-        <g id="node-ds" data-node-id="ds" data-node-label="/design-system" tabindex="0" role="button" aria-label="Focus /design-system, app.css + docs, Design system › Definir" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="app.css + docs" data-node-context="Design system › Definir">
-          <title>/design-system · app.css + docs · Design system › Definir</title>
-          <rect x="202" y="93" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="202" y="93" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(208 99) scale(0.6875)">
+        <g id="node-ds" data-node-id="ds" data-node-label="Salvar" tabindex="0" role="button" aria-label="Focus Salvar, theme.css · design/, Design system › Definir" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="theme.css · design/" data-node-context="Design system › Definir">
+          <title>Salvar · theme.css · design/ · Design system › Definir</title>
+          <rect x="210" y="93" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="210" y="93" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(216 99) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="248" y="124" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">/design-system</text>
-          <text x="248" y="138.6" class="t-muted" font-size="8" text-anchor="middle">app.css + docs</text>
+          <text data-node-label="" x="256" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Salvar</text>
+          <text x="256" y="131" class="t-muted" font-size="7.3" text-anchor="middle">theme.css · design/</text>
         </g>
 
-        <g id="node-gallery" data-node-id="gallery" data-node-label="Aprova a galeria" tabindex="0" role="button" aria-label="Focus Aprova a galeria, → defined, Design system › Portão" aria-pressed="false" data-node-kind="security" data-node-sublabel="→ defined" data-node-context="Design system › Portão">
-          <title>Aprova a galeria · → defined · Design system › Portão</title>
-          <rect x="532.4" y="93" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="532.4" y="93" width="104" height="52" rx="8" class="c-security" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(538.4 99) scale(0.6875)">
+        <g id="node-gallery" data-node-id="gallery" data-node-label="Você confere" tabindex="0" role="button" aria-label="Focus Você confere, git diff → commit, Design system › Portão" aria-pressed="false" data-node-kind="security" data-node-sublabel="git diff → commit" data-node-context="Design system › Portão">
+          <title>Você confere · git diff → commit · Design system › Portão</title>
+          <rect x="546.4" y="93" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="546.4" y="93" width="92" height="52" rx="8" class="c-security" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(552.4 99) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="584.4" y="124" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Aprova a galeria</text>
-          <text x="584.4" y="138.6" class="t-muted" font-size="8" text-anchor="middle">→ defined</text>
+          <text data-node-label="" x="592.4" y="125.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Você confere</text>
+          <text x="592.4" y="140.1" class="t-muted" font-size="8" text-anchor="middle">git diff → commit</text>
         </g>
 
         <g id="node-idea" data-node-id="idea" data-node-label="B · Ideia" tabindex="0" role="button" aria-label="Focus B · Ideia, frase ou issue, Domínio, spec e telas › Definir" aria-pressed="false" data-node-kind="external" data-node-sublabel="frase ou issue" data-node-context="Domínio, spec e telas › Definir">
           <title>B · Ideia · frase ou issue · Domínio, spec e telas › Definir</title>
-          <rect x="58" y="217" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="58" y="217" width="92" height="52" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(64 223) scale(0.6875)">
+          <rect x="62" y="217" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="62" y="217" width="92" height="52" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(68 223) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="106.7" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">B · Ideia</text>
-          <text x="104" y="255" class="t-muted" font-size="8" text-anchor="middle">frase ou issue</text>
+          <text data-node-label="" x="110.7" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">B · Ideia</text>
+          <text x="108" y="255" class="t-muted" font-size="8" text-anchor="middle">frase ou issue</text>
         </g>
 
         <g id="node-grill" data-node-id="grill" data-node-label="/grill-with-docs" tabindex="0" role="button" aria-label="Focus /grill-with-docs, depois /to-spec, Domínio, spec e telas › Definir" aria-pressed="false" data-node-kind="backend" data-node-sublabel="depois /to-spec" data-node-context="Domínio, spec e telas › Definir">
           <title>/grill-with-docs · depois /to-spec · Domínio, spec e telas › Definir</title>
-          <rect x="196" y="217" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="196" y="217" width="104" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(202 223) scale(0.6875)">
+          <rect x="204" y="217" width="104" height="52" rx="8" class="c-mask"/>
+          <rect x="204" y="217" width="104" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(210 223) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="248" y="248" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">/grill-with-docs</text>
-          <text x="248" y="262.6" class="t-muted" font-size="8" text-anchor="middle">depois /to-spec</text>
+          <text data-node-label="" x="256" y="248" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">/grill-with-docs</text>
+          <text x="256" y="262.6" class="t-muted" font-size="8" text-anchor="middle">depois /to-spec</text>
         </g>
 
         <g id="node-screens" data-node-id="screens" data-node-label="/screens" tabindex="0" role="button" aria-label="Focus /screens, screens.md · flows/, Domínio, spec e telas › Definir" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="screens.md · flows/" data-node-context="Domínio, spec e telas › Definir">
           <title>/screens · screens.md · flows/ · Domínio, spec e telas › Definir</title>
-          <rect x="385.2" y="217" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="385.2" y="217" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(391.2 223) scale(0.6875)">
+          <rect x="393.2" y="217" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="393.2" y="217" width="92" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(399.2 223) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="431.2" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/screens</text>
-          <text x="431.2" y="255" class="t-muted" font-size="7.3" text-anchor="middle">screens.md · flows/</text>
+          <text data-node-label="" x="439.2" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/screens</text>
+          <text x="439.2" y="255" class="t-muted" font-size="7.3" text-anchor="middle">screens.md · flows/</text>
         </g>
 
         <g id="node-gate" data-node-id="gate" data-node-label="Portão" tabindex="0" role="button" aria-label="Focus Portão, design e tela prontos, Domínio, spec e telas › Portão" aria-pressed="false" data-node-kind="security" data-node-sublabel="design e tela prontos" data-node-context="Domínio, spec e telas › Portão">
           <title>Portão · design e tela prontos · Domínio, spec e telas › Portão</title>
-          <rect x="538.4" y="217" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="538.4" y="217" width="92" height="52" rx="8" class="c-security" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(544.4 223) scale(0.6875)">
+          <rect x="546.4" y="217" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="546.4" y="217" width="92" height="52" rx="8" class="c-security" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(552.4 223) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="584.4" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Portão</text>
-          <text x="584.4" y="255" class="t-muted" font-size="6.6" text-anchor="middle">design e tela prontos</text>
+          <text data-node-label="" x="592.4" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Portão</text>
+          <text x="592.4" y="255" class="t-muted" font-size="6.6" text-anchor="middle">design e tela prontos</text>
         </g>
 
         <g id="node-ready" data-node-id="ready" data-node-label="C · Spec pronta" tabindex="0" role="button" aria-label="Focus C · Spec pronta, arquivo ou issue, Protótipo e construção › Definir" aria-pressed="false" data-node-kind="external" data-node-sublabel="arquivo ou issue" data-node-context="Protótipo e construção › Definir">
           <title>C · Spec pronta · arquivo ou issue · Protótipo e construção › Definir</title>
-          <rect x="200" y="341" width="96" height="52" rx="8" class="c-mask"/>
-          <rect x="200" y="341" width="96" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(206 347) scale(0.6875)">
+          <rect x="208" y="341" width="96" height="52" rx="8" class="c-mask"/>
+          <rect x="208" y="341" width="96" height="52" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(214 347) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="248" y="371.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">C · Spec pronta</text>
-          <text x="248" y="386.3" class="t-muted" font-size="8" text-anchor="middle">arquivo ou issue</text>
+          <text data-node-label="" x="256" y="371.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">C · Spec pronta</text>
+          <text x="256" y="386.3" class="t-muted" font-size="8" text-anchor="middle">arquivo ou issue</text>
         </g>
 
         <g id="node-proto" data-node-id="proto" data-node-label="/prototype-screen" tabindex="0" role="button" aria-label="Focus /prototype-screen, /dev/prototypes, Protótipo e construção › Portão" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="/dev/prototypes" data-node-context="Protótipo e construção › Portão">
           <title>/prototype-screen · /dev/prototypes · Protótipo e construção › Portão</title>
-          <rect x="528.4" y="341" width="112" height="52" rx="8" class="c-mask"/>
-          <rect x="528.4" y="341" width="112" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(534.4 347) scale(0.6875)">
+          <rect x="536.4" y="341" width="112" height="52" rx="8" class="c-mask"/>
+          <rect x="536.4" y="341" width="112" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(542.4 347) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="584.4" y="372.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">/prototype-screen</text>
-          <text x="584.4" y="386.9" class="t-muted" font-size="8" text-anchor="middle">/dev/prototypes</text>
+          <text data-node-label="" x="592.4" y="372.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">/prototype-screen</text>
+          <text x="592.4" y="386.9" class="t-muted" font-size="8" text-anchor="middle">/dev/prototypes</text>
         </g>
 
         <g id="node-tickets" data-node-id="tickets" data-node-label="/to-tickets" tabindex="0" role="button" aria-label="Focus /to-tickets, tracer bullets, Protótipo e construção › Construir e entregar" aria-pressed="false" data-node-kind="backend" data-node-sublabel="tracer bullets" data-node-context="Protótipo e construção › Construir e entregar">
           <title>/to-tickets · tracer bullets · Protótipo e construção › Construir e entregar</title>
-          <rect x="696.8" y="341" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="696.8" y="341" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(702.8 347) scale(0.6875)">
+          <rect x="704.8" y="341" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="704.8" y="341" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(710.8 347) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="742.8" y="373.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/to-tickets</text>
-          <text x="742.8" y="388.1" class="t-muted" font-size="8" text-anchor="middle">tracer bullets</text>
+          <text data-node-label="" x="750.8" y="373.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/to-tickets</text>
+          <text x="750.8" y="388.1" class="t-muted" font-size="8" text-anchor="middle">tracer bullets</text>
         </g>
 
         <g id="node-implement" data-node-id="implement" data-node-label="/implement" tabindex="0" role="button" aria-label="Focus /implement, /tdd · /code-review, Protótipo e construção › Construir e entregar" aria-pressed="false" data-node-kind="backend" data-node-sublabel="/tdd · /code-review" data-node-context="Protótipo e construção › Construir e entregar">
           <title>/implement · /tdd · /code-review · Protótipo e construção › Construir e entregar</title>
-          <rect x="854.8" y="341" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="854.8" y="341" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(860.8 347) scale(0.6875)">
+          <rect x="862.8" y="341" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="862.8" y="341" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(868.8 347) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="906.8" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/implement</text>
-          <text x="900.8" y="379" class="t-muted" font-size="7.3" text-anchor="middle">/tdd · /code-review</text>
+          <text data-node-label="" x="914.8" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/implement</text>
+          <text x="908.8" y="379" class="t-muted" font-size="7.3" text-anchor="middle">/tdd · /code-review</text>
         </g>
 
         <g id="node-retro" data-node-id="retro" data-node-label="/retro" tabindex="0" role="button" aria-label="Focus /retro, melhora o ambiente, Revisão e entrega › Definir" aria-pressed="false" data-node-kind="backend" data-node-sublabel="melhora o ambiente" data-node-context="Revisão e entrega › Definir">
           <title>/retro · melhora o ambiente · Revisão e entrega › Definir</title>
-          <rect x="385.2" y="465" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="385.2" y="465" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(391.2 471) scale(0.6875)">
+          <rect x="393.2" y="465" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="393.2" y="465" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(399.2 471) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="431.2" y="486" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/retro</text>
-          <text x="431.2" y="503" class="t-muted" font-size="7.7" text-anchor="middle">melhora o ambiente</text>
+          <text data-node-label="" x="439.2" y="486" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/retro</text>
+          <text x="439.2" y="503" class="t-muted" font-size="7.7" text-anchor="middle">melhora o ambiente</text>
         </g>
 
         <g id="node-pr" data-node-id="pr" data-node-label="/pr" tabindex="0" role="button" aria-label="Focus /pr, CI verde, Revisão e entrega › Portão" aria-pressed="false" data-node-kind="backend" data-node-sublabel="CI verde" data-node-context="Revisão e entrega › Portão">
           <title>/pr · CI verde · Revisão e entrega › Portão</title>
-          <rect x="538.4" y="465" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="538.4" y="465" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(544.4 471) scale(0.6875)">
+          <rect x="546.4" y="465" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="546.4" y="465" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(552.4 471) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="584.4" y="486" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/pr</text>
-          <text x="584.4" y="503" class="t-muted" font-size="8" text-anchor="middle">CI verde</text>
+          <text data-node-label="" x="592.4" y="486" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">/pr</text>
+          <text x="592.4" y="503" class="t-muted" font-size="8" text-anchor="middle">CI verde</text>
         </g>
 
         <g id="node-secreview" data-node-id="secreview" data-node-label="/security-review" tabindex="0" role="button" aria-label="Focus /security-review, diff com código, Revisão e entrega › Construir e entregar" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="diff com código" data-node-context="Revisão e entrega › Construir e entregar">
           <title>/security-review · diff com código · Revisão e entrega › Construir e entregar</title>
-          <rect x="690.8" y="465" width="104" height="52" rx="8" class="c-mask"/>
-          <rect x="690.8" y="465" width="104" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(696.8 471) scale(0.6875)">
+          <rect x="698.8" y="465" width="104" height="52" rx="8" class="c-mask"/>
+          <rect x="698.8" y="465" width="104" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(704.8 471) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" x="742.8" y="496" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">/security-review</text>
-          <text x="742.8" y="510.6" class="t-muted" font-size="8" text-anchor="middle">diff com código</text>
+          <text data-node-label="" x="750.8" y="496" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">/security-review</text>
+          <text x="750.8" y="510.6" class="t-muted" font-size="8" text-anchor="middle">diff com código</text>
         </g>
 
         <g id="node-review" data-node-id="review" data-node-label="Você confere" tabindex="0" role="button" aria-label="Focus Você confere, → reviewed, Revisão e entrega › Construir e entregar" aria-pressed="false" data-node-kind="security" data-node-sublabel="→ reviewed" data-node-context="Revisão e entrega › Construir e entregar">
           <title>Você confere · → reviewed · Revisão e entrega › Construir e entregar</title>
-          <rect x="854.8" y="465" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="854.8" y="465" width="92" height="52" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(860.8 471) scale(0.6875)">
+          <rect x="862.8" y="465" width="92" height="52" rx="8" class="c-mask"/>
+          <rect x="862.8" y="465" width="92" height="52" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(868.8 471) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="900.8" y="497.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Você confere</text>
-          <text x="900.8" y="512.1" class="t-muted" font-size="8" text-anchor="middle">→ reviewed</text>
+          <text data-node-label="" x="908.8" y="497.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Você confere</text>
+          <text x="908.8" y="512.1" class="t-muted" font-size="8" text-anchor="middle">→ reviewed</text>
         </g>
 
         <!-- Edge labels -->
-        <g data-edge-from="ds" data-edge-to="gallery" data-edge-label="galeria" data-edge-key="0" data-edge-id="ds-gallery">
-          <rect x="391.4" y="99" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="413.2" y="109" class="t-muted" font-size="8" text-anchor="middle">galeria</text>
+        <g data-edge-from="ds" data-edge-to="gallery" data-edge-label="revisão" data-edge-key="0" data-edge-id="ds-gallery">
+          <rect x="402.4" y="99" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="424.2" y="109" class="t-muted" font-size="8" text-anchor="middle">revisão</text>
         </g>
-        <g data-edge-from="gallery" data-edge-to="gate" data-edge-label="defined" data-edge-key="1" data-edge-id="gallery-gate">
-          <rect x="562.6" y="171" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="584.4" y="181" class="t-edge-security" font-size="8" text-anchor="middle">defined</text>
+        <g data-edge-from="gallery" data-edge-to="gate" data-edge-label="salvo" data-edge-key="1" data-edge-id="gallery-gate">
+          <rect x="575.4" y="171" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="592.4" y="181" class="t-edge-security" font-size="8" text-anchor="middle">salvo</text>
         </g>
         <g data-edge-from="gate" data-edge-to="proto" data-edge-label="required" data-edge-key="2" data-edge-id="gate-proto">
-          <rect x="560.1999999999999" y="295" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="584.4" y="305" class="t-edge-security" font-size="8" text-anchor="middle">required</text>
+          <rect x="568.1999999999999" y="295" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="592.4" y="305" class="t-edge-security" font-size="8" text-anchor="middle">required</text>
         </g>
         <g data-edge-from="gate" data-edge-to="tickets" data-edge-label="none" data-edge-key="3" data-edge-id="gate-tickets">
-          <rect x="671.5999999999999" y="223" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="686.5999999999999" y="233" class="t-edge-dashed" font-size="8" text-anchor="middle">none</text>
+          <rect x="679.5999999999999" y="223" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="694.5999999999999" y="233" class="t-edge-dashed" font-size="8" text-anchor="middle">none</text>
         </g>
         <g data-edge-from="grill" data-edge-to="screens" data-edge-label="mesma conversa" data-edge-key="4" data-edge-id="grill-screens">
-          <rect x="304" y="223" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="342.6" y="233" class="t-edge-emphasis" font-size="8" text-anchor="middle">mesma conversa</text>
+          <rect x="312" y="223" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="350.6" y="233" class="t-edge-emphasis" font-size="8" text-anchor="middle">mesma conversa</text>
         </g>
 
         <g data-edge-from="implement" data-edge-to="review" data-edge-label="implemented" data-edge-key="6" data-edge-id="implement-review">
-          <rect x="869.4" y="419" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="900.8" y="429" class="t-edge-emphasis" font-size="8" text-anchor="middle">implemented</text>
+          <rect x="877.4" y="419" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="908.8" y="429" class="t-edge-emphasis" font-size="8" text-anchor="middle">implemented</text>
         </g>
 
         <g data-edge-from="proto" data-edge-to="tickets" data-edge-label="approved" data-edge-key="8" data-edge-id="proto-tickets">
-          <rect x="644.3999999999999" y="347" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="668.5999999999999" y="357" class="t-edge-emphasis" font-size="8" text-anchor="middle">approved</text>
+          <rect x="652.3999999999999" y="347" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="676.5999999999999" y="357" class="t-edge-emphasis" font-size="8" text-anchor="middle">approved</text>
         </g>
         <g data-edge-from="ready" data-edge-to="screens" data-edge-label="conversa nova" data-edge-key="9" data-edge-id="ready-screens">
-          <rect x="327.40000000000003" y="347" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="363.6" y="357" class="t-muted" font-size="8" text-anchor="middle">conversa nova</text>
+          <rect x="335.40000000000003" y="347" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="371.6" y="357" class="t-muted" font-size="8" text-anchor="middle">conversa nova</text>
         </g>
         <g data-edge-from="retro" data-edge-to="idea" data-edge-label="próxima ideia" data-edge-key="10" data-edge-id="retro-idea">
-          <rect x="166.39999999999998" y="471" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="202.6" y="481" class="t-edge-dashed" font-size="8" text-anchor="middle">próxima ideia</text>
+          <rect x="170.39999999999998" y="471" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="206.6" y="481" class="t-edge-dashed" font-size="8" text-anchor="middle">próxima ideia</text>
         </g>
         <g data-edge-from="review" data-edge-to="secreview" data-edge-label="reviewed" data-edge-key="11" data-edge-id="review-secreview">
-          <rect x="800.5999999999999" y="471" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="824.8" y="481" class="t-muted" font-size="8" text-anchor="middle">reviewed</text>
+          <rect x="808.5999999999999" y="471" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="832.8" y="481" class="t-muted" font-size="8" text-anchor="middle">reviewed</text>
         </g>
         <g data-edge-from="screens" data-edge-to="gate" data-edge-label="specified" data-edge-key="12" data-edge-id="screens-gate">
-          <rect x="481.19999999999993" y="223" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="507.79999999999995" y="233" class="t-edge-emphasis" font-size="8" text-anchor="middle">specified</text>
+          <rect x="489.19999999999993" y="223" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="515.8" y="233" class="t-edge-emphasis" font-size="8" text-anchor="middle">specified</text>
         </g>
 
-        <g data-edge-from="themes" data-edge-to="ds" data-edge-label="salva" data-edge-key="14" data-edge-id="themes-ds">
-          <rect x="164" y="99" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="181" y="109" class="t-muted" font-size="8" text-anchor="middle">salva</text>
+        <g data-edge-from="themes" data-edge-to="ds" data-edge-label="clica" data-edge-key="14" data-edge-id="themes-ds">
+          <rect x="172" y="99" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="189" y="109" class="t-muted" font-size="8" text-anchor="middle">clica</text>
         </g>
         <g data-edge-from="tickets" data-edge-to="implement" data-edge-label="um por vez" data-edge-key="15" data-edge-id="tickets-implement">
-          <rect x="792.8" y="347" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="821.8" y="357" class="t-edge-emphasis" font-size="8" text-anchor="middle">um por vez</text>
+          <rect x="800.8" y="347" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="829.8" y="357" class="t-edge-emphasis" font-size="8" text-anchor="middle">um por vez</text>
         </g>
 
         <!-- Legend -->

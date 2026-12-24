@@ -149,25 +149,25 @@
     {
       "id": "ds-call",
       "from": "voce",
-      "to": "ia",
+      "to": "projeto",
       "y": 293,
-      "label": "/design-system",
+      "label": "escolhe em /design-system e salva",
       "variant": "emphasis"
     },
     {
       "id": "ds-skill",
-      "from": "ia",
-      "to": "skills",
+      "from": "projeto",
+      "to": "checks",
       "y": 323,
-      "label": "temas do daisyUI",
+      "label": "valida e compila o CSS",
       "variant": "default"
     },
     {
       "id": "ds-files",
-      "from": "skills",
-      "to": "projeto",
+      "from": "projeto",
+      "to": "voce",
       "y": 353,
-      "label": "app.css, /dev/components",
+      "label": "grava theme.css e design/",
       "variant": "default"
     },
     {
@@ -175,7 +175,7 @@
       "from": "voce",
       "to": "projeto",
       "y": 383,
-      "label": "aprova: defined",
+      "label": "git diff e commit",
       "variant": "security"
     },
     {

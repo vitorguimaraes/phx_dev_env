@@ -18,8 +18,10 @@ behaves; it does not touch contexts, schemas or migrations.
   one; never guess
 - Its spec (the `Specs` field) and the Given/When/Then criteria of its stories, and its flow in
   `docs/ui/flows/`, when there is one
-- `docs/ui/design-system.md`: while its status is `not defined`, stop and tell the developer
-  that the design system comes first, with `/design-system`
+- `design/DESIGN.md`: when it does not exist, stop and tell the developer that the design
+  system comes first: choose it at `/design-system` and click "Salvar"
+- The files of `design/padroes/` for the kind of screen and of `design/componentes/` for the
+  components you use
 - `GLOSSARY.md`, `core_components.ex` and `lib/__APP___web/components/`: reuse what exists
 - The existing prototypes in `dev/__APP___web/prototypes/` and the `:prototypes` live session
   of the router
@@ -40,8 +42,8 @@ behaves; it does not touch contexts, schemas or migrations.
 - Interactions are simulated in memory: forms validate with `to_form/2` and show real errors,
   modals open and close, flash messages appear. Links between screens of the same flow go to
   their prototypes (`~p"/dev/prototypes/..."`)
-- Only the design system: components, typography roles, theme colors, the Tailwind scale,
-  Lucide icons and `gettext` for every user-facing text; the real layout (`<Layouts.app>`,
+- Only the design system: its components and patterns, theme fonts and colors, the Tailwind
+  scale, Lucide icons and `gettext` for every user-facing text; the real layout (`<Layouts.app>`,
   with a fake `current_scope` when the screen needs a user)
 - Render `<.toolbar prototype={@prototype} />` after the layout
 - Variants (`variants: ~w(a b)`, `@variant`) only when the developer asks to compare layouts,

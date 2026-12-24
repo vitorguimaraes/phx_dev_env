@@ -15,8 +15,8 @@ recommends, and the developer runs the next skill. The only file it may change i
 
 Read only what exists; a missing file is information, not an error.
 
-- `docs/ui/design-system.md`: its status (`not defined` or `defined`), and whether
-  `docs/ui/themes/` has an export (CSS or Markdown) waiting to be applied
+- The design system: `defined` when `design/DESIGN.md` exists (written by the developer with
+  "Salvar" on `/design-system`), `not defined` otherwise
 - `GLOSSARY.md` and `docs/adr/`: whether the domain was ever discussed
 - The specs: where `/setup-matt-pocock-skills` put them (GitHub issues, with
   `gh issue list --state open`, or files in `docs/`); with an argument, only that spec
@@ -35,7 +35,7 @@ For each spec, the first rule that matches is its step:
 |---|---|---|
 | No spec, no glossary | Domain | `/grill-with-docs <idea>`, then `/to-spec` and `/screens` in the same conversation |
 | A spec without entries in `screens.md` | Screens | `/screens <spec>` (with `/grill-with-docs` first when there is no `GLOSSARY.md`) |
-| `required` screens `specified` and the design system `not defined` | Design system | `/design-system` (the screens wait for it) |
+| `required` screens `specified` and the design system `not defined` | Design system | none: the developer chooses it at `http://localhost:__APP_HOST_PORT__/design-system` and clicks "Salvar" (the screens wait for it) |
 | `required` screens `specified` or `prototyped` | Prototype | `/prototype-screen <screen>`, one conversation per screen; `prototyped` ones wait for the developer's review |
 | All `required` screens `approved` (or none `required`), no tickets | Tickets | `/to-tickets <spec>` |
 | Open tickets | Implementation | `/implement <ticket>` for the first unblocked one (the skeleton first), or `/implement-spec <spec>` |
@@ -58,7 +58,9 @@ your available skills, add that a full audit with it fits before the first deplo
 for hours, so the developer decides when to start it.
 
 Independently of the specs, the design system is a step of its own while it is `not defined`:
-recommend it in parallel with the domain and screens steps, never after the prototypes.
+recommend it in parallel with the domain and screens steps, never after the prototypes. It is
+the developer's step, on the `/design-system` page: never choose colors, fonts or a logo for
+them.
 
 For each screen with tickets, report its progress (e.g. "Lista de pedidos: 2 de 4 tickets
 fechados, faltam os critérios de vazio e de autorização").
@@ -68,7 +70,8 @@ spec, a `required` screen being implemented without `approved`, tickets created 
 `required` screen was approved, tickets sliced by layer (e.g. "create the schemas", "build
 the LiveViews") instead of tracer bullets, a spec without a skeleton ticket, an acceptance
 criterion that no ticket covers, a screen `implemented` while one of its tickets is open,
-uncommitted work, or `docs/ui/themes/` newer than the last change to `app.css`.
+uncommitted work, or `assets/css/theme.css` edited after `design/tokens.json` (the page writes
+both together).
 
 ## Optional skills
 

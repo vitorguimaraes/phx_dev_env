@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T00:07:51Z",
+  "title": "Design System: phx_dev_env /design-system",
+  "extensions": {
+    "colorMeta": {
+      "command-blue": {
+        "role": "primary",
+        "displayName": "Command Blue",
+        "canonical": "oklch(48% 0.2 265)",
+        "tonalRamp": [
+          "oklch(15% 0.11 265)",
+          "oklch(26% 0.15 265)",
+          "oklch(37% 0.19 265)",
+          "oklch(49% 0.2 265)",
+          "oklch(61% 0.2 265)",
+          "oklch(73% 0.17 265)",
+          "oklch(84% 0.11 265)",
+          "oklch(95% 0.05 265)"
+        ]
+      },
+      "command-blue-content": {
+        "role": "primary",
+        "displayName": "Command Blue text",
+        "canonical": "oklch(98% 0.01 265)",
+        "tonalRamp": [
+          "oklch(15% 0.006 265)",
+          "oklch(26% 0.007 265)",
+          "oklch(37% 0.009 265)",
+          "oklch(49% 0.01 265)",
+          "oklch(61% 0.01 265)",
+          "oklch(73% 0.009 265)",
+          "oklch(84% 0.006 265)",
+          "oklch(95% 0.003 265)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "oklch(97% 0.002 265)",
+        "tonalRamp": [
+          "oklch(15% 0.001 265)",
+          "oklch(26% 0.002 265)",
+          "oklch(37% 0.002 265)",
+          "oklch(49% 0.002 265)",
+          "oklch(61% 0.002 265)",
+          "oklch(73% 0.002 265)",
+          "oklch(84% 0.001 265)",
+          "oklch(95% 0.001 265)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(91% 0.004 265)",
+        "tonalRamp": [
+          "oklch(15% 0.002 265)",
+          "oklch(26% 0.003 265)",
+          "oklch(37% 0.004 265)",
+          "oklch(49% 0.004 265)",
+          "oklch(61% 0.004 265)",
+          "oklch(73% 0.003 265)",
+          "oklch(84% 0.002 265)",
+          "oklch(95% 0.001 265)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(24% 0.01 265)",
+        "tonalRamp": [
+          "oklch(15% 0.006 265)",
+          "oklch(26% 0.007 265)",
+          "oklch(37% 0.009 265)",
+          "oklch(49% 0.01 265)",
+          "oklch(61% 0.01 265)",
+          "oklch(73% 0.009 265)",
+          "oklch(84% 0.006 265)",
+          "oklch(95% 0.003 265)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(27% 0.02 265)",
+        "tonalRamp": [
+          "oklch(15% 0.011 265)",
+          "oklch(26% 0.015 265)",
+          "oklch(37% 0.019 265)",
+          "oklch(49% 0.02 265)",
+          "oklch(61% 0.02 265)",
+          "oklch(73% 0.017 265)",
+          "oklch(84% 0.011 265)",
+          "oklch(95% 0.005 265)"
+        ]
+      },
+      "graphite-content": {
+        "role": "neutral",
+        "displayName": "Graphite text",
+        "canonical": "oklch(98% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Info",
+        "canonical": "oklch(48% 0.14 245)",
+        "tonalRamp": [
+          "oklch(15% 0.077 245)",
+          "oklch(26% 0.105 245)",
+          "oklch(37% 0.133 245)",
+          "oklch(49% 0.14 245)",
+          "oklch(61% 0.14 245)",
+          "oklch(73% 0.119 245)",
+          "oklch(84% 0.077 245)",
+          "oklch(95% 0.035 245)"
+        ]
+      },
+      "info-content": {
+        "role": "status",
+        "displayName": "Info text",
+        "canonical": "oklch(98% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success",
+        "canonical": "oklch(48% 0.12 150)",
+        "tonalRamp": [
+          "oklch(15% 0.066 150)",
+          "oklch(26% 0.09 150)",
+          "oklch(37% 0.114 150)",
+          "oklch(49% 0.12 150)",
+          "oklch(61% 0.12 150)",
+          "oklch(73% 0.102 150)",
+          "oklch(84% 0.066 150)",
+          "oklch(95% 0.03 150)"
+        ]
+      },
+      "success-content": {
+        "role": "status",
+        "displayName": "Success text",
+        "canonical": "oklch(98% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "warning": {
+        "role": "status",
+        "displayName": "Warning",
+        "canonical": "oklch(80% 0.15 80)",
+        "tonalRamp": [
+          "oklch(15% 0.083 80)",
+          "oklch(26% 0.112 80)",
+          "oklch(37% 0.142 80)",
+          "oklch(49% 0.15 80)",
+          "oklch(61% 0.15 80)",
+          "oklch(73% 0.128 80)",
+          "oklch(84% 0.083 80)",
+          "oklch(95% 0.037 80)"
+        ]
+      },
+      "warning-content": {
+        "role": "status",
+        "displayName": "Warning text",
+        "canonical": "oklch(22% 0.04 80)",
+        "tonalRamp": [
+          "oklch(15% 0.022 80)",
+          "oklch(26% 0.03 80)",
+          "oklch(37% 0.038 80)",
+          "oklch(49% 0.04 80)",
+          "oklch(61% 0.04 80)",
+          "oklch(73% 0.034 80)",
+          "oklch(84% 0.022 80)",
+          "oklch(95% 0.01 80)"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "oklch(50% 0.2 25)",
+        "tonalRamp": [
+          "oklch(15% 0.11 25)",
+          "oklch(26% 0.15 25)",
+          "oklch(37% 0.19 25)",
+          "oklch(49% 0.2 25)",
+          "oklch(61% 0.2 25)",
+          "oklch(73% 0.17 25)",
+          "oklch(84% 0.11 25)",
+          "oklch(95% 0.05 25)"
+        ]
+      },
+      "error-content": {
+        "role": "status",
+        "displayName": "Error text",
+        "canonical": "oklch(98% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(37% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(73% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "dialog-title": {
+        "displayName": "Dialog title",
+        "purpose": "The heading of each dialog."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The top of the theme list."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text in dialogs."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Salvar."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Small buttons and tabs."
+      },
+      "section-heading": {
+        "displayName": "Section heading",
+        "purpose": "Control groups."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, help text, menu items and inputs."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Ratios, color values and paths, in mono."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Suggestion buttons and the size illustrations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 25px 50px -12px oklch(0% 0 0 / 0.25)",
+        "purpose": "Dialogs over the backdrop."
+      },
+      {
+        "name": "frame-ring",
+        "value": "0 0 0 1px oklch(91% 0.004 265)",
+        "purpose": "The preview at a fixed width."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "0.2s cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "Color changes of controls."
+      },
+      {
+        "name": "dialog",
+        "value": "0.3s ease-out",
+        "purpose": "Dialogs opening."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Save Button",
+      "kind": "button",
+      "refersTo": "button-save",
+      "description": "Full-width action that writes the design system.",
+      "html": "<button class=\"ds-save\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/></svg> Salvar</button>",
+      "css": ".ds-save { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid oklch(48% 0.2 265); border-radius: 4px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 600 0.875rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; width: 287px; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-save:hover { background: oklch(44.6% 0.186 265); border-color: oklch(44.6% 0.186 265); } .ds-save:focus-visible { outline: 2px solid oklch(48% 0.2 265); outline-offset: 2px; } .ds-save:active { translate: 0 .5px; background: oklch(45.6% 0.19 265); }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Most actions in the panel.",
+      "html": "<button class=\"ds-btn\">Restaurar</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid oklch(97% 0.002 265); border-radius: 4px; background: oklch(97% 0.002 265); color: oklch(24% 0.01 265); font: 600 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-btn:hover { background: oklch(90.2% 0.0019 265); border-color: oklch(90.2% 0.0019 265); } .ds-btn:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; } .ds-btn:active { translate: 0 .5px; background: oklch(92.2% 0.0019 265); }"
+    },
+    {
+      "name": "Selected Tab",
+      "kind": "nav",
+      "refersTo": "button-selected",
+      "description": "The current preview board, width or comparison.",
+      "html": "<button class=\"ds-tab\" aria-current=\"page\">Visão geral</button>",
+      "css": ".ds-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid oklch(27% 0.02 265); border-radius: 4px; background: oklch(27% 0.02 265); color: oklch(98% 0 0); font: 600 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: color .2s cubic-bezier(0,0,.2,1), background-color .2s cubic-bezier(0,0,.2,1), border-color .2s cubic-bezier(0,0,.2,1); } .ds-tab:hover { background: oklch(25.1% 0.0186 265); border-color: oklch(25.1% 0.0186 265); } .ds-tab:focus-visible { outline: 2px solid oklch(27% 0.02 265); outline-offset: 2px; } .ds-tab:active { translate: 0 .5px; background: oklch(25.7% 0.019 265); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Names and values.",
+      "html": "<input class=\"ds-input\" value=\"light\" aria-label=\"Nome do tema\">",
+      "css": ".ds-input { height: 32px; padding: 0 12px; border: 1px solid oklch(24% 0.01 265 / 0.5); border-radius: 4px; background: oklch(100% 0 0); color: oklch(24% 0.01 265); font: 400 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; } .ds-input:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; border-color: oklch(24% 0.01 265); }"
+    },
+    {
+      "name": "Theme Row",
+      "kind": "nav",
+      "refersTo": "menu-item",
+      "description": "A theme in the list, with its thumbnail.",
+      "html": "<button class=\"ds-row\"><span class=\"ds-dots\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i></span> dark</button>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 8px; width: 167px; height: 32px; padding: 4px 10px; border: 0; border-radius: 4px; background: transparent; color: oklch(24% 0.01 265); font: 400 0.75rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-row:hover { background: oklch(24% 0.01 265 / 0.1); } .ds-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; } .ds-row:active { background: oklch(27% 0.02 265); color: oklch(98% 0 0); } .ds-dots { display: grid; grid-template-columns: 6px 6px; gap: 2px; padding: 2px; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid oklch(91% 0.004 265); border-radius: 6px; background: oklch(100% 0 0); } .ds-dots i { width: 6px; height: 6px; border-radius: 50%; background: oklch(27% 0.02 265); } .ds-dots i:nth-child(2) { background: oklch(48% 0.2 265); }"
+    },
+    {
+      "name": "Status Box",
+      "kind": "card",
+      "refersTo": "status-saved",
+      "description": "Whether the page matches what is saved.",
+      "html": "<div class=\"ds-status\" role=\"status\"><b>Salvo.</b> É o que o app usa.</div>",
+      "css": ".ds-status { width: 287px; box-sizing: border-box; padding: 12px; border: 1px solid oklch(48% 0.12 150); border-radius: 8px; background: oklch(48% 0.12 150 / 0.1); color: oklch(24% 0.01 265); font: 400 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "description": "Opens each group of controls.",
+      "html": "<h2 class=\"ds-heading\">Cores<span></span></h2>",
+      "css": ".ds-heading { display: flex; align-items: center; gap: 8px; width: 287px; margin: 0; color: oklch(24% 0.01 265); font: 600 0.75rem/1.34 ui-sans-serif, system-ui, sans-serif; } .ds-heading span { flex: 1; height: 1px; background: oklch(91% 0.004 265); }"
+    },
+    {
+      "name": "Contrast Pair",
+      "kind": "custom",
+      "refersTo": "swatch",
+      "description": "A color with its text color and measured ratio.",
+      "html": "<div class=\"ds-pair\"><button class=\"ds-swatch\" aria-label=\"Cor primary-content\">A</button><span class=\"ds-ratio\">2.75:1 abaixo de 4.5:1</span></div>",
+      "css": ".ds-pair { display: flex; flex-direction: column; gap: 4px; } .ds-swatch { width: 66px; height: 66px; border: 1px solid oklch(24% 0.01 265 / 0.15); border-radius: 8px; background: oklch(48% 0.2 265); color: oklch(98% 0.01 265); font: 600 1rem/1.5 ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-swatch:hover { border-color: oklch(24% 0.01 265 / 0.4); } .ds-swatch:focus-visible { outline: 2px solid oklch(24% 0.01 265); outline-offset: 2px; } .ds-swatch:active { translate: 0 .5px; } .ds-ratio { color: oklch(50% 0.2 25); font: 700 0.75rem/1.34 ui-monospace, SFMono-Regular, Menlo, monospace; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Neutral Bench",
+    "overview": "The panel is a plain workbench under even light. What sits on it, the theme being edited, is the only thing meant to have a personality. The bench is white and cool gray, set in the system font of the machine, so that a color, a typeface or a corner radius in the preview reads as a choice and never as part of the tool.\n\nIt is a tool for one sitting, so it is dense and flat: small type, compact controls, hairline separators and everything in view at once. Each choice shows its measure next to it, a contrast ratio or a size in pixels, and the tool reports rather than decides.\n\nIt is not a marketing page, not a dashboard loaded with cards, not a step-by-step wizard, and never a mirror of the theme under edit.",
+    "keyCharacteristics": [
+      "One light appearance of its own, whatever theme is edited or saved.",
+      "Three columns on a single screen: themes, controls, preview.",
+      "Flat surfaces divided by 1px lines and two tones of gray.",
+      "Compact type (12px for most of it) and 32px controls.",
+      "Measures next to choices, with state spelled out in words or icons."
+    ],
+    "rules": [
+      {
+        "name": "The Own Light Rule",
+        "body": "The panel never takes colors, fonts or corners from the theme being edited.",
+        "section": "overview"
+      },
+      {
+        "name": "The One Screen Rule",
+        "body": "Every control stays on one screen. Nothing is split into steps.",
+        "section": "overview"
+      }
+    ],
+    "dos": [
+      "Do keep the panel's own values on its root element, apart from the application theme.",
+      "Do keep every control on one screen, grouped under section headings.",
+      "Do show the measure next to the choice: the ratio beside the color, pixels beside the size.",
+      "Do pair a state color with words or an icon, as the ratios and status box do.",
+      "Do keep interface text in Brazilian Portuguese.",
+      "Do keep a visible 2px outline on keyboard focus."
+    ],
+    "donts": [
+      "Don't let the panel inherit colors, fonts or corners from the theme being edited.",
+      "Don't make it look like a marketing page: no gradients, huge headings, illustrations or sales copy.",
+      "Don't load it with nested cards, shadows or ornaments that compete with the preview.",
+      "Don't hide controls behind a step-by-step wizard.",
+      "Don't change a user's color without them accepting the suggestion."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "22937f2b6f7458454af26b7bd407a4c205a12eae5589fa5365479174c1d76c95"
+  }
+}
