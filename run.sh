@@ -482,14 +482,18 @@ if [[ "$use_auth" == y ]]; then
         OLD=$2 NEW=$3 perl -0pi -e '$found += s/\Q$ENV{OLD}\E/$ENV{NEW}/g; END { exit !$found }' "$1" \
             || die "Could not find \"$2\" in $1."
     }
+    # replaces the render/1 of a generated LiveView with the one of a file
+    swap_render() { # file, file with the new render/1
+        RENDER=$(<"$2") perl -0pi -e \
+            's/  \@impl true\n  def render\(assigns\) do\n.*?\n  end\n(?=\n  \@impl)/$ENV{RENDER}\n/s' "$1"
+        grep -qF "$(grep -m1 '<h1' "$2")" "$1" || die "Could not replace the screen in $1."
+    }
     login="lib/${project_name}_web/live/user_live/login.ex"
     session="lib/${project_name}_web/controllers/user_session_controller.ex"
     login_test="test/${project_name}_web/live/user_live/login_test.exs"
     session_test="test/${project_name}_web/controllers/user_session_controller_test.exs"
 
-    LOGIN_RENDER=$(<templates/auth/login_render.ex) perl -0pi -e \
-        's/  \@impl true\n  def render\(assigns\) do\n.*?\n  end\n(?=\n  \@impl)/$ENV{LOGIN_RENDER}\n/s' "$login"
-    grep -qF 'Entrar e continuar conectado' "$login" || die "Could not replace the login screen in $login."
+    swap_render "$login" templates/auth/login_render.ex
     swap "$login" '"If your email is in our system, you will receive instructions for logging in shortly."' \
         '"Se o e-mail tiver uma conta, as instruções para entrar chegam em instantes."'
     # the error goes above the form, not in the flash of the corner
@@ -506,6 +510,17 @@ if [[ "$use_auth" == y ]]; then
     swap "$login_test" 'element("main a", "Sign up")' 'element("main a", "Criar conta")'
     swap "$login_test" '"You need to reauthenticate"' '"Confirme sua identidade"'
     swap "$login_test" 'refute html =~ "Register"' 'refute html =~ "Criar conta"'
+    swap "$login_test" 'assert login_html =~ "Register"' 'assert login_html =~ "Criar conta"'
+
+    registration="lib/${project_name}_web/live/user_live/registration.ex"
+    registration_test="test/${project_name}_web/live/user_live/registration_test.exs"
+    swap_render "$registration" templates/auth/registration_render.ex
+    swap "$registration" '"An email was sent to #{user.email}, please access it to confirm your account."' \
+        '"Enviamos um e-mail para #{user.email}: abra-o para confirmar a conta."'
+    swap "$registration_test" 'An email was sent to .*, please access it to confirm your account' \
+        'Enviamos um e-mail para .*: abra-o para confirmar a conta'
+    swap "$registration_test" '"Register"' '"Criar conta"'
+    swap "$registration_test" '"Log in"' '"Entrar"'
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)
