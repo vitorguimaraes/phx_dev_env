@@ -104,21 +104,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       price: "R$ 0",
       features: ["1 usuário", "50 pedidos por mês"],
       action: "Plano atual",
-      recommended: false
+      recommended: false,
+      current: true
     },
     %{
       name: "Pro",
       price: "R$ 49",
       features: ["5 usuários", "Pedidos ilimitados"],
       action: "Assinar o Pro",
-      recommended: true
+      recommended: true,
+      current: false
     },
     %{
       name: "Equipe",
       price: "R$ 129",
       features: ["20 usuários", "Relatórios e API"],
       action: "Assinar o Equipe",
-      recommended: false
+      recommended: false,
+      current: false
     }
   ]
 
@@ -1001,7 +1004,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             </li>
           </ul>
           <:actions>
-            <.button variant={if plan.recommended, do: "primary"}>{plan.action}</.button>
+            <.button variant={if plan.recommended, do: "primary"} disabled={plan.current}>
+              {plan.action}
+            </.button>
           </:actions>
         </.card>
       </div>
