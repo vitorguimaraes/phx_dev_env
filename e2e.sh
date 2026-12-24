@@ -185,6 +185,7 @@ if [[ "$use_auth" == y ]]; then
     check "authentication rules in AGENTS.md" grep -q "Authentication was generated" AGENTS.md
     check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
     check "registration screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/registration.ex && grep -q 'Já tem conta?' lib/${name}_web/live/user_live/registration.ex"
+    check "confirmation screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'Confirmar e ficar conectado' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'O link é inválido ou expirou.' lib/${name}_web/live/user_live/confirmation.ex"
 else
     check "no authentication" test ! -e "lib/${name}/accounts.ex"
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'

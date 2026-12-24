@@ -521,6 +521,17 @@ if [[ "$use_auth" == y ]]; then
         'Enviamos um e-mail para .*: abra-o para confirmar a conta'
     swap "$registration_test" '"Register"' '"Criar conta"'
     swap "$registration_test" '"Log in"' '"Entrar"'
+
+    confirmation="lib/${project_name}_web/live/user_live/confirmation.ex"
+    confirmation_test="test/${project_name}_web/live/user_live/confirmation_test.exs"
+    swap_render "$confirmation" templates/auth/confirmation_render.ex
+    swap "$confirmation" '"Magic link is invalid or it has expired."' '"O link é inválido ou expirou."'
+    swap "$confirmation_test" '"Magic link is invalid or it has expired"' '"O link é inválido ou expirou"'
+    swap "$confirmation_test" '"Confirm and stay logged in"' '"Confirmar e ficar conectado"'
+    swap "$confirmation_test" 'refute html =~ "Confirm my account"' \
+        'refute html =~ "Confirmar e ficar conectado"'
+    swap "$confirmation_test" '"Keep me logged in on this device"' '"Entrar e continuar conectado"'
+    swap "$confirmation_test" 'assert html =~ "Log in"' 'assert html =~ "Entrar"'
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)
