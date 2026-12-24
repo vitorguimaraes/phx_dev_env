@@ -296,11 +296,13 @@ check "CSP nonce on a prototype state" csp_page_ok "/dev/prototypes/sample?state
 check "CSP nonce on the prototype frames" csp_page_ok "/dev/prototypes/frame?path=/dev/prototypes/sample"
 check "design system page responds 200" bash -c "curl -s $url/design-system | grep -q 'Salvar'"
 check "CSP nonce on the design system page" csp_page_ok /design-system
-check "preview of the design system" bash -c "curl -s $url/design-system/preview/componentes | grep -q 'componente-button'"
-check "CSP nonce on the preview" csp_page_ok /design-system/preview/visao-geral
+check "preview of the design system" bash -c "curl -s $url/design-system/preview/login | grep -q 'login-form'"
+check "CSP nonce on the preview" csp_page_ok /design-system/preview/painel
+check "Phoenix logo while the project has none" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/images/phoenix-logo.svg) == 200 ]]"
 # read from the installed daisyUI: fails when it moves or changes its themes file
 check "daisyUI themes listed on the design system page" bash -c "curl -s $url/design-system | grep -q 'phx-value-name=\"synthwave\"'"
 check "app.css has the preview classes" bash -c "curl -s $url/assets/css/app.css | grep -q 'translateZ(0)'"
+check "app.css has the icons of the design system page" bash -c "curl -s $url/assets/css/app.css | grep -q 'lucide-square-round-corner'"
 check "app.css has the prototype classes" bash -c "curl -s $url/assets/css/app.css | grep -q 'origin-top-left'"
 if [[ "$use_auth" == y ]]; then
     check "log in page responds 200" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/users/log-in) == 200 ]]"

@@ -5,6 +5,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   """
   use __APP_WEB_MODULE__, :html
 
+  # the HEEx of each screen, read from this file when it compiles: design/padroes/<id>.md and
+  # /design-system carry it as the example of the pattern
+  @path Path.relative_to_cwd(__ENV__.file)
+  @sources (for [id, code] <-
+                  Regex.scan(
+                    ~r/^  def screen\(%\{id: "([a-z-]+)"\}.*?~H"""\n(.*?)\n    """$/ms,
+                    File.read!(__ENV__.file),
+                    capture: :all_but_first
+                  ),
+                into: %{} do
+              {id, String.replace(code, ~r/^    /m, "")}
+            end)
+
+  def path, do: @path
+  def source(id), do: Map.fetch!(@sources, id)
+
   @orders [
     %{id: "1042", customer: "Ana Souza", status: {"success", "Pago"}, total: "R$ 249,90"},
     %{id: "1041", customer: "João Lima", status: {"warning", "Aguardando"}, total: "R$ 89,00"},
@@ -28,12 +44,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def brand(assigns) do
     ~H"""
     <img
-      :if={@logo}
-      src={@logo}
+      src={@logo || ~p"/images/phoenix-logo.svg"}
       alt="__APP_TITLE__"
       class={["w-auto max-w-48 object-contain", @class]}
     />
-    <span :if={!@logo} class="font-display text-lg font-bold">__APP_TITLE__</span>
     """
   end
 
@@ -47,7 +61,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <div class="flex justify-center"><.brand logo={@logo} class="h-10" /></div>
       <.card>
         <h1 class="card-title">Entrar</h1>
-        <form phx-submit="noop">
+        <form id="login-form" phx-submit="noop">
           <.input id="login-email" name="email" value="" type="email" label="E-mail" />
           <.input id="login-password" name="password" value="" type="password" label="Senha" />
           <.button variant="primary" class="btn btn-primary mt-2 w-full">Entrar</.button>
@@ -118,7 +132,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         </:actions>
       </.header>
       <div class="flex flex-wrap items-end justify-between gap-3">
-        <form phx-change="noop" phx-submit="noop" class="w-full max-w-xs">
+        <form id="list-search-form" phx-change="noop" phx-submit="noop" class="w-full max-w-xs">
           <.input id="list-search" name="q" value="" type="search" label="Buscar por cliente" />
         </form>
         <.filter name="list-status" label="Status" options={["Pagos", "Pendentes", "Enviados"]} />
@@ -191,7 +205,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.alert kind="error" title="Corrija 2 campos para salvar">
         Nome e e-mail precisam de atenção.
       </.alert>
-      <form phx-submit="noop" class="space-y-3">
+      <form id="order-form" phx-submit="noop" class="space-y-3">
         <.fieldset legend="Contato">
           <.input
             id="form-name"
@@ -231,12 +245,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     <div class="mx-auto w-full max-w-2xl space-y-4">
       <.header>Configurações</.header>
       <.tabs label="Seções">
-        <:tab patch={~p"/design-system/preview/telas?screen=configuracoes"} active>Perfil</:tab>
-        <:tab patch={~p"/design-system/preview/telas?screen=configuracoes"}>Segurança</:tab>
-        <:tab patch={~p"/design-system/preview/telas?screen=configuracoes"}>Cobrança</:tab>
+        <:tab patch={~p"/design-system/preview/configuracoes"} active>Perfil</:tab>
+        <:tab patch={~p"/design-system/preview/configuracoes"}>Segurança</:tab>
+        <:tab patch={~p"/design-system/preview/configuracoes"}>Cobrança</:tab>
       </.tabs>
       <.card title="Perfil">
-        <form phx-submit="noop">
+        <form id="profile-form" phx-submit="noop">
           <.input id="settings-name" name="name" value="Ana Souza" label="Nome" />
           <.input
             id="settings-language"

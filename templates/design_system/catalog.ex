@@ -1,7 +1,7 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
   @moduledoc """
   Every component of the project: the ones of daisyUI, plus the project's own. It drives the
-  "Componentes" board and `design/componentes/<id>.md`. The attributes are not written here:
+  component sections of the page and `design/componentes/<id>.md`. The attributes are not written here:
   they are read from the component's declarations.
   """
   alias __APP_WEB_MODULE__.CoreComponents, as: Core
@@ -770,7 +770,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("logo", "Logo", "layout", Brand, :logo,
         when: "Identificar o projeto no cabeçalho, no login e no rodapé.",
         when_not: "Como ícone ou enfeite repetido.",
-        states: "Com arquivo, ou o nome do projeto em texto.",
+        states: "Com o arquivo enviado, ou o logo do Phoenix.",
         keyboard: "Não recebe foco; dentro de um link, o link sim.",
         example: ~S"""
         <.logo />

@@ -127,7 +127,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
       assert pair.ratio < 4.5
 
       changes = Theme.suggestion(theme, pair)
-      fixed = Enum.reduce(changes, theme, fn {color, value}, t -> Theme.put_color(t, color, value) end)
+
+      fixed =
+        Enum.reduce(changes, theme, fn {color, value}, t -> Theme.put_color(t, color, value) end)
 
       assert Enum.find(Theme.contrasts(fixed), &(&1.id == pair.id)).pass
     end
@@ -136,13 +138,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
       theme = model |> Model.theme("light") |> Theme.put_color("secondary", "#ffd000")
       pair = Enum.find(Theme.contrasts(theme), &(Theme.describe(&1) == "secondary como texto"))
 
-      {_, chroma, _} = theme |> Theme.suggestion(pair) |> Map.fetch!("secondary") |> Color.channels()
+      {_, chroma, _} =
+        theme |> Theme.suggestion(pair) |> Map.fetch!("secondary") |> Color.channels()
 
       assert chroma > 0.1
     end
 
     test "neutral is a surface color, not measured as text", %{model: model} do
-      texts = for pair <- Theme.contrasts(Model.theme(model, "dark")), Theme.as_text?(pair), do: pair.text
+      texts =
+        for pair <- Theme.contrasts(Model.theme(model, "dark")),
+            Theme.as_text?(pair),
+            do: pair.text
 
       assert Enum.sort(texts) == Enum.sort(Theme.as_text_colors())
       refute "neutral" in texts
@@ -420,7 +426,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
   end
 
   describe "fonts" do
-    test "only WOFF2 files are kept", %{root: root} do
+    test "only WOFF2 and TTF files are kept, by their content", %{root: root} do
       source = Path.join(root, "upload")
       File.write!(source, "wOF2 data")
 
@@ -434,8 +440,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
                range: nil
              }
 
+      File.write!(source, <<0, 1, 0, 0, "data">>)
+
+      assert {:ok, "Marca", %{file: "marca-bold.ttf"}} =
+               Fonts.store(root, "Marca-Bold.ttf", source)
+
+      assert {:ok, _, %{file: "outra.ttf"}} = Fonts.store(root, "Outra.woff2", source)
+
       File.write!(source, "OTTO data")
-      assert {:error, _} = Fonts.store(root, "font.woff2", source)
+      assert {:error, _} = Fonts.store(root, "font.ttf", source)
     end
 
     test "downloads the Latin files of a Google family", %{root: root} do

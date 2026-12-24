@@ -96,7 +96,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
 
   def color_groups, do: @color_groups
   def colors, do: @colors
-  def solid_colors, do: @solid
   def as_text_colors, do: @as_text
   def shape, do: @shape
   def shape_names, do: @shape_names

@@ -8,10 +8,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [text_link: 1]
 
-  alias __APP_WEB_MODULE__.DesignSystem.Boards
   alias __APP_WEB_MODULE__.DesignSystem.Catalog
   alias __APP_WEB_MODULE__.DesignSystem.Gallery
-  alias __APP_WEB_MODULE__.DesignSystem.Model
   alias __APP_WEB_MODULE__.DesignSystem.Patterns
   alias __APP_WEB_MODULE__.DesignSystem.Screens
 
@@ -117,16 +115,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     refute neutral =~ "link-neutral"
   end
 
-  test "every screen and board renders" do
-    {:ok, model} = Model.load(File.cwd!())
-
+  test "every screen renders" do
     for id <- Patterns.ids() do
       assert render_component(&Screens.screen/1, id: id, page: 1) =~ "<", id
-    end
-
-    for {board, _title} <- Boards.all(), theme <- model.themes do
-      assigns = [name: board, model: model, theme: theme, screen: "login", logo: nil]
-      assert render_component(&Boards.board/1, assigns ++ demo_assigns()) =~ "<", board
     end
   end
 end

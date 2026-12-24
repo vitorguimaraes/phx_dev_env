@@ -312,6 +312,9 @@ printf "\n# local state of scripts/skill-signals.sh\n.claude/compactions.log\n.c
 # (--font-display), self-hosted, and the themes light and dark of templates/themes.css: the ones
 # of Phoenix with every text pair at 4.5:1 or more, in place of the ones of app.css. The page
 # /design-system rewrites theme.css; app.css imports it between two markers
+# shown by <.logo /> while the project has no logo of its own
+mkdir -p priv/static/images
+cp templates/images/phoenix-logo.svg priv/static/images/
 mkdir -p priv/static/fonts
 cp templates/fonts/*.woff2 templates/fonts/*-OFL.txt priv/static/fonts/
 {
@@ -477,7 +480,7 @@ perl -pi -e 's/^( *)(<header class="navbar)/$1<a\n$1  href="#main-content"\n$1  
 grep -q 'href="#main-content"' "$layouts" && grep -q '<main id="main-content"' "$layouts" \
     || die "Could not add the skip link to $layouts."
 
-# the header shows the project's logo (or its name), not the Phoenix logo and version
+# the header shows the project's logo (or the Phoenix one), without the Phoenix version
 LOGO='<.logo />
           <span class="sr-only">{gettext("Página inicial")}</span>' perl -0pi -e \
     's#<img src=\{~p"/images/logo\.svg"\} width="36" />\s*<span class="text-sm font-semibold">v\{Application\.spec\(:phoenix, :vsn\)\}</span>#$ENV{LOGO}#' "$layouts"
@@ -541,7 +544,7 @@ export PROTOTYPE_ROUTES="
       end
 
       live_session :design_system_preview, root_layout: {${web_module}.DesignSystem.PreviewLayout, :root} do
-        live \"/preview/:board\", PreviewLive
+        live \"/preview/:screen\", PreviewLive
       end
 
       get \"/files/fonts/:name\", FileController, :font

@@ -1,6 +1,6 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
   @moduledoc """
-  The "Componentes" board: each component of the catalog with its variants, sizes, colors and
+  The examples of the component sections: each component of the catalog with its variants, sizes, colors and
   states. Text of classes is written in full so Tailwind generates them.
   """
   use __APP_WEB_MODULE__, :html

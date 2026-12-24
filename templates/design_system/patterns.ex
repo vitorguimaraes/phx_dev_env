@@ -8,7 +8,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       pattern("login", "Login", "Entrar na conta ou pedir o link de acesso.",
         components: ~w(card input button link divider logo),
         structure: [
-          "Cartão central com largura máxima de 24rem, logo ou nome acima do título",
+          "Cartão central com largura máxima de 24rem, logo acima do título",
           "Um formulário com um campo por linha e a ação principal em largura total",
           "Links secundários abaixo do formulário"
         ],

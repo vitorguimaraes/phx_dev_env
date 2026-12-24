@@ -12,21 +12,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
   attr :id, :string, required: true
   attr :class, :string, default: "max-w-2xl"
+  attr :flash, :map, required: true, doc: "shown inside: what is behind a modal dialog is inert"
   slot :title, required: true
   slot :inner_block, required: true
 
   defp dialog(assigns) do
     ~H"""
-    <div
-      class="modal modal-open"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      id={@id}
+      class="modal"
       aria-labelledby={"#{@id}-title"}
-      phx-window-keydown="close"
-      phx-key="Escape"
-      phx-remove={JS.pop_focus()}
+      phx-hook=".Dialog"
+      phx-mounted={JS.ignore_attributes(["open"])}
+      phx-remove={JS.dispatch("ds:remove") |> JS.pop_focus()}
     >
-      <.focus_wrap id={@id} class={["modal-box", @class]} phx-mounted={JS.focus_first(to: "##{@id}")}>
+      <div class={["modal-box", @class]}>
         <div class="mb-4 flex items-start justify-between gap-4">
           <h2 id={"#{@id}-title"} class="text-lg font-bold">{render_slot(@title)}</h2>
           <button
@@ -40,15 +40,42 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
           </button>
         </div>
         {render_slot(@inner_block)}
-      </.focus_wrap>
+        <div role="status">
+          <p
+            :for={{kind, message} <- @flash}
+            class={["alert mt-3 text-sm", (kind == "error" && "alert-error") || "alert-info"]}
+          >
+            {message}
+          </p>
+        </div>
+      </div>
       <button type="button" phx-click="close" class="modal-backdrop" tabindex="-1">Fechar</button>
-    </div>
+    </dialog>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".Dialog">
+      export default {
+        mounted() {
+          // Esc closes it on its own: the server is then told to take it away
+          this.el.addEventListener("close", () => {
+            if (!this.removed) this.pushEvent("close", {})
+          })
+          // closed before the server takes it away: while it is modal, the button that opened
+          // it is inert and cannot take the focus back
+          this.el.addEventListener("ds:remove", () => {
+            this.removed = true
+            this.el.close()
+          })
+          this.el.showModal()
+        }
+      }
+    </script>
     """
   end
 
+  attr :flash, :map, required: true
+
   def help(assigns) do
     ~H"""
-    <.dialog id="help-dialog">
+    <.dialog id="help-dialog" flash={@flash}>
       <:title>Como salvar o design system</:title>
       <ol class="space-y-3 text-sm">
         <li class="rounded-box border border-base-300 p-3">
@@ -76,15 +103,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
           </p>
         </li>
       </ol>
+      <h3 class="mb-2 mt-4 text-sm font-bold">Atalhos do teclado</h3>
+      <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-sm">
+        <%= for {action, keys} <- [{"Salvar", ~w(Ctrl S)}, {"Desfazer", ~w(Ctrl Z)}, {"Refazer", ~w(Ctrl Shift Z)}, {"Fechar um painel ou diálogo", ~w(Esc)}] do %>
+          <dt>{action}</dt>
+          <dd class="flex gap-1">
+            <kbd :for={key <- keys} translate="no" class="kbd kbd-sm">{key}</kbd>
+          </dd>
+        <% end %>
+      </dl>
+      <p class="mt-2 text-xs text-base-content/70">No macOS, use ⌘ no lugar de Ctrl.</p>
     </.dialog>
     """
   end
 
   attr :css, :string, required: true
+  attr :flash, :map, required: true
 
   def css(assigns) do
     ~H"""
-    <.dialog id="css-dialog">
+    <.dialog id="css-dialog" flash={@flash}>
       <:title>assets/css/theme.css</:title>
       <p class="mb-2 text-xs text-base-content/70">O CSS que o “Salvar” grava.</p>
       <button
@@ -94,7 +132,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
         data-source="theme-css"
         class="btn btn-sm mb-2"
       >
-        <.icon name="lucide-copy" /> Copiar
+        <.icon name="lucide-copy" /> Copiar CSS
       </button>
       <script :type={Phoenix.LiveView.ColocatedHook} name=".CopyTheme">
         export default {
@@ -114,7 +152,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
         readonly
         rows="18"
         aria-label="Conteúdo do theme.css"
-        class="textarea w-full font-mono text-xs"
+        translate="no"
+        spellcheck="false"
+        class="textarea w-full overscroll-contain font-mono text-xs"
       >{@css}</textarea>
     </.dialog>
     """
@@ -122,10 +162,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
   attr :css, :string, required: true, doc: "what was pasted and not yet imported"
   attr :error, :string, default: nil
+  attr :flash, :map, required: true
 
   def import_theme(assigns) do
     ~H"""
-    <.dialog id="import-dialog">
+    <.dialog id="import-dialog" flash={@flash}>
       <:title>Importar um tema do daisyUI</:title>
       <p class="mb-2 text-sm">
         Cole o CSS do <a
@@ -137,16 +178,35 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
       </p>
       <form id="import-form" phx-change="import-draft" phx-submit="import">
         <textarea
+          id="import-css"
           name="css"
           rows="12"
           required
+          autofocus
+          autocomplete="off"
+          spellcheck="false"
           phx-debounce="300"
           aria-label="CSS do tema"
-          placeholder={~s(@plugin "daisyui/theme" { name: "marca"; ... })}
-          class="textarea w-full font-mono text-xs"
+          aria-invalid={@error && "true"}
+          aria-describedby={@error && "import-error"}
+          placeholder={~s(@plugin "daisyui/theme" { name: "marca"; … })}
+          class={["textarea w-full overscroll-contain font-mono text-xs", @error && "textarea-error"]}
         >{Phoenix.HTML.Form.normalize_value("textarea", @css)}</textarea>
-        <p :if={@error} role="alert" class="mt-2 text-sm text-error">{@error}</p>
-        <button type="submit" class="btn btn-primary btn-sm mt-2">Importar</button>
+        <p
+          :if={@error}
+          id="import-error"
+          role="alert"
+          phx-mounted={JS.focus(to: "#import-css")}
+          class="mt-2 text-sm text-error"
+        >
+          {@error}
+        </p>
+        <div class="mt-3 flex justify-end gap-2">
+          <button type="button" phx-click="close" class="btn btn-ghost btn-sm">Cancelar</button>
+          <button type="submit" phx-disable-with="Importando…" class="btn btn-primary btn-sm">
+            Importar tema
+          </button>
+        </div>
       </form>
     </.dialog>
     """
@@ -161,11 +221,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
     text_value = assigns.theme.vars["--color-" <> text]
     background_value = assigns.theme.vars["--color-" <> background]
 
+    value = assigns.theme.vars["--color-" <> assigns.color]
+
+    rows =
+      Enum.map(Palette.columns(), &elem(&1, 1)) ++
+        [[{"white", "oklch(100% 0 0)"}, {"black", "oklch(0% 0 0)"}]]
+
+    colors = Enum.concat(rows)
+    {tab_stop, _} = Enum.find(colors, hd(colors), &(elem(&1, 1) == value))
+
     assigns =
       assign(assigns,
-        value: assigns.theme.vars["--color-" <> assigns.color],
+        value: value,
         hex: Theme.hex(assigns.theme, assigns.color),
-        columns: Palette.columns(),
+        rows: rows,
+        tab_stop: tab_stop,
         text: text_value,
         background: background_value,
         ratio: ratio(text_value, background_value),
@@ -173,7 +243,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
       )
 
     ~H"""
-    <%!-- not modal: it covers the controls, or the foot of a narrow screen, never the preview --%>
+    <%!-- not modal: it covers the controls, or the head of a narrow screen, never the preview --%>
     <div
       id="color-dialog"
       role="dialog"
@@ -184,13 +254,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
       phx-mounted={JS.focus_first(to: "#color-dialog")}
       phx-hook=".ReturnFocus"
       data-return={"swatch-" <> @color}
-      class="absolute inset-0 z-20 flex flex-col overflow-y-auto bg-base-100 max-lg:fixed max-lg:top-auto max-lg:max-h-[60dvh] max-lg:border-t max-lg:border-base-300 max-lg:shadow-[0_-12px_32px_-12px_rgb(0_0_0/0.25)]"
+      class="absolute inset-0 z-20 flex flex-col overflow-y-auto bg-base-100 max-lg:fixed max-lg:bottom-auto max-lg:max-h-[60dvh] max-lg:border-b max-lg:border-base-300 max-lg:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
     >
       <div class="space-y-3 border-b border-base-300 p-4">
         <div class="flex items-center justify-between gap-2">
           <h2 id="color-dialog-title" class="text-base font-bold">
             {Editor.color_name(@color)}
-            <code class="text-xs font-normal text-base-content/70">{@color}</code>
+            <code translate="no" class="text-xs font-normal text-base-content/70">{@color}</code>
           </h2>
           <button
             type="button"
@@ -217,6 +287,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
             <input
               name="value"
               value={@typed || @value}
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
               phx-debounce="blur"
               aria-invalid={@typed && "true"}
               aria-describedby={@typed && "color-error"}
@@ -231,31 +304,71 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
         <div class="flex items-center gap-2">
           <span
             aria-hidden="true"
-            class="rounded-field border border-base-300 px-3 py-2 font-bold"
+            class="rounded-field border border-base-300 px-3 py-2 font-bold forced-color-adjust-none"
             style={"background-color: #{@background}; color: #{@text}"}
           >
             Aa
           </span>
           <p id="picker-contrast" role="status" class="text-xs">
             <span class="block font-bold">{grade(@ratio)}</span>
-            {Theme.format_ratio(@ratio)}:1 com {@against}
+            {Editor.ratio_text(@ratio)} com {@against}
           </p>
         </div>
       </div>
 
-      <%!-- one row per hue, one column per shade --%>
-      <div class="min-h-40 flex-1 overflow-y-auto p-4 [scrollbar-width:thin]">
-        <div class="grid max-w-71 grid-cols-11 gap-0.5">
-          <.dot
-            :for={{name, value} <- Enum.flat_map(@columns, &elem(&1, 1))}
-            name={name}
-            value={value}
-            current={@value}
-          />
-          <.dot name="white" value="oklch(100% 0 0)" current={@value} />
-          <.dot name="black" value="oklch(0% 0 0)" current={@value} />
+      <%!-- one row per hue, one column per shade: one stop for Tab, the arrows move inside --%>
+      <div class="min-h-40 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
+        <div
+          id="color-grid"
+          role="grid"
+          aria-label="Cores do Tailwind"
+          phx-hook=".ColorGrid"
+          class="max-w-71 space-y-0.5 pointer-coarse:max-w-md"
+        >
+          <div :for={row <- @rows} role="row" class="grid grid-cols-11 gap-0.5">
+            <div :for={{name, value} <- row} role="gridcell">
+              <.dot name={name} value={value} current={@value} tab_stop={name == @tab_stop} />
+            </div>
+          </div>
         </div>
       </div>
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".ColorGrid">
+        export default {
+          mounted() {
+            // Tab comes back to where the arrows left
+            this.el.addEventListener("focusin", event => {
+              this.el.querySelectorAll("button").forEach(dot => {
+                dot.tabIndex = dot === event.target ? 0 : -1
+              })
+            })
+            this.el.addEventListener("keydown", event => {
+              const whole = event.ctrlKey || event.metaKey
+              if (event.altKey || event.shiftKey || (whole && !["Home", "End"].includes(event.key))) {
+                return
+              }
+              const rows = Array.from(this.el.querySelectorAll("[role=row]"), row =>
+                Array.from(row.querySelectorAll("button"))
+              )
+              const y = rows.findIndex(row => row.includes(event.target))
+              if (y < 0) return
+              const x = rows[y].indexOf(event.target)
+              const at = (row, column) => row?.[Math.min(column, row.length - 1)]
+              const next = {
+                ArrowLeft: () => rows[y][x - 1],
+                ArrowRight: () => rows[y][x + 1],
+                ArrowUp: () => at(rows[y - 1], x),
+                ArrowDown: () => at(rows[y + 1], x),
+                Home: () => rows[whole ? 0 : y][0],
+                End: () => at(rows[whole ? rows.length - 1 : y], Infinity)
+              }[event.key]?.()
+              // at an edge the key keeps its meaning and scrolls
+              if (!next) return
+              event.preventDefault()
+              next.focus()
+            })
+          }
+        }
+      </script>
 
       <script :type={Phoenix.LiveView.ColocatedHook} name=".ReturnFocus">
         // a panel that closes hands the focus back to the swatch that opened it, unless the
@@ -276,6 +389,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   attr :name, :string, required: true
   attr :value, :string, required: true
   attr :current, :string, required: true
+  attr :tab_stop, :boolean, required: true
 
   defp dot(assigns) do
     ~H"""
@@ -286,10 +400,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
       aria-label={@name}
       aria-pressed={to_string(@value == @current)}
       title={"#{@name}: #{@value}"}
+      tabindex={if @tab_stop, do: "0", else: "-1"}
       class={[
-        "aspect-square w-full cursor-pointer rounded-full border border-base-content/10",
+        "block aspect-square w-full cursor-pointer rounded-full border border-base-content/10 hover:scale-115",
+        "forced-color-adjust-none forced-colors:border-[CanvasText]",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary",
-        @value == @current && "outline-2 outline-offset-1 outline-base-content"
+        "forced-colors:focus-visible:outline-[CanvasText]",
+        @value == @current &&
+          "outline-2 outline-offset-1 outline-base-content forced-colors:outline-[Highlight]"
       ]}
       style={"background-color: #{@value}"}
     ></button>
@@ -298,6 +416,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
   attr :families, :list, required: true
   attr :applied, :any, required: true, doc: "the files that the application uses now"
+  attr :flash, :map, required: true
 
   def files(assigns) do
     assigns =
@@ -306,7 +425,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
       )
 
     ~H"""
-    <.dialog id="files-dialog" class="max-w-4xl">
+    <.dialog id="files-dialog" class="max-w-4xl" flash={@flash}>
       <:title>Arquivos de fonte</:title>
       <p class="mb-3 text-sm">
         Família, peso e estilo vêm do nome do arquivo: corrija o que estiver errado. O peso de uma
@@ -331,6 +450,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
                 id={"face-family-#{face.file}"}
                 name="family"
                 value={family}
+                autocomplete="off"
+                spellcheck="false"
                 phx-debounce="blur"
                 aria-label={"Família de #{face.file}"}
                 class="input input-sm w-full"
@@ -340,6 +461,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
               id={"face-weight-#{face.file}"}
               name="weight"
               value={face.weight}
+              autocomplete="off"
               phx-debounce="blur"
               aria-label={"Peso de #{face.file}"}
               pattern="[1-9]\d{0,2}( [1-9]\d{0,2})?"
@@ -380,30 +502,47 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   attr :changes, :list, required: true
   attr :failures, :list, required: true
   attr :not_text, :list, required: true, doc: "the colors the AI is told not to use as text"
+  attr :flash, :map, required: true
 
   def save(assigns) do
     ~H"""
-    <.dialog id="save-dialog">
+    <.dialog id="save-dialog" flash={@flash}>
       <:title>Salvar o design system</:title>
       <p :if={@changes == []} class="text-sm">Nada muda: tudo já está salvo.</p>
       <div :if={@changes != []}>
         <p class="mb-2 text-sm">Arquivos que vão mudar ({length(@changes)}):</p>
-        <ul id="save-files" class="max-h-64 overflow-y-auto rounded-box bg-base-200 p-3 text-xs">
+        <ul
+          id="save-files"
+          class="max-h-64 space-y-1 overflow-y-auto overscroll-contain rounded-box bg-base-200 p-3 text-xs"
+        >
           <li :for={change <- @changes} class="flex gap-2">
-            <span class="w-16 shrink-0 font-semibold">{action(change.action)}</span>
-            <code class="break-all">{change.path}</code>
+            <span class={[
+              "w-16 shrink-0 font-semibold",
+              change.action == :create && "text-success",
+              change.action == :delete && "text-error"
+            ]}>
+              {action(change.action)}
+            </span>
+            <code translate="no" class="min-w-0 break-all">{change.path}</code>
           </li>
         </ul>
         <form id="save-form" phx-submit="confirm-save" phx-auto-recover="ignore" class="mt-4">
           <div :if={@failures != []} class="alert alert-warning mb-3 block text-sm">
-            <p class="font-bold">Contraste abaixo de 4.5:1:</p>
+            <p class="font-bold">Contraste abaixo de 4,5:1:</p>
             <ul class="my-2 list-disc pl-5">
               <li :for={{theme, pair} <- @failures}>
-                {theme}: {Theme.describe(pair)}, {Theme.format_ratio(pair.ratio)}:1
+                {theme}: {Theme.describe(pair)}, {Editor.ratio_text(pair.ratio)}
               </li>
             </ul>
             <label class="flex min-h-6 items-center gap-2">
-              <input type="checkbox" name="accept" value="true" required class="checkbox checkbox-sm" />
+              <input
+                type="checkbox"
+                name="accept"
+                value="true"
+                required
+                autofocus
+                class="checkbox checkbox-sm"
+              />
               Salvar assim mesmo (fica registrado em design/DECISOES.md)
             </label>
           </div>
@@ -411,18 +550,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
             <.icon name="lucide-info" class="mt-0.5 size-4 shrink-0" />
             <span>
               design/DESIGN.md vai mandar a IA não usar como texto:
-              <strong>{Enum.join(@not_text, ", ")}</strong> (abaixo de 4.5:1 em algum tema).
+              <strong translate="no">{Enum.join(@not_text, ", ")}</strong>
+              (abaixo de 4,5:1 em algum tema).
             </span>
           </p>
-          <button
-            type="submit"
-            id="confirm-save"
-            phx-disable-with="Conferindo..."
-            class="btn btn-primary btn-sm"
-          >
-            <.icon name="lucide-save" /> Salvar
-          </button>
-          <button type="button" phx-click="close" class="btn btn-ghost btn-sm">Cancelar</button>
+          <div class="flex justify-end gap-2">
+            <button type="button" phx-click="close" class="btn btn-ghost btn-sm">Cancelar</button>
+            <button
+              type="submit"
+              id="confirm-save"
+              autofocus={@failures == []}
+              phx-disable-with="Conferindo…"
+              class="btn btn-primary btn-sm"
+            >
+              <.icon name="lucide-save" /> Salvar {count(@changes, "arquivo")}
+            </button>
+          </div>
         </form>
       </div>
     </.dialog>
@@ -430,16 +573,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   end
 
   attr :output, :string, required: true
+  attr :flash, :map, required: true
 
   def compile_error(assigns) do
     ~H"""
-    <.dialog id="compile-dialog">
+    <.dialog id="compile-dialog" flash={@flash}>
       <:title>O CSS não compilou</:title>
       <p class="mb-2 text-sm">Os arquivos anteriores foram restaurados. Nada mudou no app.</p>
-      <pre class="max-h-80 overflow-auto rounded-box bg-base-200 p-3 text-xs">{@output}</pre>
+      <pre
+        translate="no"
+        class="max-h-80 overflow-auto overscroll-contain rounded-box bg-base-200 p-3 text-xs"
+      >{@output}</pre>
     </.dialog>
     """
   end
+
+  defp count([_], noun), do: "1 #{noun}"
+  defp count(list, noun), do: "#{length(list)} #{noun}s"
 
   defp action(:create), do: "criar"
   defp action(:change), do: "alterar"
@@ -464,5 +614,5 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
   defp grade(ratio) when ratio >= 7, do: "AAA"
   defp grade(ratio) when ratio >= 4.5, do: "AA"
-  defp grade(_), do: "Abaixo de 4.5:1"
+  defp grade(_), do: "Abaixo de 4,5:1"
 end

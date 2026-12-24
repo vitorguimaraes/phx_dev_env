@@ -1,656 +1,255 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Live do
   @moduledoc """
-  The design system generator at `/design-system`, in dev only: the actions in a top bar, a rail
-  of tools with one panel open at a time and, in an iframe of the same origin, the preview that a
-  hook restyles on every change.
+  The design system creator at `/design-system`, in dev only. The side menu shows one section
+  at a time; colors, fonts, shape and logo are edited next to live examples, and "Salvar"
+  writes them to the project. What changes the design system is in `DesignSystem.Editing`.
   """
   use __APP_WEB_MODULE__, :live_view
 
-  alias __APP_WEB_MODULE__.DesignSystem.Color
   alias __APP_WEB_MODULE__.DesignSystem.CSS
   alias __APP_WEB_MODULE__.DesignSystem.Dialogs
-  alias __APP_WEB_MODULE__.DesignSystem.Documents
+  alias __APP_WEB_MODULE__.DesignSystem.Editing
   alias __APP_WEB_MODULE__.DesignSystem.Editor
   alias __APP_WEB_MODULE__.DesignSystem.Fonts
-  alias __APP_WEB_MODULE__.DesignSystem.History
-  alias __APP_WEB_MODULE__.DesignSystem.Logo
+  alias __APP_WEB_MODULE__.DesignSystem.Foundations
   alias __APP_WEB_MODULE__.DesignSystem.Model
   alias __APP_WEB_MODULE__.DesignSystem.Patterns
+  alias __APP_WEB_MODULE__.DesignSystem.PreviewFrames
+  alias __APP_WEB_MODULE__.DesignSystem.Reference
   alias __APP_WEB_MODULE__.DesignSystem.Theme
-  alias __APP_WEB_MODULE__.DesignSystem.Save
-  alias __APP_WEB_MODULE__.DesignSystem.Tokens
   alias __APP_WEB_MODULE__.DesignSystem.Toolbar
-  alias __APP_WEB_MODULE__.DesignSystem.TypeScale
-  alias __APP_WEB_MODULE__.Endpoint
+  alias __APP_WEB_MODULE__.DesignSystem.Typography
 
-  @boards [
-    {"visao-geral", "Visão geral"},
-    {"cores", "Cores"},
-    {"tipografia", "Tipografia"},
-    {"forma", "Forma e espaço"},
-    {"componentes", "Componentes"},
-    {"telas", "Telas"}
+  # id, label and icon of each section, by group
+  @navigation [
+    {"Fundamentos",
+     [
+       {"colors", "Cores", "lucide-palette"},
+       {"typography", "Tipografia", "lucide-type"},
+       {"shape", "Forma e espaço", "lucide-square-round-corner"},
+       {"logo", "Logo", "lucide-image"},
+       {"icons", "Ícones", "lucide-shapes"}
+     ]},
+    {"Componentes",
+     [
+       {"actions", "Ações", "lucide-mouse-pointer-click"},
+       {"inputs", "Entrada", "lucide-text-cursor-input"},
+       {"data", "Exibição de dados", "lucide-table-2"},
+       {"feedback", "Retorno", "lucide-bell"},
+       {"navigation", "Navegação", "lucide-compass"},
+       {"layout", "Layout", "lucide-layout-dashboard"},
+       {"mockups", "Mockups", "lucide-app-window"}
+     ]},
+    {"Padrões", [{"screens", "Telas e estados", "lucide-panels-top-left"}]}
   ]
 
-  @widths ~w(fit 320 768 1280)
+  @sections for {_, links} <- @navigation, {id, label, _} <- links, do: {id, label}
 
-  # id, label and icon of the tools of the rail, each with its panel
-  @tools [
-    {"cores", "Cores", "lucide-palette"},
-    {"forma", "Forma", "lucide-square-round-corner"},
-    {"fontes", "Fontes", "lucide-type"},
-    {"logo", "Logo", "lucide-image"},
-    {"tema", "Opções", "lucide-settings"}
-  ]
-
-  @colors Theme.colors()
-
-  # the panel keeps its own look, whatever theme is being edited or is saved
-  @panel "color-scheme: light; --color-base-100: oklch(100% 0 0); --color-base-200: oklch(97% 0.002 265); --color-base-300: oklch(91% 0.004 265); --color-base-content: oklch(24% 0.01 265); --color-primary: oklch(48% 0.2 265); --color-primary-content: oklch(98% 0.01 265); --color-secondary: oklch(50% 0.03 265); --color-secondary-content: oklch(98% 0 0); --color-accent: oklch(50% 0.2 320); --color-accent-content: oklch(98% 0 0); --color-neutral: oklch(27% 0.02 265); --color-neutral-content: oklch(98% 0 0); --color-info: oklch(48% 0.14 245); --color-info-content: oklch(98% 0 0); --color-success: oklch(48% 0.12 150); --color-success-content: oklch(98% 0 0); --color-warning: oklch(80% 0.15 80); --color-warning-content: oklch(22% 0.04 80); --color-error: oklch(50% 0.2 25); --color-error-content: oklch(98% 0 0); --radius-box: 0.75rem; --radius-field: 0.5rem; --radius-selector: 0.5rem; --size-field: 0.25rem; --size-selector: 0.25rem; --border: 1px; --depth: 0; --noise: 0; --font-sans: ui-sans-serif, system-ui, sans-serif; --font-display: ui-sans-serif, system-ui, sans-serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace; --default-mono-font-family: ui-monospace, SFMono-Regular, Menlo, monospace; --heading-tracking: 0em; --text-xs: 0.75rem; --text-xs--line-height: 1.34; --text-sm: 0.875rem; --text-sm--line-height: 1.43; --text-base: 1rem; --text-base--line-height: 1.5; --text-lg: 1.125rem; --text-lg--line-height: 1.55; --text-xl: 1.25rem; --text-xl--line-height: 1.4; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5"
-
-  # daisyUI draws fields at 1.5:1; here their borders reach 3:1 and the placeholders 4.5:1
-  @fields [
-    "[&_:is(.input,.select,.textarea):not(:focus,:focus-within,:user-invalid,.input-error)]:[--input-color:color-mix(in_oklab,var(--color-base-content)_50%,transparent)]",
-    "[&_.checkbox:not(:checked)]:[--input-color:color-mix(in_oklab,var(--color-base-content)_50%,transparent)]",
-    "[&_::placeholder]:text-base-content/70"
-  ]
-
-  def boards, do: @boards
+  @editing Editing.events()
 
   @impl true
   def mount(_params, _session, socket) do
-    root = Model.root()
-
-    {model, load_error} =
-      case Model.load(root) do
-        {:ok, model} -> {model, nil}
-        {:error, message, model} -> {model, message}
-      end
-
-    session = 9 |> :crypto.strong_rand_bytes() |> Base.url_encode64(padding: false)
-    if connected?(socket), do: Endpoint.subscribe("design_system_parent:" <> session)
-
     {:ok,
      socket
-     |> assign(page_title: "Design system", session: session, root: root, model: model)
-     |> assign(history: %History{}, selected: hd(model.themes).name, saved: saved(root))
-     # what a reload of the page would bring back
-     |> assign(baseline: model)
-     |> assign(board: "visao-geral", screen: "login", width: "fit", compare: false, tool: "cores")
-     |> assign(dialog: nil, load_error: load_error, role_error: nil)
-     # what was typed and not accepted stays in its field, to be corrected
-     |> assign(typed_color: nil, name_error: nil, import_css: "", import_error: nil)
-     |> assign(downloading: false, presets: Theme.presets(root))
-     |> attach_hook(:clear_flash, :handle_event, &clear_old_flash/3)
-     |> allow_upload(:font,
-       accept: ~w(.woff2),
-       max_entries: 12,
-       max_file_size: Fonts.max_bytes(),
-       auto_upload: true,
-       progress: &handle_progress/3
-     )
-     |> allow_upload(:logo,
-       accept: ~w(.svg .png .jpg .jpeg .webp),
-       max_entries: 1,
-       max_file_size: Logo.max_bytes(),
-       auto_upload: true,
-       progress: &handle_progress/3
-     )}
+     |> Editing.mount()
+     |> assign(shape_all: true, section: nil)
+     # the Google font chosen for a use and not confirmed, and the one on its way
+     |> assign(font_choice: nil, font_applying: nil)
+     # the examples
+     |> assign(month: Date.utc_today(), selected_date: Date.utc_today(), page: 2)}
   end
-
-  # themes
 
   @impl true
-  def handle_event("select", %{"name" => name}, socket) do
-    if Model.theme(socket.assigns.model, name),
-      do: {:noreply, socket |> assign(selected: name, name_error: nil) |> publish()},
-      else: {:noreply, socket}
+  def handle_params(params, _uri, socket) do
+    section = known(params["section"], Enum.map(@sections, &elem(&1, 0)), "colors")
+    screen = known(params["screen"], Patterns.ids(), "login")
+    {_, label} = List.keyfind(@sections, section, 0)
+    changed? = socket.assigns.section not in [nil, section]
+
+    socket =
+      socket
+      |> assign(section: section, screen: screen, page_title: "#{label} · Design system")
+      |> assign(width: known(params["width"], PreviewFrames.widths(), "fit"))
+      |> assign(compare: params["compare"] == "1")
+      # the color picker and the font waiting for confirmation belong to their sections
+      |> then(&if(changed?, do: assign(&1, dialog: nil, font_choice: nil), else: &1))
+      |> then(&if(changed?, do: push_event(&1, "design-system:section", %{}), else: &1))
+
+    {:noreply, socket}
   end
 
-  def handle_event("new-theme", _params, socket),
-    do: {:noreply, copy_theme(socket, "tema")}
+  @impl true
+  def handle_event("toggle-shape-all", _params, socket),
+    do: {:noreply, assign(socket, shape_all: not socket.assigns.shape_all)}
 
-  def handle_event("duplicate", _params, socket),
-    do: {:noreply, copy_theme(socket, String.slice(socket.assigns.selected, 0, 20) <> "-copia")}
-
-  # a name typed and left without Enter is applied, not dropped
-  def handle_event("rename", %{"value" => name}, socket),
-    do: handle_event("rename", %{"name" => name}, socket)
-
-  def handle_event("rename", %{"name" => name}, socket) do
-    case Model.rename_theme(socket.assigns.model, socket.assigns.selected, String.trim(name)) do
-      {:ok, model} ->
-        {:noreply,
-         socket
-         |> change(fn _ -> model end)
-         |> assign(selected: String.trim(name), name_error: nil)
-         |> publish()}
-
-      {:error, message} ->
-        {:noreply, assign(socket, name_error: {name, message})}
-    end
-  end
-
-  def handle_event("remove-theme", _params, socket) do
-    case Model.remove_theme(socket.assigns.model, socket.assigns.selected) do
-      {:ok, model} -> {:noreply, socket |> assign(name_error: nil) |> change(fn _ -> model end)}
-      {:error, message} -> {:noreply, put_flash(socket, :error, message)}
-    end
-  end
-
-  def handle_event("preset", %{"name" => name}, socket) do
-    case Enum.find(socket.assigns.presets, &(&1.name == name)) do
-      nil ->
-        {:noreply, socket}
-
-      preset ->
-        {:noreply,
-         change_theme(socket, &Theme.put_variables(&1, preset.variables, preset.scheme))}
-    end
-  end
-
-  def handle_event("flag", %{"name" => flag}, socket) do
-    name = socket.assigns.selected
-    theme = Model.theme(socket.assigns.model, name)
-
-    fun =
-      case flag do
-        "default" -> &Model.set_default(&1, name)
-        "prefersdark" -> &Model.set_prefersdark(&1, name, not theme.prefersdark)
-        "scheme" -> &Model.set_scheme(&1, name, other_scheme(theme.scheme))
-        _ -> & &1
-      end
-
-    {:noreply, change(socket, fun)}
-  end
-
-  def handle_event("random", _params, socket),
-    do: {:noreply, change_theme(socket, &Theme.randomize/1)}
-
-  # colors and shape
-
-  def handle_event("pick", %{"color" => color}, socket) when color in @colors,
-    do: {:noreply, assign(socket, dialog: {:color, color}, typed_color: nil)}
-
-  def handle_event("swatch", %{"option" => value}, socket),
-    do: {:noreply, set_color(socket, value)}
-
-  def handle_event("color", %{"_target" => ["picker"], "picker" => value}, socket),
-    do: {:noreply, set_color(socket, value)}
-
-  def handle_event("color", %{"value" => value}, socket) do
-    typed = if Color.normalize(value) == :error, do: value
-    {:noreply, socket |> set_color(value) |> assign(typed_color: typed)}
-  end
-
-  def handle_event("suggest", %{"pair" => id}, socket) do
-    theme = Model.theme(socket.assigns.model, socket.assigns.selected)
-
-    with %{pass: false} = pair <- Enum.find(Theme.contrasts(theme), &(&1.id == id)),
-         %{} = changes <- Theme.suggestion(theme, pair) do
-      {:noreply,
-       change_theme(socket, fn theme ->
-         Enum.reduce(changes, theme, fn {color, value}, theme ->
-           Theme.put_color(theme, color, value)
-         end)
-       end)}
-    else
-      _ -> {:noreply, socket}
-    end
-  end
-
-  def handle_event("shape", %{"name" => name, "option" => option}, socket),
-    do: {:noreply, change_theme(socket, &Theme.put_shape(&1, name, option))}
-
-  # a slider sends the position of the option
-  def handle_event("size", %{"name" => name, "step" => step}, socket)
-      when name in ~w(size-field size-selector border) do
-    with {index, ""} when index >= 0 <- Integer.parse(step),
-         option when is_binary(option) <- Enum.at(Theme.options(name), index) do
-      {:noreply, change_theme(socket, &Theme.put_shape(&1, name, option), name)}
-    else
-      _ -> {:noreply, socket}
-    end
-  end
-
-  # typography and fonts
-
-  def handle_event("typography", params, socket) do
+  # one radius, size or effect for every theme, as a single step of the history
+  def handle_event(
+        "shape",
+        %{"name" => name, "option" => option},
+        %{assigns: %{shape_all: true}} = socket
+      ) do
     fun = fn model ->
-      typography =
-        Enum.reduce(~w(base scale line_height tracking)a, model.typography, fn key, typography ->
-          TypeScale.put(typography, key, params[Atom.to_string(key)])
-        end)
-
-      %{model | typography: typography}
+      %{model | themes: Enum.map(model.themes, &Theme.put_shape(&1, name, option))}
     end
 
-    {:noreply, change(socket, fun)}
+    {:noreply, Editing.change(socket, fun)}
   end
 
-  def handle_event("role", %{"token" => token, "family" => family, "usage" => usage}, socket) do
-    fun = &%{&1 | fonts: Fonts.put_role(&1.fonts, token, family, usage)}
-    {:noreply, change(socket, fun, "role-" <> token)}
-  end
-
-  def handle_event("add-role", %{"name" => name}, socket) do
-    case Fonts.add_role(socket.assigns.model.fonts, name) do
-      {:ok, fonts} ->
-        {:noreply, socket |> assign(role_error: nil) |> change(&%{&1 | fonts: fonts})}
-
-      {:error, message} ->
-        {:noreply, assign(socket, role_error: message)}
-    end
-  end
-
-  def handle_event("remove-role", %{"token" => token}, socket),
-    do: {:noreply, change(socket, &%{&1 | fonts: Fonts.remove_role(&1.fonts, token)})}
-
-  def handle_event("google", %{"family" => family} = params, socket) do
-    %{root: root, downloading: downloading} = socket.assigns
-
-    if downloading do
-      {:noreply, socket}
-    else
-      weights =
-        for weight <- List.wrap(params["weights"]), {n, ""} <- [Integer.parse(weight)], do: n
-
-      italic? = params["italic"] == "true"
-      request = Application.get_env(:__APP__, :design_system_req_options, [])
-
-      {:noreply,
-       socket
-       |> assign(downloading: true)
-       |> start_async(:google, fn -> Fonts.google(root, family, weights, italic?, request) end)}
-    end
-  end
-
-  def handle_event("face", %{"file" => file} = params, socket),
-    do: {:noreply, change(socket, &%{&1 | fonts: Fonts.put_face(&1.fonts, file, params)})}
-
-  def handle_event("delete-face", %{"file" => file}, socket) do
-    if file in applied_files(socket.assigns.root),
-      do: {:noreply, put_flash(socket, :error, "#{file} está em uso no app.")},
-      else: {:noreply, change(socket, &%{&1 | fonts: Fonts.delete_face(&1.fonts, file)})}
-  end
-
-  # logo
-
-  def handle_event("remove-logo", _params, socket),
-    do: {:noreply, change(socket, &%{&1 | logo: nil})}
-
-  def handle_event("validate-upload", _params, socket), do: {:noreply, socket}
-
-  def handle_event("cancel-upload", %{"ref" => ref, "upload" => upload}, socket)
-      when upload in ~w(font logo),
-      do: {:noreply, cancel_upload(socket, String.to_existing_atom(upload), ref)}
-
-  # import and dialogs
-
-  def handle_event("import-draft", %{"css" => css}, socket),
-    do: {:noreply, assign(socket, import_css: css, import_error: nil)}
-
-  def handle_event("import", %{"css" => css}, socket) do
-    case Model.import_css(socket.assigns.model, css) do
-      {:ok, model, [name | _] = names} ->
-        {:noreply,
-         socket
-         |> change(fn _ -> model end)
-         |> assign(selected: name, name_error: nil, dialog: nil)
-         |> assign(import_css: "", import_error: nil)
-         |> publish()
-         |> put_flash(:info, imported_message(names, css))}
-
-      {:error, message} ->
-        {:noreply, assign(socket, import_css: css, import_error: message)}
-    end
-  end
-
-  def handle_event("dialog", %{"name" => name}, socket) when name in ~w(help css files import),
-    do: {:noreply, assign(socket, dialog: name, import_error: nil)}
-
-  def handle_event("close", _params, socket), do: {:noreply, assign(socket, dialog: nil)}
-
-  def handle_event("copied", %{"ok" => true}, socket),
-    do: {:noreply, put_flash(socket, :info, "CSS copiado.")}
-
-  def handle_event("copied", _params, socket),
-    do: {:noreply, put_flash(socket, :error, "O navegador não deixou copiar: selecione o texto.")}
-
-  # history
-
-  def handle_event("undo", _params, socket) do
-    {model, history} = History.undo(socket.assigns.history, socket.assigns.model)
-    {:noreply, socket |> assign(model: model, history: history) |> publish()}
-  end
-
-  def handle_event("redo", _params, socket) do
-    {model, history} = History.redo(socket.assigns.history, socket.assigns.model)
-    {:noreply, socket |> assign(model: model, history: history) |> publish()}
-  end
-
-  # back to what is saved (or, before the first save, to what the app uses)
-  def handle_event("revert", _params, socket) do
-    case Model.load(socket.assigns.root) do
-      {:ok, model} ->
-        {:noreply, socket |> assign(baseline: model) |> change(fn _ -> model end)}
-
-      {:error, message, _} ->
-        {:noreply, put_flash(socket, :error, message)}
-    end
-  end
-
-  # save
-
-  def handle_event("save", _params, socket) do
-    case Save.plan(socket.assigns.model, socket.assigns.root) do
-      {:ok, []} ->
-        {:noreply,
-         socket
-         |> assign(saved: saved(socket.assigns.root), baseline: socket.assigns.model)
-         |> put_flash(:info, "Nada a salvar: o app já usa este design system.")}
-
-      {:ok, changes} ->
-        %{model: model} = socket.assigns
-        dialog = {:save, changes, Model.failures(model), Documents.not_text_colors(model)}
-        {:noreply, assign(socket, dialog: dialog)}
-
-      {:error, message} ->
-        {:noreply, put_flash(socket, :error, message)}
-    end
-  end
-
-  def handle_event("confirm-save", params, socket) do
-    %{model: model, root: root} = socket.assigns
-    compiler = Application.get_env(:__APP__, :design_system_compiler, &Save.compile/1)
-    accepted? = params["accept"] == "true" or Model.failures(model) == []
-
-    with true <- accepted? || :not_accepted,
-         {:ok, changes} <- Save.plan(model, root),
-         :ok <- Save.apply_changes(changes, root, compiler) do
-      {:noreply,
-       socket
-       |> assign(dialog: nil, saved: saved(root), baseline: model, load_error: nil)
-       |> put_flash(:info, "Salvo. Confira com git status e git diff e faça o commit.")}
-    else
-      :not_accepted ->
-        {:noreply, put_flash(socket, :error, "Confirme que aceita o contraste abaixo de 4.5:1.")}
-
-      {:error, output} ->
-        {:noreply, assign(socket, dialog: {:compile_error, output})}
-    end
-  end
-
-  # tools and preview
-
-  # a second click on the open tool collapses its panel
-  def handle_event("tool", %{"name" => name}, socket) do
-    if List.keymember?(@tools, name, 0),
-      do: {:noreply, open_tool(socket, if(name != socket.assigns.tool, do: name))},
-      else: {:noreply, socket}
-  end
-
-  def handle_event("board", %{"board" => board}, socket) do
-    if List.keymember?(@boards, board, 0),
-      do: {:noreply, assign(socket, board: board)},
-      else: {:noreply, socket}
-  end
-
-  def handle_event("screen", %{"screen" => screen}, socket) do
-    if screen in Patterns.ids(),
-      do: {:noreply, assign(socket, screen: screen)},
-      else: {:noreply, socket}
-  end
-
+  # the width and the comparison of the example screens, kept in the address
   def handle_event("width", %{"width" => width}, socket) do
-    if width in @widths,
-      do: {:noreply, assign(socket, width: width)},
+    if width in PreviewFrames.widths(),
+      do: {:noreply, patch(socket, width: width)},
       else: {:noreply, socket}
   end
 
   def handle_event("compare", _params, socket),
-    do: {:noreply, update(socket, :compare, &(not &1))}
+    do: {:noreply, patch(socket, compare: not socket.assigns.compare)}
 
-  # the page state that the browser kept while the connection was lost
-  def handle_event("recover", %{"state" => state}, socket) do
-    with {:ok, %{"tokens" => tokens} = sent} <- Jason.decode(state),
-         {:ok, model} <- Tokens.decode(tokens) do
-      model = Model.complete(model, socket.assigns.root)
+  # a list with no option selected sends no family: there is nothing to change
+  def handle_event("role", params, socket) when not is_map_key(params, "family"),
+    do: {:noreply, socket}
 
-      socket =
-        socket
-        |> change(fn _ -> model end)
-        |> assign(selected: (Model.theme(model, sent["selected"]) || hd(model.themes)).name)
-        |> open_tool(if(List.keymember?(@tools, sent["tool"], 0), do: sent["tool"]))
+  # a Google font chosen for a use is downloaded only when confirmed: arrowing through the
+  # list changes its value at every key
+  def handle_event("role", %{"token" => token, "family" => "google:" <> family} = params, socket) do
+    case role(socket, token) do
+      nil ->
+        {:noreply, socket}
 
-      {:noreply,
-       Enum.reduce(~w(board screen width), socket, fn key, socket ->
-         {:noreply, socket} = handle_event(key, %{key => sent[key]}, socket)
-         socket
-       end)}
-    else
+      role ->
+        {:noreply, socket} =
+          Editing.handle_event("role", %{params | "family" => role.family}, socket)
+
+        {:noreply, assign(socket, font_choice: {token, family})}
+    end
+  end
+
+  def handle_event("role", %{"token" => token} = params, socket) do
+    socket =
+      if match?({^token, _}, socket.assigns.font_choice),
+        do: assign(socket, font_choice: nil),
+        else: socket
+
+    Editing.handle_event("role", params, socket)
+  end
+
+  def handle_event(
+        "use-google-font",
+        _params,
+        %{assigns: %{font_choice: {_, family} = choice, downloading: false}} = socket
+      ) do
+    params = %{"family" => family, "weights" => Typography.weights()}
+    {:noreply, socket} = Editing.handle_event("google", params, socket)
+
+    {:noreply, assign(socket, font_choice: nil, font_applying: choice)}
+  end
+
+  def handle_event("cancel-google-font", _params, socket),
+    do: {:noreply, assign(socket, font_choice: nil)}
+
+  def handle_event(event, params, socket) when event in @editing,
+    do: Editing.handle_event(event, params, socket)
+
+  # the examples
+  def handle_event("page", %{"page" => page}, socket) do
+    case Integer.parse(page) do
+      {number, ""} when number > 0 -> {:noreply, assign(socket, page: number)}
       _ -> {:noreply, socket}
     end
   end
 
-  def handle_event("noop", _params, socket), do: {:noreply, socket}
+  def handle_event("select-date", %{"date" => date}, socket),
+    do: {:noreply, assign(socket, selected_date: date(date, socket.assigns.selected_date))}
+
+  def handle_event("show-month", %{"date" => date}, socket),
+    do: {:noreply, assign(socket, month: date(date, socket.assigns.month))}
+
+  # the other forms and buttons of the examples do nothing
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   @impl true
-  def handle_async(:google, {:ok, {:ok, family, faces}}, socket) do
-    fun = fn model ->
-      fonts = Enum.reduce(faces, model.fonts, &Fonts.add_face(&2, family, "google", &1))
-      %{model | fonts: fonts}
-    end
+  def handle_async(:google, result, socket) do
+    applying = socket.assigns.font_applying
+    {:noreply, socket} = Editing.handle_async(:google, result, socket)
+    socket = assign(socket, font_applying: nil)
 
-    {:noreply,
-     socket
-     |> assign(downloading: false)
-     |> change(fun)
-     |> put_flash(:info, "#{family} baixada. Escolha a família em um dos papéis.")}
-  end
-
-  def handle_async(:google, {:ok, {:error, message}}, socket),
-    do: {:noreply, socket |> assign(downloading: false) |> put_flash(:error, message)}
-
-  def handle_async(:google, {:exit, _reason}, socket) do
-    {:noreply,
-     socket |> assign(downloading: false) |> put_flash(:error, "Falha ao baixar a fonte.")}
-  end
-
-  # a preview that just loaded asks for the design system being edited
-  @impl true
-  def handle_info(%{event: "ready"}, socket), do: {:noreply, publish(socket)}
-
-  defp handle_progress(name, %{done?: true} = entry, socket) do
-    root = socket.assigns.root
-
-    result =
-      consume_uploaded_entry(socket, entry, fn %{path: path} ->
-        case name do
-          :font -> {:ok, Fonts.store(root, entry.client_name, path)}
-          :logo -> {:ok, Logo.store(root, path)}
-        end
-      end)
-
-    case result do
-      {:ok, family, face} ->
-        fun = &%{&1 | fonts: Fonts.add_face(&1.fonts, family, "upload", face)}
-
-        {:noreply,
-         socket |> change(fun) |> put_flash(:info, "#{family} enviada. Escolha-a em um papel.")}
-
-      {:ok, logo} ->
-        {:noreply, change(socket, &%{&1 | logo: logo})}
-
-      {:error, message} ->
-        {:noreply, put_flash(socket, :error, message)}
+    case {applying, result} do
+      {{token, family}, {:ok, {:ok, _, _}}} -> {:noreply, apply_font(socket, token, family)}
+      _ -> {:noreply, socket}
     end
   end
 
-  defp handle_progress(_name, _entry, socket), do: {:noreply, socket}
-
-  # a message is about the action before it: the next one takes it away
-  defp clear_old_flash(event, _params, socket) when event in ~w(noop validate-upload recover),
-    do: {:cont, socket}
-
-  defp clear_old_flash(_event, _params, socket), do: {:cont, clear_flash(socket)}
-
-  defp imported_message(names, css) do
-    ignored = css |> Theme.blocks() |> Enum.flat_map(&Theme.ignored(&1.variables)) |> Enum.uniq()
-    message = "Importado: #{Enum.join(names, ", ")}."
-
-    if ignored == [],
-      do: message,
-      else: message <> " Ignorados, por terem valor não aceito: #{Enum.join(ignored, ", ")}."
-  end
-
-  # the color picker takes the place of the colors: it does not outlive their panel
-  defp open_tool(%{assigns: %{dialog: {:color, _}}} = socket, tool),
-    do: assign(socket, tool: tool, dialog: nil)
-
-  defp open_tool(socket, tool), do: assign(socket, tool: tool)
-
-  defp change(socket, fun, key \\ nil) do
-    %{model: model, history: history} = socket.assigns
-
-    case fun.(model) do
-      ^model ->
+  # part of the step of the history that added the files: one undo takes both back
+  defp apply_font(socket, token, family) do
+    case role(socket, token) do
+      nil ->
         socket
 
-      new ->
+      role ->
+        model = socket.assigns.model
+        fonts = Fonts.put_role(model.fonts, token, family, role.usage)
+
         socket
-        |> assign(model: new, history: History.push(history, model, key))
-        |> publish()
+        |> assign(model: %{model | fonts: fonts})
+        |> put_flash(:info, "#{family} aplicada em #{Fonts.label(token)}.")
     end
   end
 
-  defp change_theme(socket, fun, key \\ nil) do
-    name = socket.assigns.selected
-    change(socket, &Model.update_theme(&1, name, fun), key && "#{name}-#{key}")
-  end
+  defp role(socket, token),
+    do: Enum.find(socket.assigns.model.fonts.roles, &(&1.token == token))
 
-  # keeps the selection valid and sends the design system to the preview
-  defp publish(socket) do
-    %{model: model, selected: selected, session: session} = socket.assigns
-    selected = (Model.theme(model, selected) || hd(model.themes)).name
+  defp known(value, values, default), do: if(value in values, do: value, else: default)
 
-    if connected?(socket),
-      do: Endpoint.broadcast("design_system:" <> session, "model", %{model: model})
-
-    assign(socket, selected: selected)
-  end
-
-  defp copy_theme(socket, base) do
-    %{model: model, selected: selected} = socket.assigns
-    name = Model.next_name(model, base)
-
-    case Model.add_theme(model, name, selected) do
-      {:ok, model} ->
-        socket |> change(fn _ -> model end) |> assign(selected: name, name_error: nil) |> publish()
-
-      {:error, message} -> put_flash(socket, :error, message)
+  defp date(value, fallback) do
+    case Date.from_iso8601(value) do
+      {:ok, date} -> date
+      {:error, _} -> fallback
     end
   end
 
-  defp set_color(%{assigns: %{dialog: {:color, color}}} = socket, value) do
-    socket
-    |> assign(typed_color: nil)
-    |> change_theme(&Theme.put_color(&1, color, value), "color-" <> color)
+  # the fonts that are not saved yet, for the examples; no family name can close the element
+  defp font_faces(model) do
+    model.fonts.families
+    |> Fonts.face_css(&"/design-system/files/fonts/#{&1}")
+    |> String.replace("<", "")
+    |> Phoenix.HTML.raw()
   end
 
-  defp set_color(socket, _value), do: socket
+  defp patch(socket, changes),
+    do: push_patch(socket, to: address(socket.assigns, changes), replace: true)
 
-  defp other_scheme("light"), do: "dark"
-  defp other_scheme("dark"), do: "light"
+  # the address of the example screens as they are shown, without the defaults
+  defp address(view, changes) do
+    view = Map.merge(Map.take(view, [:screen, :width, :compare]), Map.new(changes))
 
-  defp saved(root) do
-    case File.read(Path.join(root, "design/tokens.json")) do
-      {:ok, json} -> json
-      {:error, _} -> nil
-    end
-  end
+    params =
+      Enum.filter(
+        [
+          section: "screens",
+          screen: view.screen != "login" && view.screen,
+          width: view.width != "fit" && view.width,
+          compare: view.compare && "1"
+        ],
+        fn {_, value} -> value end
+      )
 
-  # the font files that the application's CSS loads now
-  defp applied_files(root) do
-    css =
-      case File.read(Path.join(root, "assets/css/theme.css")) do
-        {:ok, css} -> css
-        {:error, _} -> ""
-      end
-
-    for [_, file] <- Regex.scan(~r/url\("\/fonts\/([^"]+)"\)/, css), do: file
-  end
-
-  defp save_status(%{saved: nil}), do: :never
-
-  defp save_status(assigns),
-    do: if(Tokens.encode(assigns.model) == assigns.saved, do: :saved, else: :changed)
-
-  # in the comparison, the theme being edited and one of the other color scheme, light first
-  defp shown_themes(%{compare: true, model: model, selected: selected}) do
-    theme = Model.theme(model, selected)
-
-    [theme, Model.counterpart(model, theme)]
-    |> Enum.reject(&is_nil/1)
-    |> Enum.sort_by(&(&1.scheme != "light"))
-  end
-
-  defp shown_themes(%{model: model, selected: selected}), do: [Model.theme(model, selected)]
-
-  defp preview_data(model, themes) do
-    Jason.encode!(%{
-      themes:
-        Map.new(themes, fn theme ->
-          {theme.name, Enum.map(CSS.variables(model, theme), &Tuple.to_list/1)}
-        end),
-      fonts: Fonts.face_css(model.fonts.families, &"/design-system/files/fonts/#{&1}")
-    })
-  end
-
-  defp preview_src(assigns, theme) do
-    screen = if assigns.board == "telas", do: [screen: assigns.screen], else: []
-    logo = if assigns.model.logo, do: [logo: logo_name(assigns.model.logo)], else: []
-    params = [theme: theme.name, s: assigns.session] ++ screen ++ logo
-
-    ~p"/design-system/preview/#{assigns.board}?#{params}"
-  end
-
-  defp logo_name(logo), do: "#{logo.digest}.#{logo.ext}"
-
-  defp logo_url(nil), do: nil
-  defp logo_url(logo), do: ~p"/design-system/files/logo/#{logo_name(logo)}"
-
-  # what a reconnection gets back
-  defp state(assigns) do
-    Jason.encode!(%{
-      tokens: Tokens.encode(assigns.model, all_families: true),
-      selected: assigns.selected,
-      board: assigns.board,
-      screen: assigns.screen,
-      width: assigns.width,
-      tool: assigns.tool
-    })
+    ~p"/design-system?#{params}"
   end
 
   @impl true
   def render(assigns) do
-    theme = Model.theme(assigns.model, assigns.selected)
-    shown = shown_themes(assigns)
+    theme = Model.theme(assigns.model, assigns.selected) || hd(assigns.model.themes)
 
     assigns =
       assign(assigns,
         theme: theme,
-        shown: shown,
-        status: save_status(assigns),
+        navigation: @navigation,
+        status: Editing.save_status(assigns),
         unsaved: assigns.model != assigns.baseline,
-        panel: @panel,
-        fields: @fields,
-        widths: @widths,
-        boards: @boards,
-        tools: @tools,
-        tool_label: Enum.find_value(@tools, fn {id, label, _} -> id == assigns.tool && label end),
-        pattern: Enum.find(Patterns.all(), &(&1.id == assigns.screen)),
-        picking: match?({:color, _}, assigns.dialog)
+        zoom: assigns.model.typography.base / assigns.baseline.typography.base,
+        modal: assigns.dialog != nil and not match?({:color, _}, assigns.dialog),
+        logo: Editing.logo_url(assigns.model.logo),
+        screen_links: Map.new(Patterns.ids(), &{&1, address(assigns, screen: &1)})
       )
 
     ~H"""
@@ -658,311 +257,297 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       id="design-system"
       phx-hook=".Page"
       data-unsaved={@unsaved}
-      style={@panel}
-      class={[
-        "relative flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-clip",
-        @fields
-      ]}
+      class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden [&_#flash-group_.toast]:top-auto! [&_#flash-group_.toast]:bottom-4!"
     >
+      <style id="design-system-fonts">
+        <%= font_faces(@model) %>
+      </style>
+
       <a
-        :for={{href, label} <- [{"#tools", "Ir para o editor"}, {"#preview-area", "Ir para a prévia"}]}
-        href={href}
-        class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"
+        href="#content"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-md"
       >
-        {label}
+        Pular para o conteúdo
       </a>
 
-      <%!-- what acts on the whole design system; the boards get their own row when narrower --%>
-      <header
-        id="save-bar"
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 px-4 py-2 min-[90rem]:grid min-[90rem]:grid-cols-[1fr_auto_1fr]"
-      >
-        <div class="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            class="grid size-8 place-items-center rounded-lg bg-neutral text-neutral-content max-sm:hidden"
-          >
-            <.icon name="lucide-swatch-book" />
-          </span>
-          <h1 class="sr-only">Design system</h1>
+      <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 px-4 py-2">
+        <a href={~p"/"} class="min-w-0 truncate" aria-label="Página inicial"><.logo /></a>
+        <span class="hidden border-l border-base-300 pl-4 text-sm font-semibold md:block">
+          Design system
+        </span>
+        <div class="flex flex-wrap items-center gap-2">
           <Editor.theme_menu
             themes={@model.themes}
-            selected={@selected}
+            selected={@theme.name}
             theme={@theme}
             presets={@presets}
             name_error={@name_error}
           />
           <Toolbar.history history={@history} />
         </div>
-        <div class="flex min-w-0 justify-center max-[90rem]:order-last max-[90rem]:basis-full">
-          <Toolbar.board_tabs boards={@boards} board={@board} />
-        </div>
-        <div class="flex flex-wrap items-center justify-end gap-3 max-[90rem]:ml-auto">
-          <Toolbar.preview_tools widths={@widths} width={@width} compare={@compare} />
+        <div class="ml-auto flex items-center gap-3">
           <Toolbar.status status={@status} />
           <Toolbar.save_button />
         </div>
       </header>
 
-      <div class="flex min-h-0 flex-1 max-lg:flex-col">
-        <Toolbar.tool_rail tools={@tools} tool={@tool} />
-
-        <%!-- collapsed, the panel stays in the page: an upload under way is not lost --%>
-        <section
-          id="editor"
-          aria-label="Editor do tema"
-          class={
-            if @tool,
-              do: "border-base-300 max-lg:border-b lg:flex lg:w-80 lg:shrink-0 lg:flex-col lg:border-r",
-              else: "hidden"
-          }
+      <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <nav
+          id="sidenav"
+          aria-label="Seções"
+          class="relative flex shrink-0 gap-1 overflow-x-auto border-b border-base-300 p-2 lg:w-60 lg:flex-col lg:gap-5 lg:overflow-x-hidden lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-3"
         >
-          <div class="flex items-center justify-between border-b border-base-300 px-4 py-2">
-            <h2 class="font-bold">{@tool_label}</h2>
-            <button
-              type="button"
-              id="close-panel"
-              phx-click="tool"
-              phx-value-name={@tool}
-              data-next={@tool && "tool-#{@tool}"}
-              aria-label="Recolher o painel"
-              title="Recolher o painel"
-              class="btn btn-ghost btn-sm btn-square"
-            >
-              <.icon name="lucide-panel-left-close" />
-            </button>
-          </div>
-
-          <%!-- the color picker takes this place, so the preview stays in sight --%>
-          <div class="relative lg:min-h-0 lg:flex-1">
-            <div
-              id="controls"
-              class={[
-                "relative p-4 max-lg:*:max-w-sm lg:h-full lg:overflow-y-auto",
-                @picking && "lg:invisible"
-              ]}
-            >
-              <div id="panel-cores" class={["space-y-4", @tool != "cores" && "hidden"]}>
-                <Editor.colors theme={@theme} />
-                <button
-                  type="button"
-                  id="random"
-                  phx-click="random"
-                  title="Sorteia as cores e o raio"
-                  class="btn btn-sm btn-block"
+          <div :for={{group, links} <- @navigation} class="shrink-0">
+            <p class="hidden px-3 pb-1 text-xs font-semibold text-base-content/70 lg:block">
+              {group}
+            </p>
+            <ul class="flex gap-1 lg:flex-col lg:gap-0.5">
+              <li :for={{id, label, icon} <- links}>
+                <.link
+                  id={"nav-#{id}"}
+                  patch={~p"/design-system?section=#{id}"}
+                  aria-current={id == @section && "page"}
+                  class={[
+                    "flex min-h-9 items-center gap-2.5 whitespace-nowrap rounded-field px-3 text-sm",
+                    (id == @section && "bg-neutral font-semibold text-neutral-content") ||
+                      "hover:bg-base-200"
+                  ]}
                 >
-                  <.icon name="lucide-dices" /> Sortear cores
-                </button>
-              </div>
-              <div id="panel-forma" class={["space-y-5", @tool != "forma" && "hidden"]}>
-                <Editor.shape theme={@theme} base={@model.typography.base} />
-              </div>
-              <div id="panel-fontes" class={["space-y-5", @tool != "fontes" && "hidden"]}>
-                <Editor.fonts
-                  fonts={@model.fonts}
+                  <.icon name={icon} class="size-4" /> {label}
+                </.link>
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            id="show-css"
+            phx-click={JS.push_focus() |> JS.push("dialog", value: %{name: "css"})}
+            class="flex min-h-9 shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-field px-3 text-sm hover:bg-base-200 lg:mt-auto"
+          >
+            <.icon name="lucide-braces" class="size-4" /> Ver CSS
+          </button>
+        </nav>
+
+        <main
+          id="content"
+          tabindex="-1"
+          class="min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
+        >
+          <div class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+            <div :if={@load_error} role="alert" class="alert alert-error mb-4 text-sm">
+              {@load_error}. A página abriu com o CSS atual.
+            </div>
+
+            <%= case @section do %>
+              <% "colors" -> %>
+                <Foundations.colors
+                  model={@model}
+                  theme={@theme}
+                  zoom={@zoom}
+                  dialog={@dialog}
+                  typed={@typed_color}
+                />
+              <% "typography" -> %>
+                <Typography.typography
+                  model={@model}
+                  theme={@theme}
+                  zoom={@zoom}
                   upload={@uploads.font}
                   error={@role_error}
                   downloading={@downloading}
+                  choice={@font_choice}
+                  applying={@font_applying}
                 />
-                <Editor.typography typography={@model.typography} />
-              </div>
-              <div id="panel-logo" class={[@tool != "logo" && "hidden"]}>
-                <Editor.logo logo={logo_url(@model.logo)} upload={@uploads.logo} />
-              </div>
-              <div id="panel-tema" class={[@tool != "tema" && "hidden"]}>
-                <Editor.options theme={@theme} />
-              </div>
-            </div>
-
-            <Dialogs.picker
-              :if={@picking}
-              color={elem(@dialog, 1)}
-              theme={@theme}
-              typed={@typed_color}
-            />
+              <% "shape" -> %>
+                <Foundations.shape model={@model} theme={@theme} zoom={@zoom} all_themes={@shape_all} />
+              <% "logo" -> %>
+                <Foundations.logo model={@model} logo={@logo} upload={@uploads.logo} zoom={@zoom} />
+              <% "icons" -> %>
+                <Foundations.icons model={@model} theme={@theme} zoom={@zoom} />
+              <% "screens" -> %>
+                <Reference.screens
+                  screen={@screen}
+                  model={@model}
+                  theme={@theme}
+                  links={@screen_links}
+                  width={@width}
+                  compare={@compare}
+                  connected={connected?(@socket)}
+                />
+              <% section -> %>
+                <Reference.components
+                  section={section}
+                  model={@model}
+                  theme={@theme}
+                  zoom={@zoom}
+                  month={@month}
+                  selected_date={@selected_date}
+                  page={@page}
+                />
+            <% end %>
           </div>
-        </section>
-
-        <%!-- before the preview, to be read and tabbed first; beside it on wide screens --%>
-        <Toolbar.screen_list :if={@board == "telas"} screen={@screen} class="lg:order-last" />
-
-        <main
-          id="preview-area"
-          class={[
-            "flex min-w-0 flex-1 flex-col gap-2 bg-base-300/50 p-3 max-lg:h-screen",
-            (@board == "telas" && "lg:px-4 lg:pt-4") || "lg:p-6"
-          ]}
-        >
-          <div :if={@load_error} role="alert" class="alert alert-error text-xs">
-            {@load_error}. A página abriu com o CSS atual.
-          </div>
-          <p :if={@board == "telas"} class="text-sm">
-            <b>{@pattern.title}.</b>
-            <span class="text-base-content/70">{@pattern.when}</span>
-          </p>
-
-          <div
-            id="preview"
-            phx-hook=".Preview"
-            data-preview={preview_data(@model, @shown)}
-            data-width={@width}
-            class="flex min-h-0 flex-1 gap-3"
-          >
-            <div
-              :for={{theme, index} <- Enum.with_index(@shown)}
-              :if={connected?(@socket)}
-              data-frame
-              class="flex min-w-0 flex-1 flex-col"
-            >
-              <p :if={@compare} class="mb-1 flex text-xs font-medium">
-                <span class="truncate">{theme.name}</span>
-                <span :if={theme.name == @selected} class="shrink-0">&nbsp;· em edição</span>
-                <span :if={length(@shown) == 1} class="shrink-0 text-base-content/70">
-                  &nbsp;· nenhum tema {other_scheme_label(theme.scheme)} para comparar
-                </span>
-              </p>
-              <div data-box class="min-h-0 flex-1 overflow-hidden rounded-box border border-base-300">
-                <iframe
-                  id={"preview-frame-#{index}"}
-                  data-theme={theme.name}
-                  src={preview_src(assigns, theme)}
-                  title={"Prévia do tema #{theme.name}"}
-                  class="block h-full w-full bg-base-100"
-                ></iframe>
-              </div>
-            </div>
-          </div>
-          <script :type={Phoenix.LiveView.ColocatedHook} name=".Preview">
-            // applies the variables of the theme to the document of each preview frame, without
-            // reloading it or recompiling any CSS, and fits the frames to the chosen width
-            export default {
-              mounted() {
-                this.onLoad = event => this.apply(event.target)
-                this.observer = new ResizeObserver(() => this.layout())
-                this.observer.observe(this.el)
-                this.updated()
-              },
-              updated() {
-                this.el.querySelectorAll("iframe").forEach(frame => {
-                  if (!frame.watched) {
-                    frame.watched = true
-                    frame.addEventListener("load", this.onLoad)
-                  }
-                  this.apply(frame)
-                })
-                this.layout()
-              },
-              destroyed() {
-                this.observer.disconnect()
-              },
-              apply(frame) {
-                const doc = frame.contentDocument
-                if (!doc || !doc.head || doc.URL === "about:blank") return
-                this.keepLinks(doc)
-                const data = JSON.parse(this.el.dataset.preview)
-                const variables = data.themes[frame.dataset.theme]
-                if (!variables) return
-                const root = doc.documentElement
-                root.setAttribute("data-theme", frame.dataset.theme)
-                variables.forEach(([name, value]) => root.style.setProperty(name, value))
-                let fonts = doc.getElementById("ds-fonts")
-                if (!fonts) {
-                  fonts = doc.createElement("style")
-                  fonts.id = "ds-fonts"
-                  doc.head.appendChild(fonts)
-                }
-                if (fonts.textContent !== data.fonts) fonts.textContent = data.fonts
-              },
-              keepLinks(doc) {
-                // the links of the examples must not take the frame elsewhere
-                if (doc.keptLinks) return
-                doc.keptLinks = true
-                doc.addEventListener("click", event => {
-                  const link = event.target.closest("a[href]")
-                  if (link && !link.getAttribute("href").startsWith("#")) {
-                    event.preventDefault()
-                    event.stopPropagation()
-                  }
-                }, true)
-              },
-              layout() {
-                const width = parseInt(this.el.dataset.width, 10)
-                this.el.querySelectorAll("[data-box]").forEach(box => {
-                  const frame = box.querySelector("iframe")
-                  if (!width) {
-                    frame.style.cssText = ""
-                    return
-                  }
-                  const scale = Math.min(1, box.clientWidth / width)
-                  const left = Math.max(0, (box.clientWidth - width * scale) / 2)
-                  frame.style.cssText =
-                    `width:${width}px;max-width:none;height:${box.clientHeight / scale}px;` +
-                    `margin-left:${left}px;transform:scale(${scale});transform-origin:top left;` +
-                    "box-shadow:0 0 0 1px var(--color-base-300)"
-                })
-              }
-            }
-          </script>
         </main>
+      </div>
+
+      <div id="copy-status" class="toast toast-center z-50" role="status" phx-update="ignore">
+        <span data-copy-message class="alert hidden shadow-md"></span>
       </div>
 
       <%!-- what a reconnection gets back --%>
       <form id="state" class="hidden" phx-change="noop" phx-auto-recover="recover">
-        <input type="hidden" name="state" value={state(assigns)} />
+        <input type="hidden" name="state" value={Editing.recovery(assigns)} />
       </form>
 
-      <Dialogs.help :if={@dialog == "help"} />
-      <Dialogs.css :if={@dialog == "css"} css={CSS.theme_css(@model)} />
-      <Dialogs.import_theme :if={@dialog == "import"} css={@import_css} error={@import_error} />
+      <Dialogs.help :if={@dialog == "help"} flash={@flash} />
+      <Dialogs.css :if={@dialog == "css"} css={CSS.theme_css(@model)} flash={@flash} />
+      <Dialogs.import_theme
+        :if={@dialog == "import"}
+        css={@import_css}
+        error={@import_error}
+        flash={@flash}
+      />
       <Dialogs.files
         :if={@dialog == "files"}
         families={@model.fonts.families}
-        applied={applied_files(@root)}
+        applied={Editing.applied_files(@root)}
+        flash={@flash}
       />
       <Dialogs.save
         :if={match?({:save, _, _, _}, @dialog)}
         changes={elem(@dialog, 1)}
         failures={elem(@dialog, 2)}
         not_text={elem(@dialog, 3)}
+        flash={@flash}
       />
-      <Dialogs.compile_error :if={match?({:compile_error, _}, @dialog)} output={elem(@dialog, 1)} />
+      <Dialogs.compile_error
+        :if={match?({:compile_error, _}, @dialog)}
+        output={elem(@dialog, 1)}
+        flash={@flash}
+      />
 
-      <Layouts.flash_group flash={@flash} />
-      <script :type={Phoenix.LiveView.ColocatedHook} name=".Page">
-        // the browser asks before a reload or a close loses the changes. Not while a save is
-        // under way: a new logo makes the dev live reload refresh the page before the reply.
-        // A control that is removed or disabled hands the focus to the one in its data-next
-        export default {
-          beforeUpdate() {
-            this.focused = document.activeElement
-            // read before the patch: closing the panel takes the attribute away with it
-            this.next = this.focused?.dataset.next
-          },
-          updated() {
-            const control = this.focused
-            // a control of a collapsed panel is still there, but not on screen
-            const usable = control?.isConnected && !control.disabled && control.checkVisibility()
-            if (!control || usable) return
-            document.getElementById(this.next)?.focus()
-          },
-          mounted() {
-            this.warn = event => {
-              if (!this.el.hasAttribute("data-unsaved")) return
-              if (this.el.querySelector("#save-form.phx-submit-loading")) return
-              event.preventDefault()
-              event.returnValue = ""
-            }
-            window.addEventListener("beforeunload", this.warn)
-          },
-          destroyed() {
-            window.removeEventListener("beforeunload", this.warn)
-          }
-        }
-      </script>
+      <Layouts.flash_group flash={if @modal, do: %{}, else: @flash} />
     </div>
+
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".Page">
+      // copies values, keeps the examples from leaving the page, warns before losing changes,
+      // and saves, undoes and redoes from the keyboard as /design-system does
+      export default {
+        mounted() {
+          this.onClick = event => {
+            const button = event.target.closest("[data-copy]")
+            if (button) return this.copy(button.dataset.copy, button.dataset.copyWhat)
+            const link = event.target.closest("[data-canvas] a[href]")
+            if (link && !link.getAttribute("href").startsWith("#")) {
+              event.preventDefault()
+              event.stopPropagation()
+            }
+          }
+          this.el.addEventListener("click", this.onClick, true)
+          this.onSubmit = event => {
+            const form = event.target
+            if (form.closest("[data-canvas]") && !form.hasAttribute("phx-submit")) {
+              event.preventDefault()
+            }
+          }
+          this.el.addEventListener("submit", this.onSubmit)
+
+          this.warn = event => {
+            if (!this.el.hasAttribute("data-unsaved")) return
+            if (this.el.querySelector("#save-form.phx-submit-loading")) return
+            event.preventDefault()
+            event.returnValue = ""
+          }
+          window.addEventListener("beforeunload", this.warn)
+          this.shortcuts = event => {
+            if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+            const key = event.key.toLowerCase()
+            if (key === "s" && !event.shiftKey) {
+              event.preventDefault()
+              if (this.el.querySelector("dialog:modal")) return
+              // the focus leaves the field being typed in, which applies what it holds
+              const save = this.el.querySelector("#save")
+              save.focus()
+              save.click()
+              return
+            }
+            const redo = event.shiftKey ? key === "z" : key === "y"
+            if (!redo && !(key === "z" && !event.shiftKey)) return
+            const typing = event.composedPath()[0].matches?.(
+              "textarea, [contenteditable], input:not([type=checkbox], [type=range], [type=color])"
+            )
+            if (typing || this.el.querySelector("dialog:modal")) return
+            event.preventDefault()
+            this.pushEvent(redo ? "redo" : "undo", {})
+          }
+          window.addEventListener("keydown", this.shortcuts)
+
+          // a new section starts at its top, or at the component the link asked for
+          this.handleEvent("design-system:section", () => requestAnimationFrame(() => {
+            const target = location.hash && document.getElementById(location.hash.slice(1))
+            if (target) return target.scrollIntoView()
+            this.el.querySelector("#content").scrollTo(0, 0)
+            window.scrollTo(0, 0)
+            this.el.querySelector("#section-title")?.focus({preventScroll: true})
+          }))
+          this.showCurrent()
+        },
+
+        beforeUpdate() {
+          this.focused = document.activeElement
+          this.next = this.focused?.dataset.next
+          this.section = this.current()?.id
+        },
+
+        updated() {
+          // a list or slider with the focus keeps its own value: show what the page says
+          for (const field of this.el.querySelectorAll("[data-sync]")) {
+            if (!field.matches(":active")) field.value = field.dataset.sync
+          }
+          // a control that is removed or disabled hands the focus to the one in its data-next
+          const control = this.focused
+          const usable = control?.isConnected && !control.disabled && control.checkVisibility()
+          if (control && !usable) document.getElementById(this.next)?.focus()
+          if (this.current()?.id !== this.section) this.showCurrent()
+        },
+
+        destroyed() {
+          window.removeEventListener("beforeunload", this.warn)
+          window.removeEventListener("keydown", this.shortcuts)
+          clearTimeout(this.timer)
+        },
+
+        current() {
+          return this.el.querySelector("#sidenav [aria-current=page]")
+        },
+
+        // on narrow screens the menu is a row: keeps the current section in sight
+        showCurrent() {
+          const row = this.el.querySelector("#sidenav")
+          const link = this.current()
+          if (!link || row.scrollWidth <= row.clientWidth) return
+          const offset = link.getBoundingClientRect().left - row.getBoundingClientRect().left
+          row.scrollLeft += offset - (row.clientWidth - link.clientWidth) / 2
+        },
+
+        async copy(text, what) {
+          let message
+          try {
+            await navigator.clipboard.writeText(text)
+            message = `Copiado: ${what || text}`
+          } catch {
+            message = "Não foi possível copiar. Selecione o texto e copie manualmente."
+          }
+          const output = this.el.querySelector("[data-copy-message]")
+          output.textContent = message
+          output.classList.remove("hidden")
+          clearTimeout(this.timer)
+          this.timer = setTimeout(() => {
+            output.classList.add("hidden")
+            output.textContent = ""
+          }, 2500)
+        },
+      }
+    </script>
     """
   end
-
-  defp other_scheme_label("light"), do: "escuro"
-  defp other_scheme_label("dark"), do: "claro"
 end

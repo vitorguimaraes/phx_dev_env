@@ -127,6 +127,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Color do
   end
 
   @doc """
+  A number as the page shows it, with the decimal comma of Portuguese. CSS and the written
+  files keep the point.
+  """
+  def localized(text), do: String.replace(text, ".", ",")
+
+  @doc """
   A number with at most `decimals` decimal places and no trailing zeros.
   """
   def number(value, decimals) do

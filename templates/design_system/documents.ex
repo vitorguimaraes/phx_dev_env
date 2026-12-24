@@ -8,6 +8,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   alias __APP_WEB_MODULE__.DesignSystem.Color
   alias __APP_WEB_MODULE__.DesignSystem.Model
   alias __APP_WEB_MODULE__.DesignSystem.Patterns
+  alias __APP_WEB_MODULE__.DesignSystem.Screens
   alias __APP_WEB_MODULE__.DesignSystem.Theme
   alias __APP_WEB_MODULE__.DesignSystem.TypeScale
 
@@ -318,7 +319,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     #{pattern.states}
 
-    Exemplo pronto: prévia de `/design-system`, prancha "Telas".
+    ## Exemplo
+
+    Tela de referência, com dados de exemplo (`@orders`, `@page`, `@logo`): troque-os pelos reais.
+    Código em `#{Screens.path()}`.
+
+    ```heex
+    #{Screens.source(pattern.id)}
+    ```
     """
   end
 
@@ -334,7 +342,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     - Tema padrão: #{Enum.find_value(model.themes, "nenhum", &(&1.default && &1.name))}
     - Tema do modo escuro: #{Model.dark_theme(model).name}
     #{Enum.map_join(model.fonts.roles, "", fn role -> "- Fonte `font-#{role.token}`: #{role.family}#{source(model, role)}\n" end)}\
-    - Logo: #{if model.logo, do: "enviado (#{model.logo.ext}), gravado sem alterações", else: "nenhum: o nome do projeto em texto"}
+    - Logo: #{if model.logo, do: "enviado (#{model.logo.ext}), gravado sem alterações", else: "nenhum: aparece o logo do Phoenix"}
 
     ## Padrões assumidos
 

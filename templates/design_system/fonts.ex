@@ -368,21 +368,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
   end
 
   @doc """
-  Keeps an uploaded file, only if its content is WOFF2. Returns the family and face read from
-  its name.
+  Keeps an uploaded file, only if its content is WOFF2 or TTF: the extension follows the
+  content, not the name it came with. Returns the family and face read from its name.
   """
   def store(root, client_name, source) do
-    case File.read!(source) do
-      "wOF2" <> _ = content when byte_size(content) <= @max_bytes ->
-        name = client_name |> Path.basename() |> Path.rootname() |> slug() |> present("font")
-        file = stage(root, String.slice(name, 0, 60), content)
-        info = infer(client_name)
-        {:ok, info.family, %{file: file, weight: info.weight, style: info.style, range: nil}}
+    content = File.read!(source)
+    type = font_type(content)
 
-      _ ->
-        {:error, "#{client_name} não é uma fonte WOFF2 de até 5 MB."}
+    if type && byte_size(content) <= @max_bytes do
+      name = client_name |> Path.basename() |> Path.rootname() |> slug() |> present("font")
+      file = stage(root, String.slice(name, 0, 60), type, content)
+      info = infer(client_name)
+      {:ok, info.family, %{file: file, weight: info.weight, style: info.style, range: nil}}
+    else
+      {:error, "#{client_name} não é uma fonte WOFF2 ou TTF de até 5 MB."}
     end
   end
+
+  # the first bytes of a WOFF2 and of the two kinds of TrueType header
+  defp font_type("wOF2" <> _), do: "woff2"
+  defp font_type(<<0, 1, 0, 0, _::binary>>), do: "ttf"
+  defp font_type("true" <> _), do: "ttf"
+  defp font_type(_content), do: nil
 
   @doc """
   Downloads the Latin subsets of a Google Fonts family. `request` are extra options of `Req`.
@@ -555,7 +562,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
         {:ok, "wOF2" <> _ = content} when byte_size(content) <= @max_bytes ->
           weight = String.replace(face.weight, " ", "-")
           name = "#{slug(family)}-#{face.subset}-#{weight}-#{face.style}"
-          file = stage(root, name, content)
+          file = stage(root, name, "woff2", content)
           stored = %{file: file, weight: face.weight, style: face.style, range: face.range}
           {:cont, {:ok, done ++ [stored]}}
 
@@ -588,9 +595,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
   # the same content keeps its name; another file with the name gets a number
   # the name is a slug and the folder is fixed
   # sobelow_skip ["Traversal.FileModule"]
-  defp stage(root, name, content, number \\ 1) do
+  defp stage(root, name, type, content, number \\ 1) do
     suffix = if number == 1, do: "", else: "-#{number}"
-    file = "#{name}#{suffix}.woff2"
+    file = "#{name}#{suffix}.#{type}"
 
     case locate(root, file) do
       nil ->
@@ -599,7 +606,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Fonts do
         file
 
       path ->
-        if File.read!(path) == content, do: file, else: stage(root, name, content, number + 1)
+        if File.read!(path) == content,
+          do: file,
+          else: stage(root, name, type, content, number + 1)
     end
   end
 

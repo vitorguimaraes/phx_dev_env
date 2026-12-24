@@ -1,7 +1,7 @@
 defmodule __APP_WEB_MODULE__.UI.Brand do
   @moduledoc """
   The logo of the project: the file saved by `/design-system`, shown exactly as sent, or the
-  project's name when there is none.
+  Phoenix logo when there is none.
   """
   use Phoenix.Component
   use __APP_WEB_MODULE__, :verified_routes
@@ -25,11 +25,10 @@ defmodule __APP_WEB_MODULE__.UI.Brand do
   attr :name, :string, default: "__APP_TITLE__"
 
   def logo(assigns) do
-    assigns = assign(assigns, file: @file_name)
+    assigns = assign(assigns, file: @file_name || "phoenix-logo.svg")
 
     ~H"""
-    <img :if={@file} src={~p"/images/#{@file}"} alt={@name} class={["object-contain", @class]} />
-    <span :if={!@file} class="font-display text-lg font-bold">{@name}</span>
+    <img src={~p"/images/#{@file}"} alt={@name} class={["object-contain", @class]} />
     """
   end
 end

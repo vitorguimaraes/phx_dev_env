@@ -93,6 +93,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     end
 
     assert read(root, "AGENTS.md") =~ "Regras do projeto."
+    # the AI reads the code of the example screen of the pattern
+    assert read(root, "design/padroes/login.md") =~ "```heex"
+    assert read(root, "design/padroes/login.md") =~ "<.card"
 
     assert read(root, "AGENTS.md") =~
              "<!-- design-system:inicio -->\n" <>
