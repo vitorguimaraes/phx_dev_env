@@ -75,9 +75,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
     assigns = assign(assigns, color_class: colors[assigns.color])
 
     ~H"""
-    <.link class={["link", @color_class, @hover && "link-hover"]} {@rest}>
-      {render_slot(@inner_block)}
-    </.link>
+    <.link class={["link", @color_class, @hover && "link-hover"]} {@rest} phx-no-format>{render_slot(@inner_block)}</.link>
     """
   end
 
