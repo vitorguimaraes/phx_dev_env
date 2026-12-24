@@ -119,7 +119,9 @@ a spec não diz:
 > - Dado um pedido de outro cliente, quando abro o endereço dele, então vejo "Pedido não
 >   encontrado".
 
-Em seguida, propõe duas telas e o protótipo de cada uma. Depois da sua confirmação, grava as
+Com os critérios confirmados por você, ela pergunta se pode registrá-los em um comentário na
+issue `#1`. Em seguida, propõe duas telas e, para cada uma, o `Pattern` (o modelo de
+`design/padroes/` que ela segue) e se precisa de protótipo. Depois da sua confirmação, grava as
 entradas em `docs/ui/screens.md` e o fluxo em `docs/ui/flows/pedidos.md`:
 
 ```markdown
@@ -133,8 +135,8 @@ entradas em `docs/ui/screens.md` e o fluxo em `docs/ui/flows/pedidos.md`:
 - Status: specified
 ```
 
-A tela `/orders/:id` fica com `Prototype: none`, porque os componentes existentes bastam. Com
-isso a spec está definida, e você roda `/clear`.
+A tela `/orders/:id` fica com `Pattern: detalhe` e `Prototype: none`, porque os componentes
+existentes bastam. Com isso a spec está definida, e você roda `/clear`.
 
 ## 5. Protótipo
 
@@ -144,11 +146,12 @@ Numa conversa nova:
 /prototype-screen pedidos
 ```
 
-**A IA** cria `LojaWeb.Prototypes.OrderLive.Index` em `dev/loja_web/prototypes/`, com os estados
-`filled`, `empty` e `not_found` e dados falsos em português (nomes longos, listas compridas,
-etapas variadas). Ela usa só o design system: os componentes de `design/componentes/`, os ícones
-do Lucide (`lucide-package` para o pedido, `lucide-truck` para `enviado`) e `gettext` em todo
-texto. Roda o `mix precommit`, no qual o teste dos protótipos renderiza todos os estados e o
+**A IA** cria `LojaWeb.Prototypes.OrderLive.Index` em `dev/loja_web/prototypes/`, seguindo o
+modelo do `Pattern` da tela (`design/padroes/lista.md`), com os estados `filled`, `empty` e
+`not_found` e dados falsos em português (nomes longos, listas compridas, etapas variadas). Ela
+usa só o design system: os componentes de `design/componentes/`, os ícones do Lucide
+(`lucide-package` para o pedido, `lucide-truck` para `enviado`) e `gettext` em todo texto. Roda
+o `mix precommit`, no qual o teste dos protótipos renderiza todos os estados e o
 `interface_rules_test.exs` reprova botão, campo, tabela ou formulário escrito em HTML, classe de
 componente, cor fora do tema e `data-confirm`. Depois marca a tela como `prototyped` e faz o
 commit. Antes de passar os links, ela usa os três estados no navegador com o `playwright-cli`
