@@ -244,7 +244,7 @@ git clean -fdx</code></pre></div>
       <li><code>scripts/dev.sh</code> e <code>makefile</code></li>
     </ul></div>
     <div class="card"><h4>Qualidade e segurança</h4><ul>
-      <li>Credo, Sobelow, <code>deps.audit</code> e <code>hex.audit</code> no <code>mix precommit</code></li>
+      <li>Credo, Sobelow, <code>deps.audit</code>, <code>hex.audit</code> e o teste de interface no <code>mix precommit</code></li>
       <li>Content-Security-Policy com nonce por requisição</li>
       <li>CI no GitHub Actions, com gitleaks e Trivy</li>
       <li>Dependabot</li>
@@ -627,7 +627,7 @@ graphify install
   <div class="table"><table>
     <thead><tr><th>Quando</th><th>O que roda</th></tr></thead>
     <tbody>
-      <tr><td>antes de cada commit</td><td><code>make app.precommit</code>: warnings como erros, formatação, Credo, Sobelow, <code>deps.audit</code>, <code>hex.audit</code> e testes</td></tr>
+      <tr><td>antes de cada commit</td><td><code>make app.precommit</code>: warnings como erros, formatação, Credo, Sobelow, <code>deps.audit</code>, <code>hex.audit</code> e testes. Um deles, o de interface, reprova tela ou protótipo com botão, campo, tabela ou formulário em HTML, classe de componente escrita à mão, cor fora do tema ou <code>data-confirm</code></td></tr>
       <tr><td>ao construir uma tela e depois do último ticket da spec</td><td>a IA usa as telas no navegador (<code>playwright-cli</code> e <code>/test-screens</code>); não roda na CI</td></tr>
       <tr><td>a cada commit</td><td>o hook valida <code>&lt;gitmoji&gt; &lt;type&gt;(&lt;scope&gt;): &lt;description&gt;</code></td></tr>
       <tr><td>a cada push e PR</td><td>a CI roda as mesmas verificações e o gitleaks</td></tr>
