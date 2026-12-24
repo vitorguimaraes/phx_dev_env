@@ -104,6 +104,7 @@ check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "n
 check "phx.gen.live confirms a delete in a modal" bash -c 'grep -q "<.modal " priv/templates/phx.gen.live/index.ex.eex && ! grep -q data-confirm priv/templates/phx.gen.live/index.ex.eex'
 check "phx.gen.live screens in Portuguese" bash -c '! grep -qE "Listing |New <%|Edit <%|Show <%|Save <%|>(Cancel|Edit|Show)<|Delete|This cannot|Saving|Use this form|This is a" priv/templates/phx.gen.live/{index,form,show}.ex.eex priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.html pages in Portuguese" bash -c '! grep -qE "Listing |New <%|Edit <%|Save <%|>(Cancel|Edit|Show)<|Delete|This cannot|Use this form|This is a" priv/templates/phx.gen.html/{index,show,new,edit,resource_form}.html.heex.eex priv/templates/phx.gen.html/controller_test.exs.eex'
+check "generator notices in Portuguese" bash -c '! grep -rqE "successfully|was deleted" priv/templates/phx.gen.live priv/templates/phx.gen.html'
 check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons

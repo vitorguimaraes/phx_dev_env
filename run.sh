@@ -522,6 +522,18 @@ swap "$html_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural 
 swap "$html_test" 'New <%= schema.human_singular %>' "Adicionar $singular"
 swap "$html_test" 'Edit <%= schema.human_singular %>' "Editar $singular"
 
+# the notices of create, save and delete, without the gender of the resource
+for file in "$form" "$live_test"; do
+    swap "$file" '<%= schema.human_singular %> created successfully' 'Registro criado.'
+    swap "$file" '<%= schema.human_singular %> updated successfully' 'Registro salvo.'
+done
+swap "$show" 'The current <%= schema.singular %> was deleted.' 'Este registro foi excluído.'
+controller=$html/controller.ex.eex
+[[ -f "$controller" ]] || cp "deps/phoenix/$controller" "$controller"
+swap "$controller" '<%= schema.human_singular %> created successfully.' 'Registro criado.'
+swap "$controller" '<%= schema.human_singular %> updated successfully.' 'Registro salvo.'
+swap "$controller" '<%= schema.human_singular %> deleted successfully.' 'Registro excluído.'
+
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
     docker compose run --rm --no-deps app_service sh -c \
