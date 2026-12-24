@@ -127,6 +127,7 @@ entradas em `docs/ui/screens.md` e o fluxo em `docs/ui/flows/pedidos.md`:
 - Route: `/orders` — LiveView: `LojaWeb.OrderLive.Index`
 - Specs: `docs/specs/pedidos.md` (stories 1, 3)
 - States: com pedidos, vazio, outro cliente
+- Pattern: lista
 - Prototype: required
 - Status: specified
 ```

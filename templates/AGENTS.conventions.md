@@ -245,8 +245,9 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - Never load fonts or images from external origins (the Content-Security-Policy blocks them):
   `/design-system` downloads Google Fonts and serves them from the project
 - Every screen is listed in `docs/ui/screens.md` before it is built:
-  - `Prototype: none`: build it from the specs and the screen entry, set it to `implemented`
-    and ask the developer to review it in the browser; only the developer sets `reviewed`
+  - `Prototype: none`: build it from the specs, the screen entry and the model of its `Pattern`
+    (`design/padroes/`), set it to `implemented` and ask the developer to review it in the
+    browser; only the developer sets `reviewed`
   - `Prototype: required`: its prototype is built and approved before the screen is built
     (see "Prototypes"); only the developer sets `approved`, and only approved screens are
     implemented. Once implemented, it follows the same review as `Prototype: none`

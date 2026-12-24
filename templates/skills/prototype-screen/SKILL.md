@@ -20,8 +20,10 @@ behaves; it does not touch contexts, schemas or migrations.
   `docs/ui/flows/`, when there is one
 - `design/DESIGN.md`: when it does not exist, stop and tell the developer that the design
   system comes first: choose it at `/design-system` and click "Salvar"
-- The files of `design/padroes/` for the kind of screen and of `design/componentes/` for the
-  components you use
+- The model of the screen: the files of `design/padroes/` named by its `Pattern` field. When it
+  is `none`, missing or names a file that does not exist, ask the developer which model to follow
+  (propose the closest one) before inventing a layout, and record the answer in the entry
+- The files of `design/componentes/` for the components you use
 - `GLOSSARY.md`, `core_components.ex` and `lib/__APP___web/components/`: reuse what exists
 - The existing prototypes in `dev/__APP___web/prototypes/` and the `:prototypes` live session
   of the router

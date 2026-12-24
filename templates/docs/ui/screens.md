@@ -4,6 +4,8 @@ Toda tela vem das user stories de uma spec e é listada aqui antes de ser constr
 "Domain, specs and screens" e "Design system and screens" no `AGENTS.md`). Os nomes dos campos
 e os valores de status ficam em inglês: as skills e o `AGENTS.md` dependem deles.
 
+- Pattern: o modelo que a tela segue, pelo nome do arquivo em `design/padroes/`, sem `.md` (ex.:
+  `lista`, `formulario-itens`; com mais de um, o principal primeiro), ou `none` quando nenhum serve
 - Prototype: `none` (construída direto a partir das specs) ou `required` (um protótipo com
   dados falsos, em `/dev/prototypes`, é aprovado antes de ela ser construída; veja "Prototypes"
   no `AGENTS.md`)
@@ -23,5 +25,6 @@ e os valores de status ficam em inglês: as skills e o `AGENTS.md` dependem dele
 - Actions: <...>
 - States: <dos critérios de aceite: vazio, erro, sucesso>
 - Flow: <`docs/ui/flows/<spec-slug>.md`, quando a spec tem duas ou mais telas>
+- Pattern: <o modelo de `design/padroes/`, ex.: `lista`>
 - Prototype: none
 - Status: specified
