@@ -127,6 +127,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     # phx-disable-with rewrites the text of the button and drops the icon
     refute has_element?(view, "#save[phx-disable-with]")
     assert has_element?(view, "#save .lucide-save")
+
+    view |> element("#save") |> render_click()
+    refute has_element?(view, "#confirm-save[phx-disable-with]")
+    assert has_element?(view, "#confirm-save .lucide-save")
   end
 
   test "creates, renames, duplicates and removes themes, with undo and redo", %{conn: conn} do

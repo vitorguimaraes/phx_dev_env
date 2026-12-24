@@ -577,10 +577,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
               type="submit"
               id="confirm-save"
               autofocus={@failures == []}
-              phx-disable-with="Conferindo…"
               class="btn btn-primary btn-sm"
             >
-              <.icon name="lucide-save" /> Salvar {count(@changes, "arquivo")}
+              <span class="contents phx-submit-loading:hidden">
+                <.icon name="lucide-save" /> Salvar {count(@changes, "arquivo")}
+              </span>
+              <span class="hidden phx-submit-loading:contents">Conferindo…</span>
             </button>
           </div>
         </form>
