@@ -183,6 +183,7 @@ fi
 if [[ "$use_auth" == y ]]; then
     check "authentication generated" test -f "lib/${name}/accounts.ex"
     check "authentication rules in AGENTS.md" grep -q "Authentication was generated" AGENTS.md
+    check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
 else
     check "no authentication" test ! -e "lib/${name}/accounts.ex"
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'

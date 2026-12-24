@@ -475,6 +475,39 @@ if [[ "$use_auth" == y ]]; then
     fi
 fi
 
+# the auth screens of phx.gen.auth in Portuguese and in the patterns of the design system
+if [[ "$use_auth" == y ]]; then
+    # replaces a text of a generated file, and stops if it is not there
+    swap() { # file, text, new text
+        OLD=$2 NEW=$3 perl -0pi -e '$found += s/\Q$ENV{OLD}\E/$ENV{NEW}/g; END { exit !$found }' "$1" \
+            || die "Could not find \"$2\" in $1."
+    }
+    login="lib/${project_name}_web/live/user_live/login.ex"
+    session="lib/${project_name}_web/controllers/user_session_controller.ex"
+    login_test="test/${project_name}_web/live/user_live/login_test.exs"
+    session_test="test/${project_name}_web/controllers/user_session_controller_test.exs"
+
+    LOGIN_RENDER=$(<templates/auth/login_render.ex) perl -0pi -e \
+        's/  \@impl true\n  def render\(assigns\) do\n.*?\n  end\n(?=\n  \@impl)/$ENV{LOGIN_RENDER}\n/s' "$login"
+    grep -qF 'Entrar e continuar conectado' "$login" || die "Could not replace the login screen in $login."
+    swap "$login" '"If your email is in our system, you will receive instructions for logging in shortly."' \
+        '"Se o e-mail tiver uma conta, as instruções para entrar chegam em instantes."'
+    # the error goes above the form, not in the flash of the corner
+    swap "$session" 'put_flash(:error, "Invalid email or password")' \
+        'put_flash(:login_error, "E-mail ou senha incorretos.")'
+    for file in "$login_test" "$session_test"; do
+        swap "$file" 'Phoenix.Flash.get(conn.assigns.flash, :error) == "Invalid email or password"' \
+            'Phoenix.Flash.get(conn.assigns.flash, :login_error) == "E-mail ou senha incorretos."'
+    done
+    swap "$login_test" 'assert html =~ "Log in"' 'assert html =~ "Entrar"'
+    swap "$login_test" 'assert html =~ "Sign up"' 'assert html =~ "Criar conta"'
+    swap "$login_test" '"Log in with email"' '"Receber um link por e-mail"'
+    swap "$login_test" '"If your email is in our system"' '"Se o e-mail tiver uma conta"'
+    swap "$login_test" 'element("main a", "Sign up")' 'element("main a", "Criar conta")'
+    swap "$login_test" '"You need to reauthenticate"' '"Confirme sua identidade"'
+    swap "$login_test" 'refute html =~ "Register"' 'refute html =~ "Criar conta"'
+fi
+
 # Content-Security-Policy with a nonce per request (see templates/csp)
 web_module="${app_module}Web"
 mkdir -p "lib/${project_name}_web/plugs" "test/${project_name}_web/plugs"
