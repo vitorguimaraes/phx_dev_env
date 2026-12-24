@@ -79,42 +79,42 @@
     },
     {
       "from": 406,
-      "to": 496,
+      "to": 526,
       "label": "2 a 4. Domínio, spec e telas"
     },
     {
-      "from": 506,
-      "to": 656,
+      "from": 536,
+      "to": 686,
       "label": "5. Protótipo"
     },
     {
-      "from": 666,
-      "to": 726,
+      "from": 696,
+      "to": 756,
       "label": "6. Tickets"
     },
     {
-      "from": 736,
-      "to": 986,
+      "from": 766,
+      "to": 1016,
       "label": "7. Implementação"
     },
     {
-      "from": 996,
-      "to": 1146,
+      "from": 1026,
+      "to": 1176,
       "label": "8. Teste das telas"
     },
     {
-      "from": 1156,
-      "to": 1346,
+      "from": 1186,
+      "to": 1376,
       "label": "9. Pull request"
     },
     {
-      "from": 1356,
-      "to": 1416,
+      "from": 1386,
+      "to": 1446,
       "label": "10. Retrospectiva"
     },
     {
-      "from": 1426,
-      "to": 1486,
+      "from": 1456,
+      "to": 1516,
       "label": "11. Depois"
     }
   ],
@@ -200,18 +200,26 @@
       "variant": "default"
     },
     {
+      "id": "spec-issue",
+      "from": "skills",
+      "to": "github",
+      "y": 481,
+      "label": "spec e critérios: issue #1",
+      "variant": "return"
+    },
+    {
       "id": "spec-files",
       "from": "skills",
       "to": "projeto",
-      "y": 481,
-      "label": "GLOSSARY, spec, screens.md",
+      "y": 511,
+      "label": "GLOSSARY, screens.md",
       "variant": "return"
     },
     {
       "id": "proto-call",
       "from": "voce",
       "to": "ia",
-      "y": 521,
+      "y": 551,
       "label": "/prototype-screen pedidos",
       "variant": "emphasis"
     },
@@ -219,7 +227,7 @@
       "id": "proto-files",
       "from": "ia",
       "to": "projeto",
-      "y": 551,
+      "y": 581,
       "label": "/dev/prototypes: 3 estados",
       "variant": "default"
     },
@@ -227,7 +235,7 @@
       "id": "proto-check",
       "from": "ia",
       "to": "checks",
-      "y": 581,
+      "y": 611,
       "label": "mix precommit",
       "variant": "security"
     },
@@ -237,13 +245,13 @@
       "to": "checks",
       "label": "playwright-cli: cada estado",
       "variant": "dashed",
-      "y": 611
+      "y": 641
     },
     {
       "id": "proto-approve",
       "from": "voce",
       "to": "projeto",
-      "y": 641,
+      "y": 671,
       "label": "aprova: approved",
       "variant": "security"
     },
@@ -251,7 +259,7 @@
       "id": "tickets-call",
       "from": "voce",
       "to": "ia",
-      "y": 681,
+      "y": 711,
       "label": "/to-tickets",
       "variant": "emphasis"
     },
@@ -259,7 +267,7 @@
       "id": "tickets-out",
       "from": "skills",
       "to": "github",
-      "y": 711,
+      "y": 741,
       "label": "4 tracer bullets",
       "variant": "return"
     },
@@ -267,7 +275,7 @@
       "id": "impl-call",
       "from": "voce",
       "to": "ia",
-      "y": 751,
+      "y": 781,
       "label": "/implement 1",
       "variant": "emphasis"
     },
@@ -275,7 +283,7 @@
       "id": "impl-tdd",
       "from": "ia",
       "to": "skills",
-      "y": 781,
+      "y": 811,
       "label": "/tdd: teste que falha",
       "variant": "default",
       "note": "antes de usar Ecto.Enum e stream/4, lê a documentação em deps/"
@@ -284,7 +292,7 @@
       "id": "impl-code",
       "from": "skills",
       "to": "projeto",
-      "y": 851,
+      "y": 881,
       "label": "migration, contexto, LiveView",
       "variant": "default"
     },
@@ -292,7 +300,7 @@
       "id": "impl-check",
       "from": "ia",
       "to": "checks",
-      "y": 881,
+      "y": 911,
       "label": "precommit: Credo, Sobelow, testes",
       "variant": "security"
     },
@@ -300,7 +308,7 @@
       "id": "impl-green",
       "from": "checks",
       "to": "ia",
-      "y": 911,
+      "y": 941,
       "label": "verde",
       "variant": "return"
     },
@@ -308,7 +316,7 @@
       "id": "impl-commit",
       "from": "ia",
       "to": "projeto",
-      "y": 941,
+      "y": 971,
       "label": "commit, /code-review e correções",
       "variant": "default"
     },
@@ -318,7 +326,7 @@
       "to": "checks",
       "label": "playwright-cli: compara a rota",
       "variant": "dashed",
-      "y": 971
+      "y": 1001
     },
     {
       "id": "test-call",
@@ -326,7 +334,7 @@
       "to": "ia",
       "label": "/test-screens",
       "variant": "emphasis",
-      "y": 1011
+      "y": 1041
     },
     {
       "id": "test-run",
@@ -334,7 +342,7 @@
       "to": "checks",
       "label": "critérios e telas no navegador",
       "variant": "security",
-      "y": 1041
+      "y": 1071
     },
     {
       "id": "test-report",
@@ -342,7 +350,7 @@
       "to": "voce",
       "label": "problemas por gravidade",
       "variant": "return",
-      "y": 1071
+      "y": 1101
     },
     {
       "id": "test-choose",
@@ -350,7 +358,7 @@
       "to": "ia",
       "label": "escolhe o que corrigir",
       "variant": "security",
-      "y": 1101
+      "y": 1131
     },
     {
       "id": "test-fix",
@@ -358,13 +366,13 @@
       "to": "projeto",
       "label": "correções, testes e Tested",
       "variant": "default",
-      "y": 1131
+      "y": 1161
     },
     {
       "id": "pr-call",
       "from": "voce",
       "to": "ia",
-      "y": 1171,
+      "y": 1201,
       "label": "peça o PR",
       "variant": "emphasis"
     },
@@ -372,7 +380,7 @@
       "id": "pr-security",
       "from": "ia",
       "to": "skills",
-      "y": 1201,
+      "y": 1231,
       "label": "/security-review",
       "variant": "security",
       "note": "acha um evento que lê pedido sem o scope; a IA corrige e testa"
@@ -381,7 +389,7 @@
       "id": "pr-open",
       "from": "skills",
       "to": "github",
-      "y": 1271,
+      "y": 1301,
       "label": "/pr",
       "variant": "emphasis"
     },
@@ -389,7 +397,7 @@
       "id": "pr-ci",
       "from": "github",
       "to": "checks",
-      "y": 1301,
+      "y": 1331,
       "label": "checks e secrets",
       "variant": "security"
     },
@@ -397,7 +405,7 @@
       "id": "merge-trivy",
       "from": "checks",
       "to": "github",
-      "y": 1331,
+      "y": 1361,
       "label": "merge: image e Trivy",
       "variant": "return"
     },
@@ -405,7 +413,7 @@
       "id": "retro-call",
       "from": "voce",
       "to": "ia",
-      "y": 1371,
+      "y": 1401,
       "label": "/retro",
       "variant": "emphasis"
     },
@@ -413,7 +421,7 @@
       "id": "retro-rule",
       "from": "ia",
       "to": "projeto",
-      "y": 1401,
+      "y": 1431,
       "label": "regra nova no AGENTS.md",
       "variant": "default"
     },
@@ -421,7 +429,7 @@
       "id": "dependabot",
       "from": "github",
       "to": "voce",
-      "y": 1441,
+      "y": 1471,
       "label": "PR semanal do Dependabot",
       "variant": "dashed"
     },
@@ -429,7 +437,7 @@
       "id": "next-step",
       "from": "voce",
       "to": "ia",
-      "y": 1471,
+      "y": 1501,
       "label": "/next-step ao retomar",
       "variant": "emphasis"
     }
@@ -449,6 +457,7 @@
       "title": "Verificações em camadas",
       "items": [
         "precommit: compilação, Credo, Sobelow, auditorias e testes",
+        "Entre os testes, o de interface reprova tela ou protótipo fora do design system",
         "Navegador: cada tela ao ser construída e o conjunto no /test-screens",
         "/security-review: autorização que as ferramentas não veem",
         "CI: gitleaks no PR, Trivy na imagem da main"
