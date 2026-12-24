@@ -146,11 +146,13 @@ Numa conversa nova:
 
 **A IA** cria `LojaWeb.Prototypes.OrderLive.Index` em `dev/loja_web/prototypes/`, com os estados
 `filled`, `empty` e `not_found` e dados falsos em português (nomes longos, listas compridas,
-etapas variadas). Ela usa só o design system: os componentes do daisyUI, os ícones do Lucide
-(`lucide-package` para o pedido, `lucide-truck` para `enviado`) e `gettext` em todo texto. Roda
-o `mix precommit`, cujo teste dos protótipos renderiza todos os estados, marca a tela como
-`prototyped` e faz o commit. Antes de passar os links, ela usa os três estados no navegador com o
-`playwright-cli` (320 e 1280 px, temas, teclado, console) e corrige o que encontrar.
+etapas variadas). Ela usa só o design system: os componentes de `design/componentes/`, os ícones
+do Lucide (`lucide-package` para o pedido, `lucide-truck` para `enviado`) e `gettext` em todo
+texto. Roda o `mix precommit`, no qual o teste dos protótipos renderiza todos os estados e o
+`interface_rules_test.exs` reprova botão, campo, tabela ou formulário escrito em HTML, classe de
+componente, cor fora do tema e `data-confirm`. Depois marca a tela como `prototyped` e faz o
+commit. Antes de passar os links, ela usa os três estados no navegador com o `playwright-cli`
+(320 e 1280 px, temas, teclado, console) e corrige o que encontrar.
 
 **Você** abre `localhost:4000/dev/prototypes/orders`, troca os estados e o tema na barra de
 ferramentas e vê a tela no celular e no desktop. Você pede "mostre a data prevista de entrega
@@ -203,9 +205,10 @@ Antes de usar o `Ecto.Enum` e o `stream/4`, ela lê a documentação em `deps/`,
 `mix.lock`, como manda o `AGENTS.md`.
 
 Antes do commit, roda o `mix precommit`: compila com warnings como erros, formata, roda o Credo,
-o Sobelow, o `mix deps.audit`, o `mix hex.audit` e os testes. Então faz o commit, que o hook
-`commit-msg` valida, roda o `/code-review` (o que foge das convenções e da spec, e os code
-smells) e commita as correções que ele apontar:
+o Sobelow, o `mix deps.audit`, o `mix hex.audit` e os testes, entre eles o
+`interface_rules_test.exs`, que cobra das telas em `lib/` as mesmas regras dos protótipos. Então
+faz o commit, que o hook `commit-msg` valida, roda o `/code-review` (o que foge das convenções e
+da spec, e os code smells) e commita as correções que ele apontar:
 
 ```
 ✨ feat(orders): list the customer's orders
