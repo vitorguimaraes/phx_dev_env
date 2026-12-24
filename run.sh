@@ -573,8 +573,8 @@ if [[ "$use_auth" == y ]]; then
     # replaces the render/1 of a generated LiveView with the one of a file
     swap_render() { # file, file with the new render/1
         RENDER=$(<"$2") perl -0pi -e \
-            's/  \@impl true\n  def render\(assigns\) do\n.*?\n  end\n(?=\n  \@impl)/$ENV{RENDER}\n/s' "$1"
-        grep -qF "$(grep -m1 '<h1' "$2")" "$1" || die "Could not replace the screen in $1."
+            '$found += s/  \@impl true\n  def render\(assigns\) do\n.*?\n  end\n(?=\n  \@impl)/$ENV{RENDER}\n/s; END { exit !$found }' "$1" \
+            || die "Could not replace the screen in $1."
     }
     login="lib/${project_name}_web/live/user_live/login.ex"
     session="lib/${project_name}_web/controllers/user_session_controller.ex"
@@ -620,6 +620,20 @@ if [[ "$use_auth" == y ]]; then
         'refute html =~ "Confirmar e ficar conectado"'
     swap "$confirmation_test" '"Keep me logged in on this device"' '"Entrar e continuar conectado"'
     swap "$confirmation_test" 'assert html =~ "Log in"' 'assert html =~ "Entrar"'
+
+    settings="lib/${project_name}_web/live/user_live/settings.ex"
+    settings_test="test/${project_name}_web/live/user_live/settings_test.exs"
+    swap_render "$settings" templates/auth/settings_render.ex
+    for file in "$settings" "$settings_test"; do
+        swap "$file" '"Email changed successfully."' '"E-mail trocado."'
+        swap "$file" '"Email change link is invalid or it has expired."' \
+            '"O link para trocar o e-mail é inválido ou expirou."'
+    done
+    swap "$settings" '"A link to confirm your email change has been sent to the new address."' \
+        '"Enviamos ao novo endereço um link para confirmar a troca."'
+    swap "$settings_test" '"A link to confirm your email"' '"Enviamos ao novo endereço um link"'
+    swap "$settings_test" '"Change Email"' '"Trocar e-mail"'
+    swap "$settings_test" '"Save Password"' '"Salvar senha"'
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)
