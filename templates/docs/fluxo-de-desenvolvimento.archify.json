@@ -340,6 +340,7 @@
         "templates/claude-settings.json → .claude/settings.json (plugin do Matt Pocock e hooks de sugestão de skills)",
         "templates/skill-signals.sh → scripts/skill-signals.sh (sugere skills opcionais)",
         "templates/AGENTS.conventions.md → AGENTS.md (o CLAUDE.md importa)",
+        "templates/interface_rules_test.exs → test/<app>_web/ (roda no precommit)",
         "templates/docs/ui/ → docs/ui/; templates/prototypes/ e design_system/ → dev/<app>_web/",
         "templates/ci.yml, dependabot.yml e gitleaks.toml → .github/ e .gitleaks.toml",
         "templates/README.development.md → README.md do projeto"
@@ -350,6 +351,7 @@
       "title": "Verificações",
       "items": [
         "make app.precommit antes de cada commit (Credo, Sobelow, deps.audit, hex.audit, testes)",
+        "Entre os testes, o de interface reprova tela ou protótipo fora do design system",
         "Navegador: playwright-cli em cada tela e /test-screens no conjunto, fora da CI",
         "CI em push e PR: as mesmas verificações e o gitleaks",
         "Trivy na imagem de produção (main e semanal) e Dependabot semanal",
