@@ -1072,6 +1072,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           class={plan.recommended && "border-2 border-primary"}
         >
           <.badge :if={plan.recommended} color="primary">Recomendado</.badge>
+          <.badge :if={plan.current} color="neutral">Plano atual</.badge>
           <p><span class="text-3xl font-bold">{plan.price}</span> por mês</p>
           <ul class="space-y-1 text-sm">
             <li :for={feature <- plan.features} class="flex items-center gap-2">
