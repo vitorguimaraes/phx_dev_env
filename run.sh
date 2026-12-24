@@ -307,6 +307,7 @@ done
 # The session start hooks run scripts/skill-signals.sh, which suggests optional skills
 cp templates/claude-settings.json .claude/settings.json
 printf "\n# local state of scripts/skill-signals.sh\n.claude/compactions.log\n.claude/skill-suggestions.shown\n" >> .gitignore
+printf "\n# Playwright CLI output (may contain credentials)\n.playwright-cli/\n" >> .gitignore
 
 # the initial design system, in assets/css/theme.css: the fonts Figtree (--font-sans) and Lato
 # (--font-display), self-hosted, and the themes light and dark of templates/themes.css: the ones
@@ -739,8 +740,8 @@ rm e2e.sh
 rm LICENSE
 rm .github/workflows/template.yml
 rm -rf templates
-# design context of the template itself (/impeccable), not of the new project
-rm -rf PRODUCT.md DESIGN.md .impeccable
+# design context (/impeccable) and browser output (playwright-cli) of the template itself
+rm -rf PRODUCT.md DESIGN.md .impeccable .playwright-cli
 
 # the template version this project comes from (see "Trazer melhorias do template" in README.md)
 yes_no_flag() { if [[ $1 == y ]]; then echo "--$2"; else echo "--no-$2"; fi; }

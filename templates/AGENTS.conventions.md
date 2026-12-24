@@ -128,6 +128,33 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   custom templates in `priv/templates/`
 - When upgrading Phoenix, compare `priv/templates/` with the new generator templates
 
+## Browser check (usability and UI)
+
+LiveView tests do not see the layout or run JavaScript. After building or changing a screen or
+a prototype, and before handing it to the developer, use it in the browser with the
+`playwright-cli` skill (`.claude/skills/playwright-cli/SKILL.md`), with the app running at
+`http://localhost:__APP_HOST_PORT__`:
+
+- Every state in scope, at a mobile (320 px) and a desktop (1280 px) width: nothing cut,
+  overlapping or scrolling sideways
+- Light and dark themes: text and focus stay visible
+- Keyboard only: logical Tab order, visible focus, `Esc` closes dialogs and focus returns
+- The main flow as a user would do it, including a wrong input: each action gives feedback and
+  each error says how to recover
+- No errors in the browser console (CSP violations show up there)
+- For a ticket, the real route looks like the prototype states it lists
+
+Fix what you find, and say what you checked and what you could not. Prefer `snapshot`, which
+is cheaper; take a screenshot only to judge something visual. This check replaces neither the
+tests nor the developer's review: only the developer sets `approved` and `reviewed`. If the
+`playwright-cli` command is missing, tell the developer how to install it (see "Ferramentas"
+in `README.md`); never install it yourself.
+<!-- auth:start -->
+
+To reach a screen behind the login, register a test account at `/users/register` and open the
+access link in `/dev/mailbox`.
+<!-- auth:end -->
+
 ## Security
 
 - Fix the issues reported by Credo and Sobelow; **never** disable a check, add

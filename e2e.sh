@@ -131,6 +131,9 @@ check "no template markers or placeholders left" bash -c \
 check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(head -1 README.md) == '# ${module}' ]] && grep -q '^## Construção da aplicação' README.md && ! grep -q 'To start your Phoenix server' README.md"
 check "/screens skill" grep -q "^name: screens" .claude/skills/screens/SKILL.md
 check "/next-step skill" grep -q "^name: next-step" .claude/skills/next-step/SKILL.md
+check "playwright-cli skill, with its license" bash -c 'grep -q "^name: playwright-cli" .claude/skills/playwright-cli/SKILL.md && test -f .claude/skills/playwright-cli/LICENSE'
+check "browser check in AGENTS.md" grep -q '^## Browser check' AGENTS.md
+check "playwright-cli output ignored" git check-ignore -q .playwright-cli/page.yml
 check "Matt Pocock's skills plugin enabled" grep -q '"mattpocock-skills@claude-plugins-official": true' .claude/settings.json
 check "/prototype-screen skill" bash -c "grep -q '^name: prototype-screen' .claude/skills/prototype-screen/SKILL.md && grep -q 'dev/${name}_web/prototypes/' .claude/skills/prototype-screen/SKILL.md"
 check "no design system files before the first save" bash -c 'test ! -e design && test ! -e docs/ui/themes && test ! -e docs/ui/design-system.md && test ! -e .claude/skills/design-system'

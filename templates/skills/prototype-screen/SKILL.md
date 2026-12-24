@@ -54,12 +54,14 @@ behaves; it does not touch contexts, schemas or migrations.
 ## 3. Check and hand it over
 
 1. Run `mix precommit` (the prototypes test renders every state and variant)
-2. Set the screen status to `prototyped` in `docs/ui/screens.md` and commit
+2. Do the browser check of `AGENTS.md` ("Browser check") on every state and variant, and fix
+   what you find
+3. Set the screen status to `prototyped` in `docs/ui/screens.md` and commit
    (`🎨 style(ui): prototype <screen>`)
-3. Give the developer the links: `http://localhost:__APP_HOST_PORT__/dev/prototypes/<path>`,
+4. Give the developer the links: `http://localhost:__APP_HOST_PORT__/dev/prototypes/<path>`,
    one per state, and the mobile and desktop frames (the toolbar has them too). Ask them to
    check both themes
-4. Apply the requested changes with the same checks; only the developer sets `approved`.
+5. Apply the requested changes with the same checks; only the developer sets `approved`.
    When a change alters a rule (a new state, another error message, other data on the
    screen), update the acceptance criteria in the spec (edit the file, or ask before adding a
    comment to the issue) and the screen's entry in `docs/ui/screens.md` before the approval:
