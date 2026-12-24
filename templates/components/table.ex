@@ -106,7 +106,7 @@
                 @row_click && "hover:cursor-pointer"
               ]}
             >
-              <span :if={col[:label]} class="font-semibold sm:hidden" aria-hidden="true">
+              <span :if={col[:label]} class="shrink-0 font-semibold sm:hidden" aria-hidden="true">
                 {col[:label]}
               </span>
               <div class="min-w-0 max-sm:ml-auto max-sm:text-right">
