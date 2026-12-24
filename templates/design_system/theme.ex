@@ -90,6 +90,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
     "dark" => %{bases: [0.22, 0.19, 0.16], content: 0.94, neutral: 0.36, semantic: 0.76}
   }
 
+  # the brand lightness "Sortear cores" draws, in percent. A light theme stops at 48: at 49 one
+  # of its accents falls short of 4.5:1 as text
+  @random_lightness %{"light" => 41..48, "dark" => 73..80}
+
   def color_groups, do: @color_groups
   def colors, do: @colors
   def solid_colors, do: @solid
@@ -200,21 +204,30 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
   Random colors, with every content color readable on its color, and a random radius.
   """
   def randomize(theme) do
-    colors =
-      for {color, value} <-
-            random_colors(theme.scheme, :rand.uniform(360) - 1, fn
-              "light" -> 0.4 + :rand.uniform(9) / 100
-              "dark" -> 0.72 + :rand.uniform(8) / 100
-            end),
-          into: theme.vars,
-          do: {"--color-" <> color, value}
+    lightness = Enum.random(random_lightness(theme.scheme))
+    theme = draw(theme, :rand.uniform(360) - 1, lightness)
 
     radius =
       for name <- ~w(--radius-box --radius-field --radius-selector),
-          into: colors,
+          into: theme.vars,
           do: {name, Enum.random(@radius)}
 
     %{theme | vars: radius}
+  end
+
+  def random_lightness(scheme), do: Map.fetch!(@random_lightness, scheme)
+
+  @doc """
+  The colors of one draw of `randomize/1`: a hue from 0 to 359 and a brand lightness of
+  `random_lightness/1`. The tests go through every draw.
+  """
+  def draw(theme, hue, lightness) do
+    colors =
+      for {color, value} <- random_colors(theme.scheme, hue, fn _ -> lightness / 100 end),
+          into: theme.vars,
+          do: {"--color-" <> color, value}
+
+    %{theme | vars: colors}
   end
 
   @doc """

@@ -98,15 +98,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
     end
 
     test "random and new themes are readable, also with the colors as text", %{model: model} do
-      random = for _ <- 1..200, theme <- model.themes, do: Theme.randomize(theme)
+      random =
+        for theme <- model.themes,
+            hue <- 0..359,
+            lightness <- Theme.random_lightness(theme.scheme),
+            do: Theme.draw(theme, hue, lightness)
 
-      for theme <- random ++ [Theme.new("claro"), Theme.new("escuro", "dark")] do
-        failing =
-          for pair <- Theme.contrasts(theme), pair.required or Theme.as_text?(pair), not pair.pass,
-              do: {Theme.describe(pair), pair.ratio}
+      failing =
+        for theme <- random ++ [Theme.new("claro"), Theme.new("escuro", "dark")],
+            pair <- Theme.contrasts(theme),
+            pair.required or Theme.as_text?(pair),
+            not pair.pass,
+            do: {theme.scheme, theme.vars["--color-accent"], Theme.describe(pair), pair.ratio}
 
-        assert failing == []
-      end
+      assert failing == []
     end
 
     test "measures a color as text on the worst surface that shows it", %{model: model} do
