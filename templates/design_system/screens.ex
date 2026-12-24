@@ -1,26 +1,29 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   @moduledoc """
-  The example screens of the preview, one for each pattern of `Patterns`, built with the
-  application's components and made-up data.
+  The example screens of the preview, one for each pattern of `Patterns` and one for each of its
+  variants, built with the application's components and made-up data. The clause of a variant
+  comes before the one of its pattern, which would match it too.
   """
   use __APP_WEB_MODULE__, :html
 
   # the HEEx of each screen, read from this file when it compiles: design/padroes/<id>.md and
-  # /design-system carry it as the example of the pattern
+  # /design-system carry it as the example of the pattern or of the variant
   @path Path.relative_to_cwd(__ENV__.file)
-  @sources (for [id, code] <-
+  @sources (for [id, variant, code] <-
                   Regex.scan(
-                    ~r/^  def screen\(%\{id: "([a-z-]+)"\}.*?~H"""\n(.*?)\n    """$/ms,
+                    ~r/^  def screen\(%\{id: "([a-z-]+)"(?:, variant: "([a-z-]+)")?\}.*?~H"""\n(.*?)\n    """$/ms,
                     File.read!(__ENV__.file),
                     capture: :all_but_first
                   ),
                 into: %{} do
               # src previews the logo being edited: the screens of the app have only <.logo />
-              {id, code |> String.replace(~r/^    /m, "") |> String.replace(" src={@logo}", "")}
+              code = code |> String.replace(~r/^    /m, "") |> String.replace(" src={@logo}", "")
+              {{id, variant}, code}
             end)
 
   def path, do: @path
-  def source(id), do: Map.fetch!(@sources, id)
+  # the group that did not match, on the screen of the pattern itself, is an empty string
+  def source(id, variant \\ nil), do: Map.fetch!(@sources, {id, variant || ""})
 
   @orders [
     %{id: "1042", customer: "Ana Souza", status: {"success", "Pago"}, total: "R$ 249,90"},
@@ -75,6 +78,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   ]
 
   attr :id, :string, required: true
+  attr :variant, :string, default: nil, doc: "of the pattern, or its own screen"
   attr :page, :integer, default: 1, doc: "of the list"
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
 
@@ -133,6 +137,32 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.progress label="Estoque de tênis" value={35} color="warning" />
         </.card>
       </div>
+    </div>
+    """
+  end
+
+  def screen(%{id: "lista", variant: "sem-resultado"} = assigns) do
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Pedidos
+        <:actions>
+          <.button variant="primary">Novo pedido</.button>
+        </:actions>
+      </.header>
+      <form id="list-search-form" phx-change="noop" phx-submit="noop" class="w-full max-w-xs">
+        <.input
+          id="list-search"
+          name="q"
+          value="Marina Alves"
+          type="search"
+          label="Buscar por cliente"
+        />
+      </form>
+      <.empty_state title="Nenhum pedido para “Marina Alves”" icon="lucide-search-x">
+        Confira o nome ou busque por outro cliente.
+        <:actions><.button>Limpar busca</.button></:actions>
+      </.empty_state>
     </div>
     """
   end

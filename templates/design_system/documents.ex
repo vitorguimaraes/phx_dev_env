@@ -93,7 +93,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   def files(model, extra) do
     [{"design/DESIGN.md", design(model, extra)}] ++
       for(component <- Catalog.all(), do: {component_path(component.id), component(component)}) ++
-      for(pattern <- Patterns.all(), do: {"design/padroes/#{pattern.id}.md", pattern(pattern)})
+      for(pattern <- Patterns.all(), do: {"design/padroes/#{pattern.id}.md", pattern(pattern)}) ++
+      for(
+        pattern <- Patterns.all(),
+        variant <- pattern.variants,
+        do: {"design/padroes/#{pattern.id}-#{variant.id}.md", variant(pattern, variant)}
+      )
   end
 
   def component_path(id), do: "design/componentes/#{id}.md"
@@ -374,14 +379,49 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     ## Estados
 
     #{pattern.states}
+    #{variants(pattern)}
+    #{example(Screens.source(pattern.id))}\
+    """
+  end
 
+  defp variants(%{variants: []}), do: ""
+
+  defp variants(pattern) do
+    """
+
+    ## Variações
+
+    Leia só a que a tela precisar.
+
+    #{Enum.map_join(pattern.variants, "", &"- [#{&1.title}](#{pattern.id}-#{&1.id}.md): #{&1.when}\n")}\
+    """
+  end
+
+  defp variant(pattern, variant) do
+    """
+    #{@generated}
+
+    # #{pattern.title}: #{variant.title} (`#{pattern.id}-#{variant.id}`)
+
+    ## Quando usar
+
+    #{variant.when}
+
+    Estrutura, componentes e estados em [#{pattern.title}](#{pattern.id}.md).
+
+    #{example(Screens.source(pattern.id, variant.id))}\
+    """
+  end
+
+  defp example(code) do
+    """
     ## Exemplo
 
     Tela de referência, com dados de exemplo (`@orders`, `@page`, `@logo`): troque-os pelos reais.
     Código em `#{Screens.path()}`.
 
     ```heex
-    #{Screens.source(pattern.id)}
+    #{code}
     ```
     """
   end

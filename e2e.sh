@@ -259,7 +259,7 @@ check "every text pair of the initial themes at 4.5:1 or more" docker compose ex
      [] = ${module}Web.DesignSystem.Model.failures(model, false)"
 git add -A
 check "saves, compiles the CSS and saves again without changes" docker compose exec -T app_service mix run --no-start -e "$save"
-check "writes the files for the AI" bash -c 'test -f design/tokens.json && test -f design/DESIGN.md && test -f design/DECISOES.md && test -f design/componentes/button.md && test -f design/padroes/login.md'
+check "writes the files for the AI" bash -c 'test -f design/tokens.json && test -f design/DESIGN.md && test -f design/DECISOES.md && test -f design/componentes/button.md && test -f design/padroes/lista-sem-resultado.md && test -f design/padroes/login.md'
 check "keeps the interface rules of AGENTS.md as generated" git diff --quiet -- AGENTS.md assets/css/app.css
 
 printf "\n== Server\n"

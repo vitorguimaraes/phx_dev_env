@@ -69,11 +69,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
     section = known(params["section"], Enum.map(@sections, &elem(&1, 0)), "colors")
     screen = known(params["screen"], Patterns.ids(), "login")
     {_, label} = List.keyfind(@sections, section, 0)
+    variant = known(params["variant"], Enum.map(Patterns.get(screen).variants, & &1.id), nil)
     changed? = socket.assigns.section not in [nil, section]
 
     socket =
       socket
-      |> assign(section: section, screen: screen, page_title: "#{label} · Design system")
+      |> assign(section: section, screen: screen, variant: variant)
+      |> assign(page_title: "#{label} · Design system")
       |> assign(width: known(params["width"], PreviewFrames.widths(), "fit"))
       |> assign(compare: params["compare"] == "1")
       # the color picker and the font waiting for confirmation belong to their sections
@@ -231,13 +233,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
   # the address of the example screens as they are shown, without the defaults
   defp address(view, changes) do
-    view = Map.merge(Map.take(view, [:screen, :width, :compare]), Map.new(changes))
+    view = Map.merge(Map.take(view, [:screen, :variant, :width, :compare]), Map.new(changes))
 
     params =
       Enum.filter(
         [
           section: "screens",
           screen: view.screen != "login" && view.screen,
+          variant: view.variant,
           width: view.width != "fit" && view.width,
           compare: view.compare && "1"
         ],
@@ -261,7 +264,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         modal: assigns.dialog != nil and not match?({:color, _}, assigns.dialog),
         logo: Editing.logo_url(assigns.model.logo),
         palette: Editing.colors_of_logo(assigns),
-        screen_links: Map.new(Patterns.ids(), &{&1, address(assigns, screen: &1)})
+        screen_links: Map.new(Patterns.ids(), &{&1, address(assigns, screen: &1, variant: nil)}),
+        variant_links:
+          Map.new(
+            [nil | Enum.map(Patterns.get(assigns.screen).variants, & &1.id)],
+            &{&1, address(assigns, variant: &1)}
+          )
       )
 
     ~H"""
@@ -384,9 +392,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
               <% "screens" -> %>
                 <Reference.screens
                   screen={@screen}
+                  variant={@variant}
                   model={@model}
                   theme={@theme}
                   links={@screen_links}
+                  variant_links={@variant_links}
                   width={@width}
                   compare={@compare}
                   connected={connected?(@socket)}

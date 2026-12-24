@@ -167,9 +167,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
   end
 
   attr :screen, :string, required: true
+  attr :variant, :string, required: true, doc: "nil on the screen of the pattern itself"
   attr :model, :map, required: true
   attr :theme, :map, required: true
   attr :links, :map, required: true, doc: "the address of each screen"
+  attr :variant_links, :map, required: true, doc: "the address of each variant of the screen"
   attr :width, :string, required: true
   attr :compare, :boolean, required: true
   attr :connected, :boolean, required: true
@@ -186,6 +188,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
       assign(assigns,
         patterns: patterns,
         pattern: patterns[assigns.screen],
+        shown: shown(patterns[assigns.screen], assigns.variant),
+        file: Enum.join(Enum.reject([assigns.screen, assigns.variant], &is_nil/1), "-"),
+        code: Screens.source(assigns.screen, assigns.variant),
         components: components,
         sections: @group_sections,
         widths: PreviewFrames.widths()
@@ -225,13 +230,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
         <div class="mb-2 flex flex-wrap items-end justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-base font-bold">{@pattern.title}</h2>
-            <p class="text-sm text-base-content/70">{@pattern.when}</p>
+            <p class="text-sm text-base-content/70">{@shown.when}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Toolbar.preview_tools widths={@widths} width={@width} compare={@compare} />
             <button
               type="button"
-              data-copy={Screens.source(@screen)}
+              data-copy={@code}
               data-copy-what="código"
               class="btn btn-sm"
             >
@@ -240,8 +245,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
           </div>
         </div>
 
+        <nav
+          :if={@pattern.variants != []}
+          id="variants"
+          aria-label="Variações da tela"
+          class="mb-2 flex flex-wrap gap-1"
+        >
+          <.link
+            :for={variant <- [%{id: nil, title: "Padrão"} | @pattern.variants]}
+            id={"variant-#{variant.id || "padrao"}"}
+            patch={@variant_links[variant.id]}
+            aria-current={variant.id == @variant && "true"}
+            class={[
+              "flex min-h-8 items-center rounded-field px-2 text-sm",
+              (variant.id == @variant && "bg-base-300 font-semibold") || "hover:bg-base-200"
+            ]}
+          >
+            {variant.title}
+          </.link>
+        </nav>
+
         <PreviewFrames.frames
           screen={@screen}
+          variant={@variant}
           model={@model}
           theme={@theme}
           width={@width}
@@ -279,16 +305,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
           </div>
         </dl>
 
-        <.code_block id={"screen-code-#{@screen}"} summary="Código" code={Screens.source(@screen)}>
+        <.code_block id={"screen-code-#{@file}"} summary="Código" code={@code}>
           <p class="border-t border-base-300 px-4 py-2 text-xs text-base-content/70">
             Referência que a IA lê:
-            <code class="font-mono" translate="no">design/padroes/{@screen}.md</code>
+            <code class="font-mono" translate="no">design/padroes/{@file}.md</code>
           </p>
         </.code_block>
       </article>
     </div>
     """
   end
+
+  # the title and the use of the screen as shown: of the variant, or of the pattern itself
+  defp shown(pattern, nil), do: pattern
+  defp shown(pattern, id), do: Enum.find(pattern.variants, &(&1.id == id))
 
   attr :id, :string, required: true
   attr :summary, :string, required: true

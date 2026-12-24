@@ -752,6 +752,32 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     end
   end
 
+  test "every variant of a screen is one click away, with its code", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "screens")
+
+    for pattern <- Patterns.all() do
+      view |> element("#screen-#{pattern.id}") |> render_click()
+      assert has_element?(view, "#variants") == (pattern.variants != []), pattern.id
+
+      for %{id: variant} <- pattern.variants do
+        view |> element("#variant-#{variant}") |> render_click()
+
+        assert_patched(
+          view,
+          ~p"/design-system?#{[section: "screens", screen: pattern.id, variant: variant]}"
+        )
+
+        assert has_element?(view, ~s(#variant-#{variant}[aria-current="true"]))
+        assert has_element?(view, "#screen-code-#{pattern.id}-#{variant} pre")
+        assert has_element?(view, ~s(iframe[src*="variant=#{variant}"]))
+        assert Screens.source(pattern.id, variant) != Screens.source(pattern.id)
+
+        view |> element("#variant-padrao") |> render_click()
+        assert has_element?(view, "#screen-code-#{pattern.id} pre")
+      end
+    end
+  end
+
   test "shows every component of the catalog, with its code", %{conn: conn} do
     sections = ~w(actions inputs data feedback navigation layout mockups)
 
@@ -835,7 +861,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       assert html =~ "<", id
     end
 
-    {:ok, view, _html} = live(conn, ~p"/design-system/preview/nada?theme=nada&logo=../x")
+    for pattern <- Patterns.all(), %{id: variant} <- pattern.variants do
+      assert {:ok, _view, _html} =
+               live(conn, ~p"/design-system/preview/#{pattern.id}?variant=#{variant}")
+    end
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=sem-resultado")
+    assert has_element?(view, "button", "Limpar busca")
+
+    {:ok, view, _html} =
+      live(conn, ~p"/design-system/preview/nada?theme=nada&logo=../x&variant=nada")
+
     assert has_element?(view, "h1", "Entrar")
     render_hook(view, "page", %{"page" => "-1"})
     assert has_element?(view, "h1", "Entrar")

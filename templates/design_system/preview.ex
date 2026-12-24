@@ -16,6 +16,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
   def widths, do: @widths
 
   attr :screen, :string, required: true
+  attr :variant, :string, required: true
   attr :model, :map, required: true
   attr :theme, :map, required: true, doc: "the theme under edit"
   attr :width, :string, required: true
@@ -53,7 +54,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
           <iframe
             id={"preview-frame-#{index}"}
             data-theme={theme.name}
-            src={src(@screen, theme, @model.logo)}
+            src={src(@screen, @variant, theme, @model.logo)}
             title={"Prévia do tema #{theme.name}"}
             class="block h-full w-full bg-base-100"
           ></iframe>
@@ -162,10 +163,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
     })
   end
 
-  defp src(screen, theme, logo) do
+  defp src(screen, variant, theme, logo) do
     logo = if logo, do: [logo: "#{logo.digest}.#{logo.ext}"], else: []
+    variant = if variant, do: [variant: variant], else: []
 
-    ~p"/design-system/preview/#{screen}?#{[theme: theme.name] ++ logo}"
+    ~p"/design-system/preview/#{screen}?#{[theme: theme.name] ++ variant ++ logo}"
   end
 
   defp other_scheme("light"), do: "escuro"
@@ -196,8 +198,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
 
   # the tabs of the examples patch this page
   @impl true
-  def handle_params(params, _uri, socket),
-    do: {:noreply, assign(socket, screen: screen(params["screen"]))}
+  def handle_params(params, _uri, socket) do
+    screen = screen(params["screen"])
+
+    {:noreply, assign(socket, screen: screen, variant: variant(screen, params["variant"]))}
+  end
 
   @impl true
   def handle_event("page", %{"page" => page}, socket) do
@@ -214,12 +219,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   def render(assigns) do
     ~H"""
     <div class="p-4 sm:p-6">
-      <Screens.screen id={@screen} page={@page} logo={@logo} />
+      <Screens.screen id={@screen} variant={@variant} page={@page} logo={@logo} />
     </div>
     """
   end
 
   defp screen(id), do: if(id in Patterns.ids(), do: id, else: "login")
+
+  defp variant(screen, id), do: Enum.find_value(Patterns.get(screen).variants, &(&1.id == id && id))
 
   # the theme may not be saved yet (new, duplicated or renamed): the parent page sets its colors
   defp theme_name(name), do: if(is_binary(name) and Theme.valid_name?(name), do: name)

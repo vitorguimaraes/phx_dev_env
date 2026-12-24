@@ -1,6 +1,7 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   @moduledoc """
-  The screen patterns: the example screens of the preview and `design/padroes/<id>.md`.
+  The screen patterns: the example screens of the preview and `design/padroes/<id>.md`. A
+  variant is another screen of the same pattern, in `design/padroes/<id>-<variant>.md`.
   """
 
   def all do
@@ -32,7 +33,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           "Busca e filtros acima da tabela, que rola na horizontal no celular",
           "Paginação abaixo, com o total de itens"
         ],
-        states: "Carregando, vazio sem itens, vazio por filtro (com limpar filtros), erro"
+        states: "Carregando, vazio sem itens, vazio por filtro (com limpar filtros), erro",
+        variants: [
+          variant(
+            "sem-resultado",
+            "Busca sem resultado",
+            "A busca não encontrou nada: repete o termo, mantém a busca e oferece limpar."
+          )
+        ]
       ),
       pattern("detalhe", "Detalhe", "Um item e as ações sobre ele.",
         components: ~w(breadcrumbs header badge list card timeline modal button),
@@ -119,6 +127,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
 
   def ids, do: Enum.map(all(), & &1.id)
 
+  def get(id), do: Enum.find(all(), &(&1.id == id))
+
   @doc """
   Every pattern by where it shows up, as listed beside the preview.
   """
@@ -131,5 +141,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   end
 
   defp pattern(id, title, when_to_use, extra),
-    do: Map.merge(%{id: id, title: title, when: when_to_use}, Map.new(extra))
+    do: Map.merge(%{id: id, title: title, when: when_to_use, variants: []}, Map.new(extra))
+
+  defp variant(id, title, when_to_use), do: %{id: id, title: title, when: when_to_use}
 end
