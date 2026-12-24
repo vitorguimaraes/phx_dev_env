@@ -228,6 +228,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     end
   end
 
+  test "tells the AI the same widths the screen patterns have", %{root: root, model: model} do
+    save(model, root)
+
+    # "login `sm`, formulário, etapas e sucesso `xl`, ...", up to the ";" of the other screens
+    [_, rule] = Regex.run(~r/- Larguras[^:]*: ([^;]+);/u, read(root, "design/DESIGN.md"))
+
+    cited =
+      for [_, names, width] <- Regex.scan(~r/([^`]+) `(\w+)`/u, rule),
+          name <- names |> String.split(~r/,|\se\s/u) |> Enum.map(&String.trim/1),
+          name != "",
+          into: %{},
+          do: {name, width}
+
+    # the rule names each pattern by the first word of its title
+    expected =
+      for %{width: width, title: title} when width != nil <- Patterns.all(), into: %{} do
+        {title |> String.split() |> hd() |> String.downcase(), width}
+      end
+
+    assert cited == expected
+  end
+
   test "maps every screen pattern in AGENTS.md, citing only files it writes", %{
     root: root,
     model: model

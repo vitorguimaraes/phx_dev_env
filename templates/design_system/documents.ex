@@ -64,8 +64,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     só `primary`. `<.breadcrumbs>` vem acima, só em telas dentro de outra.
   - O status usa `<.status_badge>` e fica ao lado do título. As abas ficam abaixo do `<.header>`.
   - Título próprio só na landing (dentro de `<.hero>`) e no login (dentro do cartão).
-  - Larguras, pelo `width` do `<Layouts.app>`: login `sm`, formulário `xl`, configurações `2xl`;
-    as demais, sem `width`, usam a largura toda.
+  - Larguras, pelo `width` do `<Layouts.app>`: login `sm`, formulário, etapas e sucesso `xl`,
+    configurações `2xl`; as demais, sem `width`, usam a largura toda.
   """
 
   @doc """
