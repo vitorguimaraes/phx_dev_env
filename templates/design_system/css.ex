@@ -67,6 +67,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
       outline-offset: -2px;
     }
 
+    /* o botão que envia fica desabilitado, e o "Salvando…" dele precisa continuar legível */
+    .btn:is(.phx-submit-loading, .phx-click-loading):disabled {
+      color: var(--color-base-content);
+    }
+
     /* correções sobre o daisyUI. Em :where(), para as classes utilitárias continuarem valendo */
     @layer utilities {
       /* a borda do cartão vem em base-200, quase igual ao fundo */

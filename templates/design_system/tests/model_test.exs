@@ -346,6 +346,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
 
   test "the line height of the text does not stretch the controls", %{model: model} do
     assert CSS.theme_css(model) =~ ~r/\.menu li > \* \{\s+line-height: 1\.5;/
+    # the button that says "Salvando…" is read while disabled
+    assert CSS.theme_css(model) =~ ".btn:is(.phx-submit-loading, .phx-click-loading):disabled"
   end
 
   describe "weights a family lacks" do
