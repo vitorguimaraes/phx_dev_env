@@ -168,6 +168,35 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/DECISOES.md") =~ "light: `primary` como texto"
   end
 
+  test "tells the AI which button, confirmation, steps, success and page top to use", %{
+    root: root,
+    model: model
+  } do
+    save(model, root)
+
+    design = read(root, "design/DESIGN.md")
+
+    for heading <- ["Botões", "Confirmação e modal", "Etapas", "Sucesso", "Topo e largura"] do
+      assert design =~ "\n## Qual usar\n" and design =~ "\n### #{heading}\n"
+    end
+
+    assert design =~ ~s(Ação secundária não é `variant="secondary"`)
+    assert design =~ "Nunca: `data-confirm`"
+    assert design =~ "`secondary` | Segunda cor da marca"
+
+    for {component, rule} <- [
+          {"button", "`ghost` é para cancelar"},
+          {"badge", "ao lado do título"},
+          {"modal", "Se dá para desfazer, não confirme"},
+          {"steps", "Cada etapa tem URL"},
+          {"flash", "pede uma tela de sucesso"},
+          {"header", "Toda tela do app começa com ele"},
+          {"tab", "Ficam abaixo do `header`"}
+        ] do
+      assert read(root, "design/componentes/#{component}.md") =~ rule, component
+    end
+  end
+
   test "restores every file when the CSS does not compile", %{root: root, model: model} do
     model = Model.update_theme(model, "light", &Theme.put_shape(&1, "border", "2px"))
     {:ok, changes} = Save.plan(model, root)

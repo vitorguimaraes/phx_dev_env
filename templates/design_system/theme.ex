@@ -43,7 +43,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
     "base-300" => "Bordas e divisores",
     "base-content" => "Texto sobre os fundos base",
     "primary" => "Ação principal de cada tela e destaques da marca",
-    "secondary" => "Ações secundárias com destaque",
+    "secondary" => "Segunda cor da marca, em realces; não marca a ação secundária",
     "accent" => "Realces pontuais, com parcimônia",
     "neutral" => "Superfícies escuras ou neutras (rodapé, tooltip)",
     "info" => "Avisos informativos",

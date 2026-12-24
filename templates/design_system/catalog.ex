@@ -35,7 +35,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("button", "Botão", "acoes", Core, :button,
         when: "Disparar uma ação. Para ir a outra página, use com `navigate`.",
         rule:
-          "`primary` resolve a tarefa da tela; `error` só apaga ou cancela. O rótulo começa pelo verbo.",
+          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo.",
         when_not: "Texto que só leva a outro lugar no meio de um parágrafo: use `link`.",
         states: "Normal, hover, foco, desabilitado (`disabled`), enviando (`phx-disable-with`).",
         keyboard: "Tab foca; Enter e Espaço acionam.",
@@ -44,7 +44,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         <.button phx-click="export"><.icon name="lucide-download" class="size-4" /> Exportar</.button>
         <.button variant="ghost" navigate="/">Cancelar</.button>
         """,
-        forbidden: "Mais de um botão `primary` por área; botão só com ícone sem `aria-label`."
+        forbidden:
+          "Mais de um botão `primary` por área; botão só com ícone sem `aria-label`; `secondary` para a ação secundária; `secondary`, `accent`, `neutral`, `info`, `success`, `warning`, `outline` e `link` nas telas do app sem um pedido explícito."
       ),
       entry("dropdown", "Menu suspenso", "acoes", Actions, :dropdown,
         when: "Poucas ações ou opções secundárias de um mesmo item.",
@@ -64,9 +65,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         forbidden: "Esconder a ação principal dentro dele."
       ),
       entry("modal", "Modal", "acoes", Actions, :modal,
-        when: "Confirmar uma ação destrutiva ou um passo curto sem sair da tela.",
-        rule: "O título faz a pergunta e o botão repete o verbo. Nunca \"Sim\" e \"Não\".",
-        when_not: "Formulários longos ou conteúdo que merece uma URL: use uma página.",
+        when: "Confirmar que se apaga ou cancela algo, ou editar até 3 campos sem sair da tela.",
+        rule:
+          "Se dá para desfazer, não confirme: execute e avise com `flash`. Ao apagar ou cancelar um item, o título faz a pergunta e o botão repete o verbo, nunca \"Sim\" e \"Não\". Se for irreversível e amplo (conta, muitos itens), diga a consequência e peça para digitar o nome ou a quantidade.",
+        when_not:
+          "Edição com mais de 3 campos, ou que se queira abrir por link: use uma página de formulário.",
         states: "Fechado e aberto; o foco fica dentro dele.",
         keyboard: "Esc fecha; Tab percorre só o que está dentro.",
         example: ~S"""
@@ -76,7 +79,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
           <:actions><.button variant="error" phx-click="cancel">Cancelar pedido</.button></:actions>
         </.modal>
         """,
-        forbidden: "Modal sobre modal; abrir sozinho ao carregar a página."
+        forbidden:
+          "`data-confirm`; modal sobre modal; abrir sozinho ao carregar a página; modal só para dizer que deu certo."
       ),
       entry("swap", "Alternar", "acoes", Actions, :swap,
         when: "Alternar entre dois estados representados por ícones.",
@@ -144,7 +148,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       ),
       entry("badge", "Selo", "exibicao", DataDisplay, :badge,
         when: "Status ou categoria curta de um item.",
-        rule: "O mesmo status usa sempre o mesmo trio: cor, ícone e palavra.",
+        rule:
+          "O mesmo status usa sempre o mesmo trio: cor, ícone e palavra. O status de uma tela fica ao lado do título.",
         when_not: "Ações: um selo não é clicável.",
         states: "Cores semânticas conforme o status.",
         keyboard: "Não recebe foco.",
@@ -384,7 +389,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       ),
       entry("tab", "Abas", "navegacao", Navigation, :tabs,
         when: "Poucas visões do mesmo assunto, cada uma com sua URL (`patch`).",
-        rule: "`border` troca o conteúdo da página; `box` filtra uma lista.",
+        rule:
+          "Ficam abaixo do `header`. `border` troca o conteúdo da página; `box` filtra uma lista.",
         when_not: "Passos em ordem (use `steps`) ou muitas opções (use `menu`).",
         states: "Aba ativa.",
         keyboard: "Tab percorre; Enter abre.",
@@ -421,9 +427,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         forbidden: "Perder os filtros ao trocar de página."
       ),
       entry("steps", "Etapas", "navegacao", Navigation, :steps,
-        when: "Um fluxo com etapas em ordem.",
-        rule: "Para tarefas longas, com ordem fixa.",
-        when_not: "Seções que podem ser vistas em qualquer ordem: use `tab`.",
+        when: "Um fluxo com três ou mais partes em ordem fixa, quando uma depende da outra.",
+        rule:
+          "Cada etapa tem URL e valida ao avançar; voltar não perde dados. A última revisa tudo, e o botão diz a ação real (\"Enviar pedido\", não \"Concluir\").",
+        when_not:
+          "Menos de três partes, ou partes independentes: um formulário só com `fieldset`. Seções vistas em qualquer ordem: `tab`.",
         states: "Concluída, atual, pendente.",
         keyboard: "Não recebe foco.",
         example: ~S"""
@@ -477,7 +485,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       ),
       entry("flash", "Mensagem passageira", "retorno", Core, :flash,
         when: "Retorno de uma ação (`put_flash/3`).",
-        rule: "Diga o que aconteceu e o que fazer agora.",
+        rule:
+          "Diga o que aconteceu e o que fazer agora. Ao salvar, volte à lista ou ao detalhe com o `flash`. Se a mudança já aparece na tela (ligar, marcar), não avise. O fim de um fluxo (etapas, compra, cadastro) pede uma tela de sucesso: o que houve, o identificador e o próximo passo.",
         when_not: "Erros de campo (vão no campo) ou avisos permanentes (use `alert`).",
         states: "info e error; some ao clicar.",
         keyboard: "O botão de fechar recebe foco.",
@@ -733,8 +742,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
     [
       entry("header", "Título de página", "layout", Core, :header,
         when: "O título da página, com subtítulo e ações.",
-        rule: "As ações da página ficam ao lado do título, e só uma é `primary`.",
-        when_not: "Título de cartão: use o `title` do `card`.",
+        rule:
+          "Toda tela do app começa com ele: título, subtítulo opcional e as ações à direita, só uma `primary`. `breadcrumbs` vem acima, apenas em telas dentro de outra; o status fica ao lado do título.",
+        when_not:
+          "Título de cartão: use o `title` do `card`. A landing põe o título no `hero`, e o login, no cartão.",
         states: "Um só.",
         keyboard: "As ações recebem foco.",
         example: ~S"""

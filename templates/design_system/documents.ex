@@ -14,6 +14,60 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
   @generated "<!-- Gerado por /design-system. Não edite: altere na página e salve. -->"
 
+  # which component or behavior to use when more than one would work
+  @which_one ~S"""
+  ## Qual usar
+
+  ### Botões
+
+  | Papel | Código | Regra |
+  | --- | --- | --- |
+  | Principal | `variant="primary"` | Um por área; conclui a tarefa da tela |
+  | Secundário | sem `variant` | As outras ações visíveis |
+  | Discreto | `variant="ghost"` | Cancelar, voltar, ações de barra |
+  | Perigoso | `variant="error"` | Só apagar ou cancelar algo, e na confirmação disso |
+
+  Ação secundária não é `variant="secondary"`. Essa variante, `accent`, `neutral`, `info`,
+  `success`, `warning`, `outline` e `link` ficam fora das telas do app sem um pedido explícito.
+
+  ### Confirmação e modal
+
+  | Situação | O que usar |
+  | --- | --- |
+  | Dá para desfazer | Execute direto e avise com `flash` |
+  | Apaga ou cancela um item | Modal: o título pergunta, o botão repete o verbo |
+  | Irreversível e amplo (conta, muitos itens) | Modal com a consequência e a digitação do nome ou da quantidade |
+  | Edição de até 3 campos, sem precisar de URL | Modal com formulário |
+  | Edição maior, ou que se queira abrir por link | Página de formulário |
+
+  Nunca: `data-confirm`, modal sobre modal, modal que abre sozinho ou modal só para dizer que deu
+  certo.
+
+  ### Etapas
+
+  - Use com três ou mais partes em ordem fixa, quando uma depende da outra. Senão, um formulário só
+    com `fieldset`.
+  - Cada etapa tem URL e valida ao avançar. Voltar não perde dados.
+  - A última etapa revisa tudo, e seu botão diz a ação real ("Enviar pedido", não "Concluir").
+
+  ### Sucesso
+
+  | Situação | O que mostrar |
+  | --- | --- |
+  | Salvou e continua no app | `flash`, de volta à lista ou ao detalhe |
+  | A mudança já aparece na tela (ligar, marcar) | Só a própria mudança |
+  | Terminou um fluxo (etapas, compra, cadastro) | Tela de sucesso: o que houve, o identificador e o próximo passo |
+
+  ### Topo e largura
+
+  - Toda tela do app começa com `<.header>`: título, subtítulo opcional e ações à direita, com uma
+    só `primary`. `<.breadcrumbs>` vem acima, só em telas dentro de outra.
+  - O status fica ao lado do título. As abas ficam abaixo do `<.header>`.
+  - Título próprio só na landing (dentro de `<.hero>`) e no login (dentro do cartão).
+  - Larguras: login `max-w-sm`, formulário `max-w-xl`, configurações `max-w-2xl`; as demais, a
+    largura toda.
+  """
+
   @doc """
   The "Interface" section of `AGENTS.md`.
   """
@@ -67,6 +121,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     - Toda tela com dados trata carregando, vazio e erro.
     - Componente ou variante novos só com aprovação, com o arquivo em `design/componentes/`.
 
+    #{@which_one}
     ## Temas
 
     #{themes(model)}
