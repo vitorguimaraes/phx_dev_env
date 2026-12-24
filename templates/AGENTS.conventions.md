@@ -155,6 +155,11 @@ To reach a screen behind the login, register a test account at `/users/register`
 access link in `/dev/mailbox`.
 <!-- auth:end -->
 
+This check is of the screen you built. Once the last ticket of a spec is done, tell the
+developer that `/test-screens <spec>`, in a new conversation, comes before the pull request: it
+tests the screens together, for bugs and inconsistencies
+(`.claude/skills/test-screens/SKILL.md`; agents without skills follow that file).
+
 ## Security
 
 - Fix the issues reported by Credo and Sobelow; **never** disable a check, add

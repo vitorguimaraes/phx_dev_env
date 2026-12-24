@@ -14,6 +14,8 @@ e os valores de status ficam em inglês: as skills e o `AGENTS.md` dependem dele
 - Status com `Prototype: none`: `specified` → `implemented` → `reviewed` (definido só pela
   pessoa desenvolvedora, depois de conferir a tela no navegador)
 - Approved: o commit do protótipo aprovado, registrado quando o status vira `approved`
+- Tested: o último commit testado pela skill `/test-screens`, que o registra; sem ele, a tela
+  ainda não passou pelo teste das telas
 - `implemented`: só quando fecha o último ticket da tela (os tickets são tracer bullets, um
   grupo de critérios de aceite por vez; veja "Tickets" no `AGENTS.md`)
 

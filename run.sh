@@ -293,8 +293,10 @@ mkdir -p docs/ui
 sed "s/__APP_MODULE__/$app_module/g" templates/docs/ui/screens.md > docs/ui/screens.md
 
 # Claude Code skills of the building workflow: /screens (user stories to docs/ui/screens.md),
-# /prototype-screen (a screen entry to a prototype under /dev/prototypes) and /next-step (which
-# step and skill come next)
+# /prototype-screen (a screen entry to a prototype under /dev/prototypes), /test-screens (bugs and
+# inconsistencies of the built screens) and /next-step (which step and skill come next). The
+# playwright-cli skill, of the browser checks, needs no copy: the one in the template's
+# .claude/skills stays in the project
 for skill_dir in templates/skills/*/; do
     skill=$(basename "$skill_dir")
     mkdir -p ".claude/skills/$skill"

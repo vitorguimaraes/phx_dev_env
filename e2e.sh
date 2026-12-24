@@ -131,6 +131,7 @@ check "no template markers or placeholders left" bash -c \
 check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(head -1 README.md) == '# ${module}' ]] && grep -q '^## Construção da aplicação' README.md && ! grep -q 'To start your Phoenix server' README.md"
 check "/screens skill" grep -q "^name: screens" .claude/skills/screens/SKILL.md
 check "/next-step skill" grep -q "^name: next-step" .claude/skills/next-step/SKILL.md
+check "/test-screens skill, with the app's address" bash -c 'grep -q "^name: test-screens" .claude/skills/test-screens/SKILL.md && grep -q "localhost:[0-9]" .claude/skills/test-screens/SKILL.md'
 check "playwright-cli skill, with its license" bash -c 'grep -q "^name: playwright-cli" .claude/skills/playwright-cli/SKILL.md && test -f .claude/skills/playwright-cli/LICENSE'
 check "browser check in AGENTS.md" grep -q '^## Browser check' AGENTS.md
 check "playwright-cli output ignored" git check-ignore -q .playwright-cli/page.yml
