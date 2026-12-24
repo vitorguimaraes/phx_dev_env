@@ -1,19 +1,19 @@
       <.link phx-click={show_modal("delete-<%= schema.singular %>-#{Phoenix.Param.to_param(<%= schema.singular %>)}")}>
-        Delete
+        Excluir
       </.link>
       <.modal
         id={"delete-<%= schema.singular %>-#{Phoenix.Param.to_param(<%= schema.singular %>)}"}
-        title="Delete <%= schema.human_singular %>?"
-        close_label="Cancel"
+        title="Excluir <%= String.downcase(schema.human_singular) %>?"
+        close_label="Cancelar"
       >
-        This cannot be undone.
+        Essa ação não pode ser desfeita.
         <:actions>
           <.button
             variant="error"
             href={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/#{<%= schema.singular %>}"}
             method="delete"
           >
-            Delete
+            Excluir
           </.button>
         </:actions>
       </.modal>

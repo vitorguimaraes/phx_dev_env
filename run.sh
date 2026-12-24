@@ -493,6 +493,35 @@ swap "$live_test" 'Edit <%= schema.human_singular %>' "Editar $singular"
 swap "$live_test" 'Show <%= schema.human_singular %>' "Detalhes de $singular"
 swap "$live_test" 'a", "Edit")' 'a", "Editar")'
 
+# and the pages of mix phx.gen.html ($html_index is one of them)
+html=priv/templates/phx.gen.html
+for file in "$html"/{show.html.heex,resource_form.html.heex,controller_test.exs}.eex; do
+    [[ -f "$file" ]] || cp "deps/phoenix/$file" "$file"
+done
+translate_inputs "$html/resource_form.html.heex.eex" 2
+
+swap "$html_index" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
+swap "$html_index" 'New <%= schema.human_singular %>' "Adicionar $singular"
+swap "$html_index" '>Show</.link>' '>Ver</.link>'
+swap "$html_index" '>Edit</.link>' '>Editar</.link>'
+
+swap "$html/show.html.heex.eex" 'This is a <%= schema.singular %> record from your database.' \
+    'Dados deste registro.'
+swap "$html/show.html.heex.eex" 'Edit <%= schema.singular %>' "Editar $singular"
+swap "$html/new.html.heex.eex" 'New <%= schema.human_singular %>' "Adicionar $singular"
+swap "$html/edit.html.heex.eex" 'Edit <%= schema.human_singular %>' "Editar $singular"
+for file in "$html"/{new,edit}.html.heex.eex; do
+    swap "$file" 'Use this form to manage <%= schema.singular %> records in your database.' \
+        'Preencha os campos e salve.'
+done
+swap "$html/resource_form.html.heex.eex" 'Save <%= schema.human_singular %>' "Salvar $singular"
+swap "$html/resource_form.html.heex.eex" '>Cancel</.button>' '>Cancelar</.button>'
+
+html_test=$html/controller_test.exs.eex
+swap "$html_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
+swap "$html_test" 'New <%= schema.human_singular %>' "Adicionar $singular"
+swap "$html_test" 'Edit <%= schema.human_singular %>' "Editar $singular"
+
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
     docker compose run --rm --no-deps app_service sh -c \
