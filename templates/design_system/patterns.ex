@@ -241,7 +241,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           "Imagem e informações lado a lado (empilham no celular)",
           "Preço visível junto da ação de comprar"
         ],
-        states: "Carregando, esgotado (ação desabilitada com explicação), erro"
+        states: "Carregando, esgotado (ação desabilitada com explicação), erro",
+        variants: [
+          variant("esgotado", "Esgotado", "O produto não tem estoque.", [
+            "Confira o estoque também no `handle_event` da compra: o botão desabilitado não " <>
+              "impede o envio do evento."
+          ])
+        ]
       ),
       pattern("precos", "Preços", "Comparar planos.",
         map: "Planos e preços",

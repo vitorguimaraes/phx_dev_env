@@ -961,6 +961,48 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "produto", variant: "esgotado"} = assigns) do
+    assigns = assign(assigns, photos: @photos)
+
+    ~H"""
+    <div class="space-y-4">
+      <.breadcrumbs>
+        <:item navigate="/design-system">Calçados</:item>
+        <:item>Tênis de corrida</:item>
+      </.breadcrumbs>
+      <.header>Tênis de corrida</.header>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <.carousel id="product-photos" label="Fotos do produto">
+          <:item :for={photo <- @photos}>
+            <.mask src={photo.src} alt={photo.alt} shape="square" class="aspect-square w-full" />
+          </:item>
+        </.carousel>
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <.rating name="product-score" label="Nota média" value={4} readonly />
+            <span class="text-sm">420 avaliações</span>
+          </div>
+          <p>
+            <span class="text-3xl font-bold">R$ 329</span>
+            <.badge color="warning">Esgotado</.badge>
+          </p>
+          <.button variant="primary" size="lg" disabled aria-describedby="sold-out-reason">
+            <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
+          </.button>
+          <p id="sold-out-reason" class="text-sm text-base-content/70">
+            Sem estoque em todas as numerações.
+            <.text_link href="#">Ver outros calçados</.text_link>
+          </p>
+          <.accordion id="product-details">
+            <:item title="Descrição" open>Leve, com amortecimento para treinos longos.</:item>
+            <:item title="Trocas">Até 30 dias, sem custo.</:item>
+          </.accordion>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
   def screen(%{id: "produto"} = assigns) do
     assigns = assign(assigns, photos: @photos, form: to_form(%{"size" => "39"}, as: :item))
 
