@@ -354,7 +354,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       <:col :let={order} label="Pedido">{order.id}</:col>
       <:col :let={order} label="Cliente">{order.customer}</:col>
       <:col :let={order} label="Status">
-        <.status_badge kind={elem(order.status, 0)}>{elem(order.status, 1)}</.status_badge>
+        <.status_badge kind={order.kind}>{order.status}</.status_badge>
       </:col>
       <:col :let={order} label="Total" numeric>{order.total}</:col>
     </.table>

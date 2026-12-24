@@ -26,15 +26,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def source(id, variant \\ nil), do: Map.fetch!(@sources, {id, variant || ""})
 
   @orders [
-    %{id: "1042", customer: "Ana Souza", status: {"success", "Pago"}, total: "R$ 249,90"},
-    %{id: "1041", customer: "João Lima", status: {"warning", "Aguardando"}, total: "R$ 89,00"},
+    %{id: "1042", customer: "Ana Souza", kind: "success", status: "Pago", total: "R$ 249,90"},
+    %{id: "1041", customer: "João Lima", kind: "warning", status: "Aguardando", total: "R$ 89,00"},
     %{
       id: "1040",
       customer: "Márcia Gonçalves",
-      status: {"info", "Enviado"},
+      kind: "info", status: "Enviado",
       total: "R$ 1.320,50"
     },
-    %{id: "1039", customer: "Caio Araújo", status: {"error", "Cancelado"}, total: "R$ 45,00"}
+    %{id: "1039", customer: "Caio Araújo", kind: "error", status: "Cancelado", total: "R$ 45,00"}
   ]
 
   def orders, do: @orders
@@ -83,18 +83,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
 
   def screen(%{id: "login"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"email" => "", "password" => ""}, as: :user))
+
     ~H"""
     <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
       <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
       <.card>
-        <h1 class="card-title">Entrar</h1>
-        <form id="login-form" phx-submit="noop">
-          <.input id="login-email" name="email" value="" type="email" label="E-mail" />
-          <.input id="login-password" name="password" value="" type="password" label="Senha" />
-          <.button variant="primary" class="btn btn-primary mt-2 w-full">Entrar</.button>
-        </form>
+        <h1 class="text-lg font-semibold">Entrar</h1>
+        <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col">
+          <.input field={@form[:email]} type="email" label="E-mail" />
+          <.input field={@form[:password]} type="password" label="Senha" />
+          <.button variant="primary">Entrar</.button>
+        </.form>
         <.divider>ou</.divider>
-        <.button variant="outline">Receber um link por e-mail</.button>
+        <.button>Receber um link por e-mail</.button>
         <p class="text-center text-sm">
           Não tem conta? <.text_link href="#">Criar conta</.text_link>
         </p>
@@ -124,9 +126,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             <:col :let={order} label="Pedido">{order.id}</:col>
             <:col :let={order} label="Cliente">{order.customer}</:col>
             <:col :let={order} label="Status">
-              <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
+              <.status_badge kind={order.kind}>{order.status}</.status_badge>
             </:col>
-            <:col :let={order} label="Total">{order.total}</:col>
+            <:col :let={order} label="Total" numeric>{order.total}</:col>
           </.table>
         </.card>
         <.card title="Meta do mês">
@@ -142,6 +144,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "lista", variant: "sem-resultado"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"q" => "Marina Alves"}, as: :search))
+
     ~H"""
     <div class="space-y-4">
       <.header>
@@ -150,25 +154,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.button variant="primary">Novo pedido</.button>
         </:actions>
       </.header>
-      <form id="list-search-form" phx-change="noop" phx-submit="noop" class="w-full max-w-xs">
-        <.input
-          id="list-search"
-          name="q"
-          value="Marina Alves"
-          type="search"
-          label="Buscar por cliente"
-        />
-      </form>
+      <.form
+        for={@form}
+        id="list-search-form"
+        phx-change="search"
+        phx-submit="search"
+        class="w-full max-w-xs"
+      >
+        <.input field={@form[:q]} type="search" label="Buscar por cliente" />
+      </.form>
       <.empty_state title="Nenhum pedido para “Marina Alves”" icon="lucide-search-x">
         Confira o nome ou busque por outro cliente.
-        <:actions><.button>Limpar busca</.button></:actions>
+        <:actions><.button phx-click="clear-search">Limpar busca</.button></:actions>
       </.empty_state>
     </div>
     """
   end
 
   def screen(%{id: "lista"} = assigns) do
-    assigns = assign(assigns, orders: @orders)
+    form = to_form(%{"q" => "", "status" => ""}, as: :search)
+    assigns = assign(assigns, orders: @orders, form: form)
 
     ~H"""
     <div class="space-y-4">
@@ -182,19 +187,32 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.button variant="primary">Novo pedido</.button>
         </:actions>
       </.header>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <form id="list-search-form" phx-change="noop" phx-submit="noop" class="w-full max-w-xs">
-          <.input id="list-search" name="q" value="" type="search" label="Buscar por cliente" />
-        </form>
-        <.filter name="list-status" label="Status" options={["Pagos", "Pendentes", "Enviados"]} />
-      </div>
+      <.form
+        for={@form}
+        id="list-search-form"
+        phx-change="search"
+        phx-submit="search"
+        class="flex flex-wrap items-end justify-between gap-3"
+      >
+        <div class="w-full max-w-xs">
+          <.input field={@form[:q]} type="search" label="Buscar por cliente" />
+        </div>
+        <div class="sm:mb-4">
+          <.filter
+            name={@form[:status].name}
+            value={@form[:status].value}
+            label="Status"
+            options={["Pagos", "Pendentes", "Enviados"]}
+          />
+        </div>
+      </.form>
       <.table id="list-orders" rows={@orders}>
         <:col :let={order} label="Pedido">{order.id}</:col>
         <:col :let={order} label="Cliente">{order.customer}</:col>
         <:col :let={order} label="Status">
-          <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
+          <.status_badge kind={order.kind}>{order.status}</.status_badge>
         </:col>
-        <:col :let={order} label="Total">{order.total}</:col>
+        <:col :let={order} label="Total" numeric>{order.total}</:col>
         <:action :let={order}>
           <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
         </:action>
@@ -216,7 +234,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </.breadcrumbs>
       <.header>
         Pedido 1042
-        <.badge color="success">Pago</.badge>
+        <.status_badge kind="success">Pago</.status_badge>
         <:subtitle>Criado em 14 de outubro</:subtitle>
         <:actions><.button>Editar</.button></:actions>
       </.header>
@@ -241,55 +259,57 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </div>
       <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Voltar">
         O valor é devolvido em até 7 dias. Essa ação não pode ser desfeita.
-        <:actions><.button variant="error">Cancelar pedido</.button></:actions>
+        <:actions>
+          <.button variant="error" phx-click="cancel-order">Cancelar pedido</.button>
+        </:actions>
       </.modal>
     </div>
     """
   end
 
   def screen(%{id: "formulario"} = assigns) do
+    params = %{"name" => "", "email" => "ana@", "notes" => "", "person" => "person"}
+    errors = [name: {"não pode ficar em branco", []}, email: {"precisa ter um domínio", []}]
+    assigns = assign(assigns, form: to_form(params, as: :customer, errors: errors))
+
     ~H"""
     <div class="mx-auto w-full max-w-xl space-y-4">
       <.header>Novo cliente</.header>
       <.alert kind="error" title="Corrija 2 campos para salvar">
         Nome e e-mail precisam de atenção.
       </.alert>
-      <form id="order-form" phx-submit="noop" class="space-y-3">
+      <.form
+        for={@form}
+        id="customer-form"
+        phx-change="validate"
+        phx-submit="save"
+        class="space-y-3"
+      >
         <.fieldset legend="Contato">
-          <.input
-            id="form-name"
-            name="name"
-            value=""
-            label="Nome"
-            errors={["não pode ficar em branco"]}
-          />
-          <.input
-            id="form-email"
-            name="email"
-            value="ana@"
-            type="email"
-            label="E-mail"
-            errors={["precisa ter um domínio"]}
-          />
-          <.input id="form-notes" name="notes" value="" type="textarea" label="Observações" />
+          <.input field={@form[:name]} label="Nome" />
+          <.input field={@form[:email]} type="email" label="E-mail" />
+          <.input field={@form[:notes]} type="textarea" label="Observações" />
         </.fieldset>
         <.radio_group
-          name="person"
+          name={@form[:person].name}
+          value={@form[:person].value}
           legend="Tipo"
           options={[{"Pessoa física", "person"}, {"Empresa", "company"}]}
-          value="person"
         />
-        <.toggle name="news" label="Enviar novidades por e-mail" />
+        <.toggle field={@form[:news]} label="Enviar novidades por e-mail" />
         <div class="flex justify-end gap-2">
-          <.button variant="ghost">Cancelar</.button>
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
           <.button variant="primary">Salvar cliente</.button>
         </div>
-      </form>
+      </.form>
     </div>
     """
   end
 
   def screen(%{id: "configuracoes"} = assigns) do
+    params = %{"name" => "Ana Souza", "language" => "pt", "weekly" => true}
+    assigns = assign(assigns, form: to_form(params, as: :profile))
+
     ~H"""
     <div class="mx-auto w-full max-w-2xl space-y-4">
       <.header>Configurações</.header>
@@ -299,21 +319,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:tab patch={~p"/design-system/preview/configuracoes"}>Cobrança</:tab>
       </.tabs>
       <.card title="Perfil">
-        <form id="profile-form" phx-submit="noop">
-          <.input id="settings-name" name="name" value="Ana Souza" label="Nome" />
+        <.form for={@form} id="profile-form" phx-submit="save-profile">
+          <.input field={@form[:name]} label="Nome" />
           <.input
-            id="settings-language"
-            name="language"
+            field={@form[:language]}
             type="select"
             label="Idioma"
             options={[{"Português", "pt"}, {"English", "en"}]}
-            value="pt"
           />
-          <.toggle name="weekly" label="Resumo semanal por e-mail" checked />
-          <div class="card-actions justify-end">
+          <.toggle field={@form[:weekly]} label="Resumo semanal por e-mail" />
+          <div class="flex justify-end">
             <.button variant="primary">Salvar perfil</.button>
           </div>
-        </form>
+        </.form>
       </.card>
       <.card title="Apagar a conta">
         <p class="text-sm">Os dados são removidos e não podem ser recuperados.</p>
@@ -360,7 +378,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "produto"} = assigns) do
-    assigns = assign(assigns, photos: @photos)
+    assigns = assign(assigns, photos: @photos, form: to_form(%{"size" => "39"}, as: :item))
 
     ~H"""
     <div class="space-y-4">
@@ -368,6 +386,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:item navigate="/design-system">Calçados</:item>
         <:item>Tênis de corrida</:item>
       </.breadcrumbs>
+      <.header>Tênis de corrida</.header>
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         <.carousel id="product-photos" label="Fotos do produto">
           <:item :for={photo <- @photos}>
@@ -375,7 +394,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           </:item>
         </.carousel>
         <div class="space-y-3">
-          <h1 class="text-3xl font-bold">Tênis de corrida</h1>
           <div class="flex items-center gap-2">
             <.rating name="product-score" label="Nota média" value={4} readonly />
             <span class="text-sm">420 avaliações</span>
@@ -385,15 +403,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             <span class="text-sm text-base-content/70 line-through">R$ 399</span>
             <.badge color="success">Oferta</.badge>
           </p>
-          <.radio_group
-            name="size"
-            legend="Numeração"
-            options={[{"38", "38"}, {"39", "39"}, {"40", "40"}]}
-            value="39"
-          />
-          <.button variant="primary" size="lg">
-            <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
-          </.button>
+          <.form for={@form} id="buy-form" phx-submit="add-to-cart" class="space-y-3">
+            <.radio_group
+              name={@form[:size].name}
+              value={@form[:size].value}
+              legend="Numeração"
+              options={[{"38", "38"}, {"39", "39"}, {"40", "40"}]}
+            />
+            <.button variant="primary" size="lg">
+              <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
+            </.button>
+          </.form>
           <.accordion id="product-details">
             <:item title="Descrição" open>Leve, com amortecimento para treinos longos.</:item>
             <:item title="Trocas">Até 30 dias, sem custo.</:item>
@@ -405,13 +425,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "precos"} = assigns) do
-    assigns = assign(assigns, plans: @plans)
+    assigns = assign(assigns, plans: @plans, form: to_form(%{"yearly" => false}, as: :billing))
 
     ~H"""
-    <div class="space-y-4 text-center">
-      <h1 class="text-3xl font-bold">Planos</h1>
-      <.toggle name="yearly" label="Cobrança anual (2 meses grátis)" />
-      <div class="grid grid-cols-1 gap-4 text-left md:grid-cols-3">
+    <div class="space-y-4">
+      <.header>
+        Planos
+        <:subtitle>Troque de plano quando quiser</:subtitle>
+      </.header>
+      <.form for={@form} id="billing-form" phx-change="change-billing">
+        <.toggle field={@form[:yearly]} label="Cobrança anual (2 meses grátis)" />
+      </.form>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <.card
           :for={plan <- @plans}
           title={plan.name}
@@ -452,10 +477,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def screen(%{id: "carregando"} = assigns) do
     ~H"""
     <div class="space-y-4" aria-busy="true">
-      <div class="flex items-center justify-between">
-        <.skeleton class="h-8 w-40" />
-        <.loading label="Carregando os pedidos" />
-      </div>
+      <.header>
+        Pedidos
+        <:actions><.loading label="Carregando os pedidos" /></:actions>
+      </.header>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <.skeleton class="h-24 w-full" />
         <.skeleton class="h-24 w-full" />
@@ -498,11 +523,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
     ~H"""
     <div class="space-y-4">
+      <.header>Pedidos</.header>
       <.alert kind="warning" title="Sem conexão">
         Os dados abaixo podem estar desatualizados.
         <:actions><.loading size="sm" label="Reconectando" /></:actions>
       </.alert>
-      <.header>Pedidos</.header>
       <.table id="offline-orders" rows={@orders}>
         <:col :let={order} label="Pedido">{order.id}</:col>
         <:col :let={order} label="Cliente">{order.customer}</:col>

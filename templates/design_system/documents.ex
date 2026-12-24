@@ -380,7 +380,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     #{pattern.states}
     #{variants(pattern)}
-    #{example(Screens.source(pattern.id))}\
+    #{example(pattern, Screens.source(pattern.id))}\
     """
   end
 
@@ -409,21 +409,102 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     Estrutura, componentes e estados em [#{pattern.title}](#{pattern.id}.md).
 
-    #{example(Screens.source(pattern.id, variant.id))}\
+    #{example(pattern, Screens.source(pattern.id, variant.id))}\
     """
   end
 
-  defp example(code) do
+  defp example(pattern, code) do
     """
+    ## Ao copiar
+
+    #{Enum.map_join(copy_notes(pattern, code), "", &"- #{&1}\n")}
     ## Exemplo
 
-    Tela de referência, com dados de exemplo (`@orders`, `@page`, `@logo`): troque-os pelos reais.
-    Código em `#{Screens.path()}`.
+    Tela de referência, com dados de exemplo. Código em `#{Screens.path()}`.
 
     ```heex
     #{code}
     ```
     """
+  end
+
+  # what changes when the code of an example screen goes into the application, read from it
+  defp copy_notes(pattern, code) do
+    [
+      frame_note(pattern, code),
+      "Passe os textos por `gettext`, com o português como id: `gettext(\"Meus pedidos\")`.",
+      data_note(code),
+      String.contains?(code, "<.status_badge") &&
+        "O `kind` e o texto de cada status saem de uma função por recurso, como `order_kind/1`.",
+      event_note(code),
+      String.contains?(code, "/design-system") &&
+        "Troque os endereços `/design-system` pelas rotas do app."
+    ]
+    |> Enum.filter(& &1)
+  end
+
+  defp frame_note(%{public: true}, _code) do
+    "Página pública: a `<.navbar>` da tela ocupa o lugar do cabeçalho do app. Em vez de " <>
+      "`<Layouts.app>`, crie em `Layouts` um layout sem cabeçalho, com o `<.flash_group>`."
+  end
+
+  defp frame_note(%{width: nil}, _code), do: "Envolva a tela em `<Layouts.app flash={@flash}>`."
+
+  # the screen sets its own width, for the preview: in the application Layouts.app does it
+  defp frame_note(%{width: width}, code) do
+    note = "Envolva a tela em `<Layouts.app flash={@flash} width=\"#{width}\">`"
+
+    if String.contains?(code, "max-w-#{width}"),
+      do: note <> ", que já dá a largura: tire o `max-w-#{width}` da primeira `div`.",
+      else: note <> "."
+  end
+
+  defp data_note(code) do
+    assigns =
+      ~r/@[a-z_]+/
+      |> Regex.scan(code)
+      |> List.flatten()
+      |> Enum.uniq()
+      |> Enum.map_join(", ", &"`#{&1}`")
+
+    form =
+      if String.contains?(code, "@form"),
+        do: " O `@form` vem de `to_form/2`, sobre o changeset ou, sem Ecto, os parâmetros.",
+        else: ""
+
+    case assigns do
+      "" -> "Troque os textos e valores de exemplo pelos reais."
+      _ -> "Troque os dados de exemplo pelos reais, inclusive #{assigns}.#{form}"
+    end
+  end
+
+  defp event_note(code) do
+    events =
+      ~r/(?:phx-click|phx-change|phx-submit|on_click)="([a-z-]+)"/
+      |> Regex.scan(code, capture: :all_but_first)
+      |> List.flatten()
+
+    # <.pagination> sends "page" without the screen naming it
+    events = if String.contains?(code, "<.pagination"), do: events ++ ["page"], else: events
+
+    buttons = "os botões sem ação ganham `navigate` ou `phx-click`"
+
+    cond do
+      events != [] ->
+        {word, names} =
+          case Enum.uniq(events) do
+            [event] -> {"o evento", "`#{event}`"}
+            events -> {"os eventos", Enum.map_join(events, ", ", &"`#{&1}`")}
+          end
+
+        "Trate em `handle_event/3` #{word} #{names}; #{buttons}."
+
+      String.contains?(code, "<.button") ->
+        "Na aplicação, #{buttons}."
+
+      true ->
+        nil
+    end
   end
 
   @doc """

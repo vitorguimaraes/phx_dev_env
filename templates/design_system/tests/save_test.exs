@@ -96,6 +96,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     # the AI reads the code of the example screen of the pattern
     assert read(root, "design/padroes/login.md") =~ "```heex"
     assert read(root, "design/padroes/login.md") =~ "<.card"
+    # and what changes when it goes into the application
+    assert read(root, "design/padroes/login.md") =~ ~s(width="sm">`, que já dá a largura)
+    assert read(root, "design/padroes/lista.md") =~ "`export-csv`, `export-pdf`, `search`, `page`"
+    assert read(root, "design/padroes/lista-sem-resultado.md") =~ "## Ao copiar"
+    assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
 
     assert read(root, "AGENTS.md") =~
              "<!-- design-system:inicio -->\n" <>

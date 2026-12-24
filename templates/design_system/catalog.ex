@@ -35,7 +35,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("button", "Botão", "acoes", Core, :button,
         when: "Disparar uma ação. Para ir a outra página, use com `navigate`.",
         rule:
-          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo.",
+          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo. `class` troca todas as classes do botão: para ocupar a largura, ponha-o em um `flex flex-col`.",
         when_not: "Texto que só leva a outro lugar no meio de um parágrafo: use `link`.",
         states: "Normal, hover, foco, desabilitado (`disabled`), enviando (`phx-disable-with`).",
         keyboard: "Tab foca; Enter e Espaço acionam.",

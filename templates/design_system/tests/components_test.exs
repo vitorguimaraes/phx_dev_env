@@ -24,6 +24,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
               stack stat status steps swap tab table textarea textrotate timeline toast toggle
               tooltip validator)
 
+  @component_modules [Phoenix.Component, __APP_WEB_MODULE__.CoreComponents] ++
+                       for(
+                         name <-
+                           ~w(Actions Brand DataDisplay DataInput Feedback Layout Mockup Navigation),
+                         do: Module.concat(__APP_WEB_MODULE__.UI, name)
+                       )
+
+  @color_outside_theme ~r/^([a-z0-9-]+:)*(text|bg|border|ring|fill|stroke|outline|from|to)-(white|black|\[(#|rgb|hsl|oklch)|(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d)/
+
   @date ~D[2026-10-14]
 
   defp demo_assigns, do: [month: @date, selected_date: @date, page: 2, upload: upload_config()]
@@ -264,16 +273,53 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     assert rendered_to_string(~H|<.logo src="/novo.png" />|) =~ ~s(src="/novo.png")
   end
 
+  # the AI copies these screens: what one gets wrong spreads to the application
+  test "the code of the screens has no HTML, class or color that belongs to a component" do
+    for {id, variant} <- screens() do
+      source = Screens.source(id, variant)
+      name = "#{id} #{variant}"
+
+      refute source =~ ~r/<(button|input|select|textarea|table|form)\b/, name
+      refute source =~ "src={@logo}", name
+      refute source =~ "style=", name
+      # the styles that paint text with a color and the variants kept out of the app
+      refute source =~
+               ~r/variant="(secondary|accent|neutral|info|success|warning|outline|link|soft)"/,
+             name
+
+      for class <- classes(source) do
+        refute class =~ ~r/^([a-z0-9-]+:)*(btn|badge|card)(-|$)/, "#{name}: #{class}"
+        refute class =~ @color_outside_theme, "#{name}: #{class}"
+      end
+    end
+  end
+
   test "the code of the screens uses only components the app has" do
-    for id <- Patterns.ids(), source = Screens.source(id) do
-      refute source =~ ~r/<\.(brand|photo|price)\b/, id
-      refute source =~ "src={@logo}", id
+    for {id, variant} <- screens(),
+        [_, component] <- Regex.scan(~r/<\.([a-z0-9_]+)/, Screens.source(id, variant)) do
+      assert Enum.any?(@component_modules, fn module ->
+               function_exported?(Code.ensure_loaded!(module), String.to_atom(component), 1)
+             end),
+             "#{id} #{variant}: <.#{component}>"
     end
   end
 
   test "every screen renders" do
-    for id <- Patterns.ids() do
-      assert render_component(&Screens.screen/1, id: id, page: 1) =~ "<", id
+    for {id, variant} <- screens() do
+      assert render_component(&Screens.screen/1, id: id, variant: variant, page: 1) =~ "<", id
     end
+  end
+
+  defp screens do
+    for pattern <- Patterns.all(),
+        variant <- [nil | Enum.map(pattern.variants, & &1.id)],
+        do: {pattern.id, variant}
+  end
+
+  # the words of every class attribute, those of an expression included
+  defp classes(source) do
+    ~r/class=(?:"([^"]*)"|\{([^}]*)\})/
+    |> Regex.scan(source, capture: :all_but_first)
+    |> Enum.flat_map(&String.split(Enum.join(&1, " "), [" ", "\"", "\n"], trim: true))
   end
 end

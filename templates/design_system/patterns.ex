@@ -2,12 +2,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   @moduledoc """
   The screen patterns: the example screens of the preview and `design/padroes/<id>.md`. A
   variant is another screen of the same pattern, in `design/padroes/<id>-<variant>.md`.
+  `width` is the one of `<Layouts.app>`, and `public` a page without the header of the app.
   """
 
   def all do
     [
       pattern("login", "Login", "Entrar na conta ou pedir o link de acesso.",
         components: ~w(card input button link divider logo),
+        width: "sm",
         structure: [
           "Cartão central com largura máxima de 24rem, logo acima do título",
           "Um formulário com um campo por linha e a ação principal em largura total",
@@ -53,6 +55,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("formulario", "Formulário com erros", "Criar ou editar um item.",
         components: ~w(header input fieldset radio toggle alert button),
+        width: "xl",
         structure: [
           "Uma coluna, rótulo acima do campo, grupos em fieldset",
           "Erro abaixo do campo e um resumo em alert no topo",
@@ -62,6 +65,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("configuracoes", "Configurações", "Preferências da conta ou do projeto.",
         components: ~w(tab card input toggle select button),
+        width: "2xl",
         structure: [
           "Seções em abas ou em cartões, cada uma com o próprio botão de salvar",
           "Ações perigosas em um cartão à parte, no fim"
@@ -70,6 +74,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("landing", "Landing page", "Apresentar o produto e levar ao cadastro.",
         components: ~w(navbar hero button card footer logo),
+        public: true,
         structure: [
           "Navbar com logo e entrar",
           "Hero com uma frase, um parágrafo e uma ação principal",
@@ -140,8 +145,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
     ]
   end
 
-  defp pattern(id, title, when_to_use, extra),
-    do: Map.merge(%{id: id, title: title, when: when_to_use, variants: []}, Map.new(extra))
+  defp pattern(id, title, when_to_use, extra) do
+    %{id: id, title: title, when: when_to_use, variants: [], width: nil, public: false}
+    |> Map.merge(Map.new(extra))
+  end
 
   defp variant(id, title, when_to_use), do: %{id: id, title: title, when: when_to_use}
 end
