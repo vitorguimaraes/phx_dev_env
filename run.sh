@@ -505,6 +505,12 @@ swap "$html_index" 'New <%= schema.human_singular %>' "Adicionar $singular"
 swap "$html_index" '>Show</.link>' '>Ver</.link>'
 swap "$html_index" '>Edit</.link>' '>Editar</.link>'
 
+# a click on the row opens the record, so "Ver" is out of sight, for the keyboard and the screen
+# readers: it shows while it has the focus
+for file in "$index" "$html_index"; do
+    swap "$file" '<div class="sr-only">' '<div class="sr-only focus-within:not-sr-only">'
+done
+
 swap "$html/show.html.heex.eex" 'This is a <%= schema.singular %> record from your database.' \
     'Dados deste registro.'
 swap "$html/show.html.heex.eex" 'Edit <%= schema.singular %>' "Editar $singular"

@@ -106,6 +106,7 @@ check "phx.gen.live screens in Portuguese" bash -c '! grep -qE "Listing |New <%|
 check "phx.gen.html pages in Portuguese" bash -c '! grep -qE "Listing |New <%|Edit <%|Save <%|>(Cancel|Edit|Show)<|Delete|This cannot|Use this form|This is a" priv/templates/phx.gen.html/{index,show,new,edit,resource_form}.html.heex.eex priv/templates/phx.gen.html/controller_test.exs.eex'
 check "generator notices in Portuguese" bash -c '! grep -rqE "successfully|was deleted" priv/templates/phx.gen.live priv/templates/phx.gen.html'
 check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
+check "generated lists show \"Ver\" when it has the focus" bash -c 'for f in priv/templates/phx.gen.{live/index.ex,html/index.html.heex}.eex; do grep -qF "<div class=\"sr-only focus-within:not-sr-only\">" "$f" || exit 1; done'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons
 check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md | grep -qvxE "hero-(content|overlay)"'
