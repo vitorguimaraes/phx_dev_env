@@ -287,6 +287,31 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
     {:noreply, push_hide_modal(socket, "edit-delivery")}
   end
 
+  def handle_event(event, _params, socket) when event in ["save-profile", "add-to-cart"] do
+    Process.sleep(1_000)
+    {:noreply, socket}
+  end
+
+  # a confirmation closes once it is done, and says so; the one of the list also empties it
+  def handle_event("cancel-selected", _params, socket) do
+    Process.sleep(1_000)
+
+    message =
+      case length(socket.assigns.selected) do
+        1 -> "1 pedido cancelado."
+        count -> "#{count} pedidos cancelados."
+      end
+
+    socket = assign(socket, selected: [])
+    {:noreply, socket |> push_hide_modal("cancel-orders") |> put_flash(:info, message)}
+  end
+
+  def handle_event("cancel-order", _params, socket) do
+    Process.sleep(1_000)
+    socket = push_hide_modal(socket, "cancel-order")
+    {:noreply, put_flash(socket, :info, "Pedido 1042 cancelado.")}
+  end
+
   # the other forms and buttons of the examples do nothing
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
@@ -307,6 +332,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
         account={@account}
       />
     </div>
+    <Layouts.flash_group flash={@flash} />
     """
   end
 

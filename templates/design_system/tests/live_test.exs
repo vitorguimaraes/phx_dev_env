@@ -886,6 +886,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "a.tab[aria-current=page]", "Dados")
   end
 
+  test "confirming in the examples closes the confirmation and says it worked", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
+    view |> element("#cancel-orders button", "Cancelar pedidos") |> render_click()
+    assert_push_event(view, "ui:hide-modal", %{id: "cancel-orders"})
+    assert has_element?(view, "#flash-info", "2 pedidos cancelados.")
+    refute has_element?(view, "input[type=checkbox][checked]")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe")
+    view |> element("#cancel-order button", "Cancelar pedido") |> render_click()
+    assert_push_event(view, "ui:hide-modal", %{id: "cancel-order"})
+    assert has_element?(view, "#flash-info", "Pedido 1042 cancelado.")
+  end
+
   test "the form with an upload shows the progress, the file sent and the one refused", %{
     conn: conn
   } do

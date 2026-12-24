@@ -330,7 +330,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         Pedidos marcados: {length(@selected)}. O valor é devolvido em até 7 dias. Essa ação não
         pode ser desfeita.
         <:actions>
-          <.button variant="error" phx-click="cancel-selected">Cancelar pedidos</.button>
+          <.button variant="error" phx-click="cancel-selected" phx-disable-with="Cancelando…">
+            Cancelar pedidos
+          </.button>
         </:actions>
       </.modal>
     </div>
@@ -446,7 +448,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Voltar">
         O valor é devolvido em até 7 dias. Essa ação não pode ser desfeita.
         <:actions>
-          <.button variant="error" phx-click="cancel-order">Cancelar pedido</.button>
+          <.button variant="error" phx-click="cancel-order" phx-disable-with="Cancelando…">
+            Cancelar pedido
+          </.button>
         </:actions>
       </.modal>
     </div>
@@ -848,7 +852,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           />
           <.toggle field={@form[:weekly]} label="Resumo semanal por e-mail" />
           <div class="flex justify-end">
-            <.button variant="primary">Salvar perfil</.button>
+            <.button variant="primary" phx-disable-with="Salvando…">Salvar perfil</.button>
           </div>
         </.form>
       </.card>
@@ -955,7 +959,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
               options={[{"38", "38"}, {"39", "39"}, {"40", "40"}]}
             />
             <.button variant="primary" size="lg">
-              <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
+              <span class="contents phx-submit-loading:hidden">
+                <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
+              </span>
+              <span class="hidden phx-submit-loading:contents">Adicionando…</span>
             </.button>
           </.form>
           <.accordion id="product-details">
