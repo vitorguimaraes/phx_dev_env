@@ -183,6 +183,12 @@ if ! docker compose run --rm --no-deps app_service sh -c "mix phx.new$phx_flags 
     die "Failed to create the Phoenix project."
 fi
 
+# replaces a text of a generated file, and stops if it is not there
+swap() { # file, text, new text
+    OLD=$2 NEW=$3 perl -0pi -e '$found += s/\Q$ENV{OLD}\E/$ENV{NEW}/g; END { exit !$found }' "$1" \
+        || die "Could not find \"$2\" in $1."
+}
+
 # keep (y) or remove (n) the blocks between "<tag>:start" and "<tag>:end" marker lines
 keep_blocks() {
     local tag=$1 keep=$2
@@ -477,11 +483,6 @@ fi
 
 # the auth screens of phx.gen.auth in Portuguese and in the patterns of the design system
 if [[ "$use_auth" == y ]]; then
-    # replaces a text of a generated file, and stops if it is not there
-    swap() { # file, text, new text
-        OLD=$2 NEW=$3 perl -0pi -e '$found += s/\Q$ENV{OLD}\E/$ENV{NEW}/g; END { exit !$found }' "$1" \
-            || die "Could not find \"$2\" in $1."
-    }
     # replaces the render/1 of a generated LiveView with the one of a file
     swap_render() { # file, file with the new render/1
         RENDER=$(<"$2") perl -0pi -e \
@@ -621,6 +622,12 @@ sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' 
 sed -i 's/max-w-80 sm:max-w-96/max-w-[calc(100vw-2rem)] sm:max-w-96/' "$core_components"
 grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
     || die "Could not limit the width of the flash in $core_components."
+
+# the messages of Phoenix in the layout and in core_components, in Portuguese
+swap "$layouts" "We can't find the internet" 'Sem conexão com a internet'
+swap "$layouts" 'gettext("Attempting to reconnect")' 'gettext("Tentando reconectar")'
+swap "$layouts" 'gettext("Something went wrong!")' 'gettext("Algo deu errado")'
+swap "$core_components" 'gettext("close")' 'gettext("Fechar")'
 
 # screen prototypes under /dev/prototypes (see templates/prototypes) and the design system
 # generator at /design-system (see templates/design_system): LiveViews in dev/, compiled in dev

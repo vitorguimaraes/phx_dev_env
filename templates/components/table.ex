@@ -75,7 +75,7 @@
               {col[:label]}
             </th>
             <th :if={@action != []} role="columnheader" class={@selectable? && "max-sm:sr-only"}>
-              <span class="sr-only">{gettext("Actions")}</span>
+              <span class="sr-only">{gettext("Ações")}</span>
             </th>
           </tr>
         </thead>
