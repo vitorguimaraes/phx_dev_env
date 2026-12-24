@@ -39,6 +39,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   def orders, do: @orders
 
+  # of the order of the detail screen: its items and what happened to it, the newest first
+  @order_items [
+    %{id: "1", product: "Tênis de caminhada", quantity: 1, price: "R$ 199,90", total: "R$ 199,90"},
+    %{id: "2", product: "Meia esportiva", quantity: 2, price: "R$ 25,00", total: "R$ 50,00"}
+  ]
+
+  @order_history [
+    %{at: "15/10 08:40", who: "Rafael Nunes", what: "alterou o endereço de entrega"},
+    %{at: "14/10 09:20", who: "Sistema", what: "aprovou o pagamento"},
+    %{at: "14/10 09:12", who: "Ana Souza", what: "criou o pedido"}
+  ]
+
+  @tabs ~w(dados itens historico)
+
+  @doc "The tabs of the detail screen, the first one being the one without `?tab=`."
+  def tabs, do: @tabs
+
   # drawings in place of the product photos
   @photos [
     %{
@@ -80,6 +97,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :id, :string, required: true
   attr :variant, :string, default: nil, doc: "of the pattern, or its own screen"
   attr :page, :integer, default: 1, doc: "of the list"
+  attr :tab, :string, default: "dados", doc: "of the detail screen, one of `tabs/0`"
   attr :selected, :list, default: ["1042", "1041"], doc: "the ids marked in the list"
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
 
@@ -270,6 +288,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "detalhe"} = assigns) do
+    assigns = assign(assigns, items: @order_items, history: @order_history)
+
     ~H"""
     <div class="space-y-4">
       <.breadcrumbs>
@@ -282,25 +302,42 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:subtitle>Criado em 14 de outubro</:subtitle>
         <:actions><.button>Editar</.button></:actions>
       </.header>
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <.card title="Dados">
-          <.list>
-            <:item title="Cliente">Ana Souza</:item>
-            <:item title="Endereço">Rua das Acácias, 120, São José</:item>
-            <:item title="Total">R$ 249,90</:item>
-          </.list>
-        </.card>
-        <.card title="Histórico">
-          <.timeline>
-            <:event time="14/10 09:12" done>Pedido criado</:event>
-            <:event time="14/10 09:20" done>Pagamento aprovado</:event>
-            <:event time="15/10">Envio</:event>
-          </.timeline>
-        </.card>
-      </div>
-      <div class="flex justify-end">
-        <.button variant="error" phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
-      </div>
+      <.tabs label="Pedido 1042">
+        <:tab patch={~p"/design-system/preview/detalhe"} active={@tab == "dados"}>Dados</:tab>
+        <:tab patch={~p"/design-system/preview/detalhe?tab=itens"} active={@tab == "itens"}>
+          Itens
+        </:tab>
+        <:tab patch={~p"/design-system/preview/detalhe?tab=historico"} active={@tab == "historico"}>
+          Histórico
+        </:tab>
+      </.tabs>
+      <.card :if={@tab == "dados"}>
+        <.list>
+          <:item title="Cliente">Ana Souza</:item>
+          <:item title="E-mail">ana@example.com</:item>
+          <:item title="Endereço">Rua das Acácias, 120, São José</:item>
+          <:item title="Total">R$ 249,90</:item>
+        </.list>
+      </.card>
+      <.table :if={@tab == "itens"} id="order-items" rows={@items}>
+        <:col :let={item} label="Produto">{item.product}</:col>
+        <:col :let={item} label="Quantidade" numeric>{item.quantity}</:col>
+        <:col :let={item} label="Preço" numeric>{item.price}</:col>
+        <:col :let={item} label="Total" numeric>{item.total}</:col>
+      </.table>
+      <.card :if={@tab == "historico"}>
+        <.timeline>
+          <:event :for={event <- @history} time={event.at} done>
+            <strong>{event.who}</strong> {event.what}
+          </:event>
+        </.timeline>
+      </.card>
+      <.card title="Cancelar o pedido">
+        <p class="text-sm">O valor é devolvido em até 7 dias, e o pedido não volta a valer.</p>
+        <:actions>
+          <.button variant="error" phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
+        </:actions>
+      </.card>
       <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Voltar">
         O valor é devolvido em até 7 dias. Essa ação não pode ser desfeita.
         <:actions>

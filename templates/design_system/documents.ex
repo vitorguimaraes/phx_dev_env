@@ -436,6 +436,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       data_note(code),
       String.contains?(code, "<.status_badge") &&
         "O `kind` e o texto de cada status saem de uma função por recurso, como `order_kind/1`.",
+      String.contains?(code, "<.tabs") &&
+        "Cada aba tem a própria URL: leia o parâmetro em `handle_params/3`, aceite só os " <>
+          "valores conhecidos e marque a aba atual com `active`.",
       event_note(code),
       String.contains?(code, "selected={@selected}") &&
         "`@selected` guarda os ids marcados. `select-all` marca ou desmarca só as linhas da " <>
@@ -444,6 +447,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       String.contains?(code, "<.bulk_actions") &&
         "Depois de executar a ação em massa, esvazie a seleção, feche a confirmação com " <>
           "`push_hide_modal/2` e avise com `flash`, dizendo a quantidade com `ngettext`.",
+      String.contains?(code, "show_modal(") and not String.contains?(code, "<.bulk_actions") &&
+        "Depois de executar a ação confirmada, feche a confirmação com `push_hide_modal/2` e " <>
+          "avise com `flash`.",
       String.contains?(code, "/design-system") &&
         "Troque os endereços `/design-system` pelas rotas do app."
     ]
@@ -468,7 +474,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
   defp data_note(code) do
     assigns =
-      ~r/@[a-z_]+/
+      # not the @ of an e-mail address
+      ~r/(?<![\w.])@[a-z_]+/
       |> Regex.scan(code)
       |> List.flatten()
       |> Enum.uniq()

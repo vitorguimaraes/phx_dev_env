@@ -855,6 +855,37 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, ~s(img[src="/design-system/files/logo/#{logo}"]))
   end
 
+  test "each tab of the detail screen has its own address", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe")
+    assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+    refute has_element?(view, "#order-items")
+
+    view |> element("a.tab", "Itens") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/detalhe?tab=itens")
+    assert has_element?(view, "a.tab[aria-current=page]", "Itens")
+    assert has_element?(view, "#order-items td", "Meia esportiva")
+
+    view |> element("a.tab", "Histórico") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/detalhe?tab=historico")
+
+    # who did it, what and when, the newest first
+    times =
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("ul.timeline time")
+      |> Enum.map(&LazyHTML.text/1)
+
+    assert times == ["15/10 08:40", "14/10 09:20", "14/10 09:12"]
+    assert has_element?(view, "ul.timeline li strong", "Rafael Nunes")
+
+    # the dangerous action is on every tab
+    assert has_element?(view, "#cancel-order")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe?tab=nada")
+    assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+  end
+
   test "the preview renders each screen and ignores unknown parameters", %{conn: conn} do
     for id <- Patterns.ids() do
       assert {:ok, _view, html} = live(conn, ~p"/design-system/preview/#{id}")

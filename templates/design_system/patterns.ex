@@ -50,11 +50,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         ]
       ),
       pattern("detalhe", "Detalhe", "Um item e as ações sobre ele.",
-        components: ~w(breadcrumbs header badge list card timeline modal button),
+        components: ~w(breadcrumbs header badge tab list table card timeline modal button),
         structure: [
           "Breadcrumbs e título com o status",
-          "Dados em lista de rótulo e valor, histórico em timeline",
-          "Ação destrutiva separada e confirmada em modal"
+          "Abas abaixo do título, cada uma com a própria URL: dados, itens e histórico",
+          "Dados em lista de rótulo e valor; itens em tabela",
+          "Histórico em timeline, com quem fez, o quê e quando, do mais novo para o mais antigo",
+          "Ação destrutiva em um cartão próprio, no fim da página, confirmada em modal"
         ],
         states: "Carregando, não encontrado, sem permissão"
       ),

@@ -103,6 +103,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     selection = read(root, "design/padroes/lista-selecao.md")
     assert selection =~ "`select-row`, `select-all`, `clear-selection`"
     assert selection =~ "`push_hide_modal/2`"
+    detail = read(root, "design/padroes/detalhe.md")
+    # the e-mail of the customer is not an assign
+    refute detail =~ "`@example`"
+    assert detail =~ "`@items`"
+    assert detail =~ "`handle_params/3`"
+    assert detail =~ "`push_hide_modal/2`"
+    assert detail =~ ~s|<.table :if={@tab == "itens"}|
     assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
 
     assert read(root, "AGENTS.md") =~

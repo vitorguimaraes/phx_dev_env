@@ -114,13 +114,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
               event.preventDefault()
             }
           })
-          // the links of the examples must not take the frame elsewhere
+          // the links of the examples must not take the frame elsewhere: only a patch of the
+          // same screen, as of its tabs, goes through
           doc.addEventListener("click", event => {
             const link = event.target.closest("a[href]")
-            if (link && !link.getAttribute("href").startsWith("#")) {
-              event.preventDefault()
-              event.stopPropagation()
-            }
+            if (!link || link.getAttribute("href").startsWith("#")) return
+            if (link.dataset.phxLink === "patch" && link.pathname === doc.location.pathname) return
+            event.preventDefault()
+            event.stopPropagation()
           }, true)
         },
         layout() {
@@ -202,7 +203,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   def handle_params(params, _uri, socket) do
     screen = screen(params["screen"])
 
-    {:noreply, assign(socket, screen: screen, variant: variant(screen, params["variant"]))}
+    {:noreply,
+     assign(socket,
+       screen: screen,
+       variant: variant(screen, params["variant"]),
+       tab: tab(params["tab"])
+     )}
   end
 
   @impl true
@@ -246,6 +252,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
         id={@screen}
         variant={@variant}
         page={@page}
+        tab={@tab}
         selected={@selected}
         logo={@logo}
       />
@@ -258,6 +265,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   defp screen(id), do: if(id in Patterns.ids(), do: id, else: "login")
 
   defp variant(screen, id), do: Enum.find_value(Patterns.get(screen).variants, &(&1.id == id && id))
+
+  defp tab(id), do: if(id in Screens.tabs(), do: id, else: hd(Screens.tabs()))
 
   # the theme may not be saved yet (new, duplicated or renamed): the parent page sets its colors
   defp theme_name(name), do: if(is_binary(name) and Theme.valid_name?(name), do: name)
