@@ -35,9 +35,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("button", "Botão", "acoes", Core, :button,
         when: "Disparar uma ação. Para ir a outra página, use com `navigate`.",
         rule:
-          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo. O botão de salvar leva `phx-disable-with=\"Salvando…\"`; dentro de um `<.form>`, o que não envia leva `type=\"button\"`. `class` troca todas as classes do botão: para ocupar a largura, ponha-o em um `flex flex-col`.",
+          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo. O botão de salvar leva `phx-disable-with=\"Salvando…\"` (com ícone, veja os estados); dentro de um `<.form>`, o que não envia leva `type=\"button\"`. `class` troca todas as classes do botão: para ocupar a largura, ponha-o em um `flex flex-col`.",
         when_not: "Texto que só leva a outro lugar no meio de um parágrafo: use `link`.",
-        states: "Normal, hover, foco, desabilitado (`disabled`), enviando (`phx-disable-with`).",
+        states:
+          "Normal, hover, foco, desabilitado (`disabled`), enviando (`phx-disable-with`). Em botão com ícone, que o `phx-disable-with` apagaria, use dois `<span>`: o do ícone e rótulo com `contents phx-submit-loading:hidden`, e o do aviso com `hidden phx-submit-loading:contents`. Com `phx-click`, troque nos dois por `phx-click-loading`.",
         keyboard: "Tab foca; Enter e Espaço acionam.",
         example: ~S"""
         <.button variant="primary" phx-disable-with="Salvando…">Salvar</.button>
