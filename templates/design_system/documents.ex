@@ -69,7 +69,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   """
 
   @doc """
-  The "Interface" section of `AGENTS.md`.
+  The "Interface" section of `AGENTS.md`, with the map of which screen pattern to follow.
   """
   def interface do
     """
@@ -83,7 +83,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     - DEVE tratar carregando, vazio e erro em telas com dados.
     - DEVE funcionar a partir de 320 px de largura.
     - NUNCA declarar uma tela pronta sem rodar mix precommit.
+
+    ### Qual tela seguir
+
+    Antes de criar uma tela, leia o arquivo do modelo e siga a estrutura dele.
+
+    #{screen_map()}
+    Toda tela com dados trata: vazio, busca sem resultado, carregando, erro e sem permissão
+    (design/padroes/vazio.md, design/padroes/lista-sem-resultado.md, design/padroes/carregando.md,
+    design/padroes/erro.md, design/padroes/sem-permissao.md).
+
+    Nenhum modelo serve? Pergunte antes de inventar um padrão.
     """
+  end
+
+  defp screen_map do
+    for %{map: need, id: id} when is_binary(need) <- Patterns.all(), into: "" do
+      "- #{need} → design/padroes/#{id}.md\n"
+    end
   end
 
   @doc """

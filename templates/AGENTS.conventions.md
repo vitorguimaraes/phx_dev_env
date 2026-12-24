@@ -227,6 +227,27 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - DEVE tratar carregando, vazio e erro em telas com dados.
 - DEVE funcionar a partir de 320 px de largura.
 - NUNCA declarar uma tela pronta sem rodar mix precommit.
+
+### Qual tela seguir
+
+Antes de criar uma tela, leia o arquivo do modelo e siga a estrutura dele.
+
+- Entrar, cadastrar ou recuperar o acesso → design/padroes/login.md
+- Números e resumo → design/padroes/painel.md
+- Vários registros → design/padroes/lista.md
+- Um registro → design/padroes/detalhe.md
+- Criar ou editar → design/padroes/formulario.md
+- Preferências → design/padroes/configuracoes.md
+- Página pública → design/padroes/landing.md
+- Um produto à venda → design/padroes/produto.md
+- Planos e preços → design/padroes/precos.md
+- A conexão caiu → design/padroes/offline.md
+
+Toda tela com dados trata: vazio, busca sem resultado, carregando, erro e sem permissão
+(design/padroes/vazio.md, design/padroes/lista-sem-resultado.md, design/padroes/carregando.md,
+design/padroes/erro.md, design/padroes/sem-permissao.md).
+
+Nenhum modelo serve? Pergunte antes de inventar um padrão.
 <!-- design-system:fim -->
 
 ## Design system and screens

@@ -2,13 +2,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   @moduledoc """
   The screen patterns: the example screens of the preview and `design/padroes/<id>.md`. A
   variant is another screen of the same pattern, in `design/padroes/<id>-<variant>.md`.
-  `width` is the one of `<Layouts.app>`, `public` a page without the header of the app, and
-  `notes` what to know when copying the screen that its code does not say.
+  `width` is the one of `<Layouts.app>`, `public` a page without the header of the app, `map`
+  the need it answers, in the map of `AGENTS.md` (the states have none), and `notes` what to
+  know when copying the screen that its code does not say.
   """
 
   def all do
     [
       pattern("login", "Login", "Entrar na conta, criar uma ou recuperar o acesso.",
+        map: "Entrar, cadastrar ou recuperar o acesso",
         components: ~w(card input button link divider logo),
         width: "sm",
         structure: [
@@ -57,6 +59,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         ]
       ),
       pattern("painel", "Painel", "Visão geral com indicadores e itens recentes.",
+        map: "Números e resumo",
         components: ~w(header stat card table badge progress),
         structure: [
           "Título da página com a ação principal à direita",
@@ -67,6 +70,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           "Carregando com skeleton, vazio com ação para criar o primeiro item, erro com tentar de novo"
       ),
       pattern("lista", "Lista com filtros e paginação", "Procurar entre muitos itens.",
+        map: "Vários registros",
         components: ~w(header input filter table badge pagination dropdown bulk-actions modal),
         structure: [
           "Título e ação principal",
@@ -88,6 +92,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         ]
       ),
       pattern("detalhe", "Detalhe", "Um item e as ações sobre ele.",
+        map: "Um registro",
         components: ~w(breadcrumbs header badge tab list table card timeline modal button),
         structure: [
           "Breadcrumbs e título com o status",
@@ -99,6 +104,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Carregando, não encontrado, sem permissão"
       ),
       pattern("formulario", "Formulário com erros", "Criar ou editar um item.",
+        map: "Criar ou editar",
         components: ~w(header input fieldset radio toggle alert button upload),
         width: "xl",
         structure: [
@@ -121,6 +127,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         ]
       ),
       pattern("configuracoes", "Configurações", "Preferências da conta ou do projeto.",
+        map: "Preferências",
         components: ~w(tab card input toggle select button),
         width: "2xl",
         structure: [
@@ -130,6 +137,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Salvando, salvo, erro"
       ),
       pattern("landing", "Landing page", "Apresentar o produto e levar ao cadastro.",
+        map: "Página pública",
         components: ~w(navbar hero button card footer logo),
         public: true,
         structure: [
@@ -140,6 +148,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Só o estado normal; imagens com texto alternativo"
       ),
       pattern("produto", "Produto", "Detalhe de um produto à venda.",
+        map: "Um produto à venda",
         components: ~w(breadcrumbs carousel mask badge rating radio button tab),
         structure: [
           "Imagem e informações lado a lado (empilham no celular)",
@@ -148,6 +157,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Carregando, esgotado (ação desabilitada com explicação), erro"
       ),
       pattern("precos", "Preços", "Comparar planos.",
+        map: "Planos e preços",
         components: ~w(card badge toggle button),
         structure: [
           "Um cartão por plano, o recomendado destacado com badge",
@@ -180,6 +190,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Não mostrar dados do item"
       ),
       pattern("offline", "Offline", "A conexão caiu.",
+        map: "A conexão caiu",
         components: ~w(flash alert loading),
         structure: ["Aviso fixo que some ao reconectar; os dados já na tela continuam visíveis"],
         states: "Desconectado e reconectando"
@@ -203,7 +214,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   end
 
   defp pattern(id, title, when_to_use, extra) do
-    %{id: id, title: title, when: when_to_use, variants: [], width: nil, public: false, notes: []}
+    %{id: id, title: title, when: when_to_use, variants: [], map: nil, width: nil, public: false, notes: []}
     |> Map.merge(Map.new(extra))
   end
 

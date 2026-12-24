@@ -5,6 +5,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
   alias __APP_WEB_MODULE__.DesignSystem.Fonts
   alias __APP_WEB_MODULE__.DesignSystem.Logo
   alias __APP_WEB_MODULE__.DesignSystem.Model
+  alias __APP_WEB_MODULE__.DesignSystem.Patterns
   alias __APP_WEB_MODULE__.DesignSystem.Save
   alias __APP_WEB_MODULE__.DesignSystem.Theme
 
@@ -223,6 +224,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
         ] do
       assert read(root, "design/componentes/#{component}.md") =~ rule, component
     end
+  end
+
+  test "maps every screen pattern in AGENTS.md, citing only files it writes", %{
+    root: root,
+    model: model
+  } do
+    save(model, root)
+
+    cited = Regex.scan(~r{design/padroes/[a-z-]+\.md}, read(root, "AGENTS.md")) |> List.flatten()
+
+    for id <- Patterns.ids(), do: assert("design/padroes/#{id}.md" in cited, id)
+    for path <- cited, do: assert(File.exists?(Path.join(root, path)), path)
   end
 
   test "restores every file when the CSS does not compile", %{root: root, model: model} do
