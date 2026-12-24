@@ -46,7 +46,8 @@ gh repo create loja --private --source . --push
 (`mix phx.gen.auth`), escolhe portas livres (por exemplo, a app em `localhost:4000` e o banco
 em `localhost:6032`, as duas só nesta máquina), troca os Heroicons pelo Lucide, instala as
 fontes, define a Content-Security-Policy com nonce, adiciona o Credo, o Sobelow e as auditorias
-ao `mix precommit` e escreve o `AGENTS.md`, o `CLAUDE.md` e as skills do projeto.
+ao `mix precommit`, grava o `interface_rules_test.exs`, que reprova ali as telas fora do design
+system, e escreve o `AGENTS.md`, o `CLAUDE.md` e as skills do projeto.
 
 **No push**, a CI roda três jobs: `checks` (as mesmas verificações do `precommit`, com o
 PostgreSQL como serviço), `secrets` (o gitleaks no histórico) e `image` (o build da release e o
