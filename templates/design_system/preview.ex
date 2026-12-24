@@ -192,7 +192,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
        page_title: "Prévia",
        theme_name: theme_name(params["theme"]),
        logo: logo_url(params["logo"]),
-       page: 2
+       page: 2,
+       selected: ["1042", "1041"]
      )}
   end
 
@@ -212,6 +213,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
     end
   end
 
+  # the selection of the list
+  def handle_event("select-row", %{"id" => id}, socket) do
+    selected = socket.assigns.selected
+
+    selected =
+      cond do
+        id in selected -> List.delete(selected, id)
+        id in order_ids() -> [id | selected]
+        true -> selected
+      end
+
+    {:noreply, assign(socket, selected: selected)}
+  end
+
+  def handle_event("select-all", _params, socket) do
+    all? = Enum.all?(order_ids(), &(&1 in socket.assigns.selected))
+    {:noreply, assign(socket, selected: if(all?, do: [], else: order_ids()))}
+  end
+
+  def handle_event("clear-selection", _params, socket),
+    do: {:noreply, assign(socket, selected: [])}
+
   # the other forms and buttons of the examples do nothing
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
@@ -219,10 +242,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   def render(assigns) do
     ~H"""
     <div class="p-4 sm:p-6">
-      <Screens.screen id={@screen} variant={@variant} page={@page} logo={@logo} />
+      <Screens.screen
+        id={@screen}
+        variant={@variant}
+        page={@page}
+        selected={@selected}
+        logo={@logo}
+      />
     </div>
     """
   end
+
+  defp order_ids, do: Enum.map(Screens.orders(), & &1.id)
 
   defp screen(id), do: if(id in Patterns.ids(), do: id, else: "login")
 

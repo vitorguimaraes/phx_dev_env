@@ -869,6 +869,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=sem-resultado")
     assert has_element?(view, "button", "Limpar busca")
 
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
+    assert has_element?(view, "p[role=status]", "2 itens selecionados")
+    view |> element("thead input[type=checkbox]") |> render_click()
+    assert has_element?(view, "p[role=status]", "4 itens selecionados")
+    view |> element("input[phx-value-id='1042']") |> render_click()
+    assert has_element?(view, "p[role=status]", "3 itens selecionados")
+    view |> element("button", "Limpar seleção") |> render_click()
+    refute has_element?(view, "input[type=checkbox][checked]")
+
     {:ok, view, _html} =
       live(conn, ~p"/design-system/preview/nada?theme=nada&logo=../x&variant=nada")
 

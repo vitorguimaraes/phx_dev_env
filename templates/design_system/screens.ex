@@ -80,6 +80,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :id, :string, required: true
   attr :variant, :string, default: nil, doc: "of the pattern, or its own screen"
   attr :page, :integer, default: 1, doc: "of the list"
+  attr :selected, :list, default: ["1042", "1041"], doc: "the ids marked in the list"
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
 
   def screen(%{id: "login"} = assigns) do
@@ -167,6 +168,49 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         Confira o nome ou busque por outro cliente.
         <:actions><.button phx-click="clear-search">Limpar busca</.button></:actions>
       </.empty_state>
+    </div>
+    """
+  end
+
+  def screen(%{id: "lista", variant: "selecao"} = assigns) do
+    assigns = assign(assigns, orders: @orders)
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Pedidos
+        <:actions><.button variant="primary">Novo pedido</.button></:actions>
+      </.header>
+      <.bulk_actions count={length(@selected)}>
+        <.button size="sm" phx-click="export-selected">Exportar</.button>
+        <.button size="sm" variant="error" phx-click={show_modal("cancel-orders")}>
+          Cancelar pedidos
+        </.button>
+      </.bulk_actions>
+      <.table
+        id="selection-orders"
+        rows={@orders}
+        selected={@selected}
+        select_label={&"o pedido #{&1.id}"}
+      >
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+        <:col :let={order} label="Status">
+          <.status_badge kind={order.kind}>{order.status}</.status_badge>
+        </:col>
+        <:col :let={order} label="Total" numeric>{order.total}</:col>
+      </.table>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm">4 de 128 pedidos</p>
+        <.pagination page={@page} total_pages={32} />
+      </div>
+      <.modal id="cancel-orders" title="Cancelar os pedidos marcados?" close_label="Voltar">
+        Pedidos marcados: {length(@selected)}. O valor é devolvido em até 7 dias. Essa ação não
+        pode ser desfeita.
+        <:actions>
+          <.button variant="error" phx-click="cancel-selected">Cancelar pedidos</.button>
+        </:actions>
+      </.modal>
     </div>
     """
   end

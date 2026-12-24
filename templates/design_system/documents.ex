@@ -437,6 +437,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       String.contains?(code, "<.status_badge") &&
         "O `kind` e o texto de cada status saem de uma função por recurso, como `order_kind/1`.",
       event_note(code),
+      String.contains?(code, "selected={@selected}") &&
+        "`@selected` guarda os ids marcados. `select-all` marca ou desmarca só as linhas da " <>
+          "página; ao trocar de página, buscar ou filtrar, esvazie a seleção, para a ação não " <>
+          "pegar linhas fora da vista.",
+      String.contains?(code, "<.bulk_actions") &&
+        "Depois de executar a ação em massa, esvazie a seleção, feche a confirmação com " <>
+          "`push_hide_modal/2` e avise com `flash`, dizendo a quantidade com `ngettext`.",
       String.contains?(code, "/design-system") &&
         "Troque os endereços `/design-system` pelas rotas do app."
     ]
@@ -486,6 +493,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     # <.pagination> sends "page" without the screen naming it
     events = if String.contains?(code, "<.pagination"), do: events ++ ["page"], else: events
+
+    # <.table selected> and <.bulk_actions> do the same with theirs
+    events =
+      if String.contains?(code, "selected={@selected}"),
+        do: events ++ ["select-row", "select-all", "clear-selection"],
+        else: events
 
     buttons = "os botões sem ação ganham `navigate` ou `phx-click`"
 

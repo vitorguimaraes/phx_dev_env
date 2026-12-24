@@ -29,10 +29,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           "Carregando com skeleton, vazio com ação para criar o primeiro item, erro com tentar de novo"
       ),
       pattern("lista", "Lista com filtros e paginação", "Procurar entre muitos itens.",
-        components: ~w(header input filter table badge pagination dropdown),
+        components: ~w(header input filter table badge pagination dropdown bulk-actions modal),
         structure: [
           "Título e ação principal",
-          "Busca e filtros acima da tabela, que rola na horizontal no celular",
+          "Busca e filtros acima da tabela, que no celular empilha cada linha com o nome das colunas",
           "Paginação abaixo, com o total de itens"
         ],
         states: "Carregando, vazio sem itens, vazio por filtro (com limpar filtros), erro",
@@ -41,6 +41,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "sem-resultado",
             "Busca sem resultado",
             "A busca não encontrou nada: repete o termo, mantém a busca e oferece limpar."
+          ),
+          variant(
+            "selecao",
+            "Seleção com ação em massa",
+            "Agir sobre vários itens de uma vez: marcar linhas ou a página, exportar ou cancelar."
           )
         ]
       ),
