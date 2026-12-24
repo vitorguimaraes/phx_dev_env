@@ -371,6 +371,20 @@ check "daisyUI themes listed on the design system page" bash -c "curl -s $url/de
 check "app.css has the preview classes" bash -c "curl -s $url/assets/css/app.css | grep -q 'translateZ(0)'"
 check "app.css has the icons of the design system page" bash -c "curl -s $url/assets/css/app.css | grep -q 'lucide-square-round-corner'"
 check "app.css has the prototype classes" bash -c "curl -s $url/assets/css/app.css | grep -q 'origin-top-left'"
+# the pages of the generated resources, as the browser gets them
+if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
+    generated_pages_in_portuguese() {
+        local pages text
+        pages=$(curl -s "$url/products" "$url/products/new" "$url/brands" "$url/brands/new")
+        for text in 'Adicionar product' 'Salvar product' 'Adicionar brand' 'Salvar brand' \
+            'Escolha uma opção' 'Sem conexão com a internet'; do
+            grep -qF "$text" <<< "$pages" || return 1
+        done
+        ! grep -qE 'Listing |Choose a value|Use this form|Attempting to|find the internet|>Actions<|"close"' \
+            <<< "$pages"
+    }
+    check "generated pages served in Portuguese" generated_pages_in_portuguese
+fi
 if [[ "$use_auth" == y ]]; then
     check "log in page responds 200" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/users/log-in) == 200 ]]"
     check "CSP nonce on the log in page" csp_page_ok /users/log-in
