@@ -12,8 +12,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
   alias __APP_WEB_MODULE__.DesignSystem.Dialogs
   alias __APP_WEB_MODULE__.DesignSystem.Editor
   alias __APP_WEB_MODULE__.DesignSystem.LogoColors
-  alias __APP_WEB_MODULE__.DesignSystem.Screens
   alias __APP_WEB_MODULE__.DesignSystem.Theme
+  alias __APP_WEB_MODULE__.UI.Brand
 
   @color_groups [
     {"Marca",
@@ -641,14 +641,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
             class="overflow-hidden"
           >
             <div class="flex items-center justify-between gap-2 border-b border-base-300 p-3">
-              <Screens.brand logo={@logo} class="h-8" />
+              <Brand.logo src={@logo} class="h-8" />
               <.button size="sm" variant="primary">Entrar</.button>
             </div>
             <div class="flex justify-center bg-base-200 p-8">
-              <Screens.brand logo={@logo} class="h-14" />
+              <Brand.logo src={@logo} class="h-14" />
             </div>
             <div class="flex justify-center bg-neutral p-6 text-neutral-content">
-              <Screens.brand logo={@logo} class="h-8" />
+              <Brand.logo src={@logo} class="h-8" />
             </div>
           </.canvas>
         </li>

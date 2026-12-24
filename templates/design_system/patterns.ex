@@ -70,7 +70,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Só o estado normal; imagens com texto alternativo"
       ),
       pattern("produto", "Produto", "Detalhe de um produto à venda.",
-        components: ~w(breadcrumbs carousel badge rating radio button tab),
+        components: ~w(breadcrumbs carousel mask badge rating radio button tab),
         structure: [
           "Imagem e informações lado a lado (empilham no celular)",
           "Preço visível junto da ação de comprar"

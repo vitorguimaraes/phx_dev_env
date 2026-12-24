@@ -11,7 +11,7 @@
       <.button variant="ghost" size="sm">Cancel</.button>
       <.button navigate={~p"/"}>Home</.button>
   """
-  attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
+  attr :rest, :global, include: ~w(href navigate patch method download name value disabled form)
   attr :class, :any
 
   attr :variant, :string,

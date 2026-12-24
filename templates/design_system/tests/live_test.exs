@@ -772,6 +772,30 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
              Enum.sort(for component <- Catalog.all(), do: "component-#{component.id}")
   end
 
+  test "closes the modal of the form example from the server", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "actions")
+
+    view |> form("#demo-modal-save", %{note: "ok"}) |> render_submit()
+
+    assert_push_event(view, "ui:hide-modal", %{id: "demo-modal-form"})
+  end
+
+  test "sends a file to the upload example and removes it", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "inputs")
+
+    view
+    |> file_input("#demo-upload-form", :example, [
+      %{name: "nota.pdf", content: "%PDF", type: "application/pdf"}
+    ])
+    |> render_upload("nota.pdf")
+
+    assert has_element?(view, "#component-upload progress[value='100']")
+
+    view |> element("#component-upload button[aria-label='Remover nota.pdf']") |> render_click()
+
+    refute has_element?(view, "#component-upload progress")
+  end
+
   test "changes the page of the pagination example", %{conn: conn} do
     {:ok, view, _html} = open(conn, "navigation")
 

@@ -49,17 +49,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       ),
       entry("dropdown", "Menu suspenso", "acoes", Actions, :dropdown,
         when: "Poucas ações ou opções secundárias de um mesmo item.",
-        rule: "A ação que apaga fica por último, separada e em `text-error`.",
+        rule:
+          "Cada item é uma ação (`on_click`) ou um link (`navigate`, `patch`, `href`), sem `<button>` escrito à mão. A ação que apaga fica por último, com `danger`.",
         when_not: "A ação principal da tela, ou uma lista longa: use botão ou `select`.",
-        states: "Fechado e aberto; fecha ao clicar fora.",
+        states: "Fechado e aberto; fecha ao clicar fora ou ao escolher uma ação.",
         keyboard: "Tab foca o botão; Enter abre e fecha; Tab percorre os itens.",
         example: ~S"""
         <.dropdown id="order-actions" label="Ações">
-          <:item><button type="button" phx-click="duplicate">Duplicar</button></:item>
-          <:item><button type="button" phx-click="archive">Arquivar</button></:item>
-          <:item class="mt-1 border-t border-base-300 pt-1">
-            <button type="button" class="text-error" phx-click="delete">Excluir</button>
-          </:item>
+          <:item on_click="duplicate">Duplicar</:item>
+          <:item navigate="/">Ver histórico</:item>
+          <:item on_click={show_modal("delete-order")} danger>Excluir</:item>
         </.dropdown>
         """,
         forbidden: "Esconder a ação principal dentro dele."
@@ -67,7 +66,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("modal", "Modal", "acoes", Actions, :modal,
         when: "Confirmar que se apaga ou cancela algo, ou editar até 3 campos sem sair da tela.",
         rule:
-          "Se dá para desfazer, não confirme: execute e avise com `flash`. Ao apagar ou cancelar um item, o título faz a pergunta e o botão repete o verbo, nunca \"Sim\" e \"Não\". Se for irreversível e amplo (conta, muitos itens), diga a consequência e peça para digitar o nome ou a quantidade.",
+          "Se dá para desfazer, não confirme: execute e avise com `flash`. Ao apagar ou cancelar um item, o título faz a pergunta e o botão repete o verbo, nunca \"Sim\" e \"Não\". Se for irreversível e amplo (conta, muitos itens), diga a consequência e peça para digitar o nome ou a quantidade. Com formulário, o botão de salvar leva `form` com o id dele, e a LiveView fecha com `push_hide_modal(socket, id)` só depois de salvar.",
         when_not:
           "Edição com mais de 3 campos, ou que se queira abrir por link: use uma página de formulário.",
         states: "Fechado e aberto; o foco fica dentro dele.",
@@ -78,9 +77,31 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
           O valor volta para o cartão em até 7 dias. Essa ação não pode ser desfeita.
           <:actions><.button variant="error" phx-click="cancel">Cancelar pedido</.button></:actions>
         </.modal>
+
+        <.modal id="edit-order" title="Editar o pedido">
+          <.form for={@form} id="edit-order-form" phx-submit="save">
+            <.input field={@form[:note]} label="Observação" />
+          </.form>
+          <:actions><.button variant="primary" form="edit-order-form">Salvar pedido</.button></:actions>
+        </.modal>
         """,
         forbidden:
           "`data-confirm`; modal sobre modal; abrir sozinho ao carregar a página; modal só para dizer que deu certo."
+      ),
+      entry("bulk-actions", "Ações em massa", "acoes", Actions, :bulk_actions,
+        when: "Agir sobre vários itens marcados em uma tabela.",
+        rule:
+          "Fica acima da tabela e só aparece com algo marcado. A ação que apaga confirma em `modal`, com a quantidade.",
+        when_not: "Ação sobre um item só: fica na linha ou no detalhe.",
+        states: "Oculta sem seleção; com a quantidade, as ações e \"Limpar seleção\".",
+        keyboard: "Tab percorre as ações; a quantidade é anunciada.",
+        example: ~S"""
+        <.bulk_actions count={length(@selected)}>
+          <.button size="sm" phx-click="export">Exportar</.button>
+          <.button size="sm" variant="error" phx-click={show_modal("delete-orders")}>Apagar</.button>
+        </.bulk_actions>
+        """,
+        forbidden: "Ações que não usam a seleção."
       ),
       entry("swap", "Alternar", "acoes", Actions, :swap,
         when: "Alternar entre dois estados representados por ícones.",
@@ -124,40 +145,50 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
     [
       entry("table", "Tabela", "exibicao", Core, :table,
         when: "Muitos itens com as mesmas colunas.",
-        rule: "O status leva cor, ícone e palavra; números ficam à direita, com `tabular-nums`.",
+        rule:
+          "O status usa `status_badge`, e a coluna de número leva `numeric`. A moldura, a rolagem e as linhas empilhadas no celular já vêm prontas. Para marcar linhas, use `selected` com a lista da página, nunca com `stream`, junto de `bulk_actions`.",
         when_not: "Um item só: use `list`.",
-        states: "Vazia (use `empty-state`), carregando, linha clicável (`row_click`).",
-        keyboard: "Os links e botões das linhas recebem foco.",
+        states:
+          "Vazia (use `empty-state`), carregando, linha clicável (`row_click`), com seleção.",
+        keyboard: "As caixas de seleção, os links e os botões das linhas recebem foco.",
         example: ~S"""
-        <div class="overflow-x-auto [&_th:last-child]:text-right">
-          <.table id="orders" rows={@rows}>
-            <:col :let={order} label="Cliente">{order.name}</:col>
-            <:col :let={order} label="Status">
-              <.badge color="success">
-                <.icon name="lucide-check" class="size-3" /> {order.status}
-              </.badge>
-            </:col>
-            <:col :let={order} label="Total">
-              <span class="block text-right tabular-nums">{order.total}</span>
-            </:col>
-          </.table>
-        </div>
+        <.table id="orders" rows={@rows}>
+          <:col :let={order} label="Cliente">{order.name}</:col>
+          <:col :let={order} label="Status">
+            <.status_badge kind="success">{order.status}</.status_badge>
+          </:col>
+          <:col :let={order} label="Total" numeric>{order.total}</:col>
+        </.table>
         """,
         forbidden:
-          "Tabela sem cabeçalho; rolagem horizontal da página inteira (role só a tabela)."
+          "Tabela sem cabeçalho; outra moldura em volta; rolagem horizontal da página inteira."
       ),
       entry("badge", "Selo", "exibicao", DataDisplay, :badge,
-        when: "Status ou categoria curta de um item.",
+        when: "Categoria ou marcação curta de um item.",
         rule:
-          "O mesmo status usa sempre o mesmo trio: cor, ícone e palavra. O status de uma tela fica ao lado do título.",
-        when_not: "Ações: um selo não é clicável.",
-        states: "Cores semânticas conforme o status.",
+          "O status não é categoria: use `status_badge`, que fica ao lado do título na tela do item.",
+        when_not: "Status (use `status-badge`) e ações: um selo não é clicável.",
+        states: "Cores conforme a categoria.",
         keyboard: "Não recebe foco.",
         example: ~S"""
-        <.badge color="success"><.icon name="lucide-check" class="size-3" /> Entregue</.badge>
-        <.badge color="warning"><.icon name="lucide-clock" class="size-3" /> Pendente</.badge>
+        <.badge>Calçados</.badge>
+        <.badge color="primary">Novo</.badge>
         """,
-        forbidden: "Comunicar o status só pela cor: o texto diz o status."
+        forbidden: "Comunicar algo só pela cor: o texto diz o que é."
+      ),
+      entry("status-badge", "Selo de status", "exibicao", DataDisplay, :status_badge,
+        when: "O status de um item: pedido, pagamento, tarefa.",
+        rule:
+          "`kind` define a cor e o ícone, e o texto diz o status. Cada recurso traduz os seus status para `kind` em uma única função, e o mesmo status aparece igual em todas as telas. Na tela do item, fica ao lado do título.",
+        when_not: "Categoria ou marcação que não é status: use `badge`.",
+        states:
+          "`neutral` (rascunho), `info` (em andamento), `success` (concluído), `warning` (aguardando), `error` (cancelado ou com falha).",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.status_badge kind="success">Pago</.status_badge>
+        <.status_badge kind="warning">Aguardando</.status_badge>
+        """,
+        forbidden: "Escolher cor e ícone à mão para um status."
       ),
       entry("stat", "Indicadores", "exibicao", DataDisplay, :stats,
         when: "Poucos números que resumem a situação.",
@@ -687,13 +718,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       ),
       entry("fileinput", "Arquivo", "entrada", DataInput, :file_input,
         when: "Enviar arquivo em um formulário comum.",
-        when_not: "LiveView com progresso: use `live_file_input` com a classe `file-input`.",
+        when_not: "LiveView com arrastar, progresso e erro por arquivo: use `upload`.",
         states: "Vazio, escolhido, desabilitado.",
         keyboard: "Tab foca; Enter abre o seletor.",
         example: ~S"""
         <.file_input id="receipt" name="receipt" label="Comprovante" accept=".pdf" />
         """,
         forbidden: "Não dizer os formatos e o tamanho aceitos."
+      ),
+      entry("upload", "Envio de arquivo", "entrada", DataInput, :upload,
+        when: "Enviar arquivo em uma LiveView, com arrastar e soltar e progresso.",
+        rule:
+          "Vai em um `<.form>` com `phx-change` e `phx-submit`. A LiveView chama `allow_upload/3` e, no evento `remove-upload`, `cancel_upload/3`. A dica diz os tipos e o tamanho aceitos.",
+        when_not: "Página sem LiveView: use `fileinput`.",
+        states: "Vazio, enviando com progresso, arquivo recusado, enviado.",
+        keyboard:
+          "Tab foca a área; Enter ou Espaço abrem a escolha. Cada arquivo tem o botão de remover.",
+        example: ~S"""
+        <.form for={@form} id="receipt-form" phx-change="validate" phx-submit="save">
+          <.upload upload={@uploads.receipt} label="Comprovante" hint="PDF até 2 MB" />
+          <.button variant="primary">Enviar comprovante</.button>
+        </.form>
+        """,
+        forbidden: "`live_file_input` solto na tela."
       ),
       entry("filter", "Filtro", "entrada", DataInput, :filter,
         when: "Poucas categorias exclusivas acima de uma lista.",

@@ -137,6 +137,34 @@ defmodule __APP_WEB_MODULE__.UI.DataDisplay do
     """
   end
 
+  attr :kind, :string,
+    required: true,
+    values: ~w(neutral info success warning error),
+    doc: "what the status means; it sets the color and the icon"
+
+  slot :inner_block, required: true, doc: "the status, in words"
+
+  def status_badge(assigns) do
+    # solid: the only style readable with any theme
+    kinds = %{
+      "neutral" => {"badge-neutral", "lucide-circle-dashed"},
+      "info" => {"badge-info", "lucide-info"},
+      "success" => {"badge-success", "lucide-check"},
+      "warning" => {"badge-warning", "lucide-clock"},
+      "error" => {"badge-error", "lucide-x"}
+    }
+
+    {kind_class, icon} = Map.fetch!(kinds, assigns.kind)
+    assigns = assign(assigns, kind_class: kind_class, icon: icon)
+
+    ~H"""
+    <span class={["badge whitespace-nowrap", @kind_class]}>
+      <.icon name={@icon} class="size-3" />
+      {render_slot(@inner_block)}
+    </span>
+    """
+  end
+
   attr :title, :string, default: nil
   attr :variant, :string, default: "border", values: ~w(border dash plain)
   attr :size, :string, default: "md", values: @sizes

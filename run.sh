@@ -415,6 +415,16 @@ sed -i 's/<%= Mix.Phoenix.Schema.failed_render_change_message(schema) %>/não po
 grep -q 'não pode ficar em branco' "$live_test" && ! grep -q 'failed_render_change_message' "$live_test" \
     || die "Could not translate the validation error expected in $live_test."
 
+# the generated forms and settings pages keep a readable width (Layouts.app is full width)
+for entry in phx.gen.live/form.ex:xl phx.gen.html/new.html.heex:xl phx.gen.html/edit.html.heex:xl \
+    phx.gen.auth/settings_live.ex:2xl; do
+    file="priv/templates/${entry%:*}.eex"
+    mkdir -p "$(dirname "$file")"
+    [[ -f "$file" ]] || cp "deps/phoenix/$file" "$file"
+    sed -i "s/<Layouts.app flash={@flash}/& width=\"${entry#*:}\"/" "$file"
+    grep -qF "width=\"${entry#*:}\"" "$file" || die "Could not set the width of $file."
+done
+
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
     docker compose run --rm --no-deps app_service sh -c \
@@ -607,6 +617,27 @@ perl -pi -e 's/\@actions != \[\] && "flex items-center justify-between gap-6", "
 grep -qF 'flex flex-wrap items-center justify-between gap-x-6' "$core_components" \
     && grep -qF '<div class="flex flex-wrap gap-2">{render_slot(@actions)}</div>' "$core_components" \
     || die "Could not change the header component in $core_components."
+
+# and the table gets a frame, numeric columns, stacked rows on narrow screens and selection
+TABLE_COMPONENT=$(<templates/components/table.ex) perl -0pi -e \
+    's/  \@doc """\n  Renders a table with generic styling\..*?\n  def table\(assigns\) do\n.*?\n  end\n/$ENV{TABLE_COMPONENT}\n/s' \
+    "$core_components"
+grep -qF 'attr :selected, :list' "$core_components" \
+    || die "Could not replace the table component in $core_components."
+
+# Layouts.app limits the width only when asked to: forms and settings keep a readable one
+WIDTH_ATTR='  attr :width, :string,
+    default: "full",
+    values: ~w(sm xl 2xl full),
+    doc: "of the content: sm for log in, xl for forms, 2xl for settings"
+
+' WIDTH_CLASS='    widths = %{"sm" => "max-w-sm", "xl" => "max-w-xl", "2xl" => "max-w-2xl", "full" => nil}
+    assigns = assign(assigns, width_class: widths[assigns.width])
+
+' perl -0pi -e 's/^(  slot :inner_block, required: true\n\n  def app\(assigns\) do\n)/$ENV{WIDTH_ATTR}  slot :inner_block, required: true\n\n  def app(assigns) do\n$ENV{WIDTH_CLASS}/m; s/<div class="mx-auto max-w-2xl space-y-4">/<div class={["mx-auto space-y-4", \@width_class]}>/' "$layouts"
+grep -qF 'attr :width, :string' "$layouts" && grep -qF 'width_class: widths' "$layouts" \
+    && grep -qF '<div class={["mx-auto space-y-4", @width_class]}>' "$layouts" \
+    || die "Could not add the width option to $layouts."
 
 # daisyUI is the base here: drop the Phoenix guideline against it
 sed -i '/^- \*\*Always\*\* manually write your own tailwind-based components instead of using daisyUI/d' AGENTS.md

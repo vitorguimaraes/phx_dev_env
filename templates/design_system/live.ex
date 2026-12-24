@@ -56,7 +56,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
      # the Google font chosen for a use and not confirmed, and the one on its way
      |> assign(font_choice: nil, font_applying: nil)
      # the examples
-     |> assign(month: Date.utc_today(), selected_date: Date.utc_today(), page: 2)}
+     |> assign(month: Date.utc_today(), selected_date: Date.utc_today(), page: 2)
+     |> allow_upload(:example,
+       accept: ~w(.pdf .png .jpg),
+       max_entries: 2,
+       max_file_size: 2_000_000
+     )}
   end
 
   @impl true
@@ -163,6 +168,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
   def handle_event("show-month", %{"date" => date}, socket),
     do: {:noreply, assign(socket, month: date(date, socket.assigns.month))}
+
+  def handle_event("remove-upload", %{"ref" => ref}, socket),
+    do: {:noreply, cancel_upload(socket, :example, ref)}
+
+  def handle_event("save-demo-modal", _params, socket),
+    do: {:noreply, push_hide_modal(socket, "demo-modal-form")}
 
   # the other forms and buttons of the examples do nothing
   def handle_event(_event, _params, socket), do: {:noreply, socket}
@@ -389,6 +400,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                   month={@month}
                   selected_date={@selected_date}
                   page={@page}
+                  upload={@uploads.example}
                 />
             <% end %>
           </div>

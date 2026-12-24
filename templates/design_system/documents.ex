@@ -62,10 +62,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
   - Toda tela do app começa com `<.header>`: título, subtítulo opcional e ações à direita, com uma
     só `primary`. `<.breadcrumbs>` vem acima, só em telas dentro de outra.
-  - O status fica ao lado do título. As abas ficam abaixo do `<.header>`.
+  - O status usa `<.status_badge>` e fica ao lado do título. As abas ficam abaixo do `<.header>`.
   - Título próprio só na landing (dentro de `<.hero>`) e no login (dentro do cartão).
-  - Larguras: login `max-w-sm`, formulário `max-w-xl`, configurações `max-w-2xl`; as demais, a
-    largura toda.
+  - Larguras, pelo `width` do `<Layouts.app>`: login `sm`, formulário `xl`, configurações `2xl`;
+    as demais, sem `width`, usam a largura toda.
   """
 
   @doc """
@@ -117,7 +117,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       raio por `rounded-box`, `rounded-field` e `rounded-selector`.
     - Texto pelos tamanhos `text-xs` a `text-6xl` e pelas classes de fonte abaixo.
     - Ícones: `<.icon name="lucide-..." />`. Logo: `<.logo />`, sem alterá-lo.
-    - Funciona a partir de 320 px; tabelas rolam dentro de `overflow-x-auto`.
+    - Funciona a partir de 320 px; `<.table>` já rola na própria moldura e empilha as linhas
+      no celular.
     - Toda tela com dados trata carregando, vazio e erro.
     - Componente ou variante novos só com aprovação, com o arquivo em `design/componentes/`.
 

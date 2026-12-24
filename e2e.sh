@@ -122,6 +122,7 @@ check "CSP nonce in the root layout" grep -q 'nonce={@csp_nonce}' "lib/${name}_w
 check "root layout in pt-BR" grep -q '<html lang="pt-BR"' "lib/${name}_web/components/layouts/root.html.heex"
 check "theme toggle buttons have accessible names" bash -c "[[ \$(grep -c 'aria-label={gettext(\"Usar o tema' lib/${name}_web/components/layouts.ex) == 3 ]]"
 check "skip link and logo description in the layout" bash -c "grep -q 'href=\"#main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'id=\"main-content\"' lib/${name}_web/components/layouts.ex && grep -q '<.logo />' lib/${name}_web/components/layouts.ex && grep -q '>{gettext(\"Página inicial\")}<' lib/${name}_web/components/layouts.ex"
+check "table with frame and selection, Layouts.app with a width option" bash -c "grep -qF 'attr :selected, :list' lib/${name}_web/components/core_components.ex && grep -qF 'attr :width, :string' lib/${name}_web/components/layouts.ex && grep -q 'width=\"xl\"' priv/templates/phx.gen.live/form.ex.eex"
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
 check "no template markers or placeholders left" bash -c \

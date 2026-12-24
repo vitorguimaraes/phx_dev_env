@@ -15,7 +15,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
                     capture: :all_but_first
                   ),
                 into: %{} do
-              {id, String.replace(code, ~r/^    /m, "")}
+              # src previews the logo being edited: the screens of the app have only <.logo />
+              {id, code |> String.replace(~r/^    /m, "") |> String.replace(" src={@logo}", "")}
             end)
 
   def path, do: @path
@@ -35,21 +36,43 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   def orders, do: @orders
 
-  attr :logo, :string, default: nil
-  attr :class, :any, default: "h-8"
+  # drawings in place of the product photos
+  @photos [
+    %{
+      alt: "Vista lateral",
+      src:
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Crect width='240' height='240' fill='%23ddd'/%3E%3Cpath d='M30 150 L80 90 L130 125 L200 135 Q225 145 215 165 L30 165 Z' fill='%23667'/%3E%3C/svg%3E"
+    },
+    %{
+      alt: "Sola",
+      src:
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Crect width='240' height='240' fill='%23ccc'/%3E%3Crect x='80' y='30' width='80' height='180' rx='40' fill='%23556'/%3E%3C/svg%3E"
+    }
+  ]
 
-  @doc """
-  `<.logo>` with the logo being edited: the component shows the saved file.
-  """
-  def brand(assigns) do
-    ~H"""
-    <img
-      src={@logo || ~p"/images/phoenix-logo.svg"}
-      alt="__APP_TITLE__"
-      class={["w-auto max-w-48 object-contain", @class]}
-    />
-    """
-  end
+  @plans [
+    %{
+      name: "Grátis",
+      price: "R$ 0",
+      features: ["1 usuário", "50 pedidos por mês"],
+      action: "Plano atual",
+      recommended: false
+    },
+    %{
+      name: "Pro",
+      price: "R$ 49",
+      features: ["5 usuários", "Pedidos ilimitados"],
+      action: "Assinar o Pro",
+      recommended: true
+    },
+    %{
+      name: "Equipe",
+      price: "R$ 129",
+      features: ["20 usuários", "Relatórios e API"],
+      action: "Assinar o Equipe",
+      recommended: false
+    }
+  ]
 
   attr :id, :string, required: true
   attr :page, :integer, default: 1, doc: "of the list"
@@ -58,7 +81,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def screen(%{id: "login"} = assigns) do
     ~H"""
     <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
-      <div class="flex justify-center"><.brand logo={@logo} class="h-10" /></div>
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
       <.card>
         <h1 class="card-title">Entrar</h1>
         <form id="login-form" phx-submit="noop">
@@ -93,16 +116,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </.stats>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <.card title="Pedidos recentes" class="lg:col-span-2">
-          <div class="overflow-x-auto">
-            <.table id="dashboard-orders" rows={@orders}>
-              <:col :let={order} label="Pedido">{order.id}</:col>
-              <:col :let={order} label="Cliente">{order.customer}</:col>
-              <:col :let={order} label="Status">
-                <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
-              </:col>
-              <:col :let={order} label="Total">{order.total}</:col>
-            </.table>
-          </div>
+          <.table id="dashboard-orders" rows={@orders}>
+            <:col :let={order} label="Pedido">{order.id}</:col>
+            <:col :let={order} label="Cliente">{order.customer}</:col>
+            <:col :let={order} label="Status">
+              <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
+            </:col>
+            <:col :let={order} label="Total">{order.total}</:col>
+          </.table>
         </.card>
         <.card title="Meta do mês">
           <div class="flex justify-center">
@@ -125,8 +146,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         Pedidos
         <:actions>
           <.dropdown id="list-export" label="Exportar" align="end">
-            <:item><button type="button">CSV</button></:item>
-            <:item><button type="button">PDF</button></:item>
+            <:item on_click="export-csv">CSV</:item>
+            <:item on_click="export-pdf">PDF</:item>
           </.dropdown>
           <.button variant="primary">Novo pedido</.button>
         </:actions>
@@ -137,19 +158,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         </form>
         <.filter name="list-status" label="Status" options={["Pagos", "Pendentes", "Enviados"]} />
       </div>
-      <div class="overflow-x-auto rounded-box border border-base-300">
-        <.table id="list-orders" rows={@orders}>
-          <:col :let={order} label="Pedido">{order.id}</:col>
-          <:col :let={order} label="Cliente">{order.customer}</:col>
-          <:col :let={order} label="Status">
-            <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
-          </:col>
-          <:col :let={order} label="Total">{order.total}</:col>
-          <:action :let={order}>
-            <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
-          </:action>
-        </.table>
-      </div>
+      <.table id="list-orders" rows={@orders}>
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+        <:col :let={order} label="Status">
+          <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
+        </:col>
+        <:col :let={order} label="Total">{order.total}</:col>
+        <:action :let={order}>
+          <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
+        </:action>
+      </.table>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm">4 de 128 pedidos</p>
         <.pagination page={@page} total_pages={32} />
@@ -278,7 +297,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     ~H"""
     <div class="space-y-6">
       <.navbar>
-        <:start><.brand logo={@logo} /></:start>
+        <:start><.logo src={@logo} /></:start>
         <:actions>
           <.button variant="ghost" size="sm">Entrar</.button>
           <.button variant="primary" size="sm">Criar conta</.button>
@@ -311,6 +330,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "produto"} = assigns) do
+    assigns = assign(assigns, photos: @photos)
+
     ~H"""
     <div class="space-y-4">
       <.breadcrumbs>
@@ -319,8 +340,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </.breadcrumbs>
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         <.carousel id="product-photos" label="Fotos do produto">
-          <:item><.photo tone="bg-base-200" label="Vista lateral" /></:item>
-          <:item><.photo tone="bg-base-300" label="Sola" /></:item>
+          <:item :for={photo <- @photos}>
+            <.mask src={photo.src} alt={photo.alt} shape="square" class="aspect-square w-full" />
+          </:item>
         </.carousel>
         <div class="space-y-3">
           <h1 class="text-3xl font-bold">Tênis de corrida</h1>
@@ -353,20 +375,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "precos"} = assigns) do
+    assigns = assign(assigns, plans: @plans)
+
     ~H"""
     <div class="space-y-4 text-center">
       <h1 class="text-3xl font-bold">Planos</h1>
       <.toggle name="yearly" label="Cobrança anual (2 meses grátis)" />
       <div class="grid grid-cols-1 gap-4 text-left md:grid-cols-3">
-        <.price name="Grátis" value="R$ 0" features={["1 usuário", "50 pedidos por mês"]}>
-          <.button>Plano atual</.button>
-        </.price>
-        <.price name="Pro" value="R$ 49" recommended features={["5 usuários", "Pedidos ilimitados"]}>
-          <.button variant="primary">Assinar o Pro</.button>
-        </.price>
-        <.price name="Equipe" value="R$ 129" features={["20 usuários", "Relatórios e API"]}>
-          <.button variant="outline">Assinar o Equipe</.button>
-        </.price>
+        <.card
+          :for={plan <- @plans}
+          title={plan.name}
+          class={plan.recommended && "border-2 border-primary"}
+        >
+          <.badge :if={plan.recommended} color="primary">Recomendado</.badge>
+          <p><span class="text-3xl font-bold">{plan.price}</span> por mês</p>
+          <ul class="space-y-1 text-sm">
+            <li :for={feature <- plan.features} class="flex items-center gap-2">
+              <.icon name="lucide-check" class="size-4 text-success" /> {feature}
+            </li>
+          </ul>
+          <:actions>
+            <.button variant={if plan.recommended, do: "primary"}>{plan.action}</.button>
+          </:actions>
+        </.card>
       </div>
     </div>
     """
@@ -442,52 +473,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:actions><.loading size="sm" label="Reconectando" /></:actions>
       </.alert>
       <.header>Pedidos</.header>
-      <div class="overflow-x-auto">
-        <.table id="offline-orders" rows={@orders}>
-          <:col :let={order} label="Pedido">{order.id}</:col>
-          <:col :let={order} label="Cliente">{order.customer}</:col>
-        </.table>
-      </div>
+      <.table id="offline-orders" rows={@orders}>
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+      </.table>
     </div>
-    """
-  end
-
-  attr :tone, :string, required: true
-  attr :label, :string, required: true
-
-  defp photo(assigns) do
-    ~H"""
-    <div
-      role="img"
-      aria-label={@label}
-      class={["flex aspect-square w-full items-center justify-center", @tone]}
-    >
-      <.icon name="lucide-footprints" class="size-24 opacity-70" />
-    </div>
-    """
-  end
-
-  attr :name, :string, required: true
-  attr :value, :string, required: true
-  attr :features, :list, required: true
-  attr :recommended, :boolean, default: false
-  slot :inner_block, required: true
-
-  defp price(assigns) do
-    ~H"""
-    <.card class={@recommended && "border-2 border-primary"}>
-      <div class="flex items-center justify-between">
-        <h2 class="card-title">{@name}</h2>
-        <.badge :if={@recommended} color="primary">Recomendado</.badge>
-      </div>
-      <p><span class="text-3xl font-bold">{@value}</span> por mês</p>
-      <ul class="space-y-1 text-sm">
-        <li :for={feature <- @features} class="flex items-center gap-2">
-          <.icon name="lucide-check" class="size-4 text-success" /> {feature}
-        </li>
-      </ul>
-      <div class="card-actions">{render_slot(@inner_block)}</div>
-    </.card>
     """
   end
 end

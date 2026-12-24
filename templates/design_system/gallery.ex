@@ -16,6 +16,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
   attr :month, Date, required: true
   attr :selected_date, Date, required: true
   attr :page, :integer, required: true
+  attr :upload, Phoenix.LiveView.UploadConfig, required: true, doc: "of the upload example"
 
   def demo(assigns) do
     assigns = assign(assigns, colors: @colors, sizes: @sizes, photo: @photo, photo2: @photo2)
@@ -62,18 +63,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     <div class="min-h-56">
       <.row label="Aberto: a ação que apaga por último">
         <.dropdown id="demo-dropdown" label="Ações" open>
-          <:item><button type="button">Editar pedido</button></:item>
-          <:item><button type="button">Duplicar</button></:item>
-          <:item><button type="button">Imprimir</button></:item>
-          <:item class="mt-1 border-t border-base-300 pt-1">
-            <button type="button" class="text-error">Excluir</button>
-          </:item>
+          <:item on_click="noop">Editar pedido</:item>
+          <:item on_click="noop">Duplicar</:item>
+          <:item navigate={~p"/design-system"}>Com navigate</:item>
+          <:item on_click="noop" danger>Excluir</:item>
         </.dropdown>
       </.row>
     </div>
     <.row label="Fechado, alinhado ao fim">
       <.dropdown id="demo-dropdown-end" label="Mais" align="end">
-        <:item><button type="button">Exportar</button></:item>
+        <:item on_click="noop">Exportar</:item>
       </.dropdown>
     </.row>
     """
@@ -111,6 +110,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     <.modal id="demo-modal" title="Apagar o pedido?">
       Essa ação não pode ser desfeita.
       <:actions><.button variant="error">Apagar</.button></:actions>
+    </.modal>
+    <.button phx-click={show_modal("demo-modal-form")}>Abrir com formulário</.button>
+    <.modal id="demo-modal-form" title="Editar o pedido">
+      <form id="demo-modal-save" phx-submit="save-demo-modal">
+        <.input id="demo-note" name="note" value="" label="Observação" />
+      </form>
+      <:actions>
+        <.button variant="primary" form="demo-modal-save">Salvar e fechar</.button>
+      </:actions>
     </.modal>
     """
   end
@@ -174,6 +182,35 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
         <.badge :for={size <- @sizes} size={size} color="primary">{size}</.badge>
       </.row>
     </.variations>
+    """
+  end
+
+  defp render_demo(%{id: "status-badge"} = assigns) do
+    ~H"""
+    <.row label="Os cinco tipos">
+      <.status_badge kind="neutral">Rascunho</.status_badge>
+      <.status_badge kind="info">Enviado</.status_badge>
+      <.status_badge kind="success">Pago</.status_badge>
+      <.status_badge kind="warning">Aguardando</.status_badge>
+      <.status_badge kind="error">Cancelado</.status_badge>
+    </.row>
+    """
+  end
+
+  defp render_demo(%{id: "bulk-actions"} = assigns) do
+    ~H"""
+    <.bulk_actions count={3} on_clear="noop">
+      <.button size="sm">Exportar</.button>
+      <.button size="sm" variant="error">Apagar</.button>
+    </.bulk_actions>
+    """
+  end
+
+  defp render_demo(%{id: "upload"} = assigns) do
+    ~H"""
+    <form id="demo-upload-form" phx-change="noop" phx-submit="noop">
+      <.upload upload={@upload} label="Comprovante" hint="PDF ou imagem até 2 MB" />
+    </form>
     """
   end
 
@@ -313,21 +350,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     assigns = assign(assigns, orders: Screens.orders())
 
     ~H"""
-    <div class="overflow-x-auto [&_th:last-child]:text-right">
-      <.table id="demo-table" rows={@orders}>
-        <:col :let={order} label="Pedido">{order.id}</:col>
-        <:col :let={order} label="Cliente">{order.customer}</:col>
-        <:col :let={order} label="Status">
-          <.badge color={elem(order.status, 0)}>
-            <.icon name={status_icon(elem(order.status, 0))} class="size-3" />
-            {elem(order.status, 1)}
-          </.badge>
-        </:col>
-        <:col :let={order} label="Total">
-          <span class="block whitespace-nowrap text-right tabular-nums">{order.total}</span>
-        </:col>
-      </.table>
-    </div>
+    <.table id="demo-table" rows={@orders}>
+      <:col :let={order} label="Pedido">{order.id}</:col>
+      <:col :let={order} label="Cliente">{order.customer}</:col>
+      <:col :let={order} label="Status">
+        <.status_badge kind={elem(order.status, 0)}>{elem(order.status, 1)}</.status_badge>
+      </:col>
+      <:col :let={order} label="Total" numeric>{order.total}</:col>
+    </.table>
+    <.row label="Com seleção">
+      <div class="w-full">
+        <.table
+          id="demo-table-selection"
+          rows={@orders}
+          selected={["1041"]}
+          select_label={&"o pedido #{&1.id}"}
+          on_select="noop"
+          on_select_all="noop"
+        >
+          <:col :let={order} label="Pedido">{order.id}</:col>
+          <:col :let={order} label="Cliente">{order.customer}</:col>
+        </.table>
+      </div>
+    </.row>
     """
   end
 
@@ -970,11 +1015,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     </div>
     """
   end
-
-  defp status_icon("warning"), do: "lucide-clock"
-  defp status_icon("info"), do: "lucide-truck"
-  defp status_icon("success"), do: "lucide-check"
-  defp status_icon("error"), do: "lucide-x"
 
   attr :id, :string, required: true, doc: "the component"
   slot :inner_block, required: true

@@ -1,6 +1,6 @@
 defmodule __APP_WEB_MODULE__.UI.DataInput do
   @moduledoc """
-  Data input: calendar, fieldset, file input, filter, label, radio group, range, rating,
+  Data input: calendar, fieldset, file input, upload, filter, label, radio group, range, rating,
   toggle and validator. Text inputs, selects, textareas and checkboxes are
   `CoreComponents.input/1`.
   """
@@ -141,6 +141,71 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     </div>
     """
   end
+
+  attr :upload, Phoenix.LiveView.UploadConfig,
+    required: true,
+    doc: "of allow_upload/3: @uploads.name"
+
+  attr :label, :string, required: true
+  attr :hint, :string, default: nil, doc: "the types and size accepted, such as PDF até 2 MB"
+  attr :on_remove, :string, default: "remove-upload", doc: "the event, sent with the ref"
+
+  def upload(assigns) do
+    ~H"""
+    <div class="space-y-2">
+      <p class="text-sm font-semibold">{@label}</p>
+      <label
+        phx-drop-target={@upload.ref}
+        class="flex cursor-pointer flex-col items-center gap-1 rounded-box border border-dashed border-base-300 p-6 text-center hover:bg-base-200 focus-within:outline-2 focus-within:outline-offset-2 [&.phx-drop-target-active]:bg-base-200"
+      >
+        <.icon name="lucide-upload" class="size-6" />
+        <span class="text-sm">Solte o arquivo aqui ou clique para escolher</span>
+        <span :if={@hint} class="text-xs text-base-content/70">{@hint}</span>
+        <.live_file_input upload={@upload} class="sr-only" aria-label={@label} />
+      </label>
+      <.upload_error :for={error <- upload_errors(@upload)} error={error} />
+      <ul :if={@upload.entries != []} class="space-y-2">
+        <li :for={entry <- @upload.entries} class="rounded-box border border-base-300 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="min-w-0 truncate text-sm">{entry.client_name}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              phx-click={@on_remove}
+              phx-value-ref={entry.ref}
+              aria-label={"Remover #{entry.client_name}"}
+            >
+              <.icon name="lucide-x" />
+            </button>
+          </div>
+          <progress
+            class="progress w-full"
+            value={entry.progress}
+            max="100"
+            aria-label={"Envio de #{entry.client_name}"}
+          ></progress>
+          <.upload_error :for={error <- upload_errors(@upload, entry)} error={error} />
+        </li>
+      </ul>
+    </div>
+    """
+  end
+
+  attr :error, :atom, required: true
+
+  defp upload_error(assigns) do
+    ~H"""
+    <p role="alert" class="mt-1.5 flex items-center gap-2 text-sm text-error">
+      <.icon name="lucide-circle-alert" class="size-5 shrink-0" />
+      {upload_message(@error)}
+    </p>
+    """
+  end
+
+  defp upload_message(:too_large), do: "O arquivo é grande demais"
+  defp upload_message(:not_accepted), do: "Este tipo de arquivo não é aceito"
+  defp upload_message(:too_many_files), do: "Há arquivos demais"
+  defp upload_message(_error), do: "O envio falhou: tente de novo"
 
   attr :name, :string, required: true
   attr :label, :string, required: true, doc: "what is filtered"

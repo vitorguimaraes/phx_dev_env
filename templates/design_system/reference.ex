@@ -44,6 +44,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
   attr :month, Date, required: true
   attr :selected_date, Date, required: true
   attr :page, :integer, required: true
+  attr :upload, Phoenix.LiveView.UploadConfig, required: true, doc: "of the upload example"
 
   def components(assigns) do
     {_, group, description} = List.keyfind(@groups, assigns.section, 0)
@@ -97,6 +98,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
               month={@month}
               selected_date={@selected_date}
               page={@page}
+              upload={@upload}
             />
           </div>
         </.canvas>

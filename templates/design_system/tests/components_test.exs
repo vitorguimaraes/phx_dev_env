@@ -3,8 +3,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
   import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
-  import __APP_WEB_MODULE__.CoreComponents, only: [button: 1]
-  import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1]
+  import __APP_WEB_MODULE__.CoreComponents, only: [button: 1, table: 1]
+  import __APP_WEB_MODULE__.UI.Actions, only: [bulk_actions: 1, dropdown: 1, push_hide_modal: 2]
+  import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
+  import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
+  import __APP_WEB_MODULE__.UI.DataInput, only: [upload: 1]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [text_link: 1]
 
@@ -23,7 +26,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
   @date ~D[2026-10-14]
 
-  defp demo_assigns, do: [month: @date, selected_date: @date, page: 2]
+  defp demo_assigns, do: [month: @date, selected_date: @date, page: 2, upload: upload_config()]
+
+  # what allow_upload/3 gives a LiveView in @uploads.file
+  defp upload_config do
+    %Phoenix.LiveView.Socket{}
+    |> Phoenix.LiveView.allow_upload(:file, accept: ~w(.pdf))
+    |> then(& &1.assigns.uploads.file)
+  end
+
+  @people [%{id: 1, name: "Ana", total: "R$ 1,00"}, %{id: 2, name: "Caio", total: "R$ 2,00"}]
 
   test "the catalog covers every daisyUI component, without repeating one" do
     ids = Enum.map(Catalog.all(), & &1.id)
@@ -71,7 +83,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
         rows: [%{name: "Ana", status: "Pago", total: "R$ 1,00"}],
         form: Phoenix.Component.to_form(%{}, as: "example"),
         today: @date,
-        flash: %{}
+        flash: %{},
+        selected: ["1"],
+        uploads: %{receipt: upload_config()}
       ]
 
       assert render_component(&compiled.example/1, assigns) =~ "<", component.id
@@ -113,6 +127,148 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
     refute neutral =~ "badge-neutral"
     refute neutral =~ "link-neutral"
+  end
+
+  test "a status badge has the color and the icon of its kind, solid" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.status_badge kind="warning">Aguardando</.status_badge>
+      """)
+
+    assert html =~ "badge-warning"
+    assert html =~ "lucide-clock"
+    assert html =~ "Aguardando"
+    refute html =~ "badge-soft"
+  end
+
+  test "a table has a frame, numbers on the right and the column labels on narrow screens" do
+    assigns = %{rows: @people}
+
+    html =
+      rendered_to_string(~H"""
+      <.table id="people" rows={@rows}>
+        <:col :let={person} label="Nome">{person.name}</:col>
+        <:col :let={person} label="Total" numeric>{person.total}</:col>
+      </.table>
+      """)
+
+    document = LazyHTML.from_fragment(html)
+
+    assert html =~ "overflow-x-auto"
+    assert Enum.count(LazyHTML.query(document, "td.text-right.tabular-nums")) == 2
+    assert Enum.count(LazyHTML.query(document, "td span[aria-hidden=true]")) == 4
+    assert Enum.count(LazyHTML.query(document, "tbody tr[role=row] td[role=cell]")) == 4
+    refute html =~ "checkbox"
+  end
+
+  test "a table with selected has a checkbox for each row and one for all" do
+    assigns = %{rows: @people}
+    render = fn selected -> render_selection(Map.put(assigns, :selected, selected)) end
+
+    some = render.([2])
+    assert Enum.count(LazyHTML.query(some, "tbody input[type=checkbox]")) == 2
+    assert Enum.count(LazyHTML.query(some, "tbody input[checked][phx-value-id='2']")) == 1
+    assert Enum.empty?(LazyHTML.query(some, "thead input[checked]"))
+
+    all = render.(["1", "2"])
+    assert Enum.count(LazyHTML.query(all, "thead input[checked]")) == 1
+  end
+
+  defp render_selection(assigns) do
+    ~H"""
+    <.table id="people" rows={@rows} selected={@selected}>
+      <:col :let={person} label="Nome">{person.name}</:col>
+    </.table>
+    """
+    |> rendered_to_string()
+    |> LazyHTML.from_fragment()
+  end
+
+  test "a table refuses selection on a stream" do
+    assigns = %{rows: %Phoenix.LiveView.LiveStream{}}
+
+    assert_raise ArgumentError, ~r/not a stream/, fn ->
+      rendered_to_string(~H"""
+      <.table id="people" rows={@rows} selected={[]}>
+        <:col label="Nome">Ana</:col>
+      </.table>
+      """)
+    end
+  end
+
+  test "bulk actions show only with something selected" do
+    assigns = %{}
+
+    empty =
+      rendered_to_string(~H"""
+      <.bulk_actions count={0}><.button>Exportar</.button></.bulk_actions>
+      """)
+
+    refute empty =~ "Exportar"
+    refute empty =~ "Limpar seleção"
+
+    two =
+      rendered_to_string(~H"""
+      <.bulk_actions count={2}><.button>Exportar</.button></.bulk_actions>
+      """)
+
+    assert two =~ "2 itens selecionados"
+    assert two =~ "Exportar"
+    assert two =~ ~s(phx-click="clear-selection")
+  end
+
+  test "a dropdown item is an action or a link, and a danger one is set apart" do
+    assigns = %{}
+
+    document =
+      rendered_to_string(~H"""
+      <.dropdown id="actions" label="Ações">
+        <:item on_click="duplicate">Duplicar</:item>
+        <:item navigate="/">Abrir</:item>
+        <:item on_click="delete" danger>Excluir</:item>
+      </.dropdown>
+      """)
+      |> LazyHTML.from_fragment()
+
+    assert Enum.count(LazyHTML.query(document, "li button[type=button][phx-click]")) == 2
+    assert Enum.count(LazyHTML.query(document, "li a[href='/']")) == 1
+    assert Enum.count(LazyHTML.query(document, "li.border-t button.text-error")) == 1
+  end
+
+  test "the LiveView can close a modal" do
+    socket = push_hide_modal(%Phoenix.LiveView.Socket{}, "edit-order")
+
+    assert inspect(socket.private) =~ "ui:hide-modal"
+    assert inspect(socket.private) =~ "edit-order"
+  end
+
+  test "an upload has the drop area around the file input" do
+    assigns = %{upload: upload_config()}
+
+    document =
+      rendered_to_string(~H"""
+      <.upload upload={@upload} label="Comprovante" hint="PDF até 2 MB" />
+      """)
+      |> LazyHTML.from_fragment()
+
+    assert Enum.count(LazyHTML.query(document, "label[phx-drop-target] input[type=file]")) == 1
+    assert LazyHTML.text(document) =~ "PDF até 2 MB"
+  end
+
+  test "the logo previews another file only when asked to" do
+    assigns = %{}
+
+    assert rendered_to_string(~H"<.logo />") =~ "/images/"
+    assert rendered_to_string(~H|<.logo src="/novo.png" />|) =~ ~s(src="/novo.png")
+  end
+
+  test "the code of the screens uses only components the app has" do
+    for id <- Patterns.ids(), source = Screens.source(id) do
+      refute source =~ ~r/<\.(brand|photo|price)\b/, id
+      refute source =~ "src={@logo}", id
+    end
   end
 
   test "every screen renders" do
