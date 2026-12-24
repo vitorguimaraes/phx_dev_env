@@ -1,7 +1,8 @@
 defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
   @moduledoc """
   The rules of design/DESIGN.md that the code itself shows: a screen uses the components of the
-  application, never an element or a class of theirs written by hand, and only theme colors.
+  application, never an element or a class of theirs written by hand, only theme colors, and a
+  <.modal> to confirm, never `data-confirm`.
   """
   use ExUnit.Case, async: true
 
@@ -35,6 +36,8 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
   }
 
   @element ~r/<(button|input|select|textarea|table|form)\b/
+  # the confirmation of the browser
+  @data_confirm ~r/\bdata-confirm\b/
   # the value of a class attribute, a string or an expression with braces inside
   @class_attribute ~r/class=(?:"([^"]*)"|\{((?:[^{}]|\{[^{}]*\})*)\})/
   @component_class ~r/^([a-z0-9-]+:)*(btn|badge|card)(-|$)/
@@ -62,7 +65,7 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
     source = File.read!(file)
 
     for {start, template} <- templates(file, source),
-        {offset, message} <- elements(template) ++ classes(template) do
+        {offset, message} <- elements(template) ++ classes(template) ++ confirmations(template) do
       line = source |> binary_part(0, start + offset) |> String.split("\n") |> length()
       "#{file}:#{line}: #{message}"
     end
@@ -101,6 +104,12 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
         message <- [class_violation(class)],
         message != nil do
       {offset, message}
+    end
+  end
+
+  defp confirmations(template) do
+    for [{offset, _}] <- Regex.scan(@data_confirm, template, return: :index) do
+      {offset, "data-confirm: confirm in a <.modal>"}
     end
   end
 

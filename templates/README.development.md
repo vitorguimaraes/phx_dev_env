@@ -29,7 +29,7 @@ Acesse [`localhost:__APP_HOST_PORT__`](http://localhost:__APP_HOST_PORT__) (`APP
   código e roda o Credo, o Sobelow, o `mix deps.audit` (dependências com vulnerabilidades
   conhecidas), o `mix hex.audit` (dependências retiradas pelos autores) e os testes. Um deles,
   o `interface_rules_test.exs`, reprova uma tela com botão, campo, tabela ou formulário em HTML,
-  classe de componente escrita à mão ou cor fora do tema: use o componente de
+  classe de componente escrita à mão, cor fora do tema ou `data-confirm`: use o componente de
   `design/componentes/`. A lista de exceções dele só cresce com a sua aprovação
 - **A cada push e pull request**, a CI (`.github/workflows/ci.yml`) roda as mesmas verificações
   e procura segredos commitados por engano (gitleaks)

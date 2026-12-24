@@ -1,0 +1,19 @@
+      <.link phx-click={show_modal("delete-<%= schema.singular %>-#{Phoenix.Param.to_param(<%= schema.singular %>)}")}>
+        Delete
+      </.link>
+      <.modal
+        id={"delete-<%= schema.singular %>-#{Phoenix.Param.to_param(<%= schema.singular %>)}"}
+        title="Delete <%= schema.human_singular %>?"
+        close_label="Cancel"
+      >
+        This cannot be undone.
+        <:actions>
+          <.button
+            variant="error"
+            href={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/#{<%= schema.singular %>}"}
+            method="delete"
+          >
+            Delete
+          </.button>
+        </:actions>
+      </.modal>

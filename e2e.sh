@@ -102,6 +102,7 @@ check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_co
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "não pode ficar em branco" priv/templates/phx.gen.live/live_test.exs.eex && ! grep -q failed_render_change_message priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.live confirms a delete in a modal" bash -c 'grep -q "<.modal " priv/templates/phx.gen.live/index.ex.eex && ! grep -q data-confirm priv/templates/phx.gen.live/index.ex.eex'
+check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons
 check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md | grep -qvxE "hero-(content|overlay)"'
@@ -264,6 +265,7 @@ defmodule ${module}Web.LooseLive do
     <!-- <form> in a comment is not a screen -->
     <Layouts.app flash={@flash}>
       <button class={["btn", "bg-red-500"]}>Salvar</button>
+      <.link href="/" data-confirm="Sair?">Sair</.link>
     </Layouts.app>
     """
   end
@@ -274,6 +276,7 @@ check "the interface rules test fails on a loose screen" test "$refused" = y
 for found in '<button> written by hand' 'class "btn"' 'class "bg-red-500"'; do
     check "the interface rules test reports: $found" grep -qF "loose_live.ex:9: $found" <<< "$report"
 done
+check "the interface rules test refuses data-confirm" grep -qF "loose_live.ex:10: data-confirm" <<< "$report"
 check "the interface rules test ignores comments" bash -c '! grep -q "<form> written" <<< "$1"' _ "$report"
 rm "$loose"
 

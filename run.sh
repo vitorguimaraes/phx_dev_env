@@ -438,6 +438,14 @@ perl -pi -e 's/^( +)assert index_live \|> element\("#(<%= schema\.collection %>-
 grep -qF '<.modal id={"delete-#{id}"}' "$index" && ! grep -q 'data-confirm' "$index" \
     && grep -qF 'element("#delete-<%= schema.collection %>' "$live_test" \
     || die "Could not confirm the delete in a modal in $index and $live_test."
+# the same in the list without LiveView, where the button of the modal sends the DELETE
+html_index=priv/templates/phx.gen.html/index.html.heex.eex
+[[ -f "$html_index" ]] || cp "deps/phoenix/$html_index" "$html_index"
+DELETE_MODAL=$(<templates/generators/delete_modal_html.eex) perl -0pi -e \
+    's/ +<\.link href=\{[^\n]*\} method="delete" data-confirm="Are you sure\?">\n +Delete\n +<\/\.link>(?=\n)/$ENV{DELETE_MODAL}/' \
+    "$html_index"
+grep -qF '<.modal' "$html_index" && ! grep -q 'data-confirm' "$html_index" \
+    || die "Could not confirm the delete in a modal in $html_index."
 
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
