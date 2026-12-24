@@ -425,6 +425,17 @@ for entry in phx.gen.live/form.ex:xl phx.gen.html/new.html.heex:xl phx.gen.html/
     grep -qF "width=\"${entry#*:}\"" "$file" || die "Could not set the width of $file."
 done
 
+# the generated list confirms a delete in a modal, not in the dialog of the browser (data-confirm)
+index=priv/templates/phx.gen.live/index.ex.eex
+[[ -f "$index" ]] || cp "deps/phoenix/$index" "$index"
+DELETE_MODAL=$(<templates/generators/delete_modal.eex) perl -0pi -e \
+    's/ +<\.link\n +phx-click=\{JS\.push\("delete".*?<\/\.link>(?=\n)/$ENV{DELETE_MODAL}/s' "$index"
+perl -pi -e 's/^( +)assert index_live \|> element\("#(<%= schema\.collection %>-.*?\}) a", "Delete"\) \|> render_click\(\)$/$1assert index_live\n$1       |> element("#delete-$2 button", "Delete")\n$1       |> render_click()\n/' \
+    "$live_test"
+grep -qF '<.modal id={"delete-#{id}"}' "$index" && ! grep -q 'data-confirm' "$index" \
+    && grep -qF 'element("#delete-<%= schema.collection %>' "$live_test" \
+    || die "Could not confirm the delete in a modal in $index and $live_test."
+
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
     docker compose run --rm --no-deps app_service sh -c \
@@ -595,6 +606,8 @@ done
 for file in templates/design_system/tests/*.exs; do
     render "$file" "test/${project_name}_web/design_system/$(basename "$file")"
 done
+# mix precommit fails on a screen that does not use the components or the colors of the theme
+render templates/interface_rules_test.exs "test/${project_name}_web/interface_rules_test.exs"
 
 # the components of the application (see templates/components), imported in every template
 for file in templates/components/ui/*.ex; do

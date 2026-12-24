@@ -1,0 +1,18 @@
+          <.link phx-click={show_modal("delete-#{id}")}>
+            Delete
+          </.link>
+          <.modal id={"delete-#{id}"} title="Delete <%= schema.human_singular %>?" close_label="Cancel">
+            <p class="font-normal">This cannot be undone.</p>
+            <:actions>
+              <.button
+                variant="error"
+                phx-click={
+                  JS.push("delete", value: %{<%= primary_key %>: <%= schema.singular %>.<%= primary_key %>})
+                  |> hide_modal("delete-#{id}")
+                  |> hide("##{id}")
+                }
+              >
+                Delete
+              </.button>
+            </:actions>
+          </.modal>

@@ -101,6 +101,7 @@ stamp_flags="--$([[ $use_ecto == y ]] || echo no-)ecto --uuid --$([[ $use_auth =
 check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_commit=$PHX_DEV_ENV_COMMIT' .phx_dev_env && grep -qx 'phx_new=[0-9.]*' .phx_dev_env && grep -qx 'elixir=[0-9.]*' .phx_dev_env && grep -qx 'otp=[0-9.]*' .phx_dev_env && grep -qx 'mattpocock_skills_tested=[0-9a-f]*' .phx_dev_env && grep -qx 'flags=$stamp_flags' .phx_dev_env"
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "não pode ficar em branco" priv/templates/phx.gen.live/live_test.exs.eex && ! grep -q failed_render_change_message priv/templates/phx.gen.live/live_test.exs.eex'
+check "phx.gen.live confirms a delete in a modal" bash -c 'grep -q "<.modal " priv/templates/phx.gen.live/index.ex.eex && ! grep -q data-confirm priv/templates/phx.gen.live/index.ex.eex'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons
 check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md | grep -qvxE "hero-(content|overlay)"'
@@ -244,6 +245,32 @@ in_app mix precommit
 # the CI checks that mix precommit fixes instead of failing on
 in_app sh -c "MIX_ENV=test mix format --check-formatted && MIX_ENV=test mix deps.unlock --check-unused"
 check "files unchanged by mix precommit (generated code formatted)" git diff --quiet
+
+# mix precommit refuses a screen with its own elements, component classes and colors
+loose="lib/${name}_web/live/loose_live.ex"
+mkdir -p "$(dirname "$loose")"
+cat > "$loose" <<EOF
+defmodule ${module}Web.LooseLive do
+  use ${module}Web, :live_view
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <!-- <form> in a comment is not a screen -->
+    <Layouts.app flash={@flash}>
+      <button class={["btn", "bg-red-500"]}>Salvar</button>
+    </Layouts.app>
+    """
+  end
+end
+EOF
+report=$(in_app mix test "test/${name}_web/interface_rules_test.exs" 2>&1) && refused=n || refused=y
+check "the interface rules test fails on a loose screen" test "$refused" = y
+for found in '<button> written by hand' 'class "btn"' 'class "bg-red-500"'; do
+    check "the interface rules test reports: $found" grep -qF "loose_live.ex:9: $found" <<< "$report"
+done
+check "the interface rules test ignores comments" bash -c '! grep -q "<form> written" <<< "$1"' _ "$report"
+rm "$loose"
 
 printf "\n== Saving the design system\n"
 save="alias ${module}Web.DesignSystem.{Model, Save}
