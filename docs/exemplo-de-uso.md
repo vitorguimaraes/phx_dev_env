@@ -106,7 +106,7 @@ inteiro?"), você pede um `/research`, e um agente lê a documentação em segun
 um arquivo com as citações.
 
 **Spec.** `/to-spec` escreve o problema, a solução e as user stories numeradas, sem entrevistar
-de novo:
+de novo, e publica a spec como a issue `#1`:
 
 > 1. Como cliente, quero ver a lista dos meus pedidos, para saber o que já comprei.
 > 2. Como cliente, quero abrir um pedido, para ver os itens e a etapa em que ele está.
@@ -126,7 +126,7 @@ entradas em `docs/ui/screens.md` e o fluxo em `docs/ui/flows/pedidos.md`:
 ## Pedidos
 
 - Route: `/orders` — LiveView: `LojaWeb.OrderLive.Index`
-- Specs: `docs/specs/pedidos.md` (stories 1, 3)
+- Specs: #1 (stories 1, 3)
 - States: com pedidos, vazio, outro cliente
 - Pattern: lista
 - Prototype: required
@@ -164,7 +164,7 @@ bloqueado por ele.
 
 ## 6. Tickets
 
-Numa conversa nova, `/to-tickets docs/specs/pedidos.md`. A IA propõe os tracer bullets, você
+Numa conversa nova, `/to-tickets #1`. A IA propõe os tracer bullets, você
 ajusta e ela os publica:
 
 | Ticket | Critérios | Bloqueado por |
@@ -220,7 +220,7 @@ Quando o último ticket da tela fecha, ela vai para `implemented`.
 Depois do commit do último ticket, numa conversa nova:
 
 ```
-/test-screens docs/specs/pedidos.md
+/test-screens #1
 ```
 
 **A IA** lê os critérios de aceite, o `design/` e o `GLOSSARY.md`, cria duas contas de teste
