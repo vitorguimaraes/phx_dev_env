@@ -366,12 +366,13 @@ git config core.hooksPath .githooks</code></pre></div>
       <ol>
         <li>Suba o servidor e abra <code>http://localhost:&lt;APP_HOST_PORT&gt;/design-system</code>.</li>
         <li>Ajuste, seção por seção: <strong>Tema</strong>, <strong>Cores</strong> (com o nível do WCAG), <strong>Tipografia</strong>, <strong>Forma e espaço</strong>, <strong>Logo</strong>, <strong>Ícones</strong> e <strong>Componentes</strong>.</li>
-        <li>Confira <strong>Telas e estados</strong> em 320, 768 e 1280 px, no claro e no escuro.</li>
+        <li>Confira <strong>Telas e estados</strong>, com as variações de cada tela (como a busca sem resultado e a exclusão), em 320, 768 e 1280 px, no claro e no escuro.</li>
         <li>Clique em <strong>Salvar</strong>. A página lista os arquivos que vão mudar e pede confirmação se o contraste estiver abaixo do mínimo. Se o CSS não compilar, a versão anterior volta.</li>
         <li>Confira com <code>git status</code> e <code>git diff</code> e faça o commit.</li>
       </ol>
       <p>Atalhos: <code>Ctrl+S</code> salva, <code>Ctrl+Z</code> desfaz, <code>Ctrl+Shift+Z</code> refaz. Não há rascunho: o que não foi salvo se perde ao sair da página.</p>
       <p>A seção “Interface” do <code>AGENTS.md</code> traz o mapa <strong>Qual tela seguir</strong>, que vai do que a tela precisa mostrar até o modelo dela (por exemplo, “Vários registros” → <code>design/padroes/lista.md</code>). A IA lê o modelo antes de criar a tela e, se nenhum servir, pergunta antes de inventar um padrão.</p>
+      <p>As variações de um modelo têm arquivos próprios, listados nele (por exemplo, <code>design/padroes/lista-sem-resultado.md</code>). A IA lê só a variação de que a tela precisar.</p>
       <details>
         <summary>Arquivos gravados pelo Salvar</summary>
         <div class="table"><table>
