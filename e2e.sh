@@ -7,7 +7,7 @@
 #   --no-ecto   create the project without Ecto
 #   --auth      generate authentication (mix phx.gen.auth)
 #   --release   also build the production image (slow)
-#   --keep      keep the project, containers and images (prints how to remove them)
+#   --keep      keep the project, containers and images (prints the app URL and how to remove them)
 
 set -e
 
@@ -39,6 +39,8 @@ project="$work/$name"
 export XDG_CONFIG_HOME="$work/config"
 
 failures=0
+# set once the server is started
+url=
 check() {
     local description=$1
     shift
@@ -55,6 +57,9 @@ cleanup() {
         printf "\nKept %s. To remove it:\n" "$project"
         printf "  (cd %s && docker compose down -v) && docker rmi %s_app && rm -rf %s\n" "$project" "$name" "$work"
         printf "  docker volume ls -q --filter name=^e2e_template_%s_ | xargs -r docker volume rm\n" "$id"
+        if [[ -n "$url" ]]; then
+            printf "\nThe app is still running: %s (design system at %s/design-system)\n" "$url" "$url"
+        fi
         return
     fi
     printf "\nCleaning up...\n"
@@ -90,18 +95,19 @@ cd "$project"
 source .env
 
 printf "\n== Generated files\n"
-check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE && ! -e .github/workflows/template.yml ]]'
+check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE && ! -e .github/workflows/template.yml && ! -e PRODUCT.md && ! -e DESIGN.md && ! -e .impeccable ]]'
 # the run.sh flags, in the order written to .phx_dev_env
 stamp_flags="--$([[ $use_ecto == y ]] || echo no-)ecto --uuid --$([[ $use_auth == y ]] || echo no-)auth"
 check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_commit=$PHX_DEV_ENV_COMMIT' .phx_dev_env && grep -qx 'phx_new=[0-9.]*' .phx_dev_env && grep -qx 'elixir=[0-9.]*' .phx_dev_env && grep -qx 'otp=[0-9.]*' .phx_dev_env && grep -qx 'mattpocock_skills_tested=[0-9a-f]*' .phx_dev_env && grep -qx 'flags=$stamp_flags' .phx_dev_env"
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "não pode ficar em branco" priv/templates/phx.gen.live/live_test.exs.eex && ! grep -q failed_render_change_message priv/templates/phx.gen.live/live_test.exs.eex'
 check "scripts/dev.sh" test -x scripts/dev.sh
-check "no Heroicons left" bash -c '! grep -rqE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md'
+# hero-content and hero-overlay are classes of daisyUI's hero component, not icons
+check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md | grep -qvxE "hero-(content|overlay)"'
 check "Lucide dependency" grep -q '{:lucide,' mix.exs
 check "Lucide Tailwind plugin" bash -c '[[ -f assets/vendor/lucide.js && ! -e assets/vendor/heroicons.js ]] && grep -q "lucide" assets/css/app.css'
 check "generator templates with Lucide" grep -rq 'lucide-' priv/templates
-check "fonts installed" bash -c 'ls priv/static/fonts/{figtree,lato}-*.woff2 && grep -q "font-family: \"Figtree\"" assets/css/app.css && grep -q -- "--font-display: \"Lato\"" assets/css/app.css'
+check "fonts installed" bash -c 'ls priv/static/fonts/{figtree,lato}-*.woff2 && grep -q "font-family: \"Figtree\"" assets/css/theme.css && grep -q -- "--font-display: \"Lato\"" assets/css/theme.css'
 check "pt_BR default locale" grep -q 'default_locale: "pt_BR"' config/config.exs
 check "pt_BR Ecto errors" test -f priv/gettext/pt_BR/LC_MESSAGES/errors.po
 check "Credo, Sobelow, mix_audit and hex.audit in mix precommit" bash -c 'grep -q "\"credo\"," mix.exs && grep -q "\"sobelow --skip --exit low --ignore Vuln\"" mix.exs && grep -q "\"deps.audit\"" mix.exs && grep -q "\"hex.audit\"" mix.exs'
@@ -115,19 +121,25 @@ check "Content-Security-Policy plug in the router" grep -q "plug ${module}Web.Pl
 check "CSP nonce in the root layout" grep -q 'nonce={@csp_nonce}' "lib/${name}_web/components/layouts/root.html.heex"
 check "root layout in pt-BR" grep -q '<html lang="pt-BR"' "lib/${name}_web/components/layouts/root.html.heex"
 check "theme toggle buttons have accessible names" bash -c "[[ \$(grep -c 'aria-label={gettext(\"Usar o tema' lib/${name}_web/components/layouts.ex) == 3 ]]"
-check "skip link and logo description in the layout" bash -c "grep -q 'href=\"#main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'id=\"main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'alt={gettext(\"Página inicial\")}' lib/${name}_web/components/layouts.ex"
+check "skip link and logo description in the layout" bash -c "grep -q 'href=\"#main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'id=\"main-content\"' lib/${name}_web/components/layouts.ex && grep -q '<.logo />' lib/${name}_web/components/layouts.ex && grep -q '>{gettext(\"Página inicial\")}<' lib/${name}_web/components/layouts.ex"
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
 check "no template markers or placeholders left" bash -c \
     '! grep -rqE "(db|auth):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml Dockerfile.dev makefile AGENTS.md README.md .github .claude docs'
 check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(head -1 README.md) == '# ${module}' ]] && grep -q '^## Construção da aplicação' README.md && ! grep -q 'To start your Phoenix server' README.md"
-check "/design-system skill" bash -c "grep -q '^name: design-system' .claude/skills/design-system/SKILL.md && grep -q '${module}Web.Prototypes.ComponentsLive' .claude/skills/design-system/SKILL.md"
 check "/screens skill" grep -q "^name: screens" .claude/skills/screens/SKILL.md
 check "/next-step skill" grep -q "^name: next-step" .claude/skills/next-step/SKILL.md
 check "Matt Pocock's skills plugin enabled" grep -q '"mattpocock-skills@claude-plugins-official": true' .claude/settings.json
 check "/prototype-screen skill" bash -c "grep -q '^name: prototype-screen' .claude/skills/prototype-screen/SKILL.md && grep -q 'dev/${name}_web/prototypes/' .claude/skills/prototype-screen/SKILL.md"
-check "docs/ui/themes folder for the generator export" bash -c 'test -f docs/ui/themes/.gitkeep && test ! -e design'
+check "no design system files before the first save" bash -c 'test ! -e design && test ! -e docs/ui/themes && test ! -e docs/ui/design-system.md && test ! -e .claude/skills/design-system'
 check "prototype files" bash -c "test -f dev/${name}_web/prototypes.ex && test -f dev/${name}_web/prototypes/index_live.ex && test -f dev/${name}_web/prototypes/frame_live.ex && test -f test/${name}_web/prototypes_test.exs"
+check "design system generator and its tests" bash -c "test -f dev/${name}_web/design_system/live.ex && test -f dev/${name}_web/design_system/save.ex && test -f test/${name}_web/design_system/live_test.exs && grep -q 'live_session :design_system_preview' lib/${name}_web/router.ex"
+check "components imported in the templates" bash -c "test -f lib/${name}_web/components/ui/actions.ex && test -f lib/${name}_web/components/ui/brand.ex && grep -q 'use ${module}Web.UI' lib/${name}_web.ex && grep -q 'xs sm md lg xl' lib/${name}_web/components/core_components.ex"
+check "no soft primary button in the pages and generator templates" bash -c '! grep -rq "btn-primary btn-soft" lib priv/templates'
+check "no template placeholders in the code" bash -c '! grep -rqE "__APP[A-Z_]*__" lib dev test assets/css'
+check "themes and fonts in theme.css, imported by app.css" bash -c "[[ \$(grep -c '^@plugin \"daisyui/packages/bundle/daisyui-theme\"' assets/css/theme.css) == 2 ]] && grep -q 'design-system:inicio' assets/css/app.css && grep -qx '@import \"./theme.css\";' assets/css/app.css && ! grep -q 'daisyui-theme' assets/css/app.css"
+check "theme switcher follows the design system" bash -c "grep -q 'applyTheme(theme)' lib/${name}_web/components/layouts/root.html.heex && grep -qF '[[data-theme-mode=dark]_&]' lib/${name}_web/components/layouts.ex"
+check "interface rules in AGENTS.md, with daisyUI as the base" bash -c 'grep -qx "## Interface" AGENTS.md && grep -q "DEVE ler design/DESIGN.md" AGENTS.md && ! grep -q "instead of using daisyUI" AGENTS.md'
 check "prototype routes in dev and test" bash -c "grep -q 'live_session :prototypes do' lib/${name}_web/router.ex && grep -q ':prototypes, true' config/dev.exs && grep -q ':prototypes, true' config/test.exs && ! grep -q ':prototypes' config/prod.exs"
 check "dev/ compiled in dev and test only" bash -c "grep -qF 'defp elixirc_paths(:dev), do: [\"lib\", \"dev\"]' mix.exs && grep -qF 'defp elixirc_paths(_), do: [\"lib\"]' mix.exs"
 check "dev/ in live reload, Tailwind, formatter and Credo" bash -c "grep -qF '~r\"dev/' config/runtime.exs && grep -qx '@source \"../../dev\";' assets/css/app.css && grep -qF '{config,dev,lib,test}' .formatter.exs && grep -qF '\"dev/\"' .credo.exs"
@@ -232,6 +244,23 @@ in_app mix precommit
 in_app sh -c "MIX_ENV=test mix format --check-formatted && MIX_ENV=test mix deps.unlock --check-unused"
 check "files unchanged by mix precommit (generated code formatted)" git diff --quiet
 
+printf "\n== Saving the design system\n"
+save="alias ${module}Web.DesignSystem.{Model, Save}
+root = File.cwd!()
+{:ok, model} = Model.load(root)
+{:ok, changes} = Save.plan(model, root)
+:ok = Save.apply_changes(changes, root)
+{:ok, saved} = Model.load(root)
+{:ok, []} = Save.plan(saved, root)"
+check "every text pair of the initial themes at 4.5:1 or more" docker compose exec -T app_service mix run --no-start -e \
+    "{:ok, model} = ${module}Web.DesignSystem.Model.load(File.cwd!())
+     [] = ${module}Web.DesignSystem.Model.failures(model)
+     [] = ${module}Web.DesignSystem.Model.failures(model, false)"
+git add -A
+check "saves, compiles the CSS and saves again without changes" docker compose exec -T app_service mix run --no-start -e "$save"
+check "writes the files for the AI" bash -c 'test -f design/tokens.json && test -f design/DESIGN.md && test -f design/DECISOES.md && test -f design/componentes/button.md && test -f design/padroes/login.md'
+check "keeps the interface rules of AGENTS.md as generated" git diff --quiet -- AGENTS.md assets/css/app.css
+
 printf "\n== Server\n"
 in_app sh -c "nohup mix phx.server > /tmp/server.log 2>&1 &"
 url="http://localhost:$APP_HOST_PORT"
@@ -265,6 +294,15 @@ check "prototypes index lists the sample" bash -c "curl -s $url/dev/prototypes |
 check "CSP nonce on the prototypes index" csp_page_ok /dev/prototypes
 check "CSP nonce on a prototype state" csp_page_ok "/dev/prototypes/sample?state=empty&v=wide"
 check "CSP nonce on the prototype frames" csp_page_ok "/dev/prototypes/frame?path=/dev/prototypes/sample"
+check "design system page responds 200" bash -c "curl -s $url/design-system | grep -q 'Salvar'"
+check "CSP nonce on the design system page" csp_page_ok /design-system
+check "preview of the design system" bash -c "curl -s $url/design-system/preview/login | grep -q 'login-form'"
+check "CSP nonce on the preview" csp_page_ok /design-system/preview/painel
+check "Phoenix logo while the project has none" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/images/phoenix-logo.svg) == 200 ]]"
+# read from the installed daisyUI: fails when it moves or changes its themes file
+check "daisyUI themes listed on the design system page" bash -c "curl -s $url/design-system | grep -q 'phx-value-name=\"synthwave\"'"
+check "app.css has the preview classes" bash -c "curl -s $url/assets/css/app.css | grep -q 'translateZ(0)'"
+check "app.css has the icons of the design system page" bash -c "curl -s $url/assets/css/app.css | grep -q 'lucide-square-round-corner'"
 check "app.css has the prototype classes" bash -c "curl -s $url/assets/css/app.css | grep -q 'origin-top-left'"
 if [[ "$use_auth" == y ]]; then
     check "log in page responds 200" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/users/log-in) == 200 ]]"
@@ -278,8 +316,8 @@ if [[ "$build_release" == y ]]; then
         -e SECRET_KEY_BASE="$(printf 'x%.0s' $(seq 64))" \
         -e DATABASE_URL=ecto://user:password@localhost/db -e PHX_HOST=localhost \
         "${name}_release" "/app/bin/${name}" eval 'IO.puts(:ok)'
-    check "no prototypes in the release" docker run --rm --entrypoint sh "${name}_release" -c \
-        "ls /app/lib/${name}-*/ebin | grep -q Router && ! ls /app/lib/${name}-*/ebin | grep -q Prototypes"
+    check "no prototypes or design system page in the release" docker run --rm --entrypoint sh "${name}_release" -c \
+        "ls /app/lib/${name}-*/ebin | grep -q Router && ! ls /app/lib/${name}-*/ebin | grep -qE 'Prototypes|DesignSystem'"
 fi
 
 printf "\n"

@@ -19,7 +19,7 @@ pedido e saber em que etapa ele está. O projeto se chama `loja` e usa Ecto, UUI
 | Etapa | Skills | O que entra em ação |
 |---|---|---|
 | 0. Criar e publicar | `/setup-matt-pocock-skills` | `run.sh`, `gh`, a primeira CI, o Dependabot, o plugin das skills do Matt Pocock |
-| 1. Design system | `/design-system` | daisyUI, Tailwind, Figtree e Lato, `/dev/components` |
+| 1. Design system | — | a página `/design-system`, daisyUI, Tailwind, Figtree e Lato |
 | 2 a 4. Domínio, spec e telas | `/grill-with-docs`, `/research`, `/to-spec`, `/screens` | `GLOSSARY.md`, ADR, spec, `docs/ui/screens.md`, `docs/ui/flows/` |
 | 5. Protótipo | `/prototype-screen` | `/dev/prototypes`, Lucide, Gettext, `mix precommit` |
 | 6. Tickets | `/to-tickets` | tracer bullets |
@@ -67,23 +67,21 @@ repositório foi criado com o `gh`, e ela grava a escolha em `docs/agents/` e no
 
 ## 1. Design system
 
-Feito uma vez, numa conversa separada, enquanto as etapas 2 a 4 andam.
+Feito uma vez, enquanto as etapas 2 a 4 andam. É um passo seu, sem skill: a IA não escolhe
+cores, fontes nem logo.
 
-**Você** monta os temas `light` e `dark` no gerador do daisyUI, salva o CSS em
-`docs/ui/themes/light.css` e `docs/ui/themes/dark.css`, abre o Claude Code na pasta do projeto e
-roda:
+**Você** roda `make app` e abre `localhost:4000/design-system`. Parte de um tema pronto do
+daisyUI, troca a cor `primary` pela da loja (aceitando a sugestão da página quando o contraste
+fica abaixo de 4,5:1), escolhe uma fonte do Google Fonts para os títulos, envia o logo e confere
+os componentes e as telas de exemplo em 320 px e nos dois temas. Então clica em **Salvar**, vê a
+lista dos arquivos que vão mudar e confirma.
 
-```
-/design-system
-```
+**A página** grava o `assets/css/theme.css`, o `design/tokens.json`, a fonte e o logo, o
+`design/DESIGN.md` com um arquivo por componente e por padrão de tela, o `design/DECISOES.md` e a
+seção “Interface” do `AGENTS.md`.
 
-**A IA** copia as variáveis dos temas para o `assets/css/app.css`, mede o contraste dos textos
-(e pergunta antes de mudar uma cor que não passa), preenche o `docs/ui/design-system.md` com os
-papéis das cores, da tipografia (Figtree nos textos, Lato nos títulos) e dos componentes, cria
-a galeria em `/dev/components` e faz o commit.
-
-**Você** confere a galeria nos dois temas e aprova. A IA marca o design system como `defined`.
-A partir daí, toda tela usa só esses componentes, cores e fontes.
+**Você** confere com `git diff` e faz o commit. A partir daí, toda tela que a IA cria usa só
+esses componentes, cores e fontes.
 
 ## 2 a 4. Domínio, spec e telas
 

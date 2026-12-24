@@ -1,6 +1,4 @@
 
-/* Fonts self-hosted in priv/static/fonts (see docs/ui/design-system.md):
-   Figtree for the interface and body text, Lato for page and section titles */
 @font-face {
   font-family: "Figtree";
   src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
@@ -33,7 +31,7 @@
   font-display: swap;
 }
 
-@theme {
+@theme static {
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Lato", ui-sans-serif, system-ui, sans-serif;
 }

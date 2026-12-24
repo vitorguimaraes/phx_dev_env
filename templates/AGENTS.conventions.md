@@ -89,17 +89,19 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 
 ## UI
 
-- daisyUI is used **only** for the theme (semantic colors and dark mode) and for the
-  existing components in `core_components.ex`. This overrides the "instead of using
-  daisyUI" rule in the JS and CSS guidelines below
-- Build new components with Tailwind utility classes using **only theme colors**:
-  `primary`, `secondary`, `accent`, `neutral`, `base-100/200/300`, `base-content`,
-  `info`, `success`, `warning`, `error` (and their `-content` variants; opacity
+- daisyUI is the base of the interface: build screens with the components of
+  `__APP_MODULE__Web.UI` (`__APP_WEB__/components/ui/`) and of `core_components.ex`, which use
+  daisyUI classes with the theme of the project
+- Use **only theme colors**: `primary`, `secondary`, `accent`, `neutral`, `base-100/200/300`,
+  `base-content`, `info`, `success`, `warning`, `error` (and their `-content` variants; opacity
   modifiers like `bg-primary/10` are fine)
 - **Never** use palette colors (`bg-blue-500`, `text-gray-700`) or hex values
-- Reuse and extend `core_components.ex` before creating a new component
+- Reuse a component before writing markup. A new component or variant needs the developer's
+  approval, `attr` and `slot` with `values:`, and a file `design/componentes/<name>.md`
 - Reusable UI goes in function components with `attr` and `slot` in
   `__APP_WEB__/components/`; never duplicate markup between pages
+- Write every class in full: Tailwind does not generate classes built at run time, such as
+  `"btn-#{color}"`
 - Mobile-first and responsive on every page
 - Prefer what the browser does natively (`<dialog>`, the `popover` attribute, CSS transitions
   and scroll features) over a JS hook written by hand. When the `modern-web-guidance` skill is
@@ -214,24 +216,34 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   functions and the LiveView), the minimal code that passes it, then the next test. The first
   cycle is the ticket's tracer bullet; refactoring belongs to `/code-review`
 
+<!-- design-system:inicio -->
+## Interface
+- DEVE ler design/DESIGN.md antes de criar ou alterar uma tela.
+- DEVE ler o arquivo do componente antes de usá-lo.
+- DEVE reutilizar os componentes e padrões existentes.
+- NUNCA usar cor, fonte, espaçamento ou sombra fora do tema.
+- NUNCA criar componente ou variante sem aprovação.
+- NUNCA alterar o logo.
+- DEVE tratar carregando, vazio e erro em telas com dados.
+- DEVE funcionar a partir de 320 px de largura.
+- NUNCA declarar uma tela pronta sem rodar mix precommit.
+<!-- design-system:fim -->
+
 ## Design system and screens
 
-- Before any UI work, read `docs/ui/design-system.md`. While its status is `not defined`, the
-  first UI task is the design system setup, and no screen is prototyped or built before it.
-  Set it up and change it with the `design-system` skill (`.claude/skills/design-system/SKILL.md`;
-  agents without skills follow that file), from the daisyUI theme generator export in
-  `docs/ui/themes/` (CSS files or a design system Markdown file). Only the developer sets the
-  status to `defined`, after reviewing `/dev/components` in light and dark mode
-- `assets/css/app.css` is the source of truth of the themes; the files in `docs/ui/themes/` are
-  only the record of what was exported
-- Use only the typography roles of the document, never ad hoc text sizes
-- Text contrast is at least 4.5:1; after changing a theme color, measure again and update the table
-- Use `font-display` only for page and section titles; everything else uses the default
-  `font-sans`
-- Never load fonts with external `<link>` tags (the Content-Security-Policy blocks them);
-  fonts are self-hosted in `priv/static/fonts/`
-- When creating or changing a reusable component, add it to `/dev/components` and to the
-  components table
+- The developer chooses the design system at `/design-system` (dev and test only): themes,
+  colors, shape, fonts, typography and logo. Its **Salvar** writes `design/tokens.json` (the
+  source of truth), `assets/css/theme.css`, the fonts, the logo and the files of `design/`
+- While `design/DESIGN.md` does not exist, the first UI task is the developer saving at
+  `/design-system`: no screen is prototyped or built before it, and agents never choose colors,
+  fonts or a logo for them
+- **Never** edit by hand `design/tokens.json`, `assets/css/theme.css`, the generated files of
+  `design/` or the marked sections of `app.css` and `AGENTS.md`: change them at `/design-system`
+- Use only the theme's fonts (`font-sans`, `font-display`, `font-mono` and the others listed in
+  `design/DESIGN.md`) and the text sizes `text-xs` to `text-6xl`
+- Text contrast is at least 4.5:1: `design/DESIGN.md` says which colors can be used as text
+- Never load fonts or images from external origins (the Content-Security-Policy blocks them):
+  `/design-system` downloads Google Fonts and serves them from the project
 - Every screen is listed in `docs/ui/screens.md` before it is built:
   - `Prototype: none`: build it from the specs and the screen entry, set it to `implemented`
     and ask the developer to review it in the browser; only the developer sets `reviewed`
@@ -255,8 +267,8 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - States (`?state=`) come from the screen's acceptance criteria; variants (`?v=`) only to
   compare layouts, and the rejected ones are deleted after the choice
 - Only the design system's resources, and the screen's text in Brazilian Portuguese through
-  `gettext`. The dev pages (the index, the frames and the toolbar) are in English and are not
-  translated
+  `gettext`. The prototype pages (the index, the frames and the toolbar) are not translated:
+  labels in English. `/design-system` is in Portuguese
 - After the approval, the screen's markup becomes a function component in
   `__APP_WEB__/components/<feature>_components.ex`: the real LiveView renders it with the
   real data and the prototype with its fake data. The real LiveView never copies the markup
@@ -271,7 +283,7 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   comments, `@moduledoc`/`@doc`, commit messages, this file and the skills in `.claude/skills/`
 - Brazilian Portuguese, with correct accents, for every other document: `README.md`,
   `GLOSSARY.md`, the ADRs in `docs/adr/`, the specs and their acceptance criteria, and
-  `docs/ui/` (screens, flows and design system). They cite code, modules, functions, commands,
+  `docs/ui/` (screens and flows) and `design/`. They cite code, modules, functions, commands,
   paths, field names and status values by their original English names, never translated
   (e.g. "a tela chama `Orders.list_orders/1`", "status `approved`")
 - Brazilian domain terms without a natural English translation (e.g. `cnpj`) may be kept as is

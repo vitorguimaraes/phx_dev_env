@@ -115,12 +115,13 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | Item | Para que serve | Quando é usado |
 |---|---|---|
 | Tailwind CSS | estilos por classes utilitárias, pelo binário standalone (sem Node) | ao gerar os assets (`mix setup`, `make app`) |
-| daisyUI 5 | componentes e temas sobre o Tailwind; vem do GitHub, fixado por tag no `mix.lock` | nos componentes; os temas vêm do gerador do daisyUI (passo 1) |
+| daisyUI 5 | componentes e temas sobre o Tailwind; vem do GitHub, fixado por tag no `mix.lock` | nos componentes; os temas são escolhidos em `/design-system` (passo 1) |
 | esbuild | empacota o `assets/js`, também sem Node | ao gerar os assets |
 | Lucide | ícones (`<.icon name="lucide-...">`) no lugar dos Heroicons, inclusive nos geradores `mix phx.gen.*` | em toda tela com ícones |
-| Figtree e Lato | fontes da interface e dos títulos, servidas pelo próprio projeto (sem Google Fonts, o que mantém a CSP restrita) | sempre |
+| Figtree e Lato | fontes iniciais da interface e dos títulos, servidas pelo próprio projeto (sem Google Fonts, o que mantém a CSP restrita); dá para trocar em `/design-system` | sempre |
 | `phoenix_live_reload` | recarrega o navegador quando um arquivo muda | em dev |
-| `/dev/components` e `/dev/prototypes` | a galeria do design system e os protótipos das telas, compilados só em dev e test | nos passos 1 e 5 |
+| `/design-system` e `/dev/prototypes` | o gerador do design system e os protótipos das telas, compilados só em dev e test | nos passos 1 e 5 |
+| componentes de `UI` | um componente de função para cada componente do daisyUI, em `lib/__APP___web/components/ui/`; botões, campos e tabelas continuam no `core_components.ex` | em toda tela |
 
 ### Qualidade e testes
 
@@ -227,7 +228,6 @@ uma situação pede. O cenário de cada skill de apoio, e como ela volta para os
 
 | Skill | Origem | Para que serve | Quando é usada |
 |---|---|---|---|
-| `/design-system` | projeto | aplica os temas do daisyUI, mede o contraste e cria a galeria | passo 1 e a cada mudança de cores |
 | `/grill-with-docs` | Matt Pocock | entrevista sobre a ideia; grava o vocabulário e as decisões | passo 2 |
 | `/research` | Matt Pocock | lê fontes em segundo plano e devolve um arquivo com citações | passo 2, quando uma pergunta depende de documentação |
 | `/to-questionnaire` | Matt Pocock | escreve as perguntas para quem tem a resposta | passo 2, quando ela está com outra pessoa |
@@ -274,13 +274,12 @@ antigas sem precisar de um MCP de documentação, e foi validada contra o Tidewa
 ### Por onde começar
 
 Há três entradas, conforme o que você já tem em mãos. A e B (ou C) podem andar em paralelo,
-em conversas separadas, e se encontram antes do protótipo: nenhuma tela é prototipada nem
-construída antes de o design system estar `defined` e de a tela estar listada em
-`docs/ui/screens.md`.
+e se encontram antes do protótipo: nenhuma tela é prototipada nem construída antes de o design
+system estar salvo e de a tela estar listada em `docs/ui/screens.md`.
 
-- **A. Um design system**: os temas (ou um Markdown de design system) exportados do
-  [gerador de temas do daisyUI](https://daisyui.com/theme-generator/). Salve em
-  `docs/ui/themes/` e rode `/design-system` (passo 1)
+- **A. Um design system**: escolha-o na página `/design-system` e clique em **Salvar**; um tema
+  exportado do [gerador do daisyUI](https://daisyui.com/theme-generator/) pode ser importado
+  nela (passo 1)
 - **B. Uma ideia de funcionalidade**: `/grill-with-docs <a ideia>`, `/to-spec` e
   `/screens <spec>`, na mesma conversa (passos 2 a 4)
 - **C. Uma spec pronta** (escrita fora deste fluxo, num arquivo ou numa issue): `/screens <spec>`
@@ -289,11 +288,11 @@ construída antes de o design system estar `defined` e de a tela estar listada e
 
 ```
  A. design system                 B. ideia                      C. spec pronta
- docs/ui/themes/                  /grill-with-docs                    │
+ /design-system (página)          /grill-with-docs                    │
       │                           /to-spec                            │
- /design-system                       │                               │
- /dev/components aprovado             └──────────► /screens ◄──────────┘
- status `defined`                                 telas `specified`
+      │ Salvar                        │                               │
+      │                               └──────────► /screens ◄──────────┘
+ design/DESIGN.md                                  telas `specified`
       │                                                 │
       └──────────────────────┬──────────────────────────┘
                              ▼
@@ -316,7 +315,7 @@ rodar agora. Use-o ao retomar o projeto depois de uma pausa.
 
 | Passo | Sessão | Skill | Resultado |
 |---|---|---|---|
-| 1. Design system | uma vez | `/design-system` | temas no `app.css`, `docs/ui/design-system.md`, `/dev/components` |
+| 1. Design system | uma vez | nenhuma: a página `/design-system` | `assets/css/theme.css`, `design/` e a seção “Interface” do `AGENTS.md` |
 | 2. Domínio | uma só, nos passos 2 a 4 | `/grill-with-docs` | `GLOSSARY.md`, `docs/adr/` |
 | 3. Spec | a mesma | `/to-spec` | spec com user stories |
 | 4. Telas | a mesma (nova, na entrada C) | `/screens` | critérios de aceite na spec, `docs/ui/screens.md`, `docs/ui/flows/` |
@@ -336,40 +335,59 @@ porque tudo o que ele precisa já está salvo: a spec, o `GLOSSARY.md`, os ADRs,
 
 ### 1. Design system
 
-Uma vez, antes da primeira tela (pode ser feito enquanto os passos 2 a 4 andam, numa conversa
-separada). As fontes já estão instaladas (Figtree para a interface e os textos, Lato para os
-títulos); você escolhe as cores e as formas, e a IA faz a configuração.
+Uma vez, antes da primeira tela (pode ser feito enquanto os passos 2 a 4 andam). Este passo é
+seu e não usa skill: o projeto começa com o tema padrão do Phoenix e as fontes Figtree (texto)
+e Lato (títulos), e você escolhe o resto na página `/design-system`. A IA não faz perguntas
+sobre marca e não escolhe cores, fontes nem logo por você.
 
-1. Abra o [gerador de temas do daisyUI](https://daisyui.com/theme-generator/). O projeto usa o
-   daisyUI 5, e o gerador exporta temas do daisyUI 5
-2. **Tema claro**: escolha um tema claro como ponto de partida e ajuste as cores (base,
-   primary, secondary, accent, neutral, info, success, warning e error, cada uma com a sua cor
-   de conteúdo), o raio (boxes, campos e seletores), os tamanhos, a borda e os efeitos
-   (profundidade e ruído). Dê a ele o nome `light`
-3. Copie o CSS dele (`Copy to clipboard` em "Add theme to your CSS file") e salve em
-   `docs/ui/themes/light.css`
-4. **Tema escuro**: parta de um tema escuro, mantenha o raio, os tamanhos, a borda e os efeitos
-   do tema claro (só as cores mudam), dê o nome `dark` e salve o CSS em
-   `docs/ui/themes/dark.css`
-5. Rode `/design-system`. A IA copia as variáveis para o `assets/css/app.css` (você não edita
-   esse arquivo), mede o contraste dos textos (perguntando antes de mudar qualquer cor),
-   preenche o `docs/ui/design-system.md`, cria a galeria de componentes e faz o commit
-6. Revise a galeria em
-   [`localhost:__APP_HOST_PORT__/dev/components`](http://localhost:__APP_HOST_PORT__/dev/components)
-   nos modos claro e escuro, e peça ajustes até aprová-la; então a IA marca o design system
-   como `defined` e faz o commit
+1. Suba os serviços e o servidor (`docker compose up -d` e `make app`) e abra
+   [`localhost:__APP_HOST_PORT__/design-system`](http://localhost:__APP_HOST_PORT__/design-system)
+2. Ajuste. Os exemplos mudam na hora, e o app continua como está. No alto ficam o tema, o
+   desfazer e o **Salvar**; à esquerda, o menu das seções, uma de cada vez:
+   - **Tema** (menu no alto): o projeto começa com `light` e `dark`. Crie, renomeie, duplique ou
+     remova temas, parta de um tema pronto do daisyUI ou importe um. No mesmo menu: qual tema é o
+     padrão, qual é o do modo escuro e o esquema de cada um
+   - **Cores**: cada cor pelo que faz, em OKLCH ou hex; o "Aa" muda a cor do texto sobre ela. Cada
+     uso mostra o contraste e o nível do WCAG (**AAA**, **AA**, **Só grande** ou **Não passa**) e,
+     abaixo de 4,5:1, um botão sugere a correção: nenhuma cor muda sem você pedir. A cor que não
+     chega a 4,5:1 como texto fica proibida para esse uso em `design/DESIGN.md`. **Sortear cores**
+     troca as cores e o raio
+   - **Tipografia**: a fonte de cada uso (texto, títulos, código e outros que você criar), do
+     sistema, do Google Fonts (baixada e servida pelo projeto) ou enviada em WOFF2 ou TTF; o tamanho
+     base (o `1rem` do app, então componentes e espaços crescem junto), o destaque dos títulos e os
+     espaços entre linhas e letras. Envie só fontes com licença para web. Os componentes pedem os
+     pesos 600 e 700: quando a família não os tem, a página avisa
+   - **Forma e espaço**: o raio de caixas, campos e seletores, a borda, o relevo e os tamanhos,
+     para todos os temas de uma vez ou só para o selecionado
+   - **Logo** (opcional): SVG, PNG, JPG ou WebP, gravado exatamente como foi enviado. Sem logo,
+     o app mostra o logo do Phoenix
+   - **Ícones** e **Componentes**: o que existe, com o código e as regras de cada um, para copiar
+     para a IA
 
-Se em vez dos dois CSS você tiver um Markdown de design system (do gerador ou escrito à mão,
-com os temas e, opcionalmente, a identidade, o papel de cada cor e o uso dos componentes),
-salve-o em `docs/ui/themes/` e rode `/design-system <arquivo>`: a IA extrai os temas para
-`light.css` e `dark.css`, usa o resto para preencher o `docs/ui/design-system.md` e pergunta
-quando algo contraria as convenções do `AGENTS.md` (outras fontes, cores fora do tema). Com um
-tema só, ela propõe o outro e espera a sua confirmação.
+   **Ctrl+S** salva, **Ctrl+Z** desfaz e **Ctrl+Shift+Z** refaz (⌘ no macOS). O endereço guarda a
+   seção, a tela de exemplo e a largura: recarregar ou abrir o link volta ao mesmo lugar, mas sem
+   as mudanças não salvas
+3. Confira em **Telas e estados** as telas de exemplo, em 320, 768 e 1280 px e com o claro e o
+   escuro lado a lado
+4. Clique em **Salvar**. A página valida os valores, lista os arquivos que vão mudar e, com
+   contraste abaixo do mínimo, pede confirmação. Se o CSS não compilar, a versão anterior volta
+5. Confira com `git status` e `git diff` e faça o commit
 
-O gerador guarda os seus temas só no navegador, por isso os arquivos em `docs/ui/themes/` são o
-registro do que foi exportado. Depois da configuração, o `app.css` é a fonte da verdade: peça
-as mudanças de cor seguintes ao `/design-system`, ou exporte novos temas e repita os passos 5
-e 6.
+Não há rascunho: o que foi salvo é o que o app usa, e o que não foi salvo se perde ao sair da
+página. O **Salvar** grava:
+
+| Arquivo | O que é |
+|---|---|
+| `design/tokens.json` | a fonte da verdade (formato Design Tokens); a página reabre a partir dele |
+| `assets/css/theme.css` | gerado: temas do daisyUI, fontes e tipografia; o `app.css` o importa |
+| `priv/static/fonts/` e `priv/static/images/` | as fontes em uso e o logo |
+| `design/DESIGN.md`, `design/componentes/`, `design/padroes/` | as regras e o índice, um arquivo por componente e um por padrão de tela |
+| `design/DECISOES.md` | as escolhas, os padrões assumidos e os alertas de contraste aceitos |
+| `AGENTS.md` | a seção “Interface”, que manda a IA ler `design/` antes de criar uma tela |
+
+Não edite à mão os arquivos gerados: ajuste na página e salve de novo. Para os seus textos,
+`design/DECISOES.md` preserva o que estiver fora do trecho marcado, e um arquivo novo em
+`design/componentes/` ou `design/padroes/` é mantido e entra no índice.
 
 ### 2. Domínio
 

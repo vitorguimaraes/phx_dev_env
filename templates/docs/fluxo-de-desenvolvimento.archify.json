@@ -82,24 +82,24 @@
       "lane": "design",
       "col": 0,
       "type": "external",
-      "label": "A · Temas daisyUI",
-      "sublabel": "docs/ui/themes/"
+      "label": "A · /design-system",
+      "sublabel": "página: você escolhe"
     },
     {
       "id": "ds",
       "lane": "design",
       "col": 1,
       "type": "frontend",
-      "label": "/design-system",
-      "sublabel": "app.css + docs"
+      "label": "Salvar",
+      "sublabel": "theme.css · design/"
     },
     {
       "id": "gallery",
       "lane": "design",
       "col": 3,
       "type": "security",
-      "label": "Aprova a galeria",
-      "sublabel": "→ defined"
+      "label": "Você confere",
+      "sublabel": "git diff → commit"
     },
     {
       "id": "idea",
@@ -203,19 +203,19 @@
       "id": "themes-ds",
       "from": "themes",
       "to": "ds",
-      "label": "salva"
+      "label": "clica"
     },
     {
       "id": "ds-gallery",
       "from": "ds",
       "to": "gallery",
-      "label": "galeria"
+      "label": "revisão"
     },
     {
       "id": "gallery-gate",
       "from": "gallery",
       "to": "gate",
-      "label": "defined",
+      "label": "salvo",
       "variant": "security"
     },
     {
@@ -310,7 +310,7 @@
       "dot": "cyan",
       "title": "O que a IA lê e escreve",
       "items": [
-        "Design: docs/ui/themes/ → assets/css/app.css e docs/ui/design-system.md",
+        "Design: /design-system → design/tokens.json, assets/css/theme.css, design/ e AGENTS.md",
         "Domínio e spec: GLOSSARY.md, docs/adr/, a spec (issue ou .scratch/<feature>/spec.md)",
         "Telas: docs/ui/screens.md (status) e docs/ui/flows/",
         "Protótipos: dev/<app>_web/prototypes/ → lib/<app>_web/components/",
@@ -325,7 +325,7 @@
         "templates/claude-settings.json → .claude/settings.json (plugin do Matt Pocock e hooks de sugestão de skills)",
         "templates/skill-signals.sh → scripts/skill-signals.sh (sugere skills opcionais)",
         "templates/AGENTS.conventions.md → AGENTS.md (o CLAUDE.md importa)",
-        "templates/docs/ui/ → docs/ui/; templates/prototypes/ → dev/<app>_web/",
+        "templates/docs/ui/ → docs/ui/; templates/prototypes/ e design_system/ → dev/<app>_web/",
         "templates/ci.yml, dependabot.yml e gitleaks.toml → .github/ e .gitleaks.toml",
         "templates/README.development.md → README.md do projeto"
       ]

@@ -1,0 +1,827 @@
+defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
+  @moduledoc """
+  Every component of the project: the ones of daisyUI, plus the project's own. It drives the
+  component sections of the page and `design/componentes/<id>.md`. The attributes are not written here:
+  they are read from the component's declarations.
+  """
+  alias __APP_WEB_MODULE__.CoreComponents, as: Core
+  alias __APP_WEB_MODULE__.UI.Actions
+  alias __APP_WEB_MODULE__.UI.Brand
+  alias __APP_WEB_MODULE__.UI.DataDisplay
+  alias __APP_WEB_MODULE__.UI.DataInput
+  alias __APP_WEB_MODULE__.UI.Feedback
+  alias __APP_WEB_MODULE__.UI.Layout
+  alias __APP_WEB_MODULE__.UI.Mockup
+  alias __APP_WEB_MODULE__.UI.Navigation
+
+  @groups [
+    {"acoes", "Ações"},
+    {"exibicao", "Exibição de dados"},
+    {"navegacao", "Navegação"},
+    {"retorno", "Retorno"},
+    {"entrada", "Entrada"},
+    {"layout", "Layout"},
+    {"mockups", "Mockups"}
+  ]
+
+  def groups, do: @groups
+  def all, do: actions() ++ display() ++ navigation() ++ feedback() ++ input() ++ layout()
+  def get(id), do: Enum.find(all(), &(&1.id == id))
+  def group(group), do: Enum.filter(all(), &(&1.group == group))
+
+  defp actions do
+    [
+      entry("button", "Botão", "acoes", Core, :button,
+        when: "Disparar uma ação. Para ir a outra página, use com `navigate`.",
+        when_not: "Texto que só leva a outro lugar no meio de um parágrafo: use `link`.",
+        states: "Normal, hover, foco, desabilitado (`disabled`), enviando (`phx-disable-with`).",
+        keyboard: "Tab foca; Enter e Espaço acionam.",
+        example: ~S"""
+        <.button variant="primary" phx-click="save" phx-disable-with="Salvando...">Salvar</.button>
+        <.button variant="ghost" navigate="/">Cancelar</.button>
+        """,
+        forbidden: "Mais de um botão `primary` por área; botão só com ícone sem `aria-label`."
+      ),
+      entry("dropdown", "Menu suspenso", "acoes", Actions, :dropdown,
+        when: "Poucas ações ou opções secundárias de um mesmo item.",
+        when_not: "A ação principal da tela, ou uma lista longa: use botão ou `select`.",
+        states: "Fechado e aberto; fecha ao clicar fora.",
+        keyboard: "Tab foca o botão; Enter abre e fecha; Tab percorre os itens.",
+        example: ~S"""
+        <.dropdown id="order-actions" label="Ações">
+          <:item><button type="button" phx-click="duplicate">Duplicar</button></:item>
+          <:item><button type="button" phx-click="archive">Arquivar</button></:item>
+        </.dropdown>
+        """,
+        forbidden: "Esconder a ação principal dentro dele."
+      ),
+      entry("fab", "Botão flutuante", "acoes", Actions, :fab,
+        when: "A ação de criar em telas de celular com listas longas.",
+        when_not: "Desktop, formulários ou quando já há um botão visível para a mesma ação.",
+        states: "Fechado e aberto (no foco).",
+        keyboard: "Tab foca o botão e abre; Tab percorre as ações.",
+        example: ~S"""
+        <.fab label="Novo">
+          <:action><.button aria-label="Novo pedido"><.icon name="lucide-plus" /></.button></:action>
+        </.fab>
+        """,
+        forbidden: "Cobrir conteúdo sem deixar espaço no fim da página; ações sem rótulo."
+      ),
+      entry("modal", "Modal", "acoes", Actions, :modal,
+        when: "Confirmar uma ação destrutiva ou um passo curto sem sair da tela.",
+        when_not: "Formulários longos ou conteúdo que merece uma URL: use uma página.",
+        states: "Fechado e aberto; o foco fica dentro dele.",
+        keyboard: "Esc fecha; Tab percorre só o que está dentro.",
+        example: ~S"""
+        <.button phx-click={show_modal("confirm-delete")}>Apagar</.button>
+        <.modal id="confirm-delete" title="Apagar o pedido?">
+          Essa ação não pode ser desfeita.
+          <:actions><.button variant="error" phx-click="delete">Apagar</.button></:actions>
+        </.modal>
+        """,
+        forbidden: "Modal sobre modal; abrir sozinho ao carregar a página."
+      ),
+      entry("swap", "Alternar", "acoes", Actions, :swap,
+        when: "Alternar entre dois estados representados por ícones.",
+        when_not: "Uma configuração com nome: use `toggle`.",
+        states: "Marcado e desmarcado.",
+        keyboard: "Tab foca; Espaço alterna.",
+        example: ~S"""
+        <.swap label="Som" name="sound">
+          <:on><.icon name="lucide-volume-2" /></:on>
+          <:off><.icon name="lucide-volume-x" /></:off>
+        </.swap>
+        """,
+        forbidden: "Sem `label`: o ícone sozinho não diz o que muda."
+      ),
+      entry("theme-controller", "Controle de tema", "acoes", Actions, :theme_controller,
+        when: "Experimentar outro tema só nesta página, com CSS puro.",
+        when_not: "O seletor do app: use `Layouts.theme_toggle/1`, que lembra a escolha.",
+        states: "Marcado aplica o tema.",
+        keyboard: "Tab foca; Espaço alterna.",
+        example: ~S"""
+        <.theme_controller theme="dark" label="Ver no escuro" />
+        """,
+        forbidden: "Nomes de tema que não existem em design/tokens.json."
+      )
+    ]
+  end
+
+  defp display do
+    [
+      entry("accordion", "Sanfona", "exibicao", DataDisplay, :accordion,
+        when: "Várias seções em que uma por vez interessa, como perguntas frequentes.",
+        when_not: "Conteúdo que precisa ser comparado ou que todos precisam ler.",
+        states: "Cada item aberto ou fechado.",
+        keyboard: "Tab percorre os títulos; Enter abre.",
+        example: ~S"""
+        <.accordion id="faq">
+          <:item title="Como funciona?" open>Você cria um pedido e acompanha o envio.</:item>
+          <:item title="Posso cancelar?">Sim, até o envio.</:item>
+        </.accordion>
+        """,
+        forbidden: "Esconder erros ou informações obrigatórias."
+      ),
+      entry("avatar", "Avatar", "exibicao", DataDisplay, :avatar,
+        when: "Identificar uma pessoa ou organização.",
+        when_not: "Imagem de produto ou ilustração.",
+        states: "Com imagem, com iniciais, online e offline.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.avatar alt="Ana Souza" initials="AS" presence="online" />
+        """,
+        forbidden: "`alt` vazio ou genérico."
+      ),
+      entry("badge", "Selo", "exibicao", DataDisplay, :badge,
+        when: "Status ou categoria curta de um item.",
+        when_not: "Ações: um selo não é clicável.",
+        states: "Cores semânticas conforme o status.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.badge color="success">Pago</.badge>
+        <.badge color="warning" variant="soft">Pendente</.badge>
+        """,
+        forbidden: "Comunicar o status só pela cor: o texto diz o status."
+      ),
+      entry("card", "Cartão", "exibicao", DataDisplay, :card,
+        when: "Agrupar um assunto com título e ações.",
+        when_not: "Envolver a página inteira ou um cartão dentro de outro.",
+        states: "Normal; carregando com `skeleton` no lugar do conteúdo.",
+        keyboard: "Não recebe foco; as ações dentro dele sim.",
+        example: ~S"""
+        <.card title="Plano Pro">
+          Projetos ilimitados e suporte.
+          <:actions><.button variant="primary">Assinar</.button></:actions>
+        </.card>
+        """,
+        forbidden: "Cartão inteiro clicável sem um link dentro."
+      ),
+      entry("carousel", "Carrossel", "exibicao", DataDisplay, :carousel,
+        when: "Poucas imagens do mesmo item, como fotos de um produto.",
+        when_not: "Conteúdo importante: o que não aparece costuma não ser visto.",
+        states: "Item visível.",
+        keyboard: "Tab foca a área; setas rolam.",
+        example: ~S"""
+        <.carousel id="photos" label="Fotos do produto">
+          <:item><div class="flex h-40 w-full items-center justify-center bg-base-200">1</div></:item>
+          <:item><div class="flex h-40 w-full items-center justify-center bg-base-300">2</div></:item>
+        </.carousel>
+        """,
+        forbidden: "Passar sozinho."
+      ),
+      entry("chat", "Conversa", "exibicao", DataDisplay, :chat,
+        when: "Mensagens trocadas entre pessoas ou com um assistente.",
+        when_not: "Comentários com formatação ou histórico de eventos: use `timeline`.",
+        states: "Enviada, lida (nota abaixo da mensagem).",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.chat>
+          <:message author="Ana" time="12:45">Chegou o pedido?</:message>
+          <:message author="Você" side="end" color="primary" note="Lida">Chegou.</:message>
+        </.chat>
+        """,
+        forbidden: "Autor identificado só pelo lado ou pela cor."
+      ),
+      entry("collapse", "Recolhível", "exibicao", DataDisplay, :collapse,
+        when: "Um detalhe opcional que ocuparia espaço demais.",
+        when_not: "Várias seções relacionadas: use `accordion`.",
+        states: "Aberto e fechado.",
+        keyboard: "Tab foca o título; Enter abre.",
+        example: ~S"""
+        <.collapse id="details" title="Detalhes técnicos">Identificador 8f2a.</.collapse>
+        """,
+        forbidden: "Esconder campos obrigatórios de um formulário."
+      ),
+      entry("countdown", "Contagem", "exibicao", DataDisplay, :countdown,
+        when: "Um número que muda, como o tempo restante.",
+        when_not: "Números estáticos.",
+        states: "O valor atual.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.countdown value={42} label="segundos restantes" />
+        """,
+        forbidden: "Criar urgência falsa."
+      ),
+      entry("diff", "Comparação", "exibicao", DataDisplay, :diff,
+        when: "Comparar duas versões da mesma imagem.",
+        when_not: "Comparar textos ou dados: use uma tabela.",
+        states: "Posição do divisor.",
+        keyboard: "Tab foca; o foco revela cada lado.",
+        example: ~S"""
+        <.diff label="Antes e depois">
+          <:first><div class="grid h-full place-content-center bg-base-200">Antes</div></:first>
+          <:second><div class="grid h-full place-content-center bg-base-300">Depois</div></:second>
+        </.diff>
+        """,
+        forbidden: "Imagens sem descrição."
+      ),
+      entry("hover3d", "Cartão 3D", "exibicao", DataDisplay, :hover_3d,
+        when: "Destaque decorativo em uma landing page.",
+        when_not: "Telas de trabalho, listas e formulários.",
+        states: "Inclina no hover.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.hover_3d>
+          <figure class="rounded-box bg-base-200 p-10">Cartão</figure>
+        </.hover_3d>
+        """,
+        forbidden: "Informação que só aparece no hover; botões dentro."
+      ),
+      entry("hovergallery", "Galeria no hover", "exibicao", DataDisplay, :hover_gallery,
+        when: "Espiar fotos de um produto em uma grade, no desktop.",
+        when_not: "Quando as fotos são necessárias para decidir: não há hover no toque.",
+        states: "A foto sob o ponteiro.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.hover_gallery images={[%{src: "/images/logo.svg", alt: "Frente"}]} />
+        """,
+        forbidden: "Ser a única forma de ver as fotos."
+      ),
+      entry("kbd", "Tecla", "exibicao", DataDisplay, :kbd,
+        when: "Mostrar um atalho de teclado.",
+        when_not: "Código ou comandos: use `font-mono`.",
+        states: "Um só.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        Salve com <.kbd>Ctrl</.kbd> <.kbd>S</.kbd>
+        """,
+        forbidden: "Atalho que não existe."
+      ),
+      entry("list", "Lista de dados", "exibicao", Core, :list,
+        when: "Rótulos e valores de um item.",
+        when_not: "Muitos itens com as mesmas colunas: use `table`.",
+        states: "Normal; vazio com um texto no valor.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.list>
+          <:item title="Cliente">Ana Souza</:item>
+          <:item title="Total">R$ 120,00</:item>
+        </.list>
+        """,
+        forbidden: "Valor sem rótulo."
+      ),
+      entry("stat", "Indicadores", "exibicao", DataDisplay, :stats,
+        when: "Poucos números que resumem a situação.",
+        when_not: "Detalhe de um item ou muitos valores: use `list` ou `table`.",
+        states: "Normal; carregando com `skeleton`.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.stats>
+          <:stat title="Pedidos" value="128" description="12% a mais que no mês passado" />
+          <:stat title="Receita" value="R$ 32 mil" />
+        </.stats>
+        """,
+        forbidden: "Número sem unidade ou sem período."
+      ),
+      entry("status", "Ponto de status", "exibicao", DataDisplay, :status,
+        when: "Um indicador pequeno ao lado de um texto.",
+        when_not: "Quando não há texto ao lado: use `badge`.",
+        states: "Cores semânticas.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <span class="flex items-center gap-2"><.status color="success" label="Online" /> Online</span>
+        """,
+        forbidden: "Ser o único sinal do estado."
+      ),
+      entry("table", "Tabela", "exibicao", Core, :table,
+        when: "Muitos itens com as mesmas colunas.",
+        when_not: "Um item só: use `list`.",
+        states: "Vazia (use `empty-state`), carregando, linha clicável (`row_click`).",
+        keyboard: "Os links e botões das linhas recebem foco.",
+        example: ~S"""
+        <.table id="orders" rows={@rows}>
+          <:col :let={order} label="Cliente">{order.name}</:col>
+          <:col :let={order} label="Total">{order.total}</:col>
+        </.table>
+        """,
+        forbidden:
+          "Tabela sem cabeçalho; rolagem horizontal da página inteira (role só a tabela)."
+      ),
+      entry("textrotate", "Texto rotativo", "exibicao", DataDisplay, :text_rotate,
+        when: "Um efeito decorativo em um título de landing page.",
+        when_not: "Informação que a pessoa precisa ler.",
+        states: "Alterna sozinho.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        Feito para <.text_rotate words={["lojas", "clínicas", "escolas"]} />
+        """,
+        forbidden: "Mais de um na mesma tela."
+      ),
+      entry("timeline", "Linha do tempo", "exibicao", DataDisplay, :timeline,
+        when: "Histórico de eventos ou etapas já datadas.",
+        when_not: "Progresso de um fluxo que a pessoa está preenchendo: use `steps`.",
+        states: "Concluído e pendente.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.timeline>
+          <:event time="10:00" done>Pedido criado</:event>
+          <:event time="12:30">Envio</:event>
+        </.timeline>
+        """,
+        forbidden: "Estado só pela cor."
+      )
+    ]
+  end
+
+  defp navigation do
+    [
+      entry("breadcrumbs", "Trilha", "navegacao", Navigation, :breadcrumbs,
+        when: "Páginas em dois ou mais níveis.",
+        when_not: "Um nível só.",
+        states: "A última é a página atual.",
+        keyboard: "Tab percorre os links.",
+        example: ~S"""
+        <.breadcrumbs>
+          <:item navigate="/">Início</:item>
+          <:item>Pedido 1042</:item>
+        </.breadcrumbs>
+        """,
+        forbidden: "Link para a própria página."
+      ),
+      entry("dock", "Barra inferior", "navegacao", Navigation, :dock,
+        when: "As 3 a 5 seções principais no celular.",
+        when_not: "Desktop, ou ações em vez de destinos.",
+        states: "Item ativo.",
+        keyboard: "Tab percorre os itens.",
+        example: ~S"""
+        <.dock label="Principal">
+          <:item label="Início" icon="lucide-house" navigate="/" active />
+          <:item label="Conta" icon="lucide-user" navigate="/" />
+        </.dock>
+        """,
+        forbidden: "Mais de 5 itens."
+      ),
+      entry("link", "Link", "navegacao", Navigation, :text_link,
+        when: "Ir a outro lugar a partir de um texto.",
+        when_not: "Disparar uma ação: use `button`.",
+        states: "Normal, hover, foco.",
+        keyboard: "Tab foca; Enter segue.",
+        example: ~S"""
+        <.text_link navigate="/">Voltar ao início</.text_link>
+        """,
+        forbidden: "Texto como \"clique aqui\"."
+      ),
+      entry("menu", "Menu", "navegacao", Navigation, :menu,
+        when: "Lista de seções, na lateral ou em uma barra.",
+        when_not: "Ações de um item: use `dropdown`.",
+        states: "Item ativo.",
+        keyboard: "Tab percorre os itens.",
+        example: ~S"""
+        <.menu>
+          <:item navigate="/" icon="lucide-package" active>Pedidos</:item>
+          <:item navigate="/" icon="lucide-users">Clientes</:item>
+        </.menu>
+        """,
+        forbidden: "Mais de dois níveis."
+      ),
+      entry("navbar", "Barra superior", "navegacao", Navigation, :navbar,
+        when: "Cabeçalho com logo, navegação e conta.",
+        when_not: "Barra de ações de uma lista: use `header`.",
+        states: "No celular, a navegação vai para um `dropdown` ou `dock`.",
+        keyboard: "Tab percorre logo, links e ações.",
+        example: ~S"""
+        <.navbar>
+          <:start><.logo /></:start>
+          <:actions><.button size="sm">Entrar</.button></:actions>
+        </.navbar>
+        """,
+        forbidden: "Alterar o logo (cor, recorte ou proporção)."
+      ),
+      entry("pagination", "Paginação", "navegacao", Navigation, :pagination,
+        when: "Listas grandes, divididas em páginas.",
+        when_not: "Listas curtas.",
+        states: "Página atual; anterior e próxima desabilitadas nos extremos.",
+        keyboard: "Tab percorre; Enter abre a página.",
+        example: ~S"""
+        <.pagination page={2} total_pages={8} on_page="page" />
+        """,
+        forbidden: "Perder os filtros ao trocar de página."
+      ),
+      entry("steps", "Etapas", "navegacao", Navigation, :steps,
+        when: "Um fluxo com etapas em ordem.",
+        when_not: "Seções que podem ser vistas em qualquer ordem: use `tab`.",
+        states: "Concluída, atual, pendente.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.steps label="Compra">
+          <:step done>Carrinho</:step>
+          <:step current>Pagamento</:step>
+          <:step>Envio</:step>
+        </.steps>
+        """,
+        forbidden: "Mais de 6 etapas."
+      ),
+      entry("tab", "Abas", "navegacao", Navigation, :tabs,
+        when: "Poucas visões do mesmo assunto, cada uma com sua URL (`patch`).",
+        when_not: "Passos em ordem (use `steps`) ou muitas opções (use `menu`).",
+        states: "Aba ativa.",
+        keyboard: "Tab percorre; Enter abre.",
+        example: ~S"""
+        <.tabs label="Conta">
+          <:tab patch="/" active>Perfil</:tab>
+          <:tab patch="/">Segurança</:tab>
+        </.tabs>
+        """,
+        forbidden: "Abas que disparam ações."
+      )
+    ]
+  end
+
+  defp feedback do
+    [
+      entry("alert", "Aviso", "retorno", Feedback, :alert,
+        when: "Uma mensagem que fica na tela, ligada ao conteúdo.",
+        when_not: "Confirmação passageira de uma ação: use o `flash`.",
+        states: "info, success, warning, error.",
+        keyboard: "Só as ações recebem foco.",
+        example: ~S"""
+        <.alert kind="warning" title="Pagamento pendente">O pedido será enviado após o pagamento.</.alert>
+        """,
+        forbidden: "Detalhes técnicos ou stack trace no texto."
+      ),
+      entry("flash", "Mensagem passageira", "retorno", Core, :flash,
+        when: "Retorno de uma ação (`put_flash/3`).",
+        when_not: "Erros de campo (vão no campo) ou avisos permanentes (use `alert`).",
+        states: "info e error; some ao clicar.",
+        keyboard: "O botão de fechar recebe foco.",
+        example: ~S"""
+        <.flash kind={:info} flash={@flash}>Pedido salvo.</.flash>
+        """,
+        forbidden: "Chamar `flash_group` fora do `Layouts`."
+      ),
+      entry("empty-state", "Estado vazio", "retorno", Feedback, :empty_state,
+        when: "Lista vazia, filtro sem resultado, erro ou sem permissão.",
+        when_not: "Enquanto carrega: use `skeleton`.",
+        states: "Vazio, erro, sem permissão (mudam ícone, texto e ação).",
+        keyboard: "As ações recebem foco.",
+        example: ~S"""
+        <.empty_state title="Nenhum pedido ainda">
+          Os pedidos aparecem aqui.
+          <:actions><.button variant="primary">Criar pedido</.button></:actions>
+        </.empty_state>
+        """,
+        forbidden: "Tela em branco sem explicar o que fazer."
+      ),
+      entry("loading", "Carregando", "retorno", Feedback, :loading,
+        when: "Uma ação curta em andamento, como dentro de um botão.",
+        when_not: "Conteúdo de página: use `skeleton`.",
+        states: "Um só.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.loading size="sm" label="Enviando" />
+        """,
+        forbidden: "Sem `label`; tela inteira bloqueada por um spinner."
+      ),
+      entry("progress", "Barra de progresso", "retorno", Feedback, :progress,
+        when: "Um processo com quantidade conhecida, como um envio.",
+        when_not: "Sem saber quanto falta: use `loading`.",
+        states: "Valor de 0 ao máximo; sem valor, indeterminado.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.progress label="Envio do arquivo" value={40} color="primary" />
+        """,
+        forbidden: "Progresso falso."
+      ),
+      entry("radialprogress", "Progresso circular", "retorno", Feedback, :radial_progress,
+        when: "Uma porcentagem em destaque, como uma pontuação.",
+        when_not: "Vários itens comparados: use barras.",
+        states: "De 0 a 100.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.radial_progress label="Perfil completo" value={70} />
+        """,
+        forbidden: "Sem o número visível."
+      ),
+      entry("skeleton", "Esqueleto", "retorno", Feedback, :skeleton,
+        when: "Reservar o lugar do conteúdo que vai chegar.",
+        when_not: "Ações: use `loading`.",
+        states: "Só enquanto carrega.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.skeleton class="h-32 w-full" />
+        """,
+        forbidden: "Ficar para sempre quando dá erro: troque pelo estado de erro."
+      ),
+      entry("toast", "Pilha de avisos", "retorno", Feedback, :toast,
+        when: "Posicionar avisos no canto da tela.",
+        when_not: "Mensagens de ações: o `flash` já faz isso.",
+        states: "Posições.",
+        keyboard: "Segue o conteúdo de dentro.",
+        example: ~S"""
+        <.toast position="bottom-end"><.alert>Nova mensagem.</.alert></.toast>
+        """,
+        forbidden: "Cobrir botões da tela."
+      ),
+      entry("tooltip", "Dica", "retorno", Feedback, :tooltip,
+        when: "Explicar um botão de ícone ou um termo.",
+        when_not: "Informação necessária: não há hover no toque.",
+        states: "Visível no hover e no foco.",
+        keyboard: "Aparece quando o elemento recebe foco.",
+        example: ~S"""
+        <.tooltip text="Copiar o link">
+          <.button size="sm" aria-label="Copiar o link"><.icon name="lucide-link" /></.button>
+        </.tooltip>
+        """,
+        forbidden:
+          "Ser o único rótulo de um botão; dica à esquerda ou à direita junto da borda da tela."
+      )
+    ]
+  end
+
+  defp input do
+    [
+      entry("calendar", "Calendário", "entrada", DataInput, :calendar,
+        when: "Escolher um dia vendo o mês.",
+        when_not: "Datas conhecidas, como nascimento: use `input type=\"date\"`.",
+        states: "Hoje, selecionado, outros dias.",
+        keyboard: "Tab percorre os dias; Enter seleciona.",
+        example: ~S"""
+        <.calendar month={@today} selected={@today} />
+        """,
+        forbidden: "Usar outra biblioteca de calendário sem aprovação."
+      ),
+      entry("checkbox", "Caixa de seleção", "entrada", Core, :input,
+        when: "Ligar ou desligar uma opção que vale ao enviar o formulário.",
+        when_not: "Efeito imediato: use `toggle`. Uma opção entre várias: `radio`.",
+        states: "Marcado, desmarcado, erro, desabilitado.",
+        keyboard: "Tab foca; Espaço marca.",
+        example: ~S"""
+        <.input field={@form[:terms]} type="checkbox" label="Aceito os termos" />
+        """,
+        forbidden: "Já vir marcada para aceitar algo."
+      ),
+      entry("fieldset", "Grupo de campos", "entrada", DataInput, :fieldset,
+        when: "Campos que formam um assunto, como um endereço.",
+        when_not: "Um campo só.",
+        states: "Um só.",
+        keyboard: "Segue os campos.",
+        example: ~S"""
+        <.fieldset legend="Endereço">
+          <.input field={@form[:city]} label="Cidade" />
+        </.fieldset>
+        """,
+        forbidden: "Sem `legend`."
+      ),
+      entry("fileinput", "Arquivo", "entrada", DataInput, :file_input,
+        when: "Enviar arquivo em um formulário comum.",
+        when_not: "LiveView com progresso: use `live_file_input` com a classe `file-input`.",
+        states: "Vazio, escolhido, desabilitado.",
+        keyboard: "Tab foca; Enter abre o seletor.",
+        example: ~S"""
+        <.file_input id="receipt" name="receipt" label="Comprovante" accept=".pdf" />
+        """,
+        forbidden: "Não dizer os formatos e o tamanho aceitos."
+      ),
+      entry("filter", "Filtro", "entrada", DataInput, :filter,
+        when: "Poucas categorias exclusivas acima de uma lista.",
+        when_not: "Muitas opções: use `select`.",
+        states: "Uma selecionada ou todas.",
+        keyboard: "Setas trocam a opção.",
+        example: ~S"""
+        <.filter name="status" label="Status" options={["Pagos", "Pendentes"]} />
+        """,
+        forbidden: "Filtrar sem mostrar que há filtro ativo."
+      ),
+      entry("input", "Campo de texto", "entrada", Core, :input,
+        when: "Uma linha de texto, número, e-mail, senha ou data.",
+        when_not: "Texto longo (`textarea`) ou opções fixas (`select`).",
+        states: "Vazio, preenchido, foco, erro, desabilitado.",
+        keyboard: "Tab foca.",
+        example: ~S"""
+        <.input field={@form[:email]} type="email" label="E-mail" />
+        """,
+        forbidden: "Placeholder no lugar do rótulo."
+      ),
+      entry("label", "Rótulo", "entrada", DataInput, :label,
+        when: "Nomear um campo montado à mão.",
+        when_not: "Com `<.input>`: ele já tem o atributo `label`.",
+        states: "Um só.",
+        keyboard: "Clicar foca o campo.",
+        example: ~S"""
+        <.label for="code">Cupom</.label>
+        <input id="code" name="code" class="input" />
+        """,
+        forbidden: "Rótulo sem `for`."
+      ),
+      entry("radio", "Opções exclusivas", "entrada", DataInput, :radio_group,
+        when: "Uma escolha entre 2 a 5 opções visíveis.",
+        when_not: "Muitas opções: use `select`.",
+        states: "Selecionada, desabilitada.",
+        keyboard: "Setas trocam a opção.",
+        example: ~S"""
+        <.radio_group name="plan" legend="Plano" options={[{"Mensal", "month"}, {"Anual", "year"}]} value="month" />
+        """,
+        forbidden: "Nenhuma opção padrão quando a escolha é obrigatória e há uma óbvia."
+      ),
+      entry("range", "Intervalo", "entrada", DataInput, :range,
+        when: "Um valor aproximado em uma faixa, como preço máximo.",
+        when_not: "Valor exato: use `input type=\"number\"`.",
+        states: "Valor atual.",
+        keyboard: "Setas mudam o valor.",
+        example: ~S"""
+        <.range name="price" label="Preço máximo" value={50} />
+        """,
+        forbidden: "Não mostrar o valor escolhido."
+      ),
+      entry("rating", "Avaliação", "entrada", DataInput, :rating,
+        when: "Dar ou mostrar uma nota em estrelas.",
+        when_not: "Escalas com texto: use `radio`.",
+        states: "Nota atual; somente leitura.",
+        keyboard: "Setas trocam a nota.",
+        example: ~S"""
+        <.rating name="score" label="Sua nota" value={4} />
+        """,
+        forbidden: "Nota sem a quantidade de avaliações, quando for média."
+      ),
+      entry("select", "Seleção", "entrada", Core, :input,
+        when: "Uma opção entre muitas já conhecidas.",
+        when_not: "2 ou 3 opções: use `radio`.",
+        states: "Vazio (`prompt`), selecionado, erro.",
+        keyboard: "Setas trocam; digitar procura.",
+        example: ~S"""
+        <.input field={@form[:plan]} type="select" label="Plano" options={["Mensal": "month", "Anual": "year"]} />
+        """,
+        forbidden: "Menu próprio imitando um `select`."
+      ),
+      entry("textarea", "Texto longo", "entrada", Core, :input,
+        when: "Várias linhas, como uma descrição.",
+        when_not: "Uma linha: use `input`.",
+        states: "Vazio, preenchido, erro.",
+        keyboard: "Tab sai do campo.",
+        example: ~S"""
+        <.input field={@form[:bio]} type="textarea" label="Sobre você" />
+        """,
+        forbidden: "Limite de caracteres sem avisar."
+      ),
+      entry("toggle", "Chave", "entrada", DataInput, :toggle,
+        when: "Ligar ou desligar algo, de preferência com efeito imediato.",
+        when_not: "Aceite de termos: use `checkbox`.",
+        states: "Ligado, desligado, desabilitado.",
+        keyboard: "Tab foca; Espaço alterna.",
+        example: ~S"""
+        <.toggle name="news" label="Receber novidades" checked />
+        """,
+        forbidden: "Rótulo que muda conforme o estado."
+      ),
+      entry("validator", "Campo com regra", "entrada", DataInput, :validator,
+        when: "Uma regra que o navegador verifica, como tamanho mínimo.",
+        when_not: "Regras do servidor: os erros do changeset já aparecem no `input`.",
+        states: "Neutro, válido, inválido (mostra a regra).",
+        keyboard: "Tab foca.",
+        example: ~S"""
+        <.validator id="user" name="user" label="Usuário" hint="De 3 a 30 letras" pattern="[a-z]{3,30}" required />
+        """,
+        forbidden: "Substituir a validação no servidor."
+      )
+    ]
+  end
+
+  defp layout do
+    [
+      entry("divider", "Divisor", "layout", Layout, :divider,
+        when: "Separar grupos com um rótulo opcional, como \"ou\".",
+        when_not: "Só espaço basta.",
+        states: "Um só.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.divider>ou</.divider>
+        """,
+        forbidden: "Vários seguidos."
+      ),
+      entry("drawer", "Gaveta lateral", "layout", Layout, :drawer,
+        when: "Navegação ou filtros que não cabem no celular.",
+        when_not: "Conteúdo principal.",
+        states: "Aberta e fechada.",
+        keyboard: "Tab chega ao controle; Espaço abre e fecha.",
+        example: ~S"""
+        <.drawer id="menu" label="Menu" class="min-h-40">
+          <:side>Pedidos</:side>
+          <label for="menu" class="btn">Abrir o menu</label>
+        </.drawer>
+        """,
+        forbidden: "Esconder a única navegação no desktop."
+      ),
+      entry("footer", "Rodapé", "layout", Layout, :footer,
+        when: "Links institucionais no fim de páginas públicas.",
+        when_not: "Telas internas de trabalho.",
+        states: "Empilha no celular.",
+        keyboard: "Tab percorre os links.",
+        example: ~S"""
+        <.footer><nav><h2 class="footer-title">Empresa</h2><a class="link link-hover" href="/">Sobre</a></nav></.footer>
+        """,
+        forbidden: "Ações importantes só no rodapé."
+      ),
+      entry("header", "Título de página", "layout", Core, :header,
+        when: "O título da página, com subtítulo e ações.",
+        when_not: "Título de cartão: use o `title` do `card`.",
+        states: "Um só.",
+        keyboard: "As ações recebem foco.",
+        example: ~S"""
+        <.header>
+          Pedidos
+          <:actions><.button variant="primary">Novo pedido</.button></:actions>
+        </.header>
+        """,
+        forbidden: "Dois por página."
+      ),
+      entry("hero", "Destaque", "layout", Layout, :hero,
+        when: "A abertura de uma landing page.",
+        when_not: "Telas internas.",
+        states: "Um só.",
+        keyboard: "Segue o conteúdo.",
+        example: ~S"""
+        <.hero>
+          <h1 class="text-4xl font-bold">Seus pedidos em um lugar</h1>
+          <.button variant="primary">Começar</.button>
+        </.hero>
+        """,
+        forbidden: "Mais de uma ação principal."
+      ),
+      entry("icon", "Ícone", "layout", Core, :icon,
+        when: "Reforçar um rótulo ou um botão. Os nomes são do Lucide (`lucide-...`).",
+        when_not: "Decorar texto sem necessidade.",
+        states: "Um só; a cor é a do texto.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.icon name="lucide-package" class="size-5" />
+        """,
+        forbidden: "Outra biblioteca de ícones ou SVG colado na tela."
+      ),
+      entry("indicator", "Marcador", "layout", Layout, :indicator,
+        when: "Uma contagem sobre um botão ou ícone.",
+        when_not: "Status em texto: use `badge`.",
+        states: "Um só.",
+        keyboard: "Segue o elemento marcado.",
+        example: ~S"""
+        <.indicator label="3"><.button>Mensagens</.button></.indicator>
+        """,
+        forbidden: "Contagem sem contexto para leitores de tela."
+      ),
+      entry("join", "Elementos unidos", "layout", Layout, :join,
+        when: "Controles que formam um só, como busca e botão.",
+        when_not: "Botões independentes.",
+        states: "Horizontal ou vertical.",
+        keyboard: "Tab percorre.",
+        example: ~S"""
+        <.join><input class="input join-item" aria-label="Buscar" /><button class="btn join-item">Buscar</button></.join>
+        """,
+        forbidden: "Filhos sem a classe `join-item`."
+      ),
+      entry("logo", "Logo", "layout", Brand, :logo,
+        when: "Identificar o projeto no cabeçalho, no login e no rodapé.",
+        when_not: "Como ícone ou enfeite repetido.",
+        states: "Com o arquivo enviado, ou o logo do Phoenix.",
+        keyboard: "Não recebe foco; dentro de um link, o link sim.",
+        example: ~S"""
+        <.logo />
+        """,
+        forbidden: "Recolorir, recortar, distorcer, converter ou redesenhar o logo."
+      ),
+      entry("mask", "Máscara", "layout", Layout, :mask,
+        when: "Recortar uma imagem em uma forma.",
+        when_not: "No logo.",
+        states: "Uma forma por vez.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.mask src="/images/logo.svg" alt="Exemplo" shape="hexagon" />
+        """,
+        forbidden: "Usar no logo."
+      ),
+      entry("stack", "Pilha", "layout", Layout, :stack,
+        when: "Sugerir vários itens empilhados.",
+        when_not: "Quando todos precisam ser lidos.",
+        states: "O primeiro fica em cima.",
+        keyboard: "Não recebe foco.",
+        example: ~S"""
+        <.stack><div class="card card-border bg-base-100 p-6">Novo</div><div class="card card-border bg-base-200 p-6">Antigo</div></.stack>
+        """,
+        forbidden: "Botões nos itens de baixo."
+      ),
+      entry(
+        "mockup",
+        "Mockups",
+        "mockups",
+        Mockup,
+        [:mockup_browser, :mockup_code, :mockup_phone, :mockup_window],
+        when: "Mostrar o produto em uma landing page ou documentação.",
+        when_not: "Como moldura das telas do app.",
+        states: "Navegador, código, celular e janela.",
+        keyboard: "Segue o conteúdo.",
+        example: ~S"""
+        <.mockup_browser url="exemplo.com.br">Página</.mockup_browser>
+        <.mockup_code><:line>mix setup</:line></.mockup_code>
+        <.mockup_phone>App</.mockup_phone>
+        <.mockup_window>Janela</.mockup_window>
+        """,
+        forbidden: "Imagem de interface que o produto não tem."
+      )
+    ]
+  end
+
+  defp entry(id, title, group, module, functions, docs) do
+    Map.merge(
+      %{id: id, title: title, group: group, module: module, functions: List.wrap(functions)},
+      Map.new(docs)
+    )
+  end
+end

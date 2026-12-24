@@ -75,9 +75,11 @@ Depois, ele:
 - gera uma imagem de release para produção (`Dockerfile`, `mix phx.gen.release --docker`); a imagem de desenvolvimento (`Dockerfile.dev`) e a CI usam a mesma imagem do builder de produção (`hexpm/elixir`, Debian), com as mesmas versões de Elixir e OTP;
 - dá aos containers, à imagem e à rede o nome do projeto e escolhe portas livres no host, para que vários projetos rodem ao mesmo tempo (as portas ficam registradas em `~/.config/phx_dev_env/projects`, então um projeto parado mantém as suas portas);
 - instala as fontes Figtree (interface e textos) e Lato (títulos), servidas pelo próprio projeto (veja `templates/fonts/`);
-- adiciona o `docs/ui/design-system.md` (definido na primeira tarefa de UI do projeto), o `docs/ui/screens.md` (inventário de telas) e o `docs/ui/themes/`, para os temas exportados do daisyUI;
+- adiciona o `docs/ui/screens.md` (inventário de telas) e grava o `assets/css/theme.css`, importado pelo `app.css`, com as fontes e os temas `light` e `dark` (os do Phoenix com a luminosidade ajustada para 4,5:1 de contraste, em `templates/themes.css`), no lugar dos temas do `app.css`;
 - prepara os protótipos de telas em `/dev/prototypes` (LiveViews com dados falsos em `dev/`, compiladas só em dev e test, fora da release; veja `templates/prototypes/`);
-- adiciona as skills `/design-system`, `/screens`, `/prototype-screen` e `/next-step` para o Claude Code (`.claude/skills/`), que aplicam os temas do daisyUI, transformam as user stories de uma spec em telas e as telas em protótipos, e dizem qual é o próximo passo;
+- prepara o gerador do design system em `/design-system` (LiveView em `dev/`; veja `templates/design_system/`), com uma seção por assunto no menu lateral: vários temas, cores em OKLCH ou hex com o nível do WCAG, raio, tamanhos, borda e efeitos, fontes (sistema, Google Fonts, WOFF2 ou TTF), tipografia, logo, ícones, cada componente com o código para a IA e as telas de exemplo, com prévia em iframe em 320, 768 e 1280 px. O **Salvar** grava o `theme.css`, o `design/tokens.json` e os arquivos que a IA lê (`design/` e a seção “Interface” do `AGENTS.md`);
+- cria um componente de função para cada componente do daisyUI (`templates/components/`), os mesmos que a prévia usa;
+- adiciona as skills `/screens`, `/prototype-screen` e `/next-step` para o Claude Code (`.claude/skills/`), que transformam as user stories de uma spec em telas e as telas em protótipos, e dizem qual é o próximo passo;
 - habilita as [skills do Matt Pocock](https://github.com/mattpocock/skills) no `.claude/settings.json` do projeto: na primeira vez que o Claude Code é aberto na pasta, ele oferece instalar o plugin, e quem clonar o repositório recebe as mesmas skills;
 - adiciona o `scripts/skill-signals.sh`, que sugere skills opcionais quando o projeto chega ao cenário de cada uma (dados pessoais, código grande, conversas compactadas, telas prontas), por um hook de início de sessão do Claude Code e pelo `/next-step`;
 - grava em `.phx_dev_env` de qual commit do template o projeto saiu, com as versões usadas;
@@ -181,7 +183,8 @@ Para atualizar o Phoenix:
 2. Rode `./e2e.sh --keep` e leia o aviso "Heroicons without a Lucide equivalent"; complete o `templates/icons/icons.map`.
 3. Rode o `e2e.sh` nos três modos. Se um passo do `run.sh` parar com "Could not …", ajuste o patch ao código novo do Phoenix.
 4. Compare o `AGENTS.md` gerado pela versão antiga com o da nova (as usage rules do Phoenix mudam) e confira se as convenções ainda fazem sentido.
-5. Registre a versão nova no commit.
+5. Abra o `/design-system` do projeto mantido pelo `--keep`: ele mostra os componentes do `core_components.ex` novo. Se o daisyUI tiver ganhado ou renomeado variáveis de tema, ou mudado o arquivo dos temas prontos (a lista some da página, e o `e2e.sh` acusa), atualize o `templates/design_system/theme.ex`. Se ganhar um componente, acrescente-o em `templates/components/` e no catálogo (`templates/design_system/catalog.ex`).
+6. Registre a versão nova no commit.
 
 A cada trimestre, atualize o gitleaks, o Trivy e as actions do `templates/ci.yml`, confira se o commit das skills do Matt Pocock mudou no marketplace (`~/.claude/plugins/marketplaces/claude-plugins-official/.claude-plugin/marketplace.json`) e se a [auditoria da Cloudflare](https://github.com/cloudflare/security-audit-skill/commits) tem commits novos depois do `b76cf16`, e rode o workflow `Template`.
 

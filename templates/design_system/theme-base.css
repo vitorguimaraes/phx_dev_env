@@ -1,0 +1,38 @@
+
+:root {
+  --ds-tema-light: light;
+  --ds-tema-dark: dark;
+}
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: var(--heading-tracking, normal);
+  }
+
+  /* a altura de linha é do texto corrido: os controles não esticam com ela */
+  .btn,
+  .input,
+  .select,
+  .tab,
+  .badge,
+  .menu li > * {
+    line-height: 1.5;
+  }
+}
+
+/* o menu do daisyUI só muda o fundo no foco: o teclado precisa de um contorno */
+.menu li > :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

@@ -288,15 +288,13 @@ keep_blocks db "$use_ecto" README.development.md.tmp
 { printf "# %s\n" "$app_module"; cat README.development.md.tmp; } > README.md
 rm README.development.md.tmp
 
-# design system, screen inventory and the daisyUI theme export folder
-mkdir -p docs/ui/themes
-touch docs/ui/themes/.gitkeep
-cp templates/docs/ui/design-system.md docs/ui/design-system.md
+# screen inventory; the design system is written by /design-system to design/
+mkdir -p docs/ui
 sed "s/__APP_MODULE__/$app_module/g" templates/docs/ui/screens.md > docs/ui/screens.md
 
-# Claude Code skills of the building workflow: /design-system (themes, contrast and the
-# components gallery), /screens (user stories to docs/ui/screens.md), /prototype-screen (a screen
-# entry to a prototype under /dev/prototypes) and /next-step (which step and skill come next)
+# Claude Code skills of the building workflow: /screens (user stories to docs/ui/screens.md),
+# /prototype-screen (a screen entry to a prototype under /dev/prototypes) and /next-step (which
+# step and skill come next)
 for skill_dir in templates/skills/*/; do
     skill=$(basename "$skill_dir")
     mkdir -p ".claude/skills/$skill"
@@ -310,12 +308,28 @@ done
 cp templates/claude-settings.json .claude/settings.json
 printf "\n# local state of scripts/skill-signals.sh\n.claude/compactions.log\n.claude/skill-suggestions.shown\n" >> .gitignore
 
-# fonts: Figtree (--font-sans) and Lato (--font-display), self-hosted, after the @source lines
+# the initial design system, in assets/css/theme.css: the fonts Figtree (--font-sans) and Lato
+# (--font-display), self-hosted, and the themes light and dark of templates/themes.css: the ones
+# of Phoenix with every text pair at 4.5:1 or more, in place of the ones of app.css. The page
+# /design-system rewrites theme.css; app.css imports it between two markers
+# shown by <.logo /> while the project has no logo of its own
+mkdir -p priv/static/images
+cp templates/images/phoenix-logo.svg priv/static/images/
 mkdir -p priv/static/fonts
 cp templates/fonts/*.woff2 templates/fonts/*-OFL.txt priv/static/fonts/
-last_source=$(grep -n '^@source' assets/css/app.css | tail -1 | cut -d: -f1)
-[[ -n "$last_source" ]] || die "Could not find where to add the fonts in assets/css/app.css."
-sed -i "${last_source}r templates/fonts/fonts.css" assets/css/app.css
+{
+    printf '/* Tema inicial. O "Salvar" de /design-system reescreve este arquivo: não edite. */\n\n'
+    cat templates/fonts/fonts.css
+    echo
+    cat templates/themes.css
+    cat templates/design_system/theme-base.css
+} > assets/css/theme.css
+[[ $(grep -c '^@plugin "daisyui/packages/bundle/daisyui-theme"' assets/css/theme.css) == 2 ]] \
+    || die "Could not write the initial themes to assets/css/theme.css."
+perl -0pi -e 's/\/\* daisyUI theme plugin\..*?(?=\/\* Add variants)//s; s/\/\* Use the data attribute for dark mode\s*\*\/\n\@custom-variant dark [^\n]*\n\n?//; s/(\@import "phoenix-colocated[^\n]*\n)/$1\/* design-system:inicio (trecho do \/design-system: não edite) *\/\n\@import ".\/theme.css";\n\/* design-system:fim *\/\n/' \
+    assets/css/app.css
+grep -qx '@import "./theme.css";' assets/css/app.css && ! grep -q 'daisyui-theme"\|custom-variant dark' assets/css/app.css \
+    || die "Could not move the themes of assets/css/app.css to assets/css/theme.css."
 
 # Credo (make app.credo), Sobelow, mix_audit and mix_test_watch (make app.test.watch)
 perl -0pi -e 's/(  defp deps do\n    \[\n)/$1      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},\n      {:sobelow, "~> 0.14", only: [:dev, :test], runtime: false},\n      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},\n      {:mix_test_watch, "~> 1.4", only: [:dev, :test], runtime: false},\n/' mix.exs
@@ -378,13 +392,16 @@ sed -i 's|\* \[Heroicons\](https://heroicons.com)|* [Lucide](https://lucide.dev/
     "lib/${project_name}_web/components/core_components.ex"
 
 # generators (mix phx.gen.*) use the project's priv/templates before their own:
-# copy the generator templates that render icons, with Lucide icons
+# copy the generator templates that render icons, with Lucide icons, and the ones with a soft
+# primary button, as the neutral button: its text in the primary color is not readable in every
+# theme
 docker compose run --rm --no-deps app_service sh -c "mix deps.get && mix deps.unlock --unused"
+soft_button='btn btn-primary btn-soft'
 # (core_components.ex.eex is skipped: it is only used when the project has none)
-for file in $(grep -rlE 'hero-[a-z0-9-]+' deps/phoenix/priv/templates | grep -v core_components); do
+for file in $(grep -rlE "hero-[a-z0-9-]+|$soft_button" deps/phoenix/priv/templates | grep -v core_components); do
     target=${file#deps/phoenix/}
     mkdir -p "$(dirname "$target")"
-    sed -E "${icon_sed_args[@]}" "$file" > "$target"
+    sed -E "${icon_sed_args[@]}" -e "s/$soft_button/btn/g" "$file" > "$target"
 done
 [[ -d priv/templates ]] || die "Could not copy the Phoenix generator templates to priv/templates."
 
@@ -463,9 +480,27 @@ perl -pi -e 's/^( *)(<header class="navbar)/$1<a\n$1  href="#main-content"\n$1  
 grep -q 'href="#main-content"' "$layouts" && grep -q '<main id="main-content"' "$layouts" \
     || die "Could not add the skip link to $layouts."
 
-# the header logo: a name for the link to the home page, and both dimensions (the SVG is 71x48)
-perl -pi -e 's#\Q<img src={~p"/images/logo.svg"} width="36" />\E#<img src={~p"/images/logo.svg"} alt={gettext("Página inicial")} width="36" height="24" />#' "$layouts"
-grep -q 'alt={gettext("Página inicial")}' "$layouts" || die "Could not describe the logo in $layouts."
+# the header shows the project's logo (or the Phoenix one), without the Phoenix version
+LOGO='<.logo />
+          <span class="sr-only">{gettext("Página inicial")}</span>' perl -0pi -e \
+    's#<img src=\{~p"/images/logo\.svg"\} width="36" />\s*<span class="text-sm font-semibold">v\{Application\.spec\(:phoenix, :vsn\)\}</span>#$ENV{LOGO}#' "$layouts"
+grep -q '<.logo />' "$layouts" || die "Could not replace the logo in $layouts."
+
+# the light and dark buttons of the theme switcher apply the themes that theme.css names
+THEME_HELPER='        // the themes behind the light and dark buttons (assets/css/theme.css)
+        const applyTheme = (mode) => {
+          const name = getComputedStyle(document.documentElement).getPropertyValue(`--ds-tema-${mode}`);
+          document.documentElement.setAttribute("data-theme", name.trim() || mode);
+          document.documentElement.setAttribute("data-theme-mode", mode);
+        };
+
+' perl -0pi -e 's/document\.documentElement\.setAttribute\("data-theme", (theme|systemTheme\(\))\)/applyTheme($1)/g; s/^( *const systemTheme =)/$ENV{THEME_HELPER}$1/m' "$root_layout"
+grep -q 'applyTheme(theme)' "$root_layout" && grep -q 'applyTheme(systemTheme())' "$root_layout" \
+    && grep -q 'const applyTheme' "$root_layout" \
+    || die "Could not change the theme switcher of $root_layout."
+sed -i -E 's/\[\[data-theme=(light|dark)\]_&\]/[[data-theme-mode=\1]_\&]/g' "$layouts"
+grep -qF '[[data-theme-mode=light]_&]' "$layouts" && grep -qF '[[data-theme-mode=dark]_&]' "$layouts" \
+    || die "Could not change the theme toggle of $layouts."
 
 # animate only transform and opacity, and nothing under prefers-reduced-motion: the slider of
 # the theme toggle and the show/hide transitions of the flash messages
@@ -479,8 +514,9 @@ sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' 
     && ! grep -q 'transition-all' "$core_components" \
     || die "Could not change the transitions in $core_components."
 
-# screen prototypes under /dev/prototypes (see templates/prototypes): LiveViews with fake data
-# in dev/, compiled in dev and test only
+# screen prototypes under /dev/prototypes (see templates/prototypes) and the design system
+# generator at /design-system (see templates/design_system): LiveViews in dev/, compiled in dev
+# and test only
 perl -0pi -e 's/  defp elixirc_paths\(:test\), do: \["lib", "test\/support"\]\n/  # dev\/ holds the screen prototypes; it is not compiled in production\n  defp elixirc_paths(:test), do: ["lib", "test\/support", "dev"]\n  defp elixirc_paths(:dev), do: ["lib", "dev"]\n/' mix.exs
 grep -q 'defp elixirc_paths(:dev), do: \["lib", "dev"\]' mix.exs \
     || die "Could not add dev/ to the elixirc_paths of mix.exs."
@@ -488,7 +524,8 @@ for env in dev test; do
     printf '\n# screen prototypes under /dev/prototypes\nconfig :%s, :prototypes, true\n' "$project_name" >> "config/${env}.exs"
 done
 export PROTOTYPE_ROUTES="
-  # screen prototypes with fake data (see \"Prototypes\" in AGENTS.md); dev and test only
+  # screen prototypes with fake data (see \"Prototypes\" in AGENTS.md) and the design system
+  # generator, which writes to the project: dev and test only
   if Application.compile_env(:${project_name}, :prototypes) do
     scope \"/dev\", ${web_module}.Prototypes do
       pipe_through :browser
@@ -497,6 +534,21 @@ export PROTOTYPE_ROUTES="
         live \"/prototypes\", IndexLive
         live \"/prototypes/frame\", FrameLive
       end
+    end
+
+    scope \"/design-system\", ${web_module}.DesignSystem do
+      pipe_through :browser
+
+      live_session :design_system do
+        live \"/\", Live
+      end
+
+      live_session :design_system_preview, root_layout: {${web_module}.DesignSystem.PreviewLayout, :root} do
+        live \"/preview/:screen\", PreviewLive
+      end
+
+      get \"/files/fonts/:name\", FileController, :font
+      get \"/files/logo/:name\", FileController, :logo
     end
   end
 "
@@ -520,6 +572,45 @@ for file in prototypes.ex prototypes/index_live.ex prototypes/frame_live.ex; do
 done
 sed "s/__APP_WEB_MODULE__/$web_module/g" templates/prototypes/prototypes_test.exs \
     > "test/${project_name}_web/prototypes_test.exs"
+mkdir -p "dev/${project_name}_web/design_system" "test/${project_name}_web/design_system" \
+    "lib/${project_name}_web/components/ui"
+# the name shown when there is no logo: my_app -> My App
+app_title=$(sed -E 's/_+/ /g; s/(^| )([a-z])/\1\u\2/g' <<< "$project_name")
+render() {
+    sed "s/__APP_WEB_MODULE__/$web_module/g; s/__APP__/$project_name/g; s/__APP_TITLE__/$app_title/g" "$1" > "$2"
+}
+for file in templates/design_system/*.ex; do
+    render "$file" "dev/${project_name}_web/design_system/$(basename "$file")"
+done
+for file in templates/design_system/tests/*.exs; do
+    render "$file" "test/${project_name}_web/design_system/$(basename "$file")"
+done
+
+# the components of the application (see templates/components), imported in every template
+for file in templates/components/ui/*.ex; do
+    render "$file" "lib/${project_name}_web/components/ui/$(basename "$file")"
+done
+render templates/components/ui.ex "lib/${project_name}_web/components/ui.ex"
+web_file="lib/${project_name}_web.ex"
+sed -i -E "s/^( *)import ${web_module}\.CoreComponents\$/&\n\1use ${web_module}.UI/" "$web_file"
+grep -q "use ${web_module}.UI" "$web_file" || die "Could not import the components in $web_file."
+
+# the button of core_components gets the colors, styles and sizes of daisyUI, and the header
+# wraps its actions on narrow screens
+BUTTON_COMPONENT=$(<templates/components/button.ex) perl -0pi -e \
+    's/  \@doc """\n  Renders a button with navigation support\..*?\n  def button\(.*?\n  end\n/$ENV{BUTTON_COMPONENT}\n/s' \
+    "$core_components"
+grep -q 'attr :size, :string, values: ~w(xs sm md lg xl)' "$core_components" \
+    || die "Could not replace the button component in $core_components."
+perl -pi -e 's/\@actions != \[\] && "flex items-center justify-between gap-6", "pb-4"/\@actions != [] && "flex flex-wrap items-center justify-between gap-x-6 gap-y-2", "pb-4"/; s/<div class="flex-none">\{render_slot\(\@actions\)\}<\/div>/<div class="flex flex-wrap gap-2">{render_slot(\@actions)}<\/div>/' \
+    "$core_components"
+grep -qF 'flex flex-wrap items-center justify-between gap-x-6' "$core_components" \
+    && grep -qF '<div class="flex flex-wrap gap-2">{render_slot(@actions)}</div>' "$core_components" \
+    || die "Could not change the header component in $core_components."
+
+# daisyUI is the base here: drop the Phoenix guideline against it
+sed -i '/^- \*\*Always\*\* manually write your own tailwind-based components instead of using daisyUI/d' AGENTS.md
+! grep -q 'instead of using daisyUI' AGENTS.md || die "Could not remove the daisyUI guideline from AGENTS.md."
 
 # production image (Dockerfile; the development one is Dockerfile.dev) and release scripts
 docker compose run --rm --no-deps app_service sh -c "mix phx.gen.release --docker" </dev/null
@@ -547,8 +638,9 @@ scripts/check-images.sh >/dev/null || die "Dockerfile.dev and ci.yml do not use 
 # format the changed files
 docker compose run --rm --no-deps app_service sh -c "mix format"
 
-# warn about icons missing from templates/icons/icons.map (e.g. after a Phoenix upgrade)
-missing_icons=$(grep -rhoE 'hero-[a-z0-9-]+' lib priv/templates AGENTS.md | sort -u)
+# warn about icons missing from templates/icons/icons.map (e.g. after a Phoenix upgrade);
+# hero-content and hero-overlay are classes of daisyUI's hero component, not icons
+missing_icons=$(grep -rhoE 'hero-[a-z0-9-]+' lib priv/templates AGENTS.md | grep -vxE 'hero-(content|overlay)' | sort -u)
 if [[ -n "$missing_icons" ]]; then
     printf "Warning: Heroicons without a Lucide equivalent in templates/icons/icons.map:\n%s\n" "$missing_icons"
 fi
@@ -577,6 +669,8 @@ rm e2e.sh
 rm LICENSE
 rm .github/workflows/template.yml
 rm -rf templates
+# design context of the template itself (/impeccable), not of the new project
+rm -rf PRODUCT.md DESIGN.md .impeccable
 
 # the template version this project comes from (see "Trazer melhorias do template" in README.md)
 yes_no_flag() { if [[ $1 == y ]]; then echo "--$2"; else echo "--no-$2"; fi; }

@@ -24,9 +24,9 @@ what each one does; it does not prototype or build them.
 - A spec written outside this workflow may lack numbered stories: number them (keeping the
   text) and confirm the numbering with the developer before using it in `Specs`
 - `docs/ui/screens.md`, `docs/ui/flows/` and the router: the screens and routes that already exist
-- `docs/ui/design-system.md`: while its status is `not defined`, the screens can be listed, but
-  tell the developer that none is prototyped or built before the design system and that
-  `/design-system` can run in parallel, in another conversation
+- `design/DESIGN.md`: when it does not exist, the screens can be listed, but tell the developer
+  that none is prototyped or built before the design system, which they can choose at
+  `/design-system` in the meantime
 
 ## 2. Complete the acceptance criteria
 
@@ -118,7 +118,7 @@ Add or update the entries in `docs/ui/screens.md`, in its format and in Brazilia
 `States` comes from the criteria (empty, error, success), `Flow` links the flow file when there
 is one, and `Status` is `specified`. Then stop: do not prototype, create tickets or write code.
 Tell the developer that the spec is now defined and the next steps, each in a new
-conversation (`/clear`): setting up the design system with `/design-system`, while it is
-`not defined`; prototyping each `required` screen with `/prototype-screen <screen>`
+conversation (`/clear`): choosing the design system at the `/design-system` page, while
+`design/DESIGN.md` does not exist; prototyping each `required` screen with `/prototype-screen <screen>`
 and, once all of them are `approved` (or right away, when none is `required`), creating the
 tickets with `/to-tickets <spec>`.

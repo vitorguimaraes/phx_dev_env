@@ -29,7 +29,19 @@ module.exports = plugin(function({matchComponents, theme}) {
         "vertical-align": "middle",
         "display": "inline-block",
         "width": size,
-        "height": size
+        "height": size,
+        // forced colors paints over backgrounds, which is all a masked icon has: keep it in the
+        // color of the text around it, or in CanvasText where that is not supported
+        "@media (forced-colors: active)": {
+          "forced-color-adjust": "none",
+          "background-color": "CanvasText",
+          "@supports (forced-color-adjust: preserve-parent-color)": {
+            // inherit: an icon with a color of its own would keep it, however faint
+            "color": "inherit !important",
+            "forced-color-adjust": "preserve-parent-color",
+            "background-color": "currentColor"
+          }
+        }
       }
     }
   }, {values})

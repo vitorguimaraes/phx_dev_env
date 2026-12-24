@@ -1,0 +1,135 @@
+defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
+  @moduledoc """
+  The screen patterns: the example screens of the preview and `design/padroes/<id>.md`.
+  """
+
+  def all do
+    [
+      pattern("login", "Login", "Entrar na conta ou pedir o link de acesso.",
+        components: ~w(card input button link divider logo),
+        structure: [
+          "Cartão central com largura máxima de 24rem, logo acima do título",
+          "Um formulário com um campo por linha e a ação principal em largura total",
+          "Links secundários abaixo do formulário"
+        ],
+        states:
+          "Enviando (botão desabilitado com loading), erro de credenciais em alert acima do formulário"
+      ),
+      pattern("painel", "Painel", "Visão geral com indicadores e itens recentes.",
+        components: ~w(header stat card table badge progress),
+        structure: [
+          "Título da página com a ação principal à direita",
+          "Indicadores em linha (empilham no celular)",
+          "Conteúdo em cartões: tabela recente e resumo ao lado"
+        ],
+        states:
+          "Carregando com skeleton, vazio com ação para criar o primeiro item, erro com tentar de novo"
+      ),
+      pattern("lista", "Lista com filtros e paginação", "Procurar entre muitos itens.",
+        components: ~w(header input filter table badge pagination dropdown),
+        structure: [
+          "Título e ação principal",
+          "Busca e filtros acima da tabela, que rola na horizontal no celular",
+          "Paginação abaixo, com o total de itens"
+        ],
+        states: "Carregando, vazio sem itens, vazio por filtro (com limpar filtros), erro"
+      ),
+      pattern("detalhe", "Detalhe", "Um item e as ações sobre ele.",
+        components: ~w(breadcrumbs header badge list card timeline modal button),
+        structure: [
+          "Breadcrumbs e título com o status",
+          "Dados em lista de rótulo e valor, histórico em timeline",
+          "Ação destrutiva separada e confirmada em modal"
+        ],
+        states: "Carregando, não encontrado, sem permissão"
+      ),
+      pattern("formulario", "Formulário com erros", "Criar ou editar um item.",
+        components: ~w(header input fieldset radio toggle alert button),
+        structure: [
+          "Uma coluna, rótulo acima do campo, grupos em fieldset",
+          "Erro abaixo do campo e um resumo em alert no topo",
+          "Ação principal e cancelar ao fim"
+        ],
+        states: "Inválido, enviando, salvo (flash)"
+      ),
+      pattern("configuracoes", "Configurações", "Preferências da conta ou do projeto.",
+        components: ~w(tab card input toggle select button),
+        structure: [
+          "Seções em abas ou em cartões, cada uma com o próprio botão de salvar",
+          "Ações perigosas em um cartão à parte, no fim"
+        ],
+        states: "Salvando, salvo, erro"
+      ),
+      pattern("landing", "Landing page", "Apresentar o produto e levar ao cadastro.",
+        components: ~w(navbar hero button card footer logo),
+        structure: [
+          "Navbar com logo e entrar",
+          "Hero com uma frase, um parágrafo e uma ação principal",
+          "Três benefícios em cartões e rodapé"
+        ],
+        states: "Só o estado normal; imagens com texto alternativo"
+      ),
+      pattern("produto", "Produto", "Detalhe de um produto à venda.",
+        components: ~w(breadcrumbs carousel badge rating radio button tab),
+        structure: [
+          "Imagem e informações lado a lado (empilham no celular)",
+          "Preço visível junto da ação de comprar"
+        ],
+        states: "Carregando, esgotado (ação desabilitada com explicação), erro"
+      ),
+      pattern("precos", "Preços", "Comparar planos.",
+        components: ~w(card badge toggle button),
+        structure: [
+          "Um cartão por plano, o recomendado destacado com badge",
+          "Lista do que cada plano inclui e uma ação por cartão"
+        ],
+        states: "Plano atual marcado e sem ação"
+      ),
+      pattern("vazio", "Vazio", "Uma lista ou área sem nenhum item.",
+        components: ~w(empty-state button),
+        structure: ["Ícone, título, uma frase que explica e a ação para começar"],
+        states: "Vazio inicial e vazio por filtro têm textos diferentes"
+      ),
+      pattern("carregando", "Carregando", "Enquanto os dados não chegam.",
+        components: ~w(skeleton loading),
+        structure: [
+          "Skeleton no formato do conteúdo que vai chegar; loading só em ações pontuais"
+        ],
+        states: "Depois de erro, troca para o padrão de erro"
+      ),
+      pattern("erro", "Erro", "Algo falhou ao carregar ou salvar.",
+        components: ~w(empty-state alert button),
+        structure: [
+          "O que aconteceu, em linguagem simples, e o que fazer: tentar de novo ou voltar"
+        ],
+        states: "Sem detalhes técnicos nem stack trace na tela"
+      ),
+      pattern("sem-permissao", "Sem permissão", "A pessoa não pode ver a página.",
+        components: ~w(empty-state button),
+        structure: ["Título claro, sem revelar o que existe, e o caminho de volta"],
+        states: "Não mostrar dados do item"
+      ),
+      pattern("offline", "Offline", "A conexão caiu.",
+        components: ~w(flash alert loading),
+        structure: ["Aviso fixo que some ao reconectar; os dados já na tela continuam visíveis"],
+        states: "Desconectado e reconectando"
+      )
+    ]
+  end
+
+  def ids, do: Enum.map(all(), & &1.id)
+
+  @doc """
+  Every pattern by where it shows up, as listed beside the preview.
+  """
+  def groups do
+    [
+      {"No app", ~w(login painel lista detalhe formulario configuracoes)},
+      {"Venda", ~w(landing produto precos)},
+      {"Estados", ~w(vazio carregando erro sem-permissao offline)}
+    ]
+  end
+
+  defp pattern(id, title, when_to_use, extra),
+    do: Map.merge(%{id: id, title: title, when: when_to_use}, Map.new(extra))
+end

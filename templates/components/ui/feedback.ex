@@ -1,0 +1,239 @@
+defmodule __APP_WEB_MODULE__.UI.Feedback do
+  @moduledoc """
+  Feedback: alert, empty state, loading, progress, radial progress, skeleton, toast and
+  tooltip. Flash messages are `CoreComponents.flash/1`.
+  """
+  use Phoenix.Component
+
+  import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
+
+  @colors ~w(neutral primary secondary accent info success warning error)
+
+  attr :kind, :string, default: "info", values: ~w(info success warning error)
+  attr :variant, :string, default: "soft", values: ~w(solid soft outline dash)
+  attr :title, :string, default: nil
+  slot :inner_block, required: true
+  slot :actions
+
+  def alert(assigns) do
+    # alert class, icon and the color of the icon where the background is not that color
+    kinds = %{
+      "info" => {"alert-info", "lucide-info", "text-info"},
+      "success" => {"alert-success", "lucide-circle-check", "text-success"},
+      "warning" => {"alert-warning", "lucide-triangle-alert", "text-warning"},
+      "error" => {"alert-error", "lucide-circle-alert", "text-error"}
+    }
+
+    # the soft, outline and dash styles of daisyUI paint the text with the color, which is not
+    # readable in every theme: the text stays in base-content and the icon carries the color
+    variants = %{
+      "solid" => {nil, false},
+      "soft" => {"alert-soft text-base-content", true},
+      "outline" => {"alert-outline text-base-content", true},
+      "dash" => {"alert-dash text-base-content", true}
+    }
+
+    {kind_class, icon, icon_color} = kinds[assigns.kind]
+    {variant_class, tint_icon?} = variants[assigns.variant]
+
+    assigns =
+      assign(assigns,
+        kind_class: kind_class,
+        icon: icon,
+        icon_color: if(tint_icon?, do: icon_color),
+        variant_class: variant_class
+      )
+
+    ~H"""
+    <div
+      role={if @kind in ~w(warning error), do: "alert", else: "status"}
+      class={["alert", @kind_class, @variant_class]}
+    >
+      <.icon name={@icon} class={["size-5 shrink-0", @icon_color]} />
+      <div>
+        <p :if={@title} class="font-semibold">{@title}</p>
+        <div class="text-sm">{render_slot(@inner_block)}</div>
+      </div>
+      <div :if={@actions != []} class="flex gap-2">{render_slot(@actions)}</div>
+    </div>
+    """
+  end
+
+  attr :title, :string, required: true
+  attr :icon, :string, default: "lucide-inbox"
+  slot :inner_block, required: true, doc: "one sentence that says why it is empty"
+  slot :actions
+
+  def empty_state(assigns) do
+    ~H"""
+    <div class="flex flex-col items-center gap-2 rounded-box border border-dashed border-base-300 p-8 text-center">
+      <.icon name={@icon} class="size-10 text-base-content/70" />
+      <h2 class="text-lg font-semibold">{@title}</h2>
+      <p class="max-w-sm text-sm">{render_slot(@inner_block)}</p>
+      <div :if={@actions != []} class="mt-2 flex flex-wrap justify-center gap-2">
+        {render_slot(@actions)}
+      </div>
+    </div>
+    """
+  end
+
+  attr :type, :string, default: "spinner", values: ~w(spinner dots ring ball bars infinity)
+  attr :size, :string, default: "md", values: ~w(xs sm md lg xl)
+  attr :label, :string, default: "Carregando"
+
+  def loading(assigns) do
+    types = %{
+      "spinner" => "loading-spinner",
+      "dots" => "loading-dots",
+      "ring" => "loading-ring",
+      "ball" => "loading-ball",
+      "bars" => "loading-bars",
+      "infinity" => "loading-infinity"
+    }
+
+    sizes = %{
+      "xs" => "loading-xs",
+      "sm" => "loading-sm",
+      "md" => "loading-md",
+      "lg" => "loading-lg",
+      "xl" => "loading-xl"
+    }
+
+    assigns = assign(assigns, type_class: types[assigns.type], size_class: sizes[assigns.size])
+
+    ~H"""
+    <span role="status">
+      <span class={["loading", @type_class, @size_class]} aria-hidden="true"></span>
+      <span class="sr-only">{@label}</span>
+    </span>
+    """
+  end
+
+  attr :label, :string, required: true
+  attr :value, :integer, default: nil, doc: "nil while the amount is unknown"
+  attr :max, :integer, default: 100
+  attr :color, :string, default: nil, values: [nil | @colors]
+
+  def progress(assigns) do
+    colors = %{
+      nil => nil,
+      "neutral" => "progress-neutral",
+      "primary" => "progress-primary",
+      "secondary" => "progress-secondary",
+      "accent" => "progress-accent",
+      "info" => "progress-info",
+      "success" => "progress-success",
+      "warning" => "progress-warning",
+      "error" => "progress-error"
+    }
+
+    assigns = assign(assigns, color_class: colors[assigns.color])
+
+    ~H"""
+    <progress class={["progress w-full", @color_class]} value={@value} max={@max} aria-label={@label}></progress>
+    """
+  end
+
+  attr :label, :string, required: true
+  attr :value, :integer, required: true, doc: "from 0 to 100"
+  attr :color, :string, default: nil, values: [nil | @colors]
+
+  def radial_progress(assigns) do
+    colors = %{
+      nil => nil,
+      "neutral" => "text-neutral",
+      "primary" => "text-primary",
+      "secondary" => "text-secondary",
+      "accent" => "text-accent",
+      "info" => "text-info",
+      "success" => "text-success",
+      "warning" => "text-warning",
+      "error" => "text-error"
+    }
+
+    assigns = assign(assigns, color_class: colors[assigns.color])
+
+    ~H"""
+    <div
+      class={["radial-progress", @color_class]}
+      style={"--value:#{@value};"}
+      role="progressbar"
+      aria-label={@label}
+      aria-valuenow={@value}
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <span class="text-sm text-base-content">{@value}%</span>
+    </div>
+    """
+  end
+
+  attr :class, :any, default: "h-4 w-full", doc: "the size of the content that is coming"
+
+  def skeleton(assigns) do
+    ~H"""
+    <div class={["skeleton", @class]} aria-hidden="true"></div>
+    """
+  end
+
+  attr :position, :string,
+    default: "bottom-end",
+    values: ~w(top-start top-center top-end bottom-start bottom-center bottom-end)
+
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  def toast(assigns) do
+    positions = %{
+      "top-start" => "toast-top toast-start",
+      "top-center" => "toast-top toast-center",
+      "top-end" => "toast-top toast-end",
+      "bottom-start" => "toast-start",
+      "bottom-center" => "toast-center",
+      "bottom-end" => "toast-end"
+    }
+
+    assigns = assign(assigns, position_class: positions[assigns.position])
+
+    ~H"""
+    <div class={["toast z-50", @position_class, @class]} aria-live="polite">
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  attr :text, :string, required: true, doc: "short; never the only place of an information"
+  attr :position, :string, default: "top", values: ~w(top bottom left right)
+  attr :color, :string, default: nil, values: [nil | @colors]
+  slot :inner_block, required: true, doc: "a focusable element"
+
+  def tooltip(assigns) do
+    positions = %{
+      "top" => "tooltip-top",
+      "bottom" => "tooltip-bottom",
+      "left" => "tooltip-left",
+      "right" => "tooltip-right"
+    }
+
+    colors = %{
+      nil => nil,
+      "neutral" => "tooltip-neutral",
+      "primary" => "tooltip-primary",
+      "secondary" => "tooltip-secondary",
+      "accent" => "tooltip-accent",
+      "info" => "tooltip-info",
+      "success" => "tooltip-success",
+      "warning" => "tooltip-warning",
+      "error" => "tooltip-error"
+    }
+
+    assigns =
+      assign(assigns, classes: [positions[assigns.position], colors[assigns.color]])
+
+    ~H"""
+    <div class={["tooltip" | @classes]} data-tip={@text}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+end

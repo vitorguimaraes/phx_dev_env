@@ -1,0 +1,259 @@
+defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
+  @moduledoc """
+  The frames that show an example screen at `/design-system`, at a chosen width and, to compare,
+  once for each color scheme. A hook sets the variables of the theme being edited on their
+  documents, so nothing is compiled or reloaded.
+  """
+  use __APP_WEB_MODULE__, :html
+
+  alias __APP_WEB_MODULE__.DesignSystem.CSS
+  alias __APP_WEB_MODULE__.DesignSystem.Fonts
+  alias __APP_WEB_MODULE__.DesignSystem.Model
+
+  @widths ~w(fit 320 768 1280)
+
+  @doc "The widths a screen can be shown at."
+  def widths, do: @widths
+
+  attr :screen, :string, required: true
+  attr :model, :map, required: true
+  attr :theme, :map, required: true, doc: "the theme under edit"
+  attr :width, :string, required: true
+  attr :compare, :boolean, required: true
+  attr :connected, :boolean, required: true
+
+  def frames(assigns) do
+    assigns = assign(assigns, shown: shown(assigns.model, assigns.theme, assigns.compare))
+
+    ~H"""
+    <div
+      id="preview"
+      phx-hook=".Preview"
+      data-preview={data(@model, @shown)}
+      data-width={@width}
+      class="flex h-[70dvh] min-h-112 gap-3"
+    >
+      <p :if={!@connected} role="status" class="m-auto text-sm text-base-content/70">
+        Carregando a prévia…
+      </p>
+      <div
+        :for={{theme, index} <- Enum.with_index(@shown)}
+        :if={@connected}
+        data-frame
+        class="flex min-w-0 flex-1 flex-col"
+      >
+        <p :if={@compare} class="mb-1 flex text-xs font-medium">
+          <span translate="no" class="truncate">{theme.name}</span>
+          <span :if={theme.name == @theme.name} class="shrink-0">&nbsp;· em edição</span>
+          <span :if={length(@shown) == 1} class="shrink-0 text-base-content/70">
+            &nbsp;· nenhum tema {other_scheme(theme.scheme)} para comparar
+          </span>
+        </p>
+        <div data-box class="min-h-0 flex-1 overflow-hidden rounded-box border border-base-300">
+          <iframe
+            id={"preview-frame-#{index}"}
+            data-theme={theme.name}
+            src={src(@screen, theme, @model.logo)}
+            title={"Prévia do tema #{theme.name}"}
+            class="block h-full w-full bg-base-100"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".Preview">
+      // applies the variables of the theme to the document of each preview frame, without
+      // reloading it or recompiling any CSS, and fits the frames to the chosen width
+      export default {
+        mounted() {
+          this.onLoad = event => this.apply(event.target)
+          this.observer = new ResizeObserver(() => this.layout())
+          this.observer.observe(this.el)
+          this.updated()
+        },
+        updated() {
+          this.el.querySelectorAll("iframe").forEach(frame => {
+            if (!frame.watched) {
+              frame.watched = true
+              frame.addEventListener("load", this.onLoad)
+            }
+            this.apply(frame)
+          })
+          this.layout()
+        },
+        destroyed() {
+          this.observer.disconnect()
+        },
+        apply(frame) {
+          const doc = frame.contentDocument
+          if (!doc || !doc.head || doc.URL === "about:blank") return
+          this.listen(doc)
+          const data = JSON.parse(this.el.dataset.preview)
+          const variables = data.themes[frame.dataset.theme]
+          if (!variables) return
+          const root = doc.documentElement
+          root.setAttribute("data-theme", frame.dataset.theme)
+          variables.forEach(([name, value]) => root.style.setProperty(name, value))
+          let fonts = doc.getElementById("ds-fonts")
+          if (!fonts) {
+            fonts = doc.createElement("style")
+            fonts.id = "ds-fonts"
+            doc.head.appendChild(fonts)
+          }
+          if (fonts.textContent !== data.fonts) fonts.textContent = data.fonts
+        },
+        listen(doc) {
+          if (doc.listened) return
+          doc.listened = true
+          // the shortcuts of the page work with the focus here too, except in its fields
+          doc.addEventListener("keydown", event => {
+            if (!(event.ctrlKey || event.metaKey)) return
+            const field = event.target.closest("input, textarea, select, [contenteditable]")
+            if (field && event.key.toLowerCase() !== "s") return
+            if (!this.el.dispatchEvent(new KeyboardEvent("keydown", event))) {
+              event.preventDefault()
+            }
+          })
+          // the links of the examples must not take the frame elsewhere
+          doc.addEventListener("click", event => {
+            const link = event.target.closest("a[href]")
+            if (link && !link.getAttribute("href").startsWith("#")) {
+              event.preventDefault()
+              event.stopPropagation()
+            }
+          }, true)
+        },
+        layout() {
+          const width = parseInt(this.el.dataset.width, 10)
+          this.el.querySelectorAll("[data-box]").forEach(box => {
+            const frame = box.querySelector("iframe")
+            if (!width) {
+              frame.style.cssText = ""
+              return
+            }
+            const scale = Math.min(1, box.clientWidth / width)
+            const left = Math.max(0, (box.clientWidth - width * scale) / 2)
+            frame.style.cssText =
+              `width:${width}px;max-width:none;height:${box.clientHeight / scale}px;` +
+              `margin-left:${left}px;transform:scale(${scale});transform-origin:top left;` +
+              "box-shadow:0 0 0 1px var(--color-base-300)"
+          })
+        }
+      }
+    </script>
+    """
+  end
+
+  # in the comparison, the theme being edited and one of the other color scheme, light first
+  defp shown(model, theme, true) do
+    [theme, Model.counterpart(model, theme)]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.sort_by(&(&1.scheme != "light"))
+  end
+
+  defp shown(_model, theme, false), do: [theme]
+
+  defp data(model, themes) do
+    Jason.encode!(%{
+      themes:
+        Map.new(themes, fn theme ->
+          {theme.name, Enum.map(CSS.variables(model, theme), &Tuple.to_list/1)}
+        end),
+      fonts: Fonts.face_css(model.fonts.families, &"/design-system/files/fonts/#{&1}")
+    })
+  end
+
+  defp src(screen, theme, logo) do
+    logo = if logo, do: [logo: "#{logo.digest}.#{logo.ext}"], else: []
+
+    ~p"/design-system/preview/#{screen}?#{[theme: theme.name] ++ logo}"
+  end
+
+  defp other_scheme("light"), do: "escuro"
+  defp other_scheme("dark"), do: "claro"
+end
+
+defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
+  @moduledoc """
+  The page inside a preview frame of `/design-system`: one example screen rendered with the
+  application's components. The parent page sets the theme being edited on this document.
+  """
+  use __APP_WEB_MODULE__, :live_view
+
+  alias __APP_WEB_MODULE__.DesignSystem.Patterns
+  alias __APP_WEB_MODULE__.DesignSystem.Screens
+  alias __APP_WEB_MODULE__.DesignSystem.Theme
+
+  @impl true
+  def mount(params, _session, socket) do
+    {:ok,
+     assign(socket,
+       page_title: "Prévia",
+       theme_name: theme_name(params["theme"]),
+       logo: logo_url(params["logo"]),
+       page: 2
+     )}
+  end
+
+  # the tabs of the examples patch this page
+  @impl true
+  def handle_params(params, _uri, socket),
+    do: {:noreply, assign(socket, screen: screen(params["screen"]))}
+
+  @impl true
+  def handle_event("page", %{"page" => page}, socket) do
+    case Integer.parse(page) do
+      {number, ""} when number > 0 -> {:noreply, assign(socket, page: number)}
+      _ -> {:noreply, socket}
+    end
+  end
+
+  # the other forms and buttons of the examples do nothing
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div class="p-4 sm:p-6">
+      <Screens.screen id={@screen} page={@page} logo={@logo} />
+    </div>
+    """
+  end
+
+  defp screen(id), do: if(id in Patterns.ids(), do: id, else: "login")
+
+  # the theme may not be saved yet (new, duplicated or renamed): the parent page sets its colors
+  defp theme_name(name), do: if(is_binary(name) and Theme.valid_name?(name), do: name)
+
+  defp logo_url(name) do
+    if is_binary(name) and name =~ ~r/\A[0-9a-f]{64}\.(svg|png|jpg|webp)\z/,
+      do: ~p"/design-system/files/logo/#{name}"
+  end
+end
+
+defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLayout do
+  @moduledoc """
+  The document of the preview frame: the application's CSS and JavaScript, without the theme
+  switcher, so only the parent page sets the theme.
+  """
+  use __APP_WEB_MODULE__, :html
+
+  def root(assigns) do
+    ~H"""
+    <!DOCTYPE html>
+    <html lang="pt-BR" data-theme={assigns[:theme_name]}>
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content={get_csrf_token()} />
+        <title>Prévia do design system</title>
+        <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+        <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+        </script>
+      </head>
+      <body class="bg-base-100 text-base-content">
+        {@inner_content}
+      </body>
+    </html>
+    """
+  end
+end
