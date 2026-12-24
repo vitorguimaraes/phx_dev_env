@@ -487,6 +487,13 @@ fi
 sed -i 's/<html lang="en"/<html lang="pt-BR"/' "$root_layout"
 grep -q '<html lang="pt-BR"' "$root_layout" || die "Could not set the language of $root_layout."
 
+# a long e-mail in the account menu of phx.gen.auth wraps instead of being cut off on the left
+if [[ "$use_auth" == y ]]; then
+    perl -0pi -e 's/<li>(\s*\{\@current_scope\.user\.email\})/<li class="max-w-full wrap-anywhere">$1/' "$root_layout"
+    grep -q '<li class="max-w-full wrap-anywhere">' "$root_layout" \
+        || die "Could not let the e-mail of the account menu wrap in $root_layout."
+fi
+
 # accessible names for the icon-only buttons of the theme toggle (phx.new gives them none)
 layouts="lib/${project_name}_web/components/layouts.ex"
 for theme_label in "system:Usar o tema do sistema" "light:Usar o tema claro" "dark:Usar o tema escuro"; do
@@ -506,6 +513,12 @@ LOGO='<.logo />
           <span class="sr-only">{gettext("Página inicial")}</span>' perl -0pi -e \
     's#<img src=\{~p"/images/logo\.svg"\} width="36" />\s*<span class="text-sm font-semibold">v\{Application\.spec\(:phoenix, :vsn\)\}</span>#$ENV{LOGO}#' "$layouts"
 grep -q '<.logo />' "$layouts" || die "Could not replace the logo in $layouts."
+
+# the links of the header to the Phoenix site are placeholders, and with them the pages scroll
+# sideways on narrow screens: only the theme toggle stays
+perl -0pi -e 's#(<div class="flex-none">\n)\s*<ul class="flex[^"]*">\n.*?</ul>\n#$1        <.theme_toggle />\n#s' "$layouts"
+! grep -q 'phoenixframework' "$layouts" && grep -q '<\.theme_toggle />' "$layouts" \
+    || die "Could not remove the Phoenix links from the header of $layouts."
 
 # the light and dark buttons of the theme switcher apply the themes that theme.css names
 THEME_HELPER='        // the themes behind the light and dark buttons (assets/css/theme.css)
@@ -631,16 +644,17 @@ sed -i -E "s/^( *)import ${web_module}\.CoreComponents\$/&\n\1use ${web_module}.
 grep -q "use ${web_module}.UI" "$web_file" || die "Could not import the components in $web_file."
 
 # the button of core_components gets the colors, styles and sizes of daisyUI, and the header
-# wraps its actions on narrow screens
+# wraps its actions and long words (like an e-mail in the title) on narrow screens
 BUTTON_COMPONENT=$(<templates/components/button.ex) perl -0pi -e \
     's/  \@doc """\n  Renders a button with navigation support\..*?\n  def button\(.*?\n  end\n/$ENV{BUTTON_COMPONENT}\n/s' \
     "$core_components"
 grep -q 'attr :size, :string, values: ~w(xs sm md lg xl)' "$core_components" \
     || die "Could not replace the button component in $core_components."
-perl -pi -e 's/\@actions != \[\] && "flex items-center justify-between gap-6", "pb-4"/\@actions != [] && "flex flex-wrap items-center justify-between gap-x-6 gap-y-2", "pb-4"/; s/<div class="flex-none">\{render_slot\(\@actions\)\}<\/div>/<div class="flex flex-wrap gap-2">{render_slot(\@actions)}<\/div>/' \
+perl -pi -e 's/(<h1 class="text-lg font-semibold leading-8)"/$1 wrap-anywhere"/; s/(\@subtitle != \[\]\} class="text-sm text-base-content\/70)"/$1 wrap-anywhere"/; s/\@actions != \[\] && "flex items-center justify-between gap-6", "pb-4"/\@actions != [] && "flex flex-wrap items-center justify-between gap-x-6 gap-y-2", "pb-4"/; s/<div class="flex-none">\{render_slot\(\@actions\)\}<\/div>/<div class="flex flex-wrap gap-2">{render_slot(\@actions)}<\/div>/' \
     "$core_components"
 grep -qF 'flex flex-wrap items-center justify-between gap-x-6' "$core_components" \
     && grep -qF '<div class="flex flex-wrap gap-2">{render_slot(@actions)}</div>' "$core_components" \
+    && [[ $(grep -c 'wrap-anywhere' "$core_components") == 2 ]] \
     || die "Could not change the header component in $core_components."
 
 # and the table gets a frame, numeric columns, stacked rows on narrow screens and selection
