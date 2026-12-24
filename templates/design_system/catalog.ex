@@ -77,14 +77,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         <.button phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
         <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Manter pedido">
           O valor volta para o cartão em até 7 dias. Essa ação não pode ser desfeita.
-          <:actions><.button variant="error" phx-click="cancel">Cancelar pedido</.button></:actions>
+          <:actions>
+            <.button variant="error" phx-click="cancel" phx-disable-with="Cancelando…">
+              Cancelar pedido
+            </.button>
+          </:actions>
         </.modal>
 
         <.modal id="edit-order" title="Editar o pedido">
           <.form for={@form} id="edit-order-form" phx-submit="save">
             <.input field={@form[:note]} label="Observação" />
           </.form>
-          <:actions><.button variant="primary" form="edit-order-form">Salvar pedido</.button></:actions>
+          <:actions>
+            <.button variant="primary" form="edit-order-form" phx-disable-with="Salvando…">
+              Salvar pedido
+            </.button>
+          </:actions>
         </.modal>
         """,
         forbidden:
@@ -739,7 +747,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         example: ~S"""
         <.form for={@form} id="receipt-form" phx-change="validate" phx-submit="save">
           <.upload upload={@uploads.receipt} label="Comprovante" hint="PDF até 2 MB" />
-          <.button variant="primary">Enviar comprovante</.button>
+          <.button variant="primary" phx-disable-with="Enviando…">Enviar comprovante</.button>
         </.form>
         """,
         forbidden: "`live_file_input` solto na tela."
