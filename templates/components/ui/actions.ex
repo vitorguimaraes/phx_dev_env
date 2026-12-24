@@ -13,7 +13,11 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   attr :label, :string, required: true
   attr :align, :string, default: "start", values: ~w(start center end)
   attr :direction, :string, default: "bottom", values: ~w(bottom top left right)
-  slot :item, required: true, doc: "one menu entry, such as a link or a button"
+  attr :open, :boolean, default: false, doc: "shown open, and a click outside does not close it"
+
+  slot :item, required: true, doc: "one menu entry, such as a link or a button" do
+    attr :class, :any
+  end
 
   def dropdown(assigns) do
     aligns = %{
@@ -40,13 +44,14 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
       id={@id}
       class={["dropdown", @align_class, @direction_class]}
       phx-mounted={JS.ignore_attributes(["open"])}
-      phx-click-away={JS.remove_attribute("open")}
+      phx-click-away={!@open && JS.remove_attribute("open")}
+      open={@open}
     >
       <summary class="btn">
         {@label} <.icon name="lucide-chevron-down" class="size-4" />
       </summary>
       <ul class="menu dropdown-content z-10 my-1 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-sm">
-        <li :for={item <- @item}>{render_slot(item)}</li>
+        <li :for={item <- @item} class={item[:class]}>{render_slot(item)}</li>
       </ul>
     </details>
     """
@@ -71,8 +76,28 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :close_label, :string, default: "Fechar"
+
+  attr :inline, :boolean,
+    default: false,
+    doc: "drawn in the page, always visible: to show how it looks, it does not block anything"
+
   slot :inner_block, required: true
   slot :actions
+
+  def modal(%{inline: true} = assigns) do
+    ~H"""
+    <div id={@id} role="group" aria-labelledby={"#{@id}-title"}>
+      <div class="modal-box mx-auto scale-100 opacity-100">
+        <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
+        <div class="py-3">{render_slot(@inner_block)}</div>
+        <div class="modal-action">
+          {render_slot(@actions)}
+          <button type="button" class="btn">{@close_label}</button>
+        </div>
+      </div>
+    </div>
+    """
+  end
 
   def modal(assigns) do
     ~H"""

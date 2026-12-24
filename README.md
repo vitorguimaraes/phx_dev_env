@@ -21,26 +21,30 @@ O template usa:
 
 O projeto gerado usa Elixir, Phoenix e LiveView, PostgreSQL (opcional, com Ecto), Tailwind CSS e daisyUI, e GitHub Actions. A lista completa de bibliotecas e ferramentas de segurança, com para que serve cada uma e quando é usada, está em "Stack e ferramentas" no [`templates/README.development.md`](templates/README.development.md); as skills estão em "Construção da aplicação", no mesmo arquivo.
 
+O guia em uma página só, com os diagramas, está em [`docs/guia.html`](docs/guia.html) (abra o arquivo no navegador).
+
 ## Primeiros passos
 
 O template funciona em Linux e no WSL2 (Windows). O macOS não é suportado: o `run.sh` usa o GNU sed e o `ss`.
 
 Para criar o projeto:
 
+- Tenha o `git`
 - Instale o [`docker`](https://docs.docker.com/engine/install/) e o [`docker compose`](https://docs.docker.com/compose/install/)
 - Opcionalmente, instale o `make`, para rodar os comandos do makefile do projeto pelo host (`sudo apt install make` no Ubuntu)
 
 > No Ubuntu, o `run.sh` instala o Docker automaticamente se ele não estiver instalado (veja o [`docker.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/main/docker.sh)).  
 > Em outras distribuições Linux e no WSL2, instale o Docker manualmente antes de rodá-lo.
 
-Opcionalmente, o CLI [`gh`](https://cli.github.com/), para criar o repositório no GitHub (passo 5). As ferramentas para construir a aplicação estão no README do projeto.
+Opcionalmente, o CLI [`gh`](https://cli.github.com/), para criar o repositório no GitHub (passo 5). Para construir a aplicação (passo 6), o [Claude Code](https://claude.com/claude-code). As demais ferramentas para construir a aplicação estão no README do projeto.
 
 ## Como usar
 
 ### 1. Clone o repositório
 
 No terminal, use o `git` para clonar o repositório.
-> git clone <https://github.com/VitorGuimaraes/phx_dev_env.git>
+> git clone <https://github.com/VitorGuimaraes/phx_dev_env.git>  
+> cd phx_dev_env
 
 ### 2. Configure as variáveis do projeto no `.env`
 
@@ -56,6 +60,8 @@ Ele pergunta o nome do projeto e se você quer usar Ecto, UUID (`--binary-id`) e
 As respostas também podem ser passadas como opções (`./run.sh --help`), por exemplo:
 
 > ./run.sh --name my_app --ecto --uuid --auth
+
+O padrão é com Ecto e UUID e sem autenticação (`--no-ecto`, `--no-uuid` e `--auth` mudam isso). A autenticação exige Ecto.
 
 Depois, ele:
 
@@ -77,24 +83,43 @@ Depois, ele:
 - instala as fontes Figtree (interface e textos) e Lato (títulos), servidas pelo próprio projeto (veja `templates/fonts/`);
 - adiciona o `docs/ui/screens.md` (inventário de telas) e grava o `assets/css/theme.css`, importado pelo `app.css`, com as fontes e os temas `light` e `dark` (os do Phoenix com a luminosidade ajustada para 4,5:1 de contraste, em `templates/themes.css`), no lugar dos temas do `app.css`;
 - prepara os protótipos de telas em `/dev/prototypes` (LiveViews com dados falsos em `dev/`, compiladas só em dev e test, fora da release; veja `templates/prototypes/`);
-- prepara o gerador do design system em `/design-system` (LiveView em `dev/`; veja `templates/design_system/`), com uma seção por assunto no menu lateral: vários temas, cores em OKLCH ou hex com o nível do WCAG, raio, tamanhos, borda e efeitos, fontes (sistema, Google Fonts, WOFF2 ou TTF), tipografia, logo, ícones, cada componente com o código para a IA e as telas de exemplo, com prévia em iframe em 320, 768 e 1280 px. O **Salvar** grava o `theme.css`, o `design/tokens.json` e os arquivos que a IA lê (`design/` e a seção “Interface” do `AGENTS.md`);
+- prepara o gerador do design system em `/design-system` (LiveView em `dev/`; veja `templates/design_system/`), com uma seção por assunto no menu lateral: vários temas, cores em OKLCH ou hex com o nível do WCAG, raio, tamanhos, borda e efeitos, fontes (sistema, Google Fonts, WOFF2 ou TTF), tipografia, logo (com opções de cores tiradas dele, incluindo o texto sobre os botões), ícones, cada componente com o código para a IA e as telas de exemplo, com prévia em iframe em 320, 768 e 1280 px. O **Salvar** grava o `theme.css`, o `design/tokens.json` e os arquivos que a IA lê (`design/` e a seção “Interface” do `AGENTS.md`);
 - cria um componente de função para cada componente do daisyUI (`templates/components/`), os mesmos que a prévia usa;
 - adiciona as skills `/screens`, `/prototype-screen` e `/next-step` para o Claude Code (`.claude/skills/`), que transformam as user stories de uma spec em telas e as telas em protótipos, e dizem qual é o próximo passo;
 - habilita as [skills do Matt Pocock](https://github.com/mattpocock/skills) no `.claude/settings.json` do projeto: na primeira vez que o Claude Code é aberto na pasta, ele oferece instalar o plugin, e quem clonar o repositório recebe as mesmas skills;
 - adiciona o `scripts/skill-signals.sh`, que sugere skills opcionais quando o projeto chega ao cenário de cada uma (dados pessoais, código grande, conversas compactadas, telas prontas), por um hook de início de sessão do Claude Code e pelo `/next-step`;
 - grava em `.phx_dev_env` de qual commit do template o projeto saiu, com as versões usadas;
 - substitui o `README.md` do projeto por um em português, com as instruções de desenvolvimento e os passos de construção da aplicação;
+- mantém no projeto a pasta `docs/`, com o guia de uso (`docs/guia.html`), os diagramas e o exemplo de uso;
 - inicia um novo repositório git.
 
 Se o Docker for instalado pelo script, saia da sessão e entre de novo (para aplicar o grupo `docker`) e rode o `./run.sh` outra vez.  
 Veja o [`run.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/main/run.sh) para mais detalhes.  
 
+Se o script falhar no meio, restaure a pasta e rode-o de novo. Isto descarta as mudanças no `.env` e apaga os arquivos não versionados (o terceiro comando só os lista):
+
+```bash
+docker compose down
+git checkout -- .
+git clean -ndx
+git clean -fdx
+```
+
 ### 4. Comece a desenvolver
 
 Vá para a pasta do projeto e siga o `README.md` dele: "Desenvolvimento" mostra como subir os serviços e o servidor, e as seções seguintes trazem os comandos do makefile e do Docker e a conexão com o banco.
-> cd ../<project_name>
+> cd ../<project_name>  
+> make up  
+> make app.setup  
+> make app
+
+Sem o `make` no host, rode `./scripts/dev.sh` e, dentro do container, `mix setup` e `make app`.
 
 Acesse `http://localhost:<APP_HOST_PORT>` (mostrado no fim do `run.sh` e definido no `.env`, padrão `4000`) e confira a página do Phoenix.
+
+Com `--auth`, crie a sua conta em `/users/register`; o e-mail com o link de acesso aparece em `/dev/mailbox`.
+
+Quem clonar um projeto já criado roda `cp .env.example .env` e `git config core.hooksPath .githooks`, e ajusta `HOST_UID` e `HOST_GID` no `.env` se o `id -u` ou o `id -g` for diferente do de quem criou o projeto.
 
 ### 5. Publique no GitHub
 

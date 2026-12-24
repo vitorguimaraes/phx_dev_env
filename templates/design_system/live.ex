@@ -249,6 +249,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         zoom: assigns.model.typography.base / assigns.baseline.typography.base,
         modal: assigns.dialog != nil and not match?({:color, _}, assigns.dialog),
         logo: Editing.logo_url(assigns.model.logo),
+        palette: Editing.colors_of_logo(assigns),
         screen_links: Map.new(Patterns.ids(), &{&1, address(assigns, screen: &1)})
       )
 
@@ -257,6 +258,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       id="design-system"
       phx-hook=".Page"
       data-unsaved={@unsaved}
+      data-scheme={@theme.scheme}
       class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden [&_#flash-group_.toast]:top-auto! [&_#flash-group_.toast]:bottom-4!"
     >
       <style id="design-system-fonts">
@@ -346,6 +348,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                   zoom={@zoom}
                   dialog={@dialog}
                   typed={@typed_color}
+                  logo={@logo}
+                  logo_colors={@palette}
+                  logo_text={@logo_text}
+                  logo_all_themes={@logo_all_themes}
                 />
               <% "typography" -> %>
                 <Typography.typography
@@ -430,7 +436,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Page">
       // copies values, keeps the examples from leaving the page, warns before losing changes,
-      // and saves, undoes and redoes from the keyboard as /design-system does
+      // saves, undoes and redoes from the keyboard as /design-system does, and paints the page
+      // light or dark as the theme being edited is
       export default {
         mounted() {
           this.onClick = event => {
@@ -490,6 +497,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
             this.el.querySelector("#section-title")?.focus({preventScroll: true})
           }))
           this.showCurrent()
+
+          // the theme switcher script of the root layout follows the system: paint over it
+          this.observer = new MutationObserver(() => this.paint())
+          this.observer.observe(document.documentElement, {attributeFilter: ["data-theme"]})
+          this.paint()
         },
 
         beforeUpdate() {
@@ -508,12 +520,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
           const usable = control?.isConnected && !control.disabled && control.checkVisibility()
           if (control && !usable) document.getElementById(this.next)?.focus()
           if (this.current()?.id !== this.section) this.showCurrent()
+          this.paint()
         },
 
         destroyed() {
           window.removeEventListener("beforeunload", this.warn)
           window.removeEventListener("keydown", this.shortcuts)
           clearTimeout(this.timer)
+          this.observer.disconnect()
+        },
+
+        // the saved theme of the same color scheme, so a theme being edited never leaves the
+        // page itself unreadable; the preference stored for the application is not touched
+        paint() {
+          const root = document.documentElement
+          const scheme = this.el.dataset.scheme
+          const saved = getComputedStyle(root).getPropertyValue(`--ds-tema-${scheme}`).trim()
+          const name = saved || scheme
+          if (root.getAttribute("data-theme") !== name) root.setAttribute("data-theme", name)
         },
 
         current() {

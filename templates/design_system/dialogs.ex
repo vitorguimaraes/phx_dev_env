@@ -215,6 +215,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   attr :color, :string, required: true
   attr :theme, :map, required: true
   attr :typed, :string, default: nil, doc: "a typed value that is not a color"
+  attr :logo_colors, :list, default: [], doc: "the colors read from the logo"
 
   def picker(assigns) do
     {text, background} = pair(assigns.color)
@@ -318,6 +319,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
       <%!-- one row per hue, one column per shade: one stop for Tab, the arrows move inside --%>
       <div class="min-h-40 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
+        <div :if={@logo_colors != []} id="logo-swatches" class="mb-3">
+          <h3 class="mb-1 text-xs font-semibold text-base-content/70">Cores do logo</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              :for={color <- @logo_colors}
+              type="button"
+              phx-click="swatch"
+              phx-value-option={color}
+              aria-label={"Cor do logo #{color}"}
+              aria-pressed={to_string(color == @value)}
+              title={color}
+              class="size-7 cursor-pointer rounded-full border border-base-content/20 forced-color-adjust-none hover:scale-115 aria-pressed:outline-2 aria-pressed:outline-offset-1 aria-pressed:outline-base-content pointer-coarse:size-9"
+              style={"background-color: #{color}"}
+            ></button>
+          </div>
+        </div>
         <div
           id="color-grid"
           role="grid"

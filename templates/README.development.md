@@ -3,12 +3,18 @@
 
 Este projeto roda no Docker: Elixir e Erlang não precisam estar instalados no host.
 
+O guia de uso em uma página só, com os diagramas do fluxo, está em [`docs/guia.html`](docs/guia.html)
+(abra o arquivo no navegador).
+
 Depois de clonar, rode uma vez:
 
 ```bash
 cp .env.example .env
 git config core.hooksPath .githooks
 ```
+
+O `.env.example` traz os ids de usuário de quem criou o projeto: se o seu `id -u` ou `id -g` for
+outro, ajuste `HOST_UID` e `HOST_GID` no `.env` antes de subir os serviços.
 
 Para subir os serviços e o servidor:
 
@@ -351,7 +357,9 @@ sobre marca e não escolhe cores, fontes nem logo por você.
      uso mostra o contraste e o nível do WCAG (**AAA**, **AA**, **Só grande** ou **Não passa**) e,
      abaixo de 4,5:1, um botão sugere a correção: nenhuma cor muda sem você pedir. A cor que não
      chega a 4,5:1 como texto fica proibida para esse uso em `design/DESIGN.md`. **Sortear cores**
-     troca as cores e o raio
+     troca as cores e o raio. Com um logo enviado, **Cores a partir do logo** oferece opções para
+     as cores de marca (principal, secundária, destaque e neutra) e para o texto sobre os botões;
+     as cores de estado não mudam
    - **Tipografia**: a fonte de cada uso (texto, títulos, código e outros que você criar), do
      sistema, do Google Fonts (baixada e servida pelo projeto) ou enviada em WOFF2 ou TTF; o tamanho
      base (o `1rem` do app, então componentes e espaços crescem junto), o destaque dos títulos e os

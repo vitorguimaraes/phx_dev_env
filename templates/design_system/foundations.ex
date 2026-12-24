@@ -11,6 +11,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
   alias __APP_WEB_MODULE__.DesignSystem.Color
   alias __APP_WEB_MODULE__.DesignSystem.Dialogs
   alias __APP_WEB_MODULE__.DesignSystem.Editor
+  alias __APP_WEB_MODULE__.DesignSystem.LogoColors
   alias __APP_WEB_MODULE__.DesignSystem.Screens
   alias __APP_WEB_MODULE__.DesignSystem.Theme
 
@@ -69,6 +70,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
   attr :zoom, :float, required: true
   attr :dialog, :any, required: true
   attr :typed, :string, default: nil
+  attr :logo, :string, default: nil
+  attr :logo_colors, :list, default: nil
+  attr :logo_text, :string, required: true
+  attr :logo_all_themes, :boolean, required: true
 
   def colors(assigns) do
     contrasts = Theme.contrasts(assigns.theme)
@@ -120,6 +125,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
       </ul>
     </div>
 
+    <LogoColors.panel
+      logo={@logo}
+      colors={@logo_colors}
+      theme={@theme}
+      themes={length(@model.themes)}
+      text={@logo_text}
+      all_themes={@logo_all_themes}
+    />
+
     <div class="grid gap-6 xl:grid-cols-12">
       <div class={["relative min-w-0 xl:col-span-8", @picking && "lg:min-h-144"]}>
         <div class={["space-y-4", @picking && "lg:invisible"]}>
@@ -138,7 +152,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
             </ul>
           </section>
         </div>
-        <Dialogs.picker :if={@picking} color={elem(@dialog, 1)} theme={@theme} typed={@typed} />
+        <Dialogs.picker
+          :if={@picking}
+          color={elem(@dialog, 1)}
+          theme={@theme}
+          typed={@typed}
+          logo_colors={@logo_colors || []}
+        />
       </div>
 
       <div class="min-w-0 xl:col-span-4">
@@ -595,6 +615,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
     <div class="grid gap-6 xl:grid-cols-12">
       <div class="min-w-0 space-y-4 xl:col-span-4">
         <Editor.logo logo={@logo} upload={@upload} />
+        <.link
+          :if={@logo}
+          id="use-logo-colors"
+          patch={~p"/design-system?section=colors"}
+          class="btn btn-sm btn-primary w-full"
+        >
+          <.icon name="lucide-palette" /> Ver cores a partir do logo
+        </.link>
         <ul class="list-disc space-y-1 pl-5 text-xs text-base-content/70">
           <li>Use sempre o componente de logo do projeto.</li>
           <li>Não recolorir, esticar nem recortar.</li>

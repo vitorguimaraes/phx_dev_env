@@ -24,22 +24,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "button"} = assigns) do
     ~H"""
-    <.row label="Variantes">
-      <.button>Padrão</.button>
-      <.button
-        :for={variant <- ["primary", "secondary", "accent", "neutral", "info", "success"]}
-        variant={variant}
-      >
-        {variant}
-      </.button>
-      <.button variant="warning">warning</.button>
-      <.button variant="error">error</.button>
-      <.button variant="outline">outline</.button>
-      <.button variant="ghost">ghost</.button>
-      <.button variant="link">link</.button>
-    </.row>
-    <.row label="Tamanhos">
-      <.button :for={size <- @sizes} variant="primary" size={size}>{size}</.button>
+    <.row label="Uso recomendado">
+      <.button variant="primary"><.icon name="lucide-plus" class="size-4" /> Novo pedido</.button>
+      <.button><.icon name="lucide-download" class="size-4" /> Exportar</.button>
+      <.button variant="error"><.icon name="lucide-trash" class="size-4" /> Excluir</.button>
     </.row>
     <.row label="Estados">
       <.button variant="primary" disabled>Desabilitado</.button>
@@ -47,16 +35,43 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       <.button aria-label="Apagar"><.icon name="lucide-trash" class="size-4" /></.button>
       <.button navigate={~p"/design-system"}>Com navigate</.button>
     </.row>
+    <.variations id="button">
+      <.row label="Variantes">
+        <.button>Padrão</.button>
+        <.button
+          :for={variant <- ["primary", "secondary", "accent", "neutral", "info", "success"]}
+          variant={variant}
+        >
+          {variant}
+        </.button>
+        <.button variant="warning">warning</.button>
+        <.button variant="error">error</.button>
+        <.button variant="outline">outline</.button>
+        <.button variant="ghost">ghost</.button>
+        <.button variant="link">link</.button>
+      </.row>
+      <.row label="Tamanhos">
+        <.button :for={size <- @sizes} variant="primary" size={size}>{size}</.button>
+      </.row>
+    </.variations>
     """
   end
 
   defp render_demo(%{id: "dropdown"} = assigns) do
     ~H"""
-    <.row label="Abre abaixo, alinhado ao início e ao fim">
-      <.dropdown id="demo-dropdown" label="Ações">
-        <:item><button type="button">Duplicar</button></:item>
-        <:item><button type="button">Arquivar</button></:item>
-      </.dropdown>
+    <div class="min-h-56">
+      <.row label="Aberto: a ação que apaga por último">
+        <.dropdown id="demo-dropdown" label="Ações" open>
+          <:item><button type="button">Editar pedido</button></:item>
+          <:item><button type="button">Duplicar</button></:item>
+          <:item><button type="button">Imprimir</button></:item>
+          <:item class="mt-1 border-t border-base-300 pt-1">
+            <button type="button" class="text-error">Excluir</button>
+          </:item>
+        </.dropdown>
+      </.row>
+    </div>
+    <.row label="Fechado, alinhado ao fim">
       <.dropdown id="demo-dropdown-end" label="Mais" align="end">
         <:item><button type="button">Exportar</button></:item>
       </.dropdown>
@@ -81,6 +96,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "modal"} = assigns) do
     ~H"""
+    <div class="rounded-box bg-neutral/40 p-4">
+      <.modal
+        id="demo-modal-inline"
+        title="Cancelar o pedido 1042?"
+        close_label="Manter pedido"
+        inline
+      >
+        O valor volta para o cartão em até 7 dias. Essa ação não pode ser desfeita.
+        <:actions><.button variant="error">Cancelar pedido</.button></:actions>
+      </.modal>
+    </div>
     <.button phx-click={show_modal("demo-modal")}>Abrir o modal</.button>
     <.modal id="demo-modal" title="Apagar o pedido?">
       Essa ação não pode ser desfeita.
@@ -132,14 +158,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "badge"} = assigns) do
     ~H"""
-    <.row :for={variant <- ["solid", "soft", "outline", "dash"]} label={variant}>
-      <.badge variant={variant}>padrão</.badge>
-      <.badge :for={color <- @colors} color={color} variant={variant}>{color}</.badge>
+    <.row label="Status de um pedido">
+      <.badge color="warning"><.icon name="lucide-clock" class="size-3" /> Pendente</.badge>
+      <.badge color="info"><.icon name="lucide-truck" class="size-3" /> Enviado</.badge>
+      <.badge color="success"><.icon name="lucide-check" class="size-3" /> Entregue</.badge>
+      <.badge color="error"><.icon name="lucide-x" class="size-3" /> Cancelado</.badge>
     </.row>
-    <.row label="Ghost e tamanhos">
-      <.badge variant="ghost">ghost</.badge>
-      <.badge :for={size <- @sizes} size={size} color="primary">{size}</.badge>
-    </.row>
+    <.variations id="badge">
+      <.row :for={variant <- ["solid", "soft", "outline", "dash"]} label={variant}>
+        <.badge variant={variant}>padrão</.badge>
+        <.badge :for={color <- @colors} color={color} variant={variant}>{color}</.badge>
+      </.row>
+      <.row label="Ghost e tamanhos">
+        <.badge variant="ghost">ghost</.badge>
+        <.badge :for={size <- @sizes} size={size} color="primary">{size}</.badge>
+      </.row>
+    </.variations>
     """
   end
 
@@ -176,11 +210,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       <:message author="Você" side="end" color="primary" note="Lida">Saiu hoje cedo.</:message>
       <:message author="Ana" color="neutral">Ótimo, obrigada!</:message>
     </.chat>
-    <.chat>
-      <:message :for={color <- @colors} author={color} side="end" color={color}>
-        Balão {color}
-      </:message>
-    </.chat>
+    <.variations id="chat">
+      <.chat>
+        <:message :for={color <- @colors} author={color} side="end" color={color}>
+          Balão {color}
+        </:message>
+      </.chat>
+    </.variations>
     """
   end
 
@@ -277,11 +313,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     assigns = assign(assigns, orders: Screens.orders())
 
     ~H"""
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto [&_th:last-child]:text-right">
       <.table id="demo-table" rows={@orders}>
         <:col :let={order} label="Pedido">{order.id}</:col>
         <:col :let={order} label="Cliente">{order.customer}</:col>
-        <:col :let={order} label="Total">{order.total}</:col>
+        <:col :let={order} label="Status">
+          <.badge color={elem(order.status, 0)}>
+            <.icon name={status_icon(elem(order.status, 0))} class="size-3" />
+            {elem(order.status, 1)}
+          </.badge>
+        </:col>
+        <:col :let={order} label="Total">
+          <span class="block whitespace-nowrap text-right tabular-nums">{order.total}</span>
+        </:col>
       </.table>
     </div>
     """
@@ -329,11 +373,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "link"} = assigns) do
     ~H"""
-    <.row label="Cores">
-      <.text_link href="#">padrão</.text_link>
-      <.text_link :for={color <- @colors} href="#" color={color}>{color}</.text_link>
-      <.text_link href="#" hover>sublinha no hover</.text_link>
-    </.row>
+    <.variations id="link">
+      <.row label="Cores">
+        <.text_link href="#">padrão</.text_link>
+        <.text_link :for={color <- @colors} href="#" color={color}>{color}</.text_link>
+        <.text_link href="#" hover>sublinha no hover</.text_link>
+      </.row>
+    </.variations>
     """
   end
 
@@ -355,7 +401,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     ~H"""
     <.navbar class="rounded-box border border-base-300">
       <:start><.logo class="h-6 w-auto" /></:start>
-      <:actions><.button variant="primary" size="sm">Entrar</.button></:actions>
+      <:center>
+        <.menu horizontal class="max-sm:hidden">
+          <:item active>Painel</:item>
+          <:item>Pedidos</:item>
+          <:item>Clientes</:item>
+        </.menu>
+      </:center>
+      <:actions><.avatar alt="Ana Souza" initials="AS" size="sm" /></:actions>
     </.navbar>
     """
   end
@@ -394,16 +447,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "alert"} = assigns) do
     ~H"""
-    <div :for={variant <- ["soft", "solid", "outline", "dash"]} class="space-y-2">
-      <p class="text-xs text-base-content/70">{variant}</p>
-      <.alert :for={kind <- ["info", "success", "warning", "error"]} kind={kind} variant={variant}>
-        Aviso {kind}.
-      </.alert>
-    </div>
-    <.alert kind="info" title="Com título e ação">
-      Há uma nova versão.
-      <:actions><.button size="sm">Atualizar</.button></:actions>
+    <p class="text-xs text-base-content/70">Dentro da página: suave</p>
+    <.alert kind="info">A loja fecha às 14h hoje.</.alert>
+    <.alert kind="warning" title="Restam 2 unidades no estoque.">
+      Reponha antes do fim de semana.
+      <:actions><.button size="sm">Repor</.button></:actions>
     </.alert>
+    <.alert kind="error">O pagamento foi recusado. Tente outro cartão.</.alert>
+    <p class="text-xs text-base-content/70">Flutuando sobre a página: sólido</p>
+    <.alert kind="success" variant="solid">Pedido salvo.</.alert>
+    <.variations id="alert">
+      <div :for={variant <- ["soft", "solid", "outline", "dash"]} class="space-y-2">
+        <p class="text-xs text-base-content/70">{variant}</p>
+        <.alert :for={kind <- ["info", "success", "warning", "error"]} kind={kind} variant={variant}>
+          Aviso {kind}.
+        </.alert>
+      </div>
+    </.variations>
     """
   end
 
@@ -441,9 +501,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "progress"} = assigns) do
     ~H"""
-    <.progress label="Indeterminado" />
-    <.progress label="padrão" value={40} />
-    <.progress :for={color <- @colors} label={color} value={70} color={color} />
+    <div class="space-y-1">
+      <p class="text-sm">Importando 64 de 100 produtos</p>
+      <.progress label="Importando produtos" value={64} color="primary" />
+    </div>
+    <.variations id="progress">
+      <.progress label="Indeterminado" />
+      <.progress label="padrão" value={40} />
+      <.progress :for={color <- @colors} label={color} value={70} color={color} />
+    </.variations>
     """
   end
 
@@ -486,17 +552,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
   defp render_demo(%{id: "tooltip"} = assigns) do
     ~H"""
     <div class="flex flex-wrap gap-3 overflow-x-clip px-10 py-8">
-      <.tooltip
-        :for={position <- ["top", "bottom", "left", "right"]}
-        text={position}
-        position={position}
-      >
-        <.button size="sm">{position}</.button>
-      </.tooltip>
-      <.tooltip :for={color <- @colors} text={color} color={color}>
-        <.button size="sm">{color}</.button>
+      <.tooltip text="Baixar planilha">
+        <.button size="sm" aria-label="Baixar planilha">
+          <.icon name="lucide-download" class="size-4" />
+        </.button>
       </.tooltip>
     </div>
+    <.variations id="tooltip">
+      <div class="flex flex-wrap gap-3 overflow-x-clip px-10 py-8">
+        <.tooltip
+          :for={position <- ["top", "bottom", "left", "right"]}
+          text={position}
+          position={position}
+        >
+          <.button size="sm">{position}</.button>
+        </.tooltip>
+        <.tooltip :for={color <- @colors} text={color} color={color}>
+          <.button size="sm">{color}</.button>
+        </.tooltip>
+      </div>
+    </.variations>
     """
   end
 
@@ -517,24 +592,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       label="Com erro"
       errors={["precisa ser aceito"]}
     />
-    <.row label="Cores">
-      <input
-        :for={
-          class <- [
-            "checkbox-primary",
-            "checkbox-secondary",
-            "checkbox-accent",
-            "checkbox-success",
-            "checkbox-warning",
-            "checkbox-error"
-          ]
-        }
-        type="checkbox"
-        class={["checkbox", class]}
-        aria-label={class}
-        checked
-      />
-    </.row>
+    <.variations id="checkbox">
+      <.row label="Cores">
+        <input
+          :for={
+            class <- [
+              "checkbox-primary",
+              "checkbox-secondary",
+              "checkbox-accent",
+              "checkbox-success",
+              "checkbox-warning",
+              "checkbox-error"
+            ]
+          }
+          type="checkbox"
+          class={["checkbox", class]}
+          aria-label={class}
+          checked
+        />
+      </.row>
+    </.variations>
     """
   end
 
@@ -570,18 +647,39 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
 
   defp render_demo(%{id: "input"} = assigns) do
     ~H"""
-    <.input id="demo-input" name="a" value="" label="Vazio" placeholder="nome@exemplo.com" />
-    <.input id="demo-input-filled" name="b" value="Preenchido" label="Preenchido" />
-    <.input id="demo-input-error" name="c" value="abc" label="Com erro" errors={["é curto demais"]} />
-    <.input id="demo-input-off" name="d" value="" label="Desabilitado" disabled />
-    <.input id="demo-input-date" name="e" type="date" value="2026-10-14" label="Data" />
-    <div class="flex flex-wrap gap-2">
-      <input class="input input-xs" aria-label="xs" placeholder="xs" />
-      <input class="input input-sm" aria-label="sm" placeholder="sm" />
-      <input class="input input-md" aria-label="md" placeholder="md" />
-      <input class="input input-lg" aria-label="lg" placeholder="lg" />
-      <input class="input input-xl" aria-label="xl" placeholder="xl" />
+    <div>
+      <.input id="demo-input" name="a" value="" label="E-mail" placeholder="nome@exemplo.com" />
+      <p class="text-sm text-base-content/70">Enviamos o código de rastreio para este endereço.</p>
     </div>
+    <.input
+      id="demo-input-error"
+      name="c"
+      value="6012"
+      label="CEP"
+      errors={["Digite os 8 números do CEP."]}
+    />
+    <label class="input w-full">
+      <.icon name="lucide-search" class="size-4" />
+      <input type="search" name="q" placeholder="Buscar pedido" aria-label="Buscar pedido" />
+    </label>
+    <div class="flex flex-col gap-1">
+      <.label for="demo-price">Preço</.label>
+      <label class="input w-full">
+        <span class="label">R$</span>
+        <input id="demo-price" name="price" inputmode="decimal" value="120,00" />
+      </label>
+    </div>
+    <.input id="demo-input-off" name="d" value="PED-1042" label="Código do pedido" disabled />
+    <.variations id="input">
+      <.input id="demo-input-date" name="e" type="date" value="2026-10-14" label="Data" />
+      <.row label="Tamanhos">
+        <input class="input input-xs" aria-label="xs" placeholder="xs" />
+        <input class="input input-sm" aria-label="sm" placeholder="sm" />
+        <input class="input input-md" aria-label="md" placeholder="md" />
+        <input class="input input-lg" aria-label="lg" placeholder="lg" />
+        <input class="input input-xl" aria-label="xl" placeholder="xl" />
+      </.row>
+    </.variations>
     """
   end
 
@@ -606,17 +704,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       options={[{"Mensal", "month"}, {"Anual", "year"}]}
       value="month"
     />
-    <.row label="Cores e tamanhos">
-      <.radio_group
-        :for={{color, size} <- Enum.zip(@colors, Stream.cycle(@sizes))}
-        name={"demo-radio-#{color}"}
-        legend={"#{color} #{size}"}
-        options={[{"", "a"}]}
-        value="a"
-        color={color}
-        size={size}
-      />
-    </.row>
+    <.variations id="radio">
+      <.row label="Cores e tamanhos">
+        <.radio_group
+          :for={{color, size} <- Enum.zip(@colors, Stream.cycle(@sizes))}
+          name={"demo-radio-#{color}"}
+          legend={"#{color} #{size}"}
+          options={[{"", "a"}]}
+          value="a"
+          color={color}
+          size={size}
+        />
+      </.row>
+    </.variations>
     """
   end
 
@@ -685,12 +785,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     <.toggle name="demo-off" label="Desligado" />
     <.toggle name="demo-on" label="Ligado" checked />
     <.toggle name="demo-disabled" label="Desabilitado" disabled />
-    <.row label="Cores e tamanhos">
-      <.toggle :for={color <- @colors} name={"demo-#{color}"} label={color} color={color} checked />
-    </.row>
-    <.row label="">
-      <.toggle :for={size <- @sizes} name={"demo-size-#{size}"} label={size} size={size} />
-    </.row>
+    <.variations id="toggle">
+      <.row label="Cores e tamanhos">
+        <.toggle :for={color <- @colors} name={"demo-#{color}"} label={color} color={color} checked />
+      </.row>
+      <.row label="">
+        <.toggle :for={size <- @sizes} name={"demo-size-#{size}"} label={size} size={size} />
+      </.row>
+    </.variations>
     """
   end
 
@@ -866,6 +968,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     <div class="flex justify-center overflow-hidden">
       <.mockup_phone>App</.mockup_phone>
     </div>
+    """
+  end
+
+  defp status_icon("warning"), do: "lucide-clock"
+  defp status_icon("info"), do: "lucide-truck"
+  defp status_icon("success"), do: "lucide-check"
+  defp status_icon("error"), do: "lucide-x"
+
+  attr :id, :string, required: true, doc: "the component"
+  slot :inner_block, required: true
+
+  # every color, style and size, closed: the recommended use comes first
+  defp variations(assigns) do
+    ~H"""
+    <details id={"variations-#{@id}"} class="group" phx-mounted={JS.ignore_attributes(["open"])}>
+      <summary class="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold">
+        <.icon name="lucide-chevron-right" class="size-4 group-open:rotate-90" /> Todas as variações
+      </summary>
+      <div class="mt-3 space-y-3">{render_slot(@inner_block)}</div>
+    </details>
     """
   end
 

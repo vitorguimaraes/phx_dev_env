@@ -14,6 +14,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
   alias __APP_WEB_MODULE__.DesignSystem.Fonts
   alias __APP_WEB_MODULE__.DesignSystem.History
   alias __APP_WEB_MODULE__.DesignSystem.Logo
+  alias __APP_WEB_MODULE__.DesignSystem.LogoPalette
   alias __APP_WEB_MODULE__.DesignSystem.Model
   alias __APP_WEB_MODULE__.DesignSystem.Theme
   alias __APP_WEB_MODULE__.DesignSystem.Save
@@ -22,7 +23,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
 
   @events ~w(select new-theme duplicate rename remove-theme preset flag random pick swatch
              color suggest shape typography role add-role remove-role google face delete-face
-             remove-logo validate-upload cancel-upload import-draft import dialog close copied
+             remove-logo logo-colors logo-options logo-palette
+             validate-upload cancel-upload import-draft import dialog close copied
              undo redo revert save confirm-save recover noop)
 
   @colors Theme.colors()
@@ -51,6 +53,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
     # what was typed and not accepted stays in its field, to be corrected
     |> assign(dialog: nil, load_error: load_error, role_error: nil, typed_color: nil)
     |> assign(name_error: nil, import_css: "", import_error: nil, downloading: false)
+    # the colors read from the logo, as {url, colors}, and how their alternatives are applied
+    |> assign(logo_colors: nil, logo_text: "tint", logo_all_themes: false)
     |> assign(presets: Theme.presets(root))
     |> attach_hook(:clear_flash, :handle_event, &clear_old_flash/3)
     |> attach_hook(:clear_flash_on_patch, :handle_params, &clear_old_flash/3)
@@ -255,6 +259,53 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
   def handle_event("remove-logo", _params, socket),
     do: {:noreply, change(socket, &%{&1 | logo: nil})}
 
+  # the browser counted the colors of the logo; an answer about another file is dropped
+  def handle_event("logo-colors", %{"src" => src, "samples" => samples}, socket) do
+    if src == logo_url(socket.assigns.model.logo),
+      do: {:noreply, assign(socket, logo_colors: {src, LogoPalette.colors(samples)})},
+      else: {:noreply, socket}
+  end
+
+  def handle_event("logo-options", params, socket) do
+    text = params["text"]
+    known? = List.keymember?(LogoPalette.text_styles(), text, 0)
+
+    {:noreply,
+     assign(socket,
+       logo_text: if(known?, do: text, else: socket.assigns.logo_text),
+       logo_all_themes: params["all_themes"] == "true"
+     )}
+  end
+
+  # one step of the history, whether it paints one theme or all of them
+  def handle_event("logo-palette", %{"id" => id}, socket) do
+    %{model: model, selected: selected, logo_text: text, logo_all_themes: all?} = socket.assigns
+    colors = colors_of_logo(socket.assigns)
+
+    paint = fn theme ->
+      options = LogoPalette.options(theme, colors, text)
+
+      case Enum.find(options, &(&1.id == id)) do
+        nil -> theme
+        option -> LogoPalette.apply_option(theme, option)
+      end
+    end
+
+    themes =
+      Enum.map(model.themes, &if(all? or &1.name == selected, do: paint.(&1), else: &1))
+
+    if themes == model.themes do
+      {:noreply, socket}
+    else
+      where = if all?, do: "em todos os temas", else: "no tema #{selected}"
+
+      {:noreply,
+       socket
+       |> change(&%{&1 | themes: themes})
+       |> put_flash(:info, "Cores do logo aplicadas #{where}. Desfazer (Ctrl+Z) volta atrás.")}
+    end
+  end
+
   def handle_event("validate-upload", _params, socket), do: {:noreply, socket}
 
   def handle_event("cancel-upload", %{"ref" => ref, "upload" => upload}, socket)
@@ -433,8 +484,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
   defp handle_progress(_name, _entry, socket), do: {:noreply, socket}
 
   # a message is about the action before it: the next one takes it away
-  defp clear_old_flash(event, _params, socket) when event in ~w(noop validate-upload recover),
-    do: {:cont, socket}
+  defp clear_old_flash(event, _params, socket)
+       when event in ~w(noop validate-upload recover logo-colors),
+       do: {:cont, socket}
 
   defp clear_old_flash(_event, _params, socket), do: {:cont, clear_flash(socket)}
 
@@ -509,6 +561,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editing do
   @doc "The URL of a logo that may not be saved yet."
   def logo_url(nil), do: nil
   def logo_url(logo), do: ~p"/design-system/files/logo/#{"#{logo.digest}.#{logo.ext}"}"
+
+  @doc "The colors read from the current logo, or nil until the browser sends them."
+  def colors_of_logo(%{logo_colors: {src, colors}, model: model}),
+    do: if(src == logo_url(model.logo), do: colors)
+
+  def colors_of_logo(_assigns), do: nil
 
   @doc "What a reconnection gets back."
   def recovery(assigns) do

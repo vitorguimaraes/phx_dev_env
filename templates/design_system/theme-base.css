@@ -36,3 +36,20 @@
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+/* correções sobre o daisyUI. Em :where(), para as classes utilitárias continuarem valendo */
+@layer utilities {
+  /* a borda do cartão vem em base-200, quase igual ao fundo */
+  :where(.card-border, .card-dash) {
+    border-color: var(--color-base-300);
+  }
+
+  /* rótulos no tamanho e na cor do texto: 12 px em cinza se leem como legenda */
+  :where(.fieldset, label.label) {
+    font-size: var(--text-sm);
+  }
+
+  :where(label:not(.input, .select) > .label, label.label) {
+    color: var(--color-base-content);
+  }
+}

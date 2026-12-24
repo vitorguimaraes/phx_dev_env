@@ -1,7 +1,7 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Logo do
   @moduledoc """
-  The optional logo of the project. The file is stored exactly as sent: it is never changed,
-  converted or read for colors. It waits in `tmp/design_system/logo/` until "Salvar" copies it
+  The optional logo of the project. The file is stored exactly as sent: it is never changed or
+  converted (its colors are only read in the browser, see `DesignSystem.LogoColors`). It waits in `tmp/design_system/logo/` until "Salvar" copies it
   to `priv/static/images/logo-projeto.<ext>`.
   """
 

@@ -425,6 +425,103 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
     end
   end
 
+  describe "colors of the logo" do
+    alias __APP_WEB_MODULE__.DesignSystem.LogoPalette
+
+    # a logo of two colors on white, with the edges between them
+    @samples [
+      ["#ffffff", 600],
+      ["#1d3a8a", 300],
+      ["#1f3c8c", 40],
+      ["#f59e0b", 120],
+      ["#8c8fa0", 5]
+    ]
+
+    test "gathers the shades of a color and drops the edges and what is not a color" do
+      samples = @samples ++ [["red; }", 900], ["#000000", -1], "x"]
+
+      assert LogoPalette.colors(samples) == ["#ffffff", "#1d3a8a", "#f59e0b"]
+      assert LogoPalette.colors([]) == []
+      assert LogoPalette.colors("nada") == []
+    end
+
+    test "paints the brand colors with those of the logo, and keeps the states", %{model: model} do
+      theme = hd(model.themes)
+      [faithful | _] = options = LogoPalette.options(theme, LogoPalette.colors(@samples), "tint")
+
+      assert faithful.changes["primary"] == "#1d3a8a"
+      assert faithful.changes["secondary"] == "#f59e0b"
+      assert length(options) > 3
+
+      for option <- options do
+        refute Enum.any?(Map.keys(option.changes), &(&1 =~ ~r/info|success|warning|error/))
+      end
+    end
+
+    test "the faithful alternative takes no hue that the logo does not have", %{model: model} do
+      theme = hd(model.themes)
+      [faithful | _] = LogoPalette.options(theme, ["#be185d", "#1e3a8a"], "tint")
+      {_, _, hue} = Color.lch("#be185d")
+      {_, _, accent} = Color.lch(faithful.changes["accent"])
+
+      assert_in_delta accent, hue, 3
+    end
+
+    test "every text over a brand color can be read, however it is chosen", %{model: model} do
+      logos = [
+        LogoPalette.colors(@samples),
+        ["#ffff00"],
+        ["#777777", "#ff0000"],
+        ["#000000", "#ffffff"]
+      ]
+
+      for theme <- model.themes,
+          colors <- logos,
+          {text, _} <- LogoPalette.text_styles(),
+          option <- LogoPalette.options(theme, colors, text),
+          painted = LogoPalette.apply_option(theme, option),
+          pair <- Theme.contrasts(painted),
+          pair.text in Enum.map(LogoPalette.brand(), &(&1 <> "-content")) do
+        assert pair.pass, "#{option.id} #{text}: #{Theme.describe(pair)}"
+      end
+    end
+
+    test "the text over a button can be another color of the logo", %{model: model} do
+      theme = hd(model.themes)
+      colors = LogoPalette.colors(@samples)
+
+      assert LogoPalette.logo_text?(theme, colors)
+      [faithful | _] = LogoPalette.options(theme, colors, "logo")
+      assert faithful.changes["primary-content"] == "#ffffff"
+      assert faithful.changes["secondary-content"] == "#1d3a8a"
+    end
+
+    test "the readable alternative also serves as text", %{model: model} do
+      for theme <- model.themes do
+        options = LogoPalette.options(theme, ["#ffff00"], "tint")
+        # where the colors of the logo already read, it paints the same and is not listed again
+        readable = Enum.find(options, hd(options), &(&1.id == "readable"))
+        painted = LogoPalette.apply_option(theme, readable)
+
+        for pair <- Theme.contrasts(painted),
+            Theme.as_text?(pair) and pair.text in ~w(primary secondary accent) do
+          assert pair.pass, Theme.describe(pair)
+        end
+      end
+    end
+
+    test "a black and white logo keeps to its tones", %{model: model} do
+      refute LogoPalette.chromatic?(["#000000", "#ffffff"])
+
+      for theme <- model.themes do
+        [faithful | _] = LogoPalette.options(theme, ["#000000", "#ffffff"], "tint")
+        expected = if theme.scheme == "light", do: "#000000", else: "#ffffff"
+
+        assert faithful.changes["primary"] == expected
+      end
+    end
+  end
+
   describe "fonts" do
     test "only WOFF2 and TTF files are kept, by their content", %{root: root} do
       source = Path.join(root, "upload")

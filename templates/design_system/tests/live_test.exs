@@ -154,6 +154,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute theme(view, "Nome Inválido")
   end
 
+  test "the page is light or dark as the theme under edit", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+    scheme = fn -> attributes(view, "#design-system", "data-scheme") end
+    assert scheme.() == ["light"]
+
+    view |> element("#theme-dark") |> render_click()
+    assert scheme.() == ["dark"]
+
+    view |> element("#flag-scheme") |> render_click()
+    assert scheme.() == ["light"]
+  end
+
   test "changes colors, shape, flags and typography", %{conn: conn} do
     {:ok, view, _html} = open(conn)
 
@@ -295,6 +307,44 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     view |> element("#remove-logo") |> render_click()
     refute editing(view).logo
+  end
+
+  test "offers the colors of the logo and applies an alternative", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+    assert render(view) =~ "Envie um logo"
+
+    go(view, "logo")
+    upload(view, :logo, "marca.png", @png, "image/png")
+    view |> element("#use-logo-colors") |> render_click()
+    [src] = attributes(view, "#logo-reader", "data-src")
+
+    # what the browser counts
+    samples = [["#1d3a8a", 300], ["#f59e0b", 120]]
+    render_hook(view, "logo-colors", %{"src" => "/outro.png", "samples" => samples})
+    refute has_element?(view, "#logo-palette-faithful")
+
+    render_hook(view, "logo-colors", %{"src" => src, "samples" => samples})
+    assert has_element?(view, "#logo-palette-faithful")
+
+    view |> form("#logo-options", %{"text" => "logo"}) |> render_change()
+    view |> element("#logo-palette-faithful") |> render_click()
+
+    assert %{"--color-primary" => "#1d3a8a", "--color-secondary" => "#f59e0b"} =
+             theme(view, "light").vars
+
+    assert theme(view, "light").vars["--color-secondary-content"] == "#1d3a8a"
+    refute theme(view, "dark").vars["--color-primary"] == "#1d3a8a"
+
+    render_hook(view, "undo", %{})
+    assert theme(view, "light").vars["--color-primary"] == "#3b2f91"
+
+    view |> form("#logo-options", %{"all_themes" => "true"}) |> render_change()
+    view |> element("#logo-palette-faithful") |> render_click()
+    assert theme(view, "dark").vars["--color-primary"] == "#1d3a8a"
+
+    view |> element("#swatch-accent") |> render_click()
+    view |> element("#logo-swatches button[title='#f59e0b']") |> render_click()
+    assert theme(view, "light").vars["--color-accent"] == "#f59e0b"
   end
 
   test "uses an uploaded TTF and saves it", %{conn: conn, tmp_dir: root} do

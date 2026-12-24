@@ -68,7 +68,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
       assert diagnostics == [], "#{component.id}: #{inspect(diagnostics)}"
 
       assigns = [
-        rows: [%{name: "Ana", total: "R$ 1,00"}],
+        rows: [%{name: "Ana", status: "Pago", total: "R$ 1,00"}],
         form: Phoenix.Component.to_form(%{}, as: "example"),
         today: @date,
         flash: %{}

@@ -221,7 +221,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     ## Quando usar
 
     #{component.when}
-
+    #{if component[:rule], do: "\n## Regra\n\n#{component.rule}\n"}
     ## Quando não usar
 
     #{component.when_not}
