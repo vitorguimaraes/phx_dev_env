@@ -121,6 +121,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(unknown, "h1", "Cores")
   end
 
+  # the link of the root layout, before the account menu of phx.gen.auth
+  test "the skip link is the first focus and reaches the content", %{conn: conn} do
+    page = conn |> get(~p"/design-system") |> html_response(200) |> LazyHTML.from_document()
+    first = LazyHTML.query(page, "body > :first-child")
+
+    assert LazyHTML.attribute(first, "href") == ["#main-content"]
+    assert page |> LazyHTML.query("main#main-content") |> Enum.count() == 1
+    assert page |> LazyHTML.query("a[href^='#main'], a[href='#content']") |> Enum.count() == 1
+  end
+
   test "Salvar keeps its icon while it checks", %{conn: conn} do
     {:ok, view, _html} = open(conn)
 

@@ -284,13 +284,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         <%= font_faces(@model) %>
       </style>
 
-      <a
-        href="#content"
-        class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-md"
-      >
-        Pular para o conteúdo
-      </a>
-
       <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 px-4 py-2">
         <a href={~p"/"} class="min-w-0 truncate" aria-label="Página inicial"><.logo /></a>
         <span class="hidden border-l border-base-300 pl-4 text-sm font-semibold md:block">
@@ -350,7 +343,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         </nav>
 
         <main
-          id="content"
+          id="main-content"
           tabindex="-1"
           class="min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
         >
@@ -515,7 +508,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
           this.handleEvent("design-system:section", () => requestAnimationFrame(() => {
             const target = location.hash && document.getElementById(location.hash.slice(1))
             if (target) return target.scrollIntoView()
-            this.el.querySelector("#content").scrollTo(0, 0)
+            this.el.querySelector("#main-content").scrollTo(0, 0)
             window.scrollTo(0, 0)
             this.el.querySelector("#section-title")?.focus({preventScroll: true})
           }))

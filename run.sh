@@ -643,10 +643,18 @@ done
 [[ $(grep -c 'aria-label={gettext("Usar o tema' "$layouts") == 3 ]] \
     || die "Could not label the theme toggle buttons in $layouts."
 
-# a link to skip the header with the keyboard
-perl -pi -e 's/^( *)(<header class="navbar)/$1<a\n$1  href="#main-content"\n$1  class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg"\n$1>\n$1  {gettext("Pular para o conteúdo")}\n$1<\/a>\n$1$2/; s/<main class=/<main id="main-content" class=/' "$layouts"
-grep -q 'href="#main-content"' "$layouts" && grep -q '<main id="main-content"' "$layouts" \
-    || die "Could not add the skip link to $layouts."
+# a link to skip the header with the keyboard. It goes in the root layout, before the account menu
+# of phx.gen.auth, to be the first focus; a page without the main content does not show it
+export SKIP_LINK='    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-lg [body:not(:has(#main-content))_&]:hidden"
+    >
+      {gettext("Pular para o conteúdo")}
+    </a>'
+perl -pi -e 's/^( *<body\b.*)$/$1\n$ENV{SKIP_LINK}/' "$root_layout"
+sed -i 's/<main class=/<main id="main-content" class=/' "$layouts"
+grep -q 'href="#main-content"' "$root_layout" && grep -q '<main id="main-content"' "$layouts" \
+    || die "Could not add the skip link to $root_layout."
 
 # the header shows the project's logo (or the Phoenix one), without the Phoenix version
 LOGO='<.logo />
