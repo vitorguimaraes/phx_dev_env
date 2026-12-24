@@ -178,7 +178,12 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
               <.icon name="lucide-x" />
             </button>
           </div>
+          <%!-- a refused file has no progress, and a sent one says so in words --%>
+          <p :if={entry.done?} role="status" class="flex items-center gap-2 text-sm">
+            <.icon name="lucide-circle-check" class="size-5 shrink-0" /> Enviado
+          </p>
           <progress
+            :if={!entry.done? and upload_errors(@upload, entry) == []}
             class="progress w-full"
             value={entry.progress}
             max="100"

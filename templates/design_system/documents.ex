@@ -440,6 +440,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
         "Cada aba tem a própria URL: leia o parâmetro em `handle_params/3`, aceite só os " <>
           "valores conhecidos e marque a aba atual com `active`.",
       event_note(code),
+      upload_note(code),
+      rows_note(code),
       String.contains?(code, "selected={@selected}") &&
         "`@selected` guarda os ids marcados. `select-all` marca ou desmarca só as linhas da " <>
           "página; ao trocar de página, buscar ou filtrar, esvazie a seleção, para a ação não " <>
@@ -454,6 +456,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
         "Troque os endereços `/design-system` pelas rotas do app."
     ]
     |> Enum.filter(& &1)
+  end
+
+  defp upload_note(code) do
+    String.contains?(code, "<.upload") &&
+      "`@upload` é o `@uploads.receipt` de `allow_upload/3`, chamado no `mount/3` com " <>
+        "`accept`, `max_file_size` e `auto_upload: true`, os limites que o `hint` diz. " <>
+        "`remove-upload` chama `cancel_upload/3`, e o `save` lê o arquivo com " <>
+        "`consume_uploaded_entries/3`."
+  end
+
+  defp rows_note(code) do
+    String.contains?(code, "<.inputs_for") &&
+      "`add-item` e `remove-item` mexem nos parâmetros guardados em `validate`. Com Ecto, o " <>
+        "`<.inputs_for>` tira do changeset as linhas e o erro de cada uma (`cast_assoc` ou " <>
+        "`cast_embed`, com `on_replace: :delete`). Sem Ecto, o form de um mapa não leva erros " <>
+        "às linhas: monte um por linha, com `to_form(linha, as: \"order[items][\#{i}]\", " <>
+        "errors: erros)`, e percorra-os com `:for` no lugar do `<.inputs_for>`."
   end
 
   defp frame_note(%{public: true}, _code) do
@@ -475,7 +494,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   defp data_note(code) do
     assigns =
       # not the @ of an e-mail address
-      ~r/(?<![\w.])@[a-z_]+/
+      ~r/(?<![\w.])@[a-z_]+\??/
       |> Regex.scan(code)
       |> List.flatten()
       |> Enum.uniq()
@@ -498,14 +517,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       |> Regex.scan(code, capture: :all_but_first)
       |> List.flatten()
 
-    # <.pagination> sends "page" without the screen naming it
-    events = if String.contains?(code, "<.pagination"), do: events ++ ["page"], else: events
-
-    # <.table selected> and <.bulk_actions> do the same with theirs
+    # <.pagination>, <.upload> and <.table selected> send theirs without the screen naming them
     events =
-      if String.contains?(code, "selected={@selected}"),
-        do: events ++ ["select-row", "select-all", "clear-selection"],
-        else: events
+      events ++
+        for {part, sent} <- [
+              {"<.pagination", ["page"]},
+              {"<.upload", ["remove-upload"]},
+              {"selected={@selected}", ["select-row", "select-all", "clear-selection"]}
+            ],
+            String.contains?(code, part),
+            event <- sent,
+            do: event
 
     buttons = "os botões sem ação ganham `navigate` ou `phx-click`"
 

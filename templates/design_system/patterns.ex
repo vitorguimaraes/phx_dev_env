@@ -61,14 +61,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Carregando, não encontrado, sem permissão"
       ),
       pattern("formulario", "Formulário com erros", "Criar ou editar um item.",
-        components: ~w(header input fieldset radio toggle alert button),
+        components: ~w(header input fieldset radio toggle alert button upload),
         width: "xl",
         structure: [
           "Uma coluna, rótulo acima do campo, grupos em fieldset",
           "Erro abaixo do campo e um resumo em alert no topo",
-          "Ação principal e cancelar ao fim"
+          "Ação principal e cancelar ao fim; enquanto envia, o botão fica desabilitado e diz “Salvando…”"
         ],
-        states: "Inválido, enviando, salvo (flash)"
+        states: "Inválido, enviando, salvo (flash)",
+        variants: [
+          variant(
+            "arquivo",
+            "Envio de arquivo",
+            "O formulário recebe um arquivo: área de soltar, progresso, recusa e envio concluído."
+          ),
+          variant(
+            "itens",
+            "Itens que se repetem",
+            "Uma lista dentro do formulário, como os itens de um pedido: adicionar, remover e erro por linha."
+          )
+        ]
       ),
       pattern("configuracoes", "Configurações", "Preferências da conta ou do projeto.",
         components: ~w(tab card input toggle select button),

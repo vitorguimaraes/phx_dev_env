@@ -189,13 +189,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   @impl true
   def mount(params, _session, socket) do
     {:ok,
-     assign(socket,
+     socket
+     |> assign(
        page_title: "Prévia",
        theme_name: theme_name(params["theme"]),
        logo: logo_url(params["logo"]),
        page: 2,
-       selected: ["1042", "1041"]
-     )}
+       selected: ["1042", "1041"],
+       expense: Screens.new_expense(),
+       order: Screens.new_order()
+     )
+     |> allow_upload(:receipt, Screens.upload_options())}
   end
 
   # the tabs of the examples patch this page
@@ -241,6 +245,44 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   def handle_event("clear-selection", _params, socket),
     do: {:noreply, assign(socket, selected: [])}
 
+  # what was typed is kept in the forms whose screen changes: by the upload and by the rows
+  def handle_event("validate", %{"expense" => expense}, socket),
+    do: {:noreply, assign(socket, expense: expense)}
+
+  def handle_event("validate", %{"order" => order}, socket) do
+    rows =
+      order
+      |> Map.get("items", %{})
+      |> Enum.sort_by(fn {index, _row} -> String.to_integer(index) end)
+      |> Enum.map(fn {_index, row} -> sample_as_sent(row) end)
+
+    {:noreply, assign(socket, order: Map.put(order, "items", rows))}
+  end
+
+  # a row without fields, so no error shows before it is used, and with an id of its own, so it
+  # does not take the inputs of a removed one
+  def handle_event("add-item", _params, socket) do
+    row = %{"_persistent_id" => "new-#{System.unique_integer([:positive])}"}
+    {:noreply, update_rows(socket, &(&1 ++ [row]))}
+  end
+
+  def handle_event("remove-item", %{"index" => index}, socket) do
+    case Integer.parse(index) do
+      {number, ""} when number >= 0 -> {:noreply, update_rows(socket, &List.delete_at(&1, number))}
+      _ -> {:noreply, socket}
+    end
+  end
+
+  # the file of the form with an upload: it is sent, and never read
+  def handle_event("remove-upload", %{"ref" => ref}, socket),
+    do: {:noreply, cancel_upload(socket, :receipt, ref)}
+
+  # long enough to see the button say "Salvando…"
+  def handle_event("save", _params, socket) do
+    Process.sleep(1_000)
+    {:noreply, socket}
+  end
+
   # the other forms and buttons of the examples do nothing
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
@@ -255,10 +297,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
         tab={@tab}
         selected={@selected}
         logo={@logo}
+        expense={@expense}
+        order={@order}
+        upload={@uploads.receipt}
       />
     </div>
     """
   end
+
+  # the two sample rows stand for a form already sent: their errors stay as other fields change
+  defp sample_as_sent(%{"_persistent_id" => id} = row) when id in ["0", "1"],
+    do: Map.reject(row, fn {key, _value} -> String.starts_with?(key, "_unused_") end)
+
+  defp sample_as_sent(row), do: row
+
+  defp update_rows(socket, fun),
+    do: assign(socket, order: Map.update!(socket.assigns.order, "items", fun))
 
   defp order_ids, do: Enum.map(Screens.orders(), & &1.id)
 

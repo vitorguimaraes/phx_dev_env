@@ -35,12 +35,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("button", "Botão", "acoes", Core, :button,
         when: "Disparar uma ação. Para ir a outra página, use com `navigate`.",
         rule:
-          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo. `class` troca todas as classes do botão: para ocupar a largura, ponha-o em um `flex flex-col`.",
+          "`primary` conclui a tarefa da tela, uma por área. As outras ações visíveis vão sem `variant`; `ghost` é para cancelar, voltar e ações de barra; `error` só apaga ou cancela algo, inclusive na confirmação. O rótulo começa pelo verbo. O botão de salvar leva `phx-disable-with=\"Salvando…\"`; dentro de um `<.form>`, o que não envia leva `type=\"button\"`. `class` troca todas as classes do botão: para ocupar a largura, ponha-o em um `flex flex-col`.",
         when_not: "Texto que só leva a outro lugar no meio de um parágrafo: use `link`.",
         states: "Normal, hover, foco, desabilitado (`disabled`), enviando (`phx-disable-with`).",
         keyboard: "Tab foca; Enter e Espaço acionam.",
         example: ~S"""
-        <.button variant="primary" phx-disable-with="Salvando...">Salvar</.button>
+        <.button variant="primary" phx-disable-with="Salvando…">Salvar</.button>
         <.button phx-click="export"><.icon name="lucide-download" class="size-4" /> Exportar</.button>
         <.button variant="ghost" navigate="/">Cancelar</.button>
         """,
@@ -729,7 +729,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("upload", "Envio de arquivo", "entrada", DataInput, :upload,
         when: "Enviar arquivo em uma LiveView, com arrastar e soltar e progresso.",
         rule:
-          "Vai em um `<.form>` com `phx-change` e `phx-submit`. A LiveView chama `allow_upload/3` e, no evento `remove-upload`, `cancel_upload/3`. A dica diz os tipos e o tamanho aceitos.",
+          "Vai em um `<.form>` com `phx-change` e `phx-submit`. A LiveView chama `allow_upload/3`, com `auto_upload: true`, e no evento `remove-upload`, `cancel_upload/3`. A dica diz os tipos e o tamanho aceitos. O arquivo recusado mostra o motivo, e o enviado, a palavra “Enviado”.",
         when_not: "Página sem LiveView: use `fileinput`.",
         states: "Vazio, enviando com progresso, arquivo recusado, enviado.",
         keyboard:

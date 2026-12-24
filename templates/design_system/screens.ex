@@ -6,6 +6,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   """
   use __APP_WEB_MODULE__, :html
 
+  alias __APP_WEB_MODULE__.DesignSystem.ExampleForm
+
   # the HEEx of each screen, read from this file when it compiles: design/padroes/<id>.md and
   # /design-system carry it as the example of the pattern or of the variant
   @path Path.relative_to_cwd(__ENV__.file)
@@ -50,6 +52,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     %{at: "14/10 09:20", who: "Sistema", what: "aprovou o pagamento"},
     %{at: "14/10 09:12", who: "Ana Souza", what: "criou o pedido"}
   ]
+
+  # what was typed in the forms with an upload and with repeated rows, the second row wrong
+  @new_expense %{"description" => "Táxi até o cliente"}
+
+  @new_order %{
+    "customer" => "Ana Souza",
+    "items" => [
+      %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1"},
+      %{"_persistent_id" => "1", "product" => "Meia esportiva", "quantity" => "0"}
+    ]
+  }
+
+  def new_expense, do: @new_expense
+  def new_order, do: @new_order
+
+  @doc "What allow_upload/3 takes for the file of the form with an upload."
+  def upload_options,
+    do: [accept: ~w(.pdf .png .jpg .jpeg), max_file_size: 2_000_000, auto_upload: true]
 
   @tabs ~w(dados itens historico)
 
@@ -100,6 +120,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :tab, :string, default: "dados", doc: "of the detail screen, one of `tabs/0`"
   attr :selected, :list, default: ["1042", "1041"], doc: "the ids marked in the list"
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
+  attr :expense, :map, doc: "what was typed in the form with an upload"
+  attr :order, :map, doc: "what was typed in the form with repeated rows"
+  attr :upload, Phoenix.LiveView.UploadConfig, doc: "of the form with an upload"
 
   def screen(%{id: "login"} = assigns) do
     assigns = assign(assigns, form: to_form(%{"email" => "", "password" => ""}, as: :user))
@@ -348,6 +371,77 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "formulario", variant: "arquivo"} = assigns) do
+    assigns =
+      assigns
+      |> assign_new(:expense, &new_expense/0)
+      |> assign_new(:upload, &empty_upload/0)
+
+    assigns = assign(assigns, form: to_form(assigns.expense, as: :expense))
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Nova despesa</.header>
+      <.form for={@form} id="expense-form" phx-change="validate" phx-submit="save" class="space-y-3">
+        <.input field={@form[:description]} label="Descrição" />
+        <.upload upload={@upload} label="Comprovante" hint="PDF ou imagem, até 2 MB" />
+        <div class="flex justify-end gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar despesa</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "formulario", variant: "itens"} = assigns) do
+    assigns = assign_new(assigns, :order, &new_order/0)
+    invalid? = Enum.any?(assigns.order["items"], &(ExampleForm.row_errors(&1) != []))
+    assigns = assign(assigns, form: ExampleForm.new(assigns.order), invalid?: invalid?)
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.alert :if={@invalid?} kind="error" title="Há itens para corrigir">
+        Veja os campos marcados abaixo.
+      </.alert>
+      <.form for={@form} id="order-form" phx-change="validate" phx-submit="save" class="space-y-3">
+        <.input field={@form[:customer]} label="Cliente" />
+        <.fieldset legend="Itens">
+          <.inputs_for :let={item} field={@form[:items]}>
+            <div class="grid grid-cols-[1fr_auto] items-start gap-x-2 border-b border-base-300 sm:grid-cols-[1fr_13rem_auto]">
+              <div class="col-span-2 sm:col-span-1">
+                <.input field={item[:product]} label="Produto" />
+              </div>
+              <.input field={item[:quantity]} type="number" label="Quantidade" />
+              <div class="pt-6">
+                <.button
+                  type="button"
+                  variant="ghost"
+                  phx-click="remove-item"
+                  phx-value-index={item.index}
+                  aria-label={"Remover o item #{item.index + 1}"}
+                >
+                  <.icon name="lucide-trash" />
+                </.button>
+              </div>
+            </div>
+          </.inputs_for>
+          <div>
+            <.button type="button" phx-click="add-item">
+              <.icon name="lucide-plus" class="size-4" /> Adicionar item
+            </.button>
+          </div>
+        </.fieldset>
+        <div class="flex justify-end gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar pedido</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
   def screen(%{id: "formulario"} = assigns) do
     params = %{"name" => "", "email" => "ana@", "notes" => "", "person" => "person"}
     errors = [name: {"não pode ficar em branco", []}, email: {"precisa ter um domínio", []}]
@@ -380,7 +474,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <.toggle field={@form[:news]} label="Enviar novidades por e-mail" />
         <div class="flex justify-end gap-2">
           <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
-          <.button variant="primary">Salvar cliente</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar cliente</.button>
         </div>
       </.form>
     </div>
@@ -615,5 +709,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </.table>
     </div>
     """
+  end
+
+  defp empty_upload do
+    %Phoenix.LiveView.Socket{}
+    |> Phoenix.LiveView.allow_upload(:receipt, upload_options())
+    |> then(& &1.assigns.uploads.receipt)
   end
 end

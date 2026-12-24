@@ -815,11 +815,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     ])
     |> render_upload("nota.pdf")
 
-    assert has_element?(view, "#component-upload progress[value='100']")
+    assert has_element?(view, "#component-upload p[role=status]", "Enviado")
 
     view |> element("#component-upload button[aria-label='Remover nota.pdf']") |> render_click()
 
-    refute has_element?(view, "#component-upload progress")
+    refute has_element?(view, "#component-upload p[role=status]")
   end
 
   test "changes the page of the pagination example", %{conn: conn} do
@@ -884,6 +884,75 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe?tab=nada")
     assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+  end
+
+  test "the form with an upload shows the progress, the file sent and the one refused", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=arquivo")
+    assert has_element?(view, "#expense-form button[phx-disable-with='Salvando…']")
+    refute has_element?(view, "#expense-form ul")
+
+    view |> form("#expense-form", %{expense: %{description: "Hotel"}}) |> render_change()
+    receipt = receipt(view, "nota.pdf", "application/pdf")
+
+    render_upload(receipt, "nota.pdf", 50)
+    assert has_element?(view, "#expense-form progress[value='50']")
+    render_upload(receipt, "nota.pdf", 50)
+    assert has_element?(view, "#expense-form p[role=status]", "Enviado")
+    refute has_element?(view, "#expense-form progress")
+    # what was typed survives the render of the upload
+    assert has_element?(view, "#expense_description[value='Hotel']")
+
+    view |> element("button[aria-label='Remover nota.pdf']") |> render_click()
+    refute has_element?(view, "#expense-form ul")
+
+    refused = receipt(view, "nota.exe", "application/x-msdownload")
+    assert {:error, [[_ref, :not_accepted]]} = render_upload(refused, "nota.exe")
+    assert has_element?(view, "#expense-form [role=alert]", "Este tipo de arquivo não é aceito")
+    refute has_element?(view, "#expense-form progress")
+  end
+
+  test "the form with repeated rows adds, removes and shows the error of each row", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=itens")
+    assert has_element?(view, "input[name='order[items][0][product]'][value='Tênis de caminhada']")
+    assert has_element?(view, "#order-form", "precisa ser maior que zero")
+    refute has_element?(view, "#order-form", "escolha um produto")
+
+    # a sample row keeps its error while the person changes another field
+    meia = %{"_persistent_id" => "1", "quantity" => "0", "_unused_quantity" => ""}
+    tenis = %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1"}
+    items = %{"0" => tenis, "1" => Map.put(meia, "product", "Meia esportiva")}
+    render_change(view, "validate", %{"order" => %{"items" => items}})
+    assert has_element?(view, "#order-form", "precisa ser maior que zero")
+
+    view |> element("button", "Adicionar item") |> render_click()
+    assert has_element?(view, "input[name='order[items][2][product]']")
+    # a row just added has no error
+    refute has_element?(view, "#order-form", "escolha um produto")
+
+    view
+    |> form("#order-form", %{order: %{items: %{"2" => %{product: "", quantity: "3"}}}})
+    |> render_change()
+
+    assert has_element?(view, "#order-form", "escolha um produto")
+
+    view |> element("button[aria-label='Remover o item 2']") |> render_click()
+    refute has_element?(view, "input[value='Meia esportiva']")
+    refute has_element?(view, "#order-form", "precisa ser maior que zero")
+    # the added row is now the second, with what was typed in it
+    assert has_element?(view, "input[name='order[items][1][quantity]'][value='3']")
+
+    for _ <- 1..2 do
+      view |> element("button[aria-label='Remover o item 1']") |> render_click()
+    end
+
+    refute has_element?(view, "input[name^='order[items]']")
+    refute has_element?(view, "[role=alert]", "Há itens para corrigir")
+  end
+
+  defp receipt(view, name, type) do
+    file_input(view, "#expense-form", :receipt, [%{name: name, content: "%PDF-1.4", type: type}])
   end
 
   test "the preview renders each screen and ignores unknown parameters", %{conn: conn} do

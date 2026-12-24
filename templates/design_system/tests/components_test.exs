@@ -286,6 +286,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     assert LazyHTML.text(document) =~ "PDF até 2 MB"
   end
 
+  test "a button of a form can be one that does not submit it" do
+    assigns = %{}
+
+    assert rendered_to_string(~H|<.button type="button">Adicionar</.button>|) =~ ~s(type="button")
+  end
+
   test "the logo previews another file only when asked to" do
     assigns = %{}
 

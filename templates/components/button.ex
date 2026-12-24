@@ -10,8 +10,9 @@
       <.button phx-click="go" variant="primary">Send!</.button>
       <.button variant="ghost" size="sm">Cancel</.button>
       <.button navigate={~p"/"}>Home</.button>
+      <.button type="button" phx-click="add">Add a row</.button>
   """
-  attr :rest, :global, include: ~w(href navigate patch method download name value disabled form)
+  attr :rest, :global, include: ~w(href navigate patch method download name value disabled form type)
   attr :class, :any
 
   attr :variant, :string,

@@ -111,6 +111,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert detail =~ "`push_hide_modal/2`"
     assert detail =~ ~s|<.table :if={@tab == "itens"}|
     assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
+    attachment = read(root, "design/padroes/formulario-arquivo.md")
+    assert attachment =~ "`validate`, `save`, `remove-upload`"
+    assert attachment =~ "`consume_uploaded_entries/3`"
+    rows = read(root, "design/padroes/formulario-itens.md")
+    assert rows =~ "`validate`, `save`, `remove-item`, `add-item`"
+    assert rows =~ "<.inputs_for"
+    assert rows =~ "`@invalid?`"
+    assert rows =~ ~s|to_form(linha, as: "order[items][\#{i}]"|
 
     assert read(root, "AGENTS.md") =~
              "<!-- design-system:inicio -->\n" <>
