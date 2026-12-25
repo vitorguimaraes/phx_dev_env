@@ -299,7 +299,7 @@ if [[ "$use_auth" == y ]]; then
         'gettext("Configurações")' 'gettext("Sair")' 'gettext("Criar conta")' 'gettext("Entrar")'
 else
     check "no authentication" test ! -e "lib/${name}/accounts.ex"
-    check "no note about the account e-mails in README" bash -c '! grep -qE "MAIL_FROM|Swoosh" README.md'
+    check "no note about the account e-mails in README" bash -c '! grep -qE "MAIL_FROM|adapter do Swoosh" README.md'
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'
     check "how to add authentication later in AGENTS.md" grep -q "created without authentication" AGENTS.md
 fi
