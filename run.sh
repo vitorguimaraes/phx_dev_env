@@ -648,6 +648,34 @@ if [[ "$use_auth" == y ]]; then
     swap "$settings_test" '"A link to confirm your email"' '"Enviamos ao novo endereço um link"'
     swap "$settings_test" '"Change Email"' '"Trocar e-mail"'
     swap "$settings_test" '"Save Password"' '"Salvar senha"'
+
+    # the messages of the session controller, and the tests that expect them
+    swap "$session" '"User confirmed successfully."' '"Conta confirmada."'
+    swap "$session" '"Welcome back!"' '"Que bom ter você de volta!"'
+    swap "$session" '"The link is invalid or it has expired."' '"O link é inválido ou expirou."'
+    swap "$session" '"Password updated successfully!"' '"Senha trocada."'
+    swap "$session" '"Logged out successfully."' '"Você saiu da conta."'
+    for file in "$session_test" "$confirmation_test"; do
+        swap "$file" '"Welcome back!"' '"Que bom ter você de volta!"'
+    done
+    swap "$session_test" '"User confirmed successfully."' '"Conta confirmada."'
+    swap "$session_test" '"The link is invalid or it has expired."' '"O link é inválido ou expirou."'
+    swap "$session_test" '"Logged out successfully"' '"Você saiu da conta"'
+    swap "$confirmation_test" '"User confirmed successfully"' '"Conta confirmada"'
+    swap "$settings_test" '"Password updated successfully"' '"Senha trocada"'
+
+    # the errors of the user schema (the message itself is in Portuguese, not in errors.po)
+    user_schema="lib/${project_name}/accounts/user.ex"
+    accounts_test="test/${project_name}/accounts_test.exs"
+    for file in "$user_schema" "$accounts_test" "$registration_test" "$settings_test"; do
+        swap "$file" '"must have the @ sign and no spaces"' '"deve ter o sinal @ e não ter espaços"'
+    done
+    for file in "$user_schema" "$settings_test"; do
+        swap "$file" '"did not change"' '"não mudou"'
+    done
+    for file in "$user_schema" "$accounts_test" "$settings_test"; do
+        swap "$file" '"does not match password"' '"não corresponde à senha"'
+    done
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)
