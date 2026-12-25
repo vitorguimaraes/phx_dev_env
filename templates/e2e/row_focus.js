@@ -262,6 +262,13 @@ async page => {
     await patch(() => press('button:has-text("Limpar seleção")'))
     await is("Selecionar todos")
   })
+  // the modal stays open after the button that opened it left with the selection
+  await test("1.51 the modal of a button of the bar, then Escape", "list=list&select=all", async is => {
+    await openModal('button:has-text("Arquivar")')
+    await server("clear_selection")
+    await escape()
+    await is("Selecionar todos")
+  })
 
   return results.join("\n")
 }

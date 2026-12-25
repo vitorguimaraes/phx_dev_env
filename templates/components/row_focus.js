@@ -5,7 +5,8 @@
 // The same for the button of an <.empty_state>, as "Limpar busca", that leaves with it or is hidden
 // by the rows that arrived: to the title. And for a button of <.bulk_actions>, as "Limpar seleção",
 // that leaves with the selection: to the "Selecionar todos" of the table after the bar, or else to the
-// title. With the focus anywhere else, nothing changes
+// title. The same place when a <.modal> closes and the button of the bar that opened it is gone. With
+// the focus anywhere else, nothing changes
 const controls = "a[href], button, input, select, textarea, summary"
 const all = el => [...el.querySelectorAll(controls)]
 const controlsOf = row => all(row).filter(el => !el.closest("dialog"))
@@ -58,7 +59,7 @@ document.addEventListener("ui:show-modal", ({target, detail}) => {
   if (!control) return
   const row = rowOf(control)
   opened.set(target, {
-    control, row, command: control.getAttribute("phx-click"),
+    control, row, bar: control.closest("[data-bulk-actions]"), command: control.getAttribute("phx-click"),
     // where to go if the row leaves while the modal is open
     others: row && neighbors(row), index: row && controlsOf(row).indexOf(control)
   })
@@ -79,12 +80,14 @@ const openerOf = modal => {
 }
 
 // the focus of a <.modal> that is gone: to what opened it or, with the row gone with its item or
-// without the button, to another one, as in focusRow
+// without the button, to another one, as in focusRow, or, with the bar of <.bulk_actions> emptied,
+// where "Limpar seleção" leads
 function giveBack(modal) {
   const opener = openerOf(modal)
   if (opener) return focus(opener)
-  const {row, others, index} = opened.get(modal)
-  if (row) focusRow(row, others, index)
+  const {row, others, index, bar} = opened.get(modal)
+  if (row) return focusRow(row, others, index)
+  if (bar) focusSelectAll(bar)
 }
 
 // on close, the browser gives the focus back to what had it on open. When a patch drew that control

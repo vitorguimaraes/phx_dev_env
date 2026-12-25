@@ -126,7 +126,9 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
 
       <.bulk_actions :if={@selected} count={length(@selected)} on_clear="clear_selection">
         <.button phx-click="noop">Exportar</.button>
+        <.button phx-click={show_modal("bulk")}>Arquivar</.button>
       </.bulk_actions>
+      <.modal :if={@selected} id="bulk" title="Arquivar?" close_label="Cancelar">Aviso.</.modal>
 
       <.table
         id="items"
