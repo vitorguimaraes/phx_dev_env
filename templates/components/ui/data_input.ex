@@ -60,6 +60,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         first: first,
         weeks: Enum.chunk_every(days, 7),
         weekdays: weekdays(),
+        month_name: month,
         title: title,
         previous: Date.add(first, -1),
         next: Date.add(Date.end_of_month(first), 1)
@@ -99,13 +100,21 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         </thead>
         <tbody>
           <tr :for={week <- @weeks}>
-            <td :for={day <- week}>
+            <td :for={{day, {_initial, weekday}} <- Enum.zip(week, @weekdays)}>
               <button
                 :if={day.month == @first.month}
                 type="button"
                 class={["btn btn-sm btn-square", day_class(day, @selected)]}
                 phx-click={@on_select}
                 phx-value-date={day}
+                aria-label={
+                  gettext("%{weekday}, %{day} de %{month} de %{year}",
+                    weekday: weekday,
+                    day: day.day,
+                    month: @month_name,
+                    year: @first.year
+                  )
+                }
                 aria-pressed={to_string(day == @selected)}
               >
                 {day.day}

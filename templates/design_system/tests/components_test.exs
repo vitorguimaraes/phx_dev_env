@@ -360,6 +360,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
              ~w(D S T Q Q S S)
   end
 
+  # Tab goes from day to day, and the number alone says neither the month nor the weekday
+  test "each day of the calendar is named by its whole date" do
+    assigns = %{month: @date}
+
+    days =
+      ~H"<.calendar month={@month} />"
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("button[aria-pressed]")
+
+    names = LazyHTML.attribute(days, "aria-label")
+
+    assert length(names) == 31
+    assert hd(names) == "quinta-feira, 1 de outubro de 2026"
+    assert List.last(names) == "sábado, 31 de outubro de 2026"
+
+    # the number on the button is in its name, so saying it still reaches the button
+    for {name, number} <- Enum.zip(names, Enum.map(days, &LazyHTML.text/1)) do
+      assert name =~ ", #{String.trim(number)} de "
+    end
+  end
+
   test "an upload has the drop area around the file input" do
     assigns = %{upload: upload_config()}
 
