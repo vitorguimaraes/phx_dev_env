@@ -67,7 +67,7 @@ Depois, ele:
 
 - cria o projeto Phoenix pelo container, com os arquivos no seu usuário;
 - configura o `config/dev.exs` e o `config/test.exs` para usar o banco do `.env` (sem Ecto, o serviço e as variáveis do banco são removidos);
-- opcionalmente, gera a autenticação com páginas em LiveView (`mix phx.gen.auth Accounts User users --live`);
+- opcionalmente, gera a autenticação com páginas em LiveView (`mix phx.gen.auth Accounts User users --live`), com o menu da conta em português e as telas de entrar, criar conta, confirmar a conta e configurações em português e no padrão das telas modelo;
 - renomeia a pasta atual com o nome do projeto;
 - move o `dev.sh` para `scripts/`;
 - cria o `.env.example` e adiciona o `.env` ao `.gitignore`;
