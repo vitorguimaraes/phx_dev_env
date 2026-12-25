@@ -296,7 +296,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         @media (min-width: 64rem) and (min-height: 40rem) {
           html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
             body { padding-bottom: 0; }
-            #main-content > div { padding-bottom: 8rem; }
+            #main-content > div { padding-bottom: 11.5rem; }
           }
         }
       </style>
