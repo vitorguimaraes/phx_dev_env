@@ -142,6 +142,7 @@ check "skip link target and logo description in the layout" bash -c "! grep -q '
 check "table with frame and selection, Layouts.app with a width option" bash -c "grep -qF 'attr :selected, :list' lib/${name}_web/components/core_components.ex && grep -qF 'attr :width, :string' lib/${name}_web/components/layouts.ex && grep -q 'width=\"xl\"' priv/templates/phx.gen.live/form.ex.eex"
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
 check "flash fits a 320 px screen" grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "lib/${name}_web/components/core_components.ex"
+check "flash at the bottom of the screen" bash -c "grep -qF 'toast toast-bottom toast-end' lib/${name}_web/components/core_components.ex && ! grep -q 'toast-top' lib/${name}_web/components/core_components.ex"
 check "Phoenix messages of the layout and core_components in Portuguese" bash -c "grep -q 'Sem conexão com a internet' lib/${name}_web/components/layouts.ex && grep -q 'gettext(\"Fechar\")' lib/${name}_web/components/core_components.ex && grep -q 'gettext(\"Ações\")' lib/${name}_web/components/core_components.ex && ! grep -qE 'find the internet|Attempting to reconnect|Something went wrong|gettext\(\"(close|Actions)\"\)' lib/${name}_web/components/{layouts,core_components}.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
 check "no template markers or placeholders left" bash -c \

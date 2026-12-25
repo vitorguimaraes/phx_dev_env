@@ -787,6 +787,8 @@ sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' 
 sed -i 's/max-w-80 sm:max-w-96/max-w-[calc(100vw-2rem)] sm:max-w-96/' "$core_components"
 grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
     || die "Could not limit the width of the flash in $core_components."
+# at the top, where Phoenix puts it, an open flash covers the theme buttons, also with the focus
+swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-end'
 
 # a multiple select with nothing chosen sends nothing: the error of a required list stays hidden,
 # and editing keeps the old choices. A hidden field sends it anyway, as the checkbox does
