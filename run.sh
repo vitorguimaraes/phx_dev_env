@@ -1018,7 +1018,7 @@ grep -qF 'opacity-80 group-hover:opacity-100' "$core_components" \
     || die "Could not raise the contrast of the close button of the flash in $core_components."
 # at the top, where Phoenix puts it, an open flash covers the theme buttons, also with the focus
 swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-end'
-# at the bottom, it covers what gets the focus by Tab. 11rem fits a flash of seven lines. Closed
+# at the bottom, it covers what gets the focus by Tab. 11.5rem fits a flash of seven lines. Closed
 # in a page without LiveView, the flash stays in the page with display: none. --flash-lift is set by
 # a page that shows the flash higher up, like a prototype with its toolbar
 cat >> assets/css/app.css <<'CSS'
@@ -1027,7 +1027,7 @@ cat >> assets/css/app.css <<'CSS'
    gets the focus to above it, and the page gets the room to scroll the last one up there.
    A page that shows the flash higher up says by how much in --flash-lift */
 html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
-  scroll-padding-bottom: calc(11rem + var(--flash-lift, 0px));
+  scroll-padding-bottom: calc(11.5rem + var(--flash-lift, 0px));
   body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }
 }
 CSS

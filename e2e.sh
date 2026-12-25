@@ -195,8 +195,8 @@ check "a long word wraps in the flash" grep -qF '<div class="min-w-0 wrap-anywhe
 check "flash fits a 320 px screen" grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "lib/${name}_web/components/core_components.ex"
 check "the close button of the flash stands out" grep -qF 'opacity-80 group-hover:opacity-100' "lib/${name}_web/components/core_components.ex"
 check "flash at the bottom of the screen" bash -c "grep -qF 'toast toast-bottom toast-end' lib/${name}_web/components/core_components.ex && ! grep -q 'toast-top' lib/${name}_web/components/core_components.ex"
-check "the focus scrolls above an open flash" grep -qF 'scroll-padding-bottom: calc(11rem + var(--flash-lift, 0px));' assets/css/app.css
-check "an open flash leaves room at the end of the page, on any width" bash -c "grep -A1 -F 'scroll-padding-bottom: calc(11rem' assets/css/app.css | grep -qF 'body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }'"
+check "the focus scrolls above an open flash" grep -qF 'scroll-padding-bottom: calc(11.5rem + var(--flash-lift, 0px));' assets/css/app.css
+check "an open flash leaves room at the end of the page, on any width" bash -c "grep -A1 -F 'scroll-padding-bottom: calc(11.5rem' assets/css/app.css | grep -qF 'body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }'"
 check "Phoenix messages of the layout and core_components in Portuguese" bash -c "grep -q 'Sem conexão com a internet' lib/${name}_web/components/layouts.ex && grep -q 'gettext(\"Fechar\")' lib/${name}_web/components/core_components.ex && grep -q 'gettext(\"Ações\")' lib/${name}_web/components/core_components.ex && ! grep -qE 'find the internet|Attempting to reconnect|Something went wrong|gettext\(\"(close|Actions)\"\)' lib/${name}_web/components/{layouts,core_components}.ex"
 check "error pages in Portuguese" bash -c "grep -qF 'gettext(\"Página não encontrada\")' lib/${name}_web/controllers/error_html.ex && ! grep -q 'status_message_from_template' lib/${name}_web/controllers/error_html.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
@@ -516,7 +516,7 @@ check "CSP nonce on the mailbox preview" csp_page_ok /dev/mailbox
 check "CSP without unsafe-inline scripts" bash -c "! curl -sI $url | grep -i '^content-security-policy:' | grep -q \"script-src[^;]*unsafe-inline\""
 check "app.css has the Lucide icons" bash -c "curl -s $url/assets/css/app.css | grep -q 'lucide-'"
 check "app.css has the fonts" bash -c "curl -s $url/assets/css/app.css | grep -q 'figtree-latin-wght-normal.woff2'"
-check "app.css keeps the focus above the flash" bash -c "curl -s $url/assets/css/app.css | grep -q 'scroll-padding-bottom: calc(11rem'"
+check "app.css keeps the focus above the flash" bash -c "curl -s $url/assets/css/app.css | grep -q 'scroll-padding-bottom: calc(11.5rem'"
 check "the prototype toolbar raises that room with the flash" bash -c "curl -s $url/assets/css/app.css | grep -q -- '--flash-lift: 5rem'"
 check "the focus scrolls above the prototype toolbar without a flash" bash -c "curl -s $url/assets/css/app.css | grep -qF 'scroll-pb-20'"
 check "the design system keeps the room of the flash in its main area" bash -c "curl -s $url/design-system | grep -qF '#main-content { scroll-padding-bottom: 11rem; }'"
