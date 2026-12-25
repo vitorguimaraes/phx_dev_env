@@ -667,11 +667,12 @@ fi
 
 # one check per line of the report of a browser test, "ok|<case>" or "FAIL|<case>|<what was found>"
 browser_test() { # script of templates/e2e, address of its page, prefix of its checks
-    local report result scenario found
+    local report opened result scenario found
     browser_session="e2e-$id"
-    report=$(cd "$work/e2e" &&
-        playwright-cli -s="$browser_session" open "$url/$2" >/dev/null 2>&1 &&
-        playwright-cli -s="$browser_session" --raw run-code --filename="$1" 2>&1) || true
+    # the output of a browser that opens is left out: only its error goes into the report
+    report=$(cd "$work/e2e" && {
+        opened=$(playwright-cli -s="$browser_session" open "$url/$2" 2>&1) || { printf '%s\n' "$opened"; false; }
+    } && playwright-cli -s="$browser_session" --raw run-code --filename="$1" 2>&1) || true
     # the value comes out as a JSON string
     report=$(perl -pe 's/^"|"$//g; s/\\n/\n/g; s/\\"/"/g' <<< "$report")
     while IFS='|' read -r result scenario found; do
@@ -679,7 +680,8 @@ browser_test() { # script of templates/e2e, address of its page, prefix of its c
         check "$3, $scenario${found:+: $found}" test "$result" = ok
     done <<< "$report"
     # a browser that does not open, or a script that breaks, leaves no line of a case
-    grep -qE '^(ok|FAIL)\|' <<< "$report" || printf "%s\n" "$report" | tail -20
+    # from the top: the message of an error comes before the logs of the browser
+    grep -qE '^(ok|FAIL)\|' <<< "$report" || printf "%s\n" "$report" | head -20
     check "the browser test of $1 ran" grep -qE '^(ok|FAIL)\|' <<< "$report"
 }
 
