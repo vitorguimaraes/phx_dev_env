@@ -284,14 +284,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         <%= font_faces(@model) %>
       </style>
 
-      <%!-- at lg the page is the height of the screen and only <main> scrolls: the room that an open
-      flash asks for (app.css) goes there, not to the body, where it only added a second scroll bar.
-      A short screen keeps it on the body: only the page scroll lifts what is in a sticky preview --%>
+      <%!-- at lg the page is the height of the screen and only <main> scrolls: it gets the room that an
+      open flash asks for (app.css). The body gives its own up, as there it only added a second scroll
+      bar, except on a short screen: only the page scroll lifts what is in a sticky preview --%>
       <style>
+        @media (min-width: 64rem) {
+          html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
+            #main-content { scroll-padding-bottom: 11.5rem; }
+          }
+        }
         @media (min-width: 64rem) and (min-height: 40rem) {
           html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
             body { padding-bottom: 0; }
-            #main-content { scroll-padding-bottom: 11.5rem; }
             #main-content > div { padding-bottom: 8rem; }
           }
         }
