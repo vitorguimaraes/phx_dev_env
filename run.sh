@@ -743,6 +743,26 @@ if [[ "$use_auth" == y ]]; then
     for file in "$user_schema" "$accounts_test" "$settings_test"; do
         swap "$file" '"does not match password"' '"não corresponde à senha"'
     done
+
+    # the account e-mails; the address stays alone on its line, where the generated tests cut the
+    # token out of the text
+    notifier="lib/${project_name}/accounts/user_notifier.ex"
+    swap "$notifier" 'Hi #{user.email},' 'Olá, #{user.email}.'
+    swap "$notifier" '"Update email instructions"' '"Confirme a troca de e-mail"'
+    swap "$notifier" 'You can change your email by visiting the URL below:' \
+        'Para trocar o e-mail da sua conta, abra o endereço abaixo:'
+    swap "$notifier" "If you didn't request this change, please ignore this." \
+        'Se você não pediu essa troca, ignore este e-mail.'
+    swap "$notifier" '"Log in instructions"' '"Seu link para entrar"'
+    swap "$notifier" 'You can log into your account by visiting the URL below:' \
+        'Para entrar na sua conta, abra o endereço abaixo:'
+    swap "$notifier" "If you didn't request this email, please ignore this." \
+        'Se você não pediu este link, ignore este e-mail.'
+    swap "$notifier" '"Confirmation instructions"' '"Confirme sua conta"'
+    swap "$notifier" 'You can confirm your account by visiting the URL below:' \
+        'Para confirmar sua conta, abra o endereço abaixo:'
+    swap "$notifier" "If you didn't create an account with us, please ignore this." \
+        'Se você não criou uma conta, ignore este e-mail.'
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)

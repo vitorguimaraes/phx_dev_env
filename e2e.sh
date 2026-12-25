@@ -246,6 +246,10 @@ if [[ "$use_auth" == y ]]; then
     # only the end of the e-mail error, so a rewording of its start does not fail the check
     check "user errors of phx.gen.auth in Portuguese" has_texts "lib/${name}/accounts/user.ex" \
         'não ter espaços"' '"não mudou"' '"não corresponde à senha"'
+    # no generated test reads the subject or the text of the e-mails
+    check "account e-mails of phx.gen.auth in Portuguese" bash -c \
+        'for text in "Confirme a troca de e-mail" "Seu link para entrar" "Confirme sua conta" "abra o endereço abaixo" "ignore este e-mail"; do grep -qF "$text" "$1" || exit 1; done; ! grep -qE "Hi #|You can |If you didn|instructions\"" "$1"' \
+        _ "lib/${name}/accounts/user_notifier.ex"
     # no generated test reads these links
     check "account menu of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/components/layouts/root.html.heex" \
         'gettext("Configurações")' 'gettext("Sair")' 'gettext("Criar conta")' 'gettext("Entrar")'
