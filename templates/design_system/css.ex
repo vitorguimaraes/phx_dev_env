@@ -84,22 +84,34 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
         padding-block: clamp(0px, (var(--size) - 1lh) / 2 - var(--border, 1px), 0.25rem);
       }
 
-      /* a trilha rola de lado, e isso cortava o anel de foco do link na ponta: o recuo dá lugar aos
-         4 px dele, e a margem negativa mantém o texto alinhado com o resto da tela */
+      /* a trilha corta o que passa da borda, e isso cortava o anel de foco do link na ponta: o recuo
+         dá lugar aos 4 px dele, e a margem negativa mantém o texto alinhado com o resto da tela */
       :where(.breadcrumbs) {
         max-width: calc(100% + 0.5rem);
         margin-inline: -0.25rem;
         padding-inline: 0.25rem;
       }
 
-      /* o último item, quando longo, era cortado na borda e fazia a trilha rolar: agora encolhe e
-         termina em reticências. O mínimo impede que suma quando os de antes já enchem a linha */
-      :where(.breadcrumbs li:last-child) {
-        min-width: 6rem;
+      /* a trilha quebra a linha em vez de rolar de lado: o Chromium não rola até um link que já
+         aparece em parte, e o foco ficava em um link cortado. Um nome maior que a linha quebra no meio,
+         e o vão entre as linhas afasta os alvos de toque */
+      :where(.breadcrumbs > :is(menu, ul, ol)) {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
 
-      /* a seta antes dele também é um item flex, e encolhia junto */
-      :where(.breadcrumbs li:last-child)::before {
+      /* o último item não quebra: fica na linha enquanto couberem 6rem dele, e o que não couber termina
+         em reticências */
+      :where(.breadcrumbs li:last-child) {
+        min-width: 6rem;
+        flex: 1 1 0%;
+        white-space: nowrap;
+      }
+
+      /* a seta antes de cada item também é um item flex, e encolhia junto */
+      :where(.breadcrumbs li)::before {
         flex-shrink: 0;
       }
 
