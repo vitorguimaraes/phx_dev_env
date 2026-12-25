@@ -894,6 +894,30 @@ perl -0pi -e 's#^ *<\.live_title [^\n]*Phoenix Framework.*?</\.live_title>#$ENV{
 grep -qF "<title data-suffix=\" · $app_module\">" "$root_layout" \
     || die "Could not set the title of the tabs in $root_layout."
 
+# each generated screen has a title of its own: without one the tab shows only the name of the
+# project and, after a live navigation, keeps the title of the screen before
+page_controller="lib/${project_name}_web/controllers/page_controller.ex"
+swap "$page_controller" 'render(conn, :home)' 'render(conn, :home, page_title: gettext("Início"))'
+# in mix phx.gen.html, an assign before each render, so that no line gets long; create and update
+# draw the form again on an error
+INDEX_TITLE='<%= schema.human_plural %>' SHOW_TITLE="Detalhes de $singular" \
+    NEW_TITLE="Adicionar $singular" EDIT_TITLE="Editar $singular" perl -pi -e '
+    $found += s{^( *)(?=render\(conn, :(index|show|new|edit), )}
+        {$1 . "conn = assign(conn, :page_title, gettext(\"" . $ENV{uc($2) . "_TITLE"} . "\"))\n" . $1}e;
+    END { exit !($found == 6) }' "$controller" \
+    || die "Could not add the titles of the tabs to $controller."
+# in phx.gen.auth, the heading of the screen, in the mount that draws it
+if [[ "$use_auth" == y ]]; then
+    for entry in 'login|_params|Entrar' 'registration|_params|Criar conta' \
+        'confirmation|%{"token" => token}|Boas-vindas' 'settings|_params|Configurações'; do
+        IFS='|' read -r screen params title <<< "$entry"
+        mount="def mount($params, _session, socket) do"
+        swap "lib/${project_name}_web/live/user_live/$screen.ex" "$mount" "$mount
+    socket = assign(socket, :page_title, gettext(\"$title\"))
+"
+    done
+fi
+
 # the account menu of phx.gen.auth: a long e-mail wraps instead of being cut off on the left, and
 # the links are in Portuguese
 if [[ "$use_auth" == y ]]; then

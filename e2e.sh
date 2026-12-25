@@ -539,6 +539,25 @@ if [[ "$use_auth" == y ]]; then
     check "log in and sign up served without header, with the CSS that hides the menu" served_without_header
 fi
 
+# each generated screen has a title of its own, shown in its tab
+tab_title() { curl -s "$url$1" | grep -qF "$2 · $module"; } # path, title
+check "tab title of the home page" tab_title / 'Início'
+if [[ "$use_ecto" == y ]]; then
+    check "tab titles of the screens of phx.gen.html" bash -c \
+        "[[ \$(grep -c 'conn = assign(conn, :page_title, gettext(' lib/${name}_web/controllers/brand_controller.ex) == 6 ]]"
+    if [[ "$use_auth" == n ]]; then
+        check "tab title of a list of phx.gen.html, as served" tab_title /brands 'Brands'
+        check "tab title of a form of phx.gen.html, as served" tab_title /brands/new 'Adicionar brand'
+    fi
+fi
+if [[ "$use_auth" == y ]]; then
+    check "tab title of log in" tab_title /users/log-in 'Entrar'
+    check "tab title of sign up" tab_title /users/register 'Criar conta'
+    check "tab titles of confirmation and settings" bash -c "
+        grep -qF ':page_title, gettext(\"Boas-vindas\"))' lib/${name}_web/live/user_live/confirmation.ex &&
+        grep -qF ':page_title, gettext(\"Configurações\"))' lib/${name}_web/live/user_live/settings.ex"
+fi
+
 if [[ "$build_release" == y ]]; then
     printf "\n== Production image\n"
     docker build -t "${name}_release" .

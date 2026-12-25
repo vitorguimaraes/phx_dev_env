@@ -82,6 +82,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     - NUNCA alterar o logo.
     - DEVE tratar carregando, vazio e erro em telas com dados.
     - DEVE funcionar a partir de 320 px de largura.
+    - DEVE definir o `page_title` de toda tela nova: é o nome que aparece na aba do navegador.
     - NUNCA declarar uma tela pronta sem rodar mix precommit.
 
     ### Qual tela seguir
