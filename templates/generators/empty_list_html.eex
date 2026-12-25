@@ -1,14 +1,10 @@
-  <.empty_state :if={@<%= schema.collection %> == []} title={gettext("Nenhum registro ainda")}>
-    {gettext("Os registros aparecem aqui assim que o primeiro for criado.")}
-    <:actions>
-      <.button href={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/new"}>
-        {gettext("Adicionar o primeiro registro")}
-      </.button>
-    </:actions>
-  </.empty_state>
-
-  <.table
-    :if={@<%= schema.collection %> != []}
-    id="<%= schema.plural %>"
-    rows={@<%= schema.collection %>}
-    row_click=
+    <:empty>
+      <.empty_state title={gettext("Nenhum registro ainda")}>
+        {gettext("Os registros aparecem aqui assim que o primeiro for criado.")}
+        <:actions>
+          <.button href={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/new"}>
+            {gettext("Adicionar o primeiro registro")}
+          </.button>
+        </:actions>
+      </.empty_state>
+    </:empty>

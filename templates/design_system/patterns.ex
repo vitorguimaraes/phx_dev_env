@@ -88,7 +88,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("lista", "Lista com filtros e paginação", "Procurar entre muitos itens.",
         map: "Vários registros",
-        components: ~w(header input filter table badge pagination dropdown bulk-actions modal),
+        components: ~w(header input filter table empty-state badge pagination dropdown bulk-actions modal),
         structure: [
           "Título e ação principal",
           "Busca e filtros acima da tabela, que no celular empilha cada linha com o nome das colunas",

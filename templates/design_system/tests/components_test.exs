@@ -172,6 +172,34 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     refute html =~ "checkbox"
   end
 
+  test "a table shows its empty slot while a list has no row, and leaves a stream to the CSS" do
+    stream = Phoenix.LiveView.LiveStream.new(:people, "0", [], [])
+    assigns = %{none: [], some: @people, stream: stream}
+
+    html =
+      rendered_to_string(~H"""
+      <.table id="none" rows={@none}>
+        <:col :let={person} label="Nome">{person.name}</:col>
+        <:empty>Ninguém na lista</:empty>
+      </.table>
+      <.table id="some" rows={@some}>
+        <:col :let={person} label="Nome">{person.name}</:col>
+        <:empty>Ninguém na seleção</:empty>
+      </.table>
+      <.table id="stream" rows={@stream}>
+        <:col :let={{_id, person}} label="Nome">{person.name}</:col>
+        <:empty>Ninguém no stream</:empty>
+      </.table>
+      """)
+
+    document = LazyHTML.from_fragment(html)
+
+    assert Enum.count(LazyHTML.query(document, "table.peer + div")) == 2
+    assert html =~ "Ninguém na lista"
+    assert html =~ "Ninguém no stream"
+    refute html =~ "Ninguém na seleção"
+  end
+
   test "a table with selected has a checkbox for each row and one for all" do
     assigns = %{rows: @people}
     render = fn selected -> render_selection(Map.put(assigns, :selected, selected)) end

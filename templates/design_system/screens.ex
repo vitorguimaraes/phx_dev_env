@@ -421,6 +421,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:action :let={order}>
           <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
         </:action>
+        <:empty>
+          <.empty_state title="Nenhum pedido ainda">
+            Os pedidos aparecem aqui assim que o primeiro for criado.
+            <:actions><.button>Criar o primeiro pedido</.button></:actions>
+          </.empty_state>
+        </:empty>
       </.table>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm">4 de 128 pedidos</p>

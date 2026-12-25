@@ -16,6 +16,14 @@
 
   Without `row_id`, each row of a list is named by the id of its item, unless one has none or
   two have the same.
+
+  What is in the `:empty` slot takes the place of the table while it has no rows, with a stream
+  too.
+
+      <.table id="users" rows={@users}>
+        <:col :let={user} label="Nome">{user.name}</:col>
+        <:empty><.empty_state title="Nenhum usuário ainda">Convide o primeiro.</.empty_state></:empty>
+      </.table>
   """
   attr :id, :string, required: true
   attr :rows, :list, required: true
@@ -38,6 +46,7 @@
   end
 
   slot :action, doc: "the slot for showing user actions in the last table column"
+  slot :empty, doc: "what takes the place of the table while it has no rows"
 
   def table(assigns) do
     stream? = is_struct(assigns.rows, Phoenix.LiveView.LiveStream)
@@ -54,8 +63,17 @@
     assigns = assigns |> assign(stream?: stream?) |> table_selection()
 
     ~H"""
-    <div class="overflow-x-auto rounded-box border border-base-300">
-      <table role="table" class="table table-zebra max-sm:block">
+    <div class={[
+      "overflow-x-auto rounded-box border-base-300",
+      if(@empty == [], do: "border", else: "has-[>table>tbody>tr]:border")
+    ]}>
+      <table
+        role="table"
+        class={[
+          "table table-zebra max-sm:block",
+          @empty != [] && "peer [&:not(:has(>tbody>tr))]:hidden"
+        ]}
+      >
         <thead role="rowgroup" class={if @selectable?, do: "max-sm:block", else: "max-sm:sr-only"}>
           <tr role="row" class="max-sm:block">
             <th :if={@selectable?} role="columnheader" class="w-0 max-sm:block max-sm:w-auto">
@@ -130,6 +148,10 @@
           </tr>
         </tbody>
       </table>
+      <%!-- the rows of a stream are only in the page: CSS tells whether there is one --%>
+      <div :if={@empty != [] && (@stream? || @rows == [])} class="peer-has-[>tbody>tr]:hidden">
+        {render_slot(@empty)}
+      </div>
     </div>
     """
   end
