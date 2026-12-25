@@ -1,0 +1,16 @@
+      <%%!-- the rows of a stream are only in the page: CSS shows the table or the empty state --%>
+      <div class="group/list">
+        <div class="group-has-[tbody>tr]/list:hidden">
+          <.empty_state title={gettext("Nenhum registro ainda")}>
+            {gettext("Os registros aparecem aqui assim que o primeiro for criado.")}
+            <:actions>
+              <.button navigate={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/new"}>
+                {gettext("Adicionar o primeiro registro")}
+              </.button>
+            </:actions>
+          </.empty_state>
+        </div>
+        <div class="hidden group-has-[tbody>tr]/list:block">
+__TABLE__
+        </div>
+      </div>

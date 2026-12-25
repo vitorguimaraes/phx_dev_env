@@ -631,6 +631,20 @@ swap "$controller" '<%= schema.human_singular %> created successfully.' 'Registr
 swap "$controller" '<%= schema.human_singular %> updated successfully.' 'Registro salvo.'
 swap "$controller" '<%= schema.human_singular %> deleted successfully.' 'Registro excluído.'
 
+# a list without records shows the empty state in the place of the table (see
+# templates/generators/empty_list*.eex). The table of the LiveView list goes inside it, indented
+EMPTY_LIST=$(<templates/generators/empty_list.eex) perl -0pi -e \
+    '$found += s{^      <\.table\n.*?^      </\.table>$}{
+        (my $table = $&) =~ s/^(?=.)/    /mg;
+        $ENV{EMPTY_LIST} =~ s/__TABLE__/$table/r
+    }ems; END { exit !$found }' "$index" || die "Could not add the empty state to $index."
+EMPTY_LIST=$(<templates/generators/empty_list_html.eex)
+swap "$html_index" '  <.table id="<%= schema.plural %>" rows={@<%= schema.collection %>} row_click=' \
+    "$EMPTY_LIST"
+# the tag of that table is now one attribute a line: its ">" goes on a line of its own
+swap "$html_index" '/#{&1}")}><%= for' '/#{&1}")}
+  ><%= for'
+
 # authentication (LiveView pages), generated with the Lucide templates above
 if [[ "$use_auth" == y ]]; then
     docker compose run --rm --no-deps app_service sh -c \
