@@ -1,5 +1,5 @@
-// A patch can take the focus from a row of a stream, and the browser gives it to <body>: the row
-// left (deleted here or in another tab), or it stayed and its controls were drawn again (a
+// A patch can take the focus from a row of a stream or table, and the browser gives it to <body>:
+// the row left (deleted here or in another tab), or it stayed and its controls were drawn again (a
 // stream_insert of a row that exists replaces the ones without an id, as <.link> and <.button>).
 // Give it to the same control of the row, or of a row that stays, or else to the title of the page.
 // With the focus anywhere else, nothing changes
@@ -14,7 +14,7 @@ let held
 export default {
   onPatchStart() {
     const focused = document.activeElement
-    const row = focused.closest("[data-phx-stream]")
+    const row = focused.closest("[data-phx-stream]") || focused.closest("tbody > tr")
     if (!row) return (held = null)
     const dialog = focused.closest("dialog")
     // from a modal that leaves with its row, go to the control that opens it
@@ -33,14 +33,18 @@ export default {
   onPatchEnd() {
     if (!held || document.activeElement !== document.body) return
     const {focused, row, dialog, index, inDialog, others} = held
-    // the patch only moved it
-    if (focused.isConnected) return focus(focused)
+    // the patch only moved it. With an id in the row, a control without one can be moved to the row
+    // of another item
+    if (focused.isConnected && (!row.id || row.contains(focused))) return focus(focused)
     // a modal that stays open covers the page: the focus can only go to a control of it
     if (dialog?.isConnected && dialog.open) {
       const same = all(dialog)[inDialog]
       return same && focus(same)
     }
-    const next = document.getElementById(row.id) || others.find(el => el.isConnected)
+    // a row of a list without an id stays in its place, and then shows the next item
+    const next = row.isConnected
+      ? row
+      : document.getElementById(row.id) || others.find(el => el.isConnected)
     const target = next && (controlsOf(next)[index] || controlsOf(next)[0])
     if (target) return focus(target)
     const title = document.querySelector("h1")
