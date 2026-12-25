@@ -732,6 +732,28 @@ sed -i 's/max-w-80 sm:max-w-96/max-w-[calc(100vw-2rem)] sm:max-w-96/' "$core_com
 grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
     || die "Could not limit the width of the flash in $core_components."
 
+# a multiple select with nothing chosen sends nothing: the error of a required list stays hidden,
+# and editing keeps the old choices. A hidden field sends it anyway, as the checkbox does
+swap "$core_components" '        <select
+          id={@id}' '        <input
+          :if={@multiple}
+          type="hidden"
+          name={@name}
+          value=""
+          disabled={@rest[:disabled]}
+          form={@rest[:form]}
+        />
+        <select
+          id={@id}'
+# Ecto casts that [""] to [], which validate_required accepts: in the schemas of the generators
+# with a list, an empty one is a value not given
+schema_template=priv/templates/phx.gen.schema/schema.ex.eex
+mkdir -p "$(dirname "$schema_template")"
+[[ -f "$schema_template" ]] || cp "deps/phoenix/$schema_template" "$schema_template"
+swap "$schema_template" 'inspect(elem(&1, 0))) %>])
+    |> validate_required(' 'inspect(elem(&1, 0))) %>]<%= if Enum.any?(schema.attrs, &match?({_, {:array, _}}, &1)) do %>, empty_values: [[] | empty_values()]<% end %>)
+    |> validate_required('
+
 # the messages of Phoenix in the layout and in core_components, in Portuguese
 swap "$layouts" "We can't find the internet" 'Sem conexão com a internet'
 swap "$layouts" 'gettext("Attempting to reconnect")' 'gettext("Tentando reconectar")'

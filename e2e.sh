@@ -267,6 +267,26 @@ in_app mix precommit
 in_app sh -c "MIX_ENV=test mix format --check-formatted && MIX_ENV=test mix deps.unlock --check-unused"
 check "files unchanged by mix precommit (generated code formatted)" git diff --quiet
 
+# a required list with nothing chosen: the select sends the field, and the schema refuses it
+if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
+    empty_list="test/${name}_web/empty_list_test.exs"
+    cat > "$empty_list" <<EOF
+defmodule ${module}Web.EmptyListTest do
+  use ${module}Web.ConnCase
+
+  import Phoenix.LiveViewTest
+
+  test "a required list with nothing chosen shows the error", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/products/new")
+    form = form(view, "#product-form", product: %{name: "a", kind: "simple"})
+    assert render_submit(form) =~ "não pode ficar em branco"
+  end
+end
+EOF
+    check "a required list with nothing chosen shows the error" in_app mix test "$empty_list"
+    rm "$empty_list"
+fi
+
 # mix precommit refuses a screen with its own elements, component classes and colors
 loose="lib/${name}_web/live/loose_live.ex"
 mkdir -p "$(dirname "$loose")"
