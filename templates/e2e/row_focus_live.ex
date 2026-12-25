@@ -11,7 +11,8 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
       per item, outside the list
     * `close`: what closes the shared modal after a delete: "server", "client" or nothing
     * `count`: how many items, 3 unless given
-    * `select`: with checkboxes, for the lists that are not a stream
+    * `select`: with checkboxes, for the lists that are not a stream; "all" comes with every item
+      marked, under the bar of <.bulk_actions>
     * `extra`: a pagination of 3 pages and two empty states, one whose button leaves with it and one
       hidden by the rows of its table
   """
@@ -32,7 +33,7 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
         list: list,
         modal: params["modal"],
         close: params["close"],
-        selected: params["select"] && [],
+        selected: selected(params["select"], items),
         items: items,
         picked: nil,
         top: 0,
@@ -50,6 +51,10 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
 
   defp item("noid", _id, name), do: %{name: name, version: 0, modal: true}
   defp item(_list, id, name), do: %{id: id, name: name, version: 0, modal: true}
+
+  defp selected(nil, _items), do: nil
+  defp selected("all", items), do: Enum.map(items, &key/1)
+  defp selected(_select, _items), do: []
 
   # what names an item in the events and in the buttons
   defp key(item), do: Map.get(item, :id, item.name)
@@ -87,6 +92,7 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
     socket |> assign(items: items) |> stream(:items, items, reset: true)
   end
 
+  defp change("clear_selection", _params, socket), do: assign(socket, selected: [])
   defp change("redraw_top", _params, socket), do: update(socket, :top, &(&1 + 1))
   defp change("page", %{"page" => page}, socket),
     do: assign(socket, page: String.to_integer(page))
@@ -117,6 +123,10 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
         <button type="button" phx-click={show_modal("top")}>Topo</button>
       </div>
       <.modal :if={@top_modal} id="top" title="Do topo" close_label="Cancelar">Aviso.</.modal>
+
+      <.bulk_actions :if={@selected} count={length(@selected)} on_clear="clear_selection">
+        <.button phx-click="noop">Exportar</.button>
+      </.bulk_actions>
 
       <.table
         id="items"

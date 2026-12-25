@@ -104,12 +104,15 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
 
   def bulk_actions(assigns) do
     ~H"""
-    <div class={
-      if @count > 0,
-        do:
-          "flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200 px-4 py-2",
-        else: "sr-only"
-    }>
+    <div
+      data-bulk-actions
+      class={
+        if @count > 0,
+          do:
+            "flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200 px-4 py-2",
+          else: "sr-only"
+      }
+    >
       <%!-- always in the page, so screen readers hear the count change --%>
       <p role="status" class="text-sm font-semibold">
         {if @count > 0,

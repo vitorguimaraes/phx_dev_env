@@ -257,5 +257,11 @@ async page => {
     await is("H1")
   })
 
+  // the button of <.bulk_actions> leaves with the selection
+  await test("1.51 Limpar seleção: the checkbox of all", "list=list&select=all", async is => {
+    await patch(() => press('button:has-text("Limpar seleção")'))
+    await is("Selecionar todos")
+  })
+
   return results.join("\n")
 }
