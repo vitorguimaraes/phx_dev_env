@@ -411,6 +411,12 @@ if [[ "$use_ecto" == y ]]; then
     sleep 1
     # in another context, as phx.gen asks before writing into one that exists
     in_app mix phx.gen.html Store Brand brands name:string vip:boolean kind:enum:simple:kit tags:array:string
+    # arrays that have no options (the date ones), with and without one that has them: in resources
+    # of their own, as their lists would make the lines of the ones above too long for mix format
+    sleep 1
+    in_app mix phx.gen.live Log Entry entries name:string tags:array:string days:array:date
+    sleep 1
+    in_app mix phx.gen.html Diary Note notes name:string days:array:date
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     # with --auth the generators scope the resources to the user: their routes go where a log in
@@ -423,8 +429,8 @@ if [[ "$use_ecto" == y ]]; then
         html_after=$live_after
     fi
     # \1 is the indentation of the line before: mix format must find nothing to change
-    sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/items\", ItemLive.Index, :index\n\1live \"/items/new\", ItemLive.Form, :new\n\1live \"/items/:id\", ItemLive.Show, :show\n\1live \"/items/:id/edit\", ItemLive.Form, :edit|" "lib/${name}_web/router.ex"
-    sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/brands\", BrandController|" "lib/${name}_web/router.ex"
+    sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/items\", ItemLive.Index, :index\n\1live \"/items/new\", ItemLive.Form, :new\n\1live \"/items/:id\", ItemLive.Show, :show\n\1live \"/items/:id/edit\", ItemLive.Form, :edit\n\1live \"/entries\", EntryLive.Index, :index\n\1live \"/entries/new\", EntryLive.Form, :new\n\1live \"/entries/:id\", EntryLive.Show, :show\n\1live \"/entries/:id/edit\", EntryLive.Form, :edit|" "lib/${name}_web/router.ex"
+    sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/brands\", BrandController\n\1resources \"/notes\", NoteController|" "lib/${name}_web/router.ex"
     check "select of the generated form in Portuguese" has_gettext "lib/${name}_web/live/item_live/form.ex" \
         "Escolha uma opção" "Opção 1" "Opção 2"
     item_live="lib/${name}_web/live/item_live"
@@ -462,6 +468,11 @@ if [[ "$use_ecto" == y ]]; then
     # only --auth writes it in the page: the template has it in both modes
     check "notice of a record deleted elsewhere through gettext" \
         has_gettext priv/templates/phx.gen.live/show.ex.eex "Este registro foi excluído."
+    # a list of dates has no options: no empty select in the forms, and the value is not required
+    for page in "lib/${name}_web/live/entry_live/form.ex" "lib/${name}_web/controllers/note_html/note_form.html.heex"; do
+        check "no input for a list without options in ${page#lib/"${name}"_web/}" \
+            bash -c 'grep -qF "\"Days\" has no input" "$1" && ! grep -qF "options={[]}" "$1"' _ "$page"
+    done
     check "phx.gen.html resource routed" grep -q 'resources "/brands", BrandController' "lib/${name}_web/router.ex"
     check "phx.gen.live resource routed" grep -q 'live "/items", ItemLive.Index, :index' "lib/${name}_web/router.ex"
     check "the show pages are titled by the first text field" bash -c "grep -qF '<:item>{@item.name}</:item>' lib/${name}_web/live/item_live/show.ex && grep -qF '<:item>{@brand.name}</:item>' lib/${name}_web/controllers/brand_html/show.html.heex"

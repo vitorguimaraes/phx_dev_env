@@ -534,10 +534,10 @@ translate_inputs() { # template, indentation
     replace+=' |> String.replace(~r/label="([^"]*)"/, ~S|label={gettext("\1")}|)'
     replace+=' |> String.replace(~s|prompt="Choose a value"|, ~s|prompt={gettext("Escolha uma opção")}|)'
     replace+=' |> String.replace(~r/\{"Option (\d)"/, ~S|{gettext("Opção \1")|)'
-    # enum_options comes from field_values.eex, below
+    # enum_options and without_options come from field_values.eex, below
     replace+=' |> then(&Regex.replace(~r/^( *)options=\{Ecto\.Enum\.values\([^,]+, :(\w+)\)\}/m, &1, enum_options))'
     swap "$1" "<%= Mix.Tasks.Phx.Gen.Html.indent_inputs(inputs, $2) %>" \
-        "<%= inputs |> Mix.Tasks.Phx.Gen.Html.indent_inputs($2) |> $replace %>"
+        "<%= inputs |> Enum.map(without_options) |> Mix.Tasks.Phx.Gen.Html.indent_inputs($2) |> $replace %>"
 }
 translate_inputs "$form" 8
 
@@ -1093,8 +1093,21 @@ schema_template=priv/templates/phx.gen.schema/schema.ex.eex
 mkdir -p "$(dirname "$schema_template")"
 [[ -f "$schema_template" ]] || cp "deps/phoenix/$schema_template" "$schema_template"
 swap "$schema_template" 'inspect(elem(&1, 0))) %>])
-    |> validate_required(' 'inspect(elem(&1, 0))) %>]<%= if Enum.any?(schema.attrs, &match?({_, {:array, _}}, &1)) do %>, empty_values: [[] | empty_values()]<% end %>)
+    |> validate_required(' 'inspect(elem(&1, 0))) %>]<%= if Enum.any?(schema.attrs, &match?({_, {:array, t}} when t in [:string, :integer], &1)) do %>, empty_values: [[] | empty_values()]<% end %>)
     |> validate_required('
+# an array of another type (date, boolean…) has no input in the forms (field_values.eex): it is not
+# required, and it has a cast of its own, where an empty list stays as it is given (a second cast
+# takes the empty_values of the first one, unless it has its own)
+swap "$schema_template" 'cast(attrs, [<%= Enum.map_join(schema.attrs, ' \
+    'cast(attrs, [<% no_input = for {k, {:array, t}} <- schema.attrs, t not in [:string, :integer], do: k %><%= Enum.map_join(Enum.reject(schema.attrs, &(elem(&1, 0) in no_input)), '
+swap "$schema_template" '    |> validate_required([<%= Enum.map_join(Mix.Phoenix.Schema.required_fields(schema), ' \
+    '<%= if no_input != [] do %>    |> cast(attrs, <%= inspect(no_input) %>, empty_values: empty_values())
+<% end %>    |> validate_required([<%= Enum.map_join(Enum.reject(Mix.Phoenix.Schema.required_fields(schema), &(elem(&1, 0) in no_input)), '
+# so the LiveView tests cannot fill it in either
+for action in create update; do
+    swap "$live_test" "for {key, value} <- schema.params.$action" \
+        "for {key, value} <- schema.params.$action, not match?({:array, t} when t not in [:string, :integer], schema.attrs[key])"
+done
 
 # the messages of Phoenix in the layout and in core_components, in Portuguese
 swap "$layouts" "We can't find the internet" 'Sem conexão com a internet'

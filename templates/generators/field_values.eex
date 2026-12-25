@@ -71,4 +71,16 @@
     options = for {atom, label} <- enum_labels.(type), do: "#{indent}  {#{label}, #{atom}}"
     "#{indent}options={[\n#{Enum.join(options, ",\n")}\n#{indent}]}"
   end
+
+  # the generators have no options for an array of another type (date, boolean…), and a required
+  # select without options lets nothing be saved: the field stays out of the form
+  without_options = fn input ->
+    case Regex.run(~r/label="([^"]*)"\s+options=\{\[\]\}/, input) do
+      [_, label] ->
+        ~s|<%!-- "#{label}" has no input: write one for this kind of list --%\x3E\n|
+
+      nil ->
+        input
+    end
+  end
 %>
