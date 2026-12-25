@@ -208,7 +208,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         components: ~w(header alert card list button),
         width: "xl",
         structure: [
-          "Título que diz o que houve, com o identificador no subtítulo",
+          "Título que diz o que houve, com o identificador no subtítulo: o número que a " <>
+            "pessoa conhece (\"Pedido 1043\") ou, sem ele, o que a faz reconhecer o " <>
+            "registro (o nome, ou o cliente e a data). Nunca o `id` do banco",
           "O que acontece agora, em um alerta de sucesso, e o resumo em um cartão",
           "O próximo passo como ação principal e, no máximo, mais uma saída"
         ],

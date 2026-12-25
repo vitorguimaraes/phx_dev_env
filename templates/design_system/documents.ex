@@ -56,7 +56,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   | --- | --- |
   | Salvou e continua no app | `flash`, de volta à lista ou ao detalhe |
   | A mudança já aparece na tela (ligar, marcar) | Só a própria mudança |
-  | Terminou um fluxo (etapas, compra, cadastro) | Tela de sucesso: o que houve, o identificador e o próximo passo |
+  | Terminou um fluxo (etapas, compra, cadastro) | Tela de sucesso: o que houve, o identificador (nunca o `id` do banco) e o próximo passo |
 
   ### Topo e largura
 
