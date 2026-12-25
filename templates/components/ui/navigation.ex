@@ -125,6 +125,8 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
   attr :total_pages, :integer, required: true
   attr :on_page, :string, default: "page", doc: "the event, sent with the page number"
 
+  # at the ends the arrows are aria-disabled: the browser takes the focus from a disabled button, and
+  # who reached the last page by the keyboard would be left on <body>
   def pagination(assigns) do
     assigns = assign(assigns, pages: pages(assigns.page, assigns.total_pages))
 
@@ -132,10 +134,10 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
     <nav class="join" aria-label={gettext("Paginação")}>
       <button
         type="button"
-        class="btn join-item btn-sm"
-        phx-click={@on_page}
+        class={["btn join-item btn-sm", @page <= 1 && "btn-disabled"]}
+        phx-click={@page > 1 && @on_page}
         phx-value-page={@page - 1}
-        disabled={@page <= 1}
+        aria-disabled={@page <= 1 && "true"}
         aria-label={gettext("Página anterior")}
       >
         <.icon name="lucide-chevron-left" class="size-4" />
@@ -156,10 +158,10 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
       <% end %>
       <button
         type="button"
-        class="btn join-item btn-sm"
-        phx-click={@on_page}
+        class={["btn join-item btn-sm", @page >= @total_pages && "btn-disabled"]}
+        phx-click={@page < @total_pages && @on_page}
         phx-value-page={@page + 1}
-        disabled={@page >= @total_pages}
+        aria-disabled={@page >= @total_pages && "true"}
         aria-label={gettext("Próxima página")}
       >
         <.icon name="lucide-chevron-right" class="size-4" />

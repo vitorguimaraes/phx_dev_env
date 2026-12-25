@@ -12,6 +12,8 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
     * `close`: what closes the shared modal after a delete: "server", "client" or nothing
     * `count`: how many items, 3 unless given
     * `select`: with checkboxes, for the lists that are not a stream
+    * `extra`: a pagination of 3 pages and two empty states, one whose button leaves with it and one
+      hidden by the rows of its table
   """
   use __APP_WEB_MODULE__, :live_view
 
@@ -35,8 +37,13 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
         picked: nil,
         top: 0,
         top_modal: true,
+        extra: params["extra"],
+        page: 1,
+        filtered: true,
         tick: 0
       )
+
+    socket = stream(socket, :found, [])
 
     {:ok, if(list == "stream", do: stream(socket, :items, items), else: socket)}
   end
@@ -81,6 +88,11 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
   end
 
   defp change("redraw_top", _params, socket), do: update(socket, :top, &(&1 + 1))
+  defp change("page", %{"page" => page}, socket),
+    do: assign(socket, page: String.to_integer(page))
+
+  defp change("clear_filter", _params, socket), do: assign(socket, filtered: false)
+  defp change("find", _params, socket), do: stream_insert(socket, :found, %{id: 1})
   defp change("pick", %{"id" => id}, socket), do: assign(socket, picked: id)
   defp change(_event, _params, socket), do: socket
 
@@ -133,6 +145,23 @@ defmodule __APP_WEB_MODULE__.RowFocusLive do
         item={@picked}
         close={@close == "client"}
       />
+
+      <div :if={@extra} class="space-y-4">
+        <.pagination page={@page} total_pages={3} />
+        <.empty_state :if={@filtered} title="Nada com esse filtro">
+          Nenhum item.
+          <:actions><.button id="clear-filter" phx-click="clear_filter">Limpar filtro</.button></:actions>
+        </.empty_state>
+        <.table id="found" rows={@streams.found}>
+          <:col label="Nome">Achado</:col>
+          <:empty>
+            <.empty_state title="Nada encontrado">
+              Nenhum item.
+              <:actions><.button id="find" phx-click="find">Limpar busca</.button></:actions>
+            </.empty_state>
+          </:empty>
+        </.table>
+      </div>
     </main>
     """
   end

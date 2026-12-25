@@ -67,7 +67,7 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
 
   def empty_state(assigns) do
     ~H"""
-    <div class="flex flex-col items-center gap-2 rounded-box border border-dashed border-base-300 p-8 text-center">
+    <div data-empty-state class="flex flex-col items-center gap-2 rounded-box border border-dashed border-base-300 p-8 text-center">
       <.icon name={@icon} class="size-10 text-base-content/70" />
       <h2 class="text-lg font-semibold">{@title}</h2>
       <p class="max-w-sm text-sm">{render_slot(@inner_block)}</p>

@@ -236,5 +236,26 @@ async page => {
     await is("Topo")
   })
 
+  // the arrows of <.pagination> at the ends, and the buttons of an <.empty_state>
+  const arrow = name => `button[aria-label="${name}"]`
+  await test("3.3.7 the last page: the focus stays on the arrow", "extra=1", async is => {
+    await patch(() => press(arrow("Próxima página")))
+    await patch(() => press(arrow("Próxima página")))
+    await is("Próxima página")
+  })
+  await test("3.3.7 the first page: the focus stays on the arrow", "extra=1", async is => {
+    await patch(() => press(arrow("Próxima página")))
+    await patch(() => press(arrow("Página anterior")))
+    await is("Página anterior")
+  })
+  await test("3.3.7 the button of an empty state that leaves: the title", "extra=1", async is => {
+    await patch(() => press("#clear-filter"))
+    await is("H1")
+  })
+  await test("3.3.7 the button of an empty state hidden by rows: the title", "extra=1", async is => {
+    await patch(() => press("#find"))
+    await is("H1")
+  })
+
   return results.join("\n")
 }

@@ -2,14 +2,15 @@
 // the row left (deleted here or in another tab), or it stayed and its controls were drawn again (a
 // stream_insert of a row that exists replaces the ones without an id, as <.link> and <.button>).
 // Give it to the same control of the row, or of a row that stays, or else to the title of the page.
-// With the focus anywhere else, nothing changes
+// The same for the button of an <.empty_state>, as "Limpar busca", that leaves with it or is hidden
+// by the rows that arrived: to the title. With the focus anywhere else, nothing changes
 const controls = "a[href], button, input, select, textarea, summary"
 const all = el => [...el.querySelectorAll(controls)]
 const controlsOf = row => all(row).filter(el => !el.closest("dialog"))
 // without scrolling: the next row takes the place of the one that left, and who had scrolled away
 // from it stays where they are
 const focus = el => el.focus({preventScroll: true})
-let held, modals
+let held, modals, emptied
 
 // the weeks of a <.calendar> are not rows of data: calendar_keys.js moves the focus between its days
 const rowOf = el =>
@@ -30,6 +31,10 @@ function focusRow(row, others, index) {
     : document.getElementById(row.id) || others.find(el => el.isConnected)
   const target = next && (controlsOf(next)[index] || controlsOf(next)[0])
   if (target) return focus(target)
+  focusTitle()
+}
+
+function focusTitle() {
   const title = document.querySelector("h1")
   if (!title) return
   title.setAttribute("tabindex", "-1")
@@ -105,6 +110,8 @@ export default {
     const focused = document.activeElement
     modals = [...document.querySelectorAll("dialog:modal")].map(modal =>
       ({modal, focused: modal.contains(focused) ? focused : null, index: all(modal).indexOf(focused)}))
+    // one in a modal is left to the modal
+    emptied = focused.closest("[data-empty-state]") && !focused.closest("dialog") && focused
     const row = rowOf(focused)
     if (!row) return (held = null)
     const dialog = focused.closest("dialog")
@@ -120,6 +127,9 @@ export default {
 
   onPatchEnd() {
     modals.forEach(reopen)
+    // hidden by CSS, it may still be the active element here
+    if (emptied && !emptied.checkVisibility() &&
+      [document.body, emptied].includes(document.activeElement)) return focusTitle()
     if (document.activeElement !== document.body) return
     // a modal outside the rows that the patch takes out of the page, as one per item, fires no
     // "close"
