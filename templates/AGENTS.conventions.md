@@ -214,8 +214,8 @@ tests the screens together, for bugs and inconsistencies
   LiveView pages). Protect new routes with the `:require_authenticated_user` pipeline and
   the `{__APP_MODULE__Web.UserAuth, :require_authenticated}` `on_mount` hook, and scope every
   query to `current_scope.user` (see the authentication rules below)
-- Its pages and emails were generated with English text: the first task that touches
-  authentication translates them to Portuguese with `gettext` (see "Language")
+- Its screens, messages and e-mails are already in Brazilian Portuguese, through `gettext`
+  (see "Language")
 <!-- auth:end -->
 
 ## Domain, specs and screens
@@ -365,5 +365,8 @@ Nenhum modelo serve? Pergunte antes de inventar um padrão.
   This includes page titles, labels, placeholders, buttons and flash messages
 - The default locale is `pt_BR`; Ecto validation errors are translated in
   `priv/gettext/pt_BR/LC_MESSAGES/errors.po`
-- Generators (`mix phx.gen.*`) create English UI text: translate it to Portuguese with
-  `gettext` and update the generated tests that assert on those texts
+- Generated code follows the same rules. `mix phx.gen.live` and `mix phx.gen.html` write their
+  fixed texts in Portuguese, but the names given to the generator stay in English ("Adicionar
+  product", the label "Name"). Any other generator, including `mix phx.gen.auth` run after the
+  project was created, writes English. Translate what is in English, put through `gettext` what
+  is not there yet, and update the generated tests that assert on those texts
