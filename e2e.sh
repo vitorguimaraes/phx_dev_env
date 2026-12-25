@@ -273,17 +273,29 @@ check "dev container runs the Elixir and OTP of the production Dockerfile" bash 
     [[ $(docker compose exec -T app_service sh -c "cat \$(erl -noshell -eval \"io:put_chars(code:root_dir()), halt().\")/releases/*/OTP_VERSION") == "$otp" ]]'
 # a resource from mix phx.gen.live and one from mix phx.gen.html (Lucide and pt_BR generator
 # templates), checked by mix precommit
-if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
-    in_app mix phx.gen.live Catalog Product products name:string kind:enum:simple:kit tags:array:string
-    # in another context, as phx.gen asks before writing into one that exists, and with a short
-    # name: the edit page of phx.gen.html keeps the form in one line, formatted or not by its length
+if [[ "$use_ecto" == y ]]; then
+    # short names: the generators of Phoenix write on one line what mix format breaks when it is
+    # long, as the calls with the scope of --auth and the form in the edit page of phx.gen.html
+    in_app mix phx.gen.live Shop Item items name:string kind:enum:simple:kit tags:array:string
+    # in another context, as phx.gen asks before writing into one that exists
     in_app mix phx.gen.html Store Brand brands name:string kind:enum:simple:kit
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
-    sed -i 's|^\(    get "/", PageController, :home\)$|\1\n\n    live "/products", ProductLive.Index, :index\n    live "/products/new", ProductLive.Form, :new\n    live "/products/:id", ProductLive.Show, :show\n    live "/products/:id/edit", ProductLive.Form, :edit\n    resources "/brands", BrandController|' "lib/${name}_web/router.ex"
-    check "select of the generated form in Portuguese" bash -c "grep -qF 'prompt=\"Escolha uma opção\"' lib/${name}_web/live/product_live/form.ex && grep -qF '{\"Opção 1\"' lib/${name}_web/live/product_live/form.ex"
+    # with --auth the generators scope the resources to the user: their routes go where a log in
+    # is required, in the live_session of the account settings and next to its password route
+    if [[ "$use_auth" == y ]]; then
+        live_after='live "/users/settings", UserLive.Settings, :edit'
+        html_after='post "/users/update-password", UserSessionController, :update_password'
+    else
+        live_after='get "/", PageController, :home'
+        html_after=$live_after
+    fi
+    # \1 is the indentation of the line before: mix format must find nothing to change
+    sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/items\", ItemLive.Index, :index\n\1live \"/items/new\", ItemLive.Form, :new\n\1live \"/items/:id\", ItemLive.Show, :show\n\1live \"/items/:id/edit\", ItemLive.Form, :edit|" "lib/${name}_web/router.ex"
+    sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/brands\", BrandController|" "lib/${name}_web/router.ex"
+    check "select of the generated form in Portuguese" bash -c "grep -qF 'prompt=\"Escolha uma opção\"' lib/${name}_web/live/item_live/form.ex && grep -qF '{\"Opção 1\"' lib/${name}_web/live/item_live/form.ex"
     check "phx.gen.html resource routed" grep -q 'resources "/brands", BrandController' "lib/${name}_web/router.ex"
-    check "phx.gen.live resource routed" grep -q 'live "/products", ProductLive.Index, :index' "lib/${name}_web/router.ex"
+    check "phx.gen.live resource routed" grep -q 'live "/items", ItemLive.Index, :index' "lib/${name}_web/router.ex"
 fi
 # stage everything, so the changes made by mix precommit show up in git diff
 git add -A
@@ -302,8 +314,8 @@ defmodule ${module}Web.EmptyListTest do
   import Phoenix.LiveViewTest
 
   test "a required list with nothing chosen shows the error", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/products/new")
-    form = form(view, "#product-form", product: %{name: "a", kind: "simple"})
+    {:ok, view, _html} = live(conn, ~p"/items/new")
+    form = form(view, "#item-form", item: %{name: "a", kind: "simple"})
     assert render_submit(form) =~ "não pode ficar em branco"
   end
 end
@@ -420,8 +432,8 @@ check "app.css has the prototype classes" bash -c "curl -s $url/assets/css/app.c
 if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
     generated_pages_in_portuguese() {
         local pages text
-        pages=$(curl -s "$url/products" "$url/products/new" "$url/brands" "$url/brands/new")
-        for text in 'Adicionar product' 'Salvar product' 'Adicionar brand' 'Salvar brand' \
+        pages=$(curl -s "$url/items" "$url/items/new" "$url/brands" "$url/brands/new")
+        for text in 'Adicionar item' 'Salvar item' 'Adicionar brand' 'Salvar brand' \
             'Escolha uma opção' 'Sem conexão com a internet'; do
             grep -qF "$text" <<< "$pages" || return 1
         done
