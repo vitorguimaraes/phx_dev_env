@@ -701,11 +701,16 @@ fi
 sed -i 's/<html lang="en"/<html lang="pt-BR"/' "$root_layout"
 grep -q '<html lang="pt-BR"' "$root_layout" || die "Could not set the language of $root_layout."
 
-# a long e-mail in the account menu of phx.gen.auth wraps instead of being cut off on the left
+# the account menu of phx.gen.auth: a long e-mail wraps instead of being cut off on the left, and
+# the links are in Portuguese
 if [[ "$use_auth" == y ]]; then
     perl -0pi -e 's/<li>(\s*\{\@current_scope\.user\.email\})/<li class="max-w-full wrap-anywhere">$1/' "$root_layout"
     grep -q '<li class="max-w-full wrap-anywhere">' "$root_layout" \
         || die "Could not let the e-mail of the account menu wrap in $root_layout."
+    swap "$root_layout" '>Settings</.link>' '>{gettext("Configurações")}</.link>'
+    swap "$root_layout" '>Log out</.link>' '>{gettext("Sair")}</.link>'
+    swap "$root_layout" '>Register</.link>' '>{gettext("Criar conta")}</.link>'
+    swap "$root_layout" '>Log in</.link>' '>{gettext("Entrar")}</.link>'
 fi
 
 # accessible names for the icon-only buttons of the theme toggle (phx.new gives them none)
