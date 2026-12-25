@@ -195,6 +195,30 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     |> LazyHTML.from_fragment()
   end
 
+  test "a table names the rows of a list by the id of the item" do
+    assigns = %{}
+    ids = fn rows -> row_ids(Map.put(assigns, :rows, rows)) end
+
+    assert ids.([%{id: 1}, %{id: "b"}]) == ["people-row-1", "people-row-b"]
+
+    # none rather than a repeated one
+    assert ids.([%{id: 1}, %{id: 1}]) == []
+    assert ids.([%{id: 1}, %{id: nil}]) == []
+    assert ids.(["Ana"]) == []
+  end
+
+  defp row_ids(assigns) do
+    ~H"""
+    <.table id="people" rows={@rows}>
+      <:col label="Nome">Ana</:col>
+    </.table>
+    """
+    |> rendered_to_string()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("tbody tr")
+    |> LazyHTML.attribute("id")
+  end
+
   test "a table refuses selection on a stream" do
     assigns = %{rows: %Phoenix.LiveView.LiveStream{}}
 

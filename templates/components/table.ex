@@ -13,6 +13,9 @@
   the rows of a stream are not drawn again when the selection changes.
 
       <.table id="users" rows={@users} selected={@selected}>
+
+  Without `row_id`, each row of a list is named by the id of its item, unless one has none or
+  two have the same.
   """
   attr :id, :string, required: true
   attr :rows, :list, required: true
@@ -46,7 +49,7 @@
     assigns =
       if stream?,
         do: assign(assigns, row_id: assigns.row_id || fn {id, _item} -> id end),
-        else: assigns
+        else: name_rows(assigns)
 
     assigns = assigns |> assign(stream?: stream?) |> table_selection()
 
@@ -130,6 +133,24 @@
     </div>
     """
   end
+
+  # without an id in the rows, row_focus.js cannot follow the one with the focus: when a row above
+  # it leaves, the focus stays in the same place, now on the button of another item
+  defp name_rows(%{row_id: nil, id: table, row_item: row_item} = assigns) do
+    item_id = assigns.select_id || (&own_id/1)
+    row_id = &item_id.(row_item.(&1))
+    ids = Enum.map(assigns.rows, row_id)
+
+    # a repeated id in the page is worse than a row without one
+    if Enum.all?(ids, &(is_binary(&1) or is_integer(&1))) and ids == Enum.uniq(ids),
+      do: assign(assigns, row_id: &"#{table}-row-#{row_id.(&1)}"),
+      else: assigns
+  end
+
+  defp name_rows(assigns), do: assigns
+
+  defp own_id(%{id: id}), do: id
+  defp own_id(_item), do: nil
 
   # what the checkboxes need; row_value and row_name take a row as it comes in rows
   defp table_selection(assigns) do
