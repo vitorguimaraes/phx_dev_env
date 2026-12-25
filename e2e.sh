@@ -10,8 +10,9 @@
 #   --keep      keep the project, containers and images (prints the app URL and how to remove them)
 #
 # With playwright-cli on the machine, it also tests in a browser what the row_focus.js of the
-# generated project does with the focus, and that its bad_input.js holds a form with a value typed
-# wrong (templates/e2e/). Without it, those tests are skipped.
+# generated project does with the focus, that its bad_input.js holds a form with a value typed
+# wrong and that its calendar_keys.js moves between the days of the calendar (templates/e2e/).
+# Without it, those tests are skipped.
 
 set -e
 
@@ -212,6 +213,7 @@ check "skip link target and logo description in the layout" bash -c "! grep -q '
 check "table with frame and selection, Layouts.app with a width option" bash -c "grep -qF 'attr :selected, :list' lib/${name}_web/components/core_components.ex && grep -qF 'attr :width, :string' lib/${name}_web/components/layouts.ex && grep -q 'width=\"xl\"' priv/templates/phx.gen.live/form.ex.eex"
 check "the focus stays when a row of a stream leaves the page" bash -c 'grep -q onPatchEnd assets/js/row_focus.js && grep -qF "import rowFocus from \"./row_focus\"" assets/js/app.js && grep -qxF "  dom: rowFocus," assets/js/app.js'
 check "a value typed wrong does not reach the server" bash -c 'grep -qF "el.validity.badInput" assets/js/bad_input.js && grep -qxF "import \"./bad_input\"" assets/js/app.js'
+check "the arrows move between the days of the calendar" bash -c 'grep -qF "[data-calendar] tbody button" assets/js/calendar_keys.js && grep -qxF "import \"./calendar_keys\"" assets/js/app.js'
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
 check "a long word wraps in the flash" grep -qF '<div class="min-w-0 wrap-anywhere">' "lib/${name}_web/components/core_components.ex"
 check "flash fits a 320 px screen" grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "lib/${name}_web/components/core_components.ex"
@@ -560,10 +562,10 @@ check "keeps the interface rules of AGENTS.md as generated" git diff --quiet -- 
 in_browser=n
 if command -v playwright-cli >/dev/null; then
     in_browser=y
-    for page in row_focus bad_input; do
+    for page in row_focus bad_input calendar_keys; do
         sed "s/__APP_WEB_MODULE__/${module}Web/g" "$work/e2e/${page}_live.ex" >"lib/${name}_web/live/${page}_live.ex"
     done
-    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive\n\1live "/bad-input", BadInputLive|' "lib/${name}_web/router.ex"
+    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive\n\1live "/bad-input", BadInputLive\n\1live "/calendar-keys", CalendarKeysLive|' "lib/${name}_web/router.ex"
 fi
 
 printf "\n== Server\n"
@@ -700,11 +702,19 @@ else
     printf "  skip  bad_input.js: playwright-cli is not installed\n"
 fi
 
+printf "\n== Calendar in the browser\n"
+if [[ "$in_browser" == y ]]; then
+    browser_test calendar_keys.js calendar-keys calendar
+else
+    printf "  skip  calendar_keys.js: playwright-cli is not installed\n"
+fi
+
 if [[ "$build_release" == y ]]; then
     printf "\n== Production image\n"
     # without the pages of the browser tests
-    rm -f "lib/${name}_web/live/row_focus_live.ex" "lib/${name}_web/live/bad_input_live.ex"
-    sed -i -E '/(RowFocus|BadInput)Live/d' "lib/${name}_web/router.ex"
+    rm -f "lib/${name}_web/live/row_focus_live.ex" "lib/${name}_web/live/bad_input_live.ex" \
+        "lib/${name}_web/live/calendar_keys_live.ex"
+    sed -i -E '/(RowFocus|BadInput|CalendarKeys)Live/d' "lib/${name}_web/router.ex"
     docker build -t "${name}_release" .
     check "release boots its runtime config" docker run --rm \
         -e SECRET_KEY_BASE="$(printf 'x%.0s' $(seq 64))" \

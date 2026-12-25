@@ -1263,6 +1263,11 @@ cp templates/components/bad_input.js assets/js/bad_input.js
 swap assets/js/app.js "$topbar" "$topbar
 import \"./bad_input\""
 
+# one stop of Tab for the days of the <.calendar>, and the arrows between them
+cp templates/components/calendar_keys.js assets/js/calendar_keys.js
+swap assets/js/app.js "$topbar" "$topbar
+import \"./calendar_keys\""
+
 # Layouts.app limits the width only when asked to: forms and settings keep a readable one
 WIDTH_ATTR='  attr :width, :string,
     default: "full",

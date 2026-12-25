@@ -786,7 +786,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         when: "Escolher um dia vendo o mês.",
         when_not: "Datas conhecidas, como nascimento: use `input type=\"date\"`.",
         states: "Hoje, selecionado, outros dias.",
-        keyboard: "Tab percorre os dias; Enter seleciona.",
+        keyboard:
+          "Um Tab chega aos dias; setas andam por dia e semana, Home e End vão às pontas da semana, Page Up e Page Down trocam o mês; Enter seleciona.",
         example: ~S"""
         <.calendar month={@today} selected={@today} />
         """,

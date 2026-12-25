@@ -43,11 +43,17 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     ]
   end
 
+  # the selected day, when the month shown has it, or else its first one
+  defp tab_stop(first, selected) do
+    if selected && Date.beginning_of_month(selected) == first, do: selected, else: first
+  end
+
   attr :month, Date, required: true, doc: "any day of the month shown"
   attr :selected, Date, default: nil
   attr :on_select, :string, default: "select-date", doc: "the event, sent with the ISO date"
   attr :on_month, :string, default: "show-month", doc: "the event, sent with the ISO date"
 
+  # one of its days is the stop of Tab, and calendar_keys.js moves it with the arrows
   def calendar(assigns) do
     first = Date.beginning_of_month(assigns.month)
     start = Date.beginning_of_week(first, :sunday)
@@ -62,18 +68,20 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         weekdays: weekdays(),
         month_name: month,
         title: title,
+        tab_stop: tab_stop(first, assigns.selected),
         previous: Date.add(first, -1),
         next: Date.add(Date.end_of_month(first), 1)
       )
 
     ~H"""
-    <div class="w-fit rounded-box border border-base-300 bg-base-100 p-2">
+    <div data-calendar class="w-fit rounded-box border border-base-300 bg-base-100 p-2">
       <div class="flex items-center justify-between gap-2">
         <button
           type="button"
           class="btn btn-ghost btn-sm btn-square"
           phx-click={@on_month}
           phx-value-date={@previous}
+          data-month="previous"
           aria-label={gettext("Mês anterior")}
         >
           <.icon name="lucide-chevron-left" class="size-4" />
@@ -84,12 +92,13 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           class="btn btn-ghost btn-sm btn-square"
           phx-click={@on_month}
           phx-value-date={@next}
+          data-month="next"
           aria-label={gettext("Próximo mês")}
         >
           <.icon name="lucide-chevron-right" class="size-4" />
         </button>
       </div>
-      <table class="text-center text-sm" aria-label={@title}>
+      <table role="grid" class="text-center text-sm" aria-label={@title}>
         <thead>
           <tr class="text-xs text-base-content/70">
             <th :for={{initial, name} <- @weekdays} scope="col" class="relative size-8 font-normal">
@@ -116,6 +125,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
                   )
                 }
                 aria-pressed={to_string(day == @selected)}
+                tabindex={if day == @tab_stop, do: "0", else: "-1"}
               >
                 {day.day}
               </button>

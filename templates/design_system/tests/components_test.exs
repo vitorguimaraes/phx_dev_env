@@ -382,6 +382,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     end
   end
 
+  # the days are one stop of Tab, and calendar_keys.js moves between them
+  test "Tab reaches the selected day of the calendar, or else the first one" do
+    assigns = %{month: @date, selected: ~D[2026-10-20], elsewhere: ~D[2026-11-20]}
+
+    stops = fn html ->
+      html
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("button[aria-pressed][tabindex='0']")
+      |> LazyHTML.attribute("phx-value-date")
+    end
+
+    assert stops.(~H"<.calendar month={@month} selected={@selected} />") == ["2026-10-20"]
+    assert stops.(~H"<.calendar month={@month} selected={@elsewhere} />") == ["2026-10-01"]
+    assert stops.(~H"<.calendar month={@month} />") == ["2026-10-01"]
+  end
+
   test "an upload has the drop area around the file input" do
     assigns = %{upload: upload_config()}
 

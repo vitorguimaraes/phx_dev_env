@@ -11,7 +11,9 @@ const controlsOf = row => all(row).filter(el => !el.closest("dialog"))
 const focus = el => el.focus({preventScroll: true})
 let held, modals
 
-const rowOf = el => el.closest("[data-phx-stream]") || el.closest("tbody > tr")
+// the weeks of a <.calendar> are not rows of data: calendar_keys.js moves the focus between its days
+const rowOf = el =>
+  el.closest("[data-phx-stream]") || el.closest("tbody > tr:not([data-calendar] tr)")
 // the other rows, the ones after it first, each side from the nearest
 const neighbors = row => {
   const after = [], before = []
