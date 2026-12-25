@@ -147,6 +147,9 @@ remove_run_resources() {
     local label="label=com.docker.compose.project=$COMPOSE_PROJECT_NAME"
     for _ in 1 2 3 4 5; do
         docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+        # "down -v" only removes the volumes the compose file still declares: without Ecto, the
+        # database one left the file after compose had created it
+        docker volume ls -q --filter "$label" | xargs -r docker volume rm >/dev/null 2>&1 || true
         [[ -n "$(docker volume ls -q --filter "$label"; docker network ls -q --filter "$label")" ]] || break
         sleep 1
     done
