@@ -548,6 +548,15 @@ swap "$index" '{:noreply, stream_delete(socket, :<%= schema.collection %>, <%= s
 deleted='refute has_element?(index_live, "#<%= schema.plural %>-#{<%= schema.singular %>.<%= primary_key %>}")'
 swap "$live_test" "$deleted" "$deleted
       assert render(index_live) =~ \"Registro excluído.\""
+# with a scope (--auth), the delete also comes back by PubSub, and drawing the whole list again takes
+# the focus away: remove only the row
+swap "$index" '  def handle_info({type, %<%= inspect schema.module %>{}}, socket)
+      when type in [:created, :updated, :deleted] do' '  def handle_info({:deleted, %<%= inspect schema.module %>{} = <%= schema.singular %>}, socket) do
+    {:noreply, stream_delete(socket, :<%= schema.collection %>, <%= schema.singular %>)}
+  end
+
+  def handle_info({type, %<%= inspect schema.module %>{}}, socket)
+      when type in [:created, :updated] do'
 controller=$html/controller.ex.eex
 [[ -f "$controller" ]] || cp "deps/phoenix/$controller" "$controller"
 swap "$controller" '<%= schema.human_singular %> created successfully.' 'Registro criado.'

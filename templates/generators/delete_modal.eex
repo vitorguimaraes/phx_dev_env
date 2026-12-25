@@ -1,4 +1,4 @@
-          <.link phx-click={show_modal("delete-#{id}")}>
+          <.link data-delete phx-click={show_modal("delete-#{id}")}>
             Excluir
           </.link>
           <.modal id={"delete-#{id}"} title="Excluir <%= String.downcase(schema.human_singular) %>?" close_label="Cancelar">
@@ -10,6 +10,12 @@
                   JS.push("delete", value: %{<%= primary_key %>: <%= schema.singular %>.<%= primary_key %>})
                   |> hide_modal("delete-#{id}")
                   |> hide("##{id}")
+                  # the row leaves with its "Excluir": the focus goes to the one of the next row, of
+                  # the previous one or, with no other row, to the title of the page
+                  |> JS.set_attribute({"tabindex", "-1"}, to: "h1")
+                  |> JS.focus(to: "h1")
+                  |> JS.focus(to: "tr:has(+ ##{id}) [data-delete]")
+                  |> JS.focus(to: "##{id} + tr [data-delete]")
                 }
               >
                 Excluir
