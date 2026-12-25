@@ -4,7 +4,7 @@
     <Layouts.app flash={@flash} width="sm" header={!!@current_scope} current_scope={@current_scope}>
       <div class="flex justify-center"><.logo class="h-10" /></div>
       <.card>
-        <h1 class="text-lg font-semibold">Boas-vindas</h1>
+        <h1 class="text-lg font-semibold">{gettext("Boas-vindas")}</h1>
         <p class="text-sm wrap-anywhere">{@user.email}</p>
 
         <.form
@@ -22,12 +22,12 @@
             variant="primary"
             name={@form[:remember_me].name}
             value="true"
-            phx-disable-with="Confirmando…"
+            phx-disable-with={gettext("Confirmando…")}
           >
-            Confirmar e ficar conectado
+            {gettext("Confirmar e ficar conectado")}
           </.button>
-          <.button variant="ghost" phx-disable-with="Confirmando…">
-            Confirmar e entrar só desta vez
+          <.button variant="ghost" phx-disable-with={gettext("Confirmando…")}>
+            {gettext("Confirmar e entrar só desta vez")}
           </.button>
         </.form>
 
@@ -42,25 +42,25 @@
           class="flex flex-col gap-2"
         >
           <.input field={@form[:token]} type="hidden" />
-          <.button :if={@current_scope} variant="primary" phx-disable-with="Entrando…">
-            Entrar
+          <.button :if={@current_scope} variant="primary" phx-disable-with={gettext("Entrando…")}>
+            {gettext("Entrar")}
           </.button>
           <.button
             :if={!@current_scope}
             variant="primary"
             name={@form[:remember_me].name}
             value="true"
-            phx-disable-with="Entrando…"
+            phx-disable-with={gettext("Entrando…")}
           >
-            Entrar e continuar conectado
+            {gettext("Entrar e continuar conectado")}
           </.button>
-          <.button :if={!@current_scope} variant="ghost" phx-disable-with="Entrando…">
-            Entrar só desta vez
+          <.button :if={!@current_scope} variant="ghost" phx-disable-with={gettext("Entrando…")}>
+            {gettext("Entrar só desta vez")}
           </.button>
         </.form>
 
         <p :if={!@user.confirmed_at} class="text-center text-sm">
-          Se preferir entrar com senha, defina uma nas configurações da conta.
+          {gettext("Se preferir entrar com senha, defina uma nas configurações da conta.")}
         </p>
       </.card>
     </Layouts.app>

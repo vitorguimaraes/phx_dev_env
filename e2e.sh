@@ -89,6 +89,16 @@ has_texts() { # file, texts
     for text in "$@"; do grep -qF -- "$text" "$file" || return 1; done
 }
 
+# every text is in the file as the id of a gettext call, which mix format may break after the "("
+has_gettext() { # file, texts
+    local file=$1 text
+    shift
+    for text in "$@"; do
+        TEXT=$text perl -0ne '$found ||= /gettext\(\s*"\Q$ENV{TEXT}\E"/; END { exit !$found }' "$file" \
+            || return 1
+    done
+}
+
 # reserve a host port for this run, starting at the one of .env: runs started
 # together would pick the same one, which is only bound when the containers come
 # up. The lock lasts as long as the script, and goes away even if it is killed.
@@ -234,24 +244,39 @@ if [[ "$use_auth" == y ]]; then
     check "no note about adding authentication in AGENTS.md" bash -c '! grep -q "created without authentication" AGENTS.md'
     check "log in, sign up and confirmation without header, unless signed in" bash -c "cd lib/${name}_web/live/user_live && grep -qF 'header={false}' registration.ex && grep -qF 'header={!!@current_scope}' login.ex && grep -qF 'header={!!@current_scope}' confirmation.ex && ! grep -qF 'header={' settings.ex"
     check "account menu hidden on a page without header" grep -qF '[body:has([data-no-header])_&]:hidden' "lib/${name}_web/components/layouts/root.html.heex"
-    check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
+    check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, gettext(\"E-mail ou senha incorretos.\")' lib/${name}_web/controllers/user_session_controller.ex"
     check "registration screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/registration.ex && grep -q 'Já tem conta?' lib/${name}_web/live/user_live/registration.ex"
     # the blank e-mail of the link is covered by a test that run.sh adds to login_test.exs
     check "log in and sign up leave the validation to the server" bash -c "cd lib/${name}_web/live/user_live && [[ \$(grep -c novalidate login.ex) == 2 ]] && grep -q novalidate registration.ex && grep -qF 'magic_form: form' login.ex"
     check "confirmation screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'Confirmar e ficar conectado' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'O link é inválido ou expirou.' lib/${name}_web/live/user_live/confirmation.ex"
-    check "account settings screen in Portuguese" has_texts "lib/${name}_web/live/user_live/settings.ex" \
-        'Trocar e-mail' 'Salvar senha' 'E-mail trocado.' 'Enviamos ao novo endereço um link' \
+    check "account settings screen in Portuguese" has_gettext "lib/${name}_web/live/user_live/settings.ex" \
+        'Configurações' 'Trocar e-mail' 'Salvar senha' 'E-mail trocado.' \
+        'Enviamos ao novo endereço um link para confirmar a troca.' \
         'O link para trocar o e-mail é inválido ou expirou.'
-    check "session messages of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/controllers/user_session_controller.ex" \
+    check "log in texts of phx.gen.auth through gettext" has_gettext "lib/${name}_web/live/user_live/login.ex" \
+        'Entrar e continuar conectado' 'Não tem conta?' \
+        'Se o e-mail tiver uma conta, as instruções para entrar chegam em instantes.'
+    check "sign up texts of phx.gen.auth through gettext" has_gettext "lib/${name}_web/live/user_live/registration.ex" \
+        'Criar conta' 'Já tem conta?' 'Enviamos um e-mail para %{email}: abra-o para confirmar a conta.'
+    check "confirmation texts of phx.gen.auth through gettext" has_gettext "lib/${name}_web/live/user_live/confirmation.ex" \
+        'Confirmar e ficar conectado' 'O link é inválido ou expirou.'
+    check "no attribute or flash of phx.gen.auth outside gettext" bash -c \
+        '! grep -rnE "(label|title|phx-disable-with)=\"|put_flash\([^)]*, \"" "$@"' _ "lib/${name}_web/live/user_live" \
+        "lib/${name}_web/controllers/user_session_controller.ex" "lib/${name}_web/user_auth.ex"
+    check "session messages of phx.gen.auth in Portuguese" has_gettext "lib/${name}_web/controllers/user_session_controller.ex" \
         'Conta confirmada.' 'Que bom ter você de volta!' 'O link é inválido ou expirou.' 'Senha trocada.' 'Você saiu da conta.'
-    check "log in required messages of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/user_auth.ex" \
+    check "log in required messages of phx.gen.auth in Portuguese" has_gettext "lib/${name}_web/user_auth.ex" \
         'Entre na sua conta para acessar esta página.' 'Confirme sua identidade para acessar esta página.'
     # only the end of the e-mail error, so a rewording of its start does not fail the check
     check "user errors of phx.gen.auth in Portuguese" has_texts "lib/${name}/accounts/user.ex" \
         'não ter espaços"' '"não mudou"' '"não corresponde à senha"'
     # no generated test reads the subject or the text of the e-mails
-    check "account e-mails of phx.gen.auth in Portuguese" bash -c \
-        'for text in "Confirme a troca de e-mail" "Seu link para entrar" "Confirme sua conta" "abra o endereço abaixo" "ignore este e-mail"; do grep -qF "$text" "$1" || exit 1; done; ! grep -qE "Hi #|You can |If you didn|instructions\"" "$1"' \
+    check "account e-mails of phx.gen.auth in Portuguese" has_gettext "lib/${name}/accounts/user_notifier.ex" \
+        'Olá, %{email}.' 'Confirme a troca de e-mail' 'Seu link para entrar' 'Confirme sua conta' \
+        'Para trocar o e-mail da sua conta, abra o endereço abaixo:' 'Se você não pediu essa troca, ignore este e-mail.' \
+        'Para entrar na sua conta, abra o endereço abaixo:' 'Se você não pediu este link, ignore este e-mail.' \
+        'Para confirmar sua conta, abra o endereço abaixo:' 'Se você não criou uma conta, ignore este e-mail.'
+    check "no English in the account e-mails" bash -c '! grep -qE "Hi #|You can |If you didn|instructions\"" "$1"' \
         _ "lib/${name}/accounts/user_notifier.ex"
     # no generated test reads these links
     check "account menu of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/components/layouts/root.html.heex" \

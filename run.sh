@@ -643,7 +643,9 @@ if [[ "$use_auth" == y ]]; then
     fi
 fi
 
-# the auth screens of phx.gen.auth in Portuguese and in the patterns of the design system
+# the auth screens of phx.gen.auth in Portuguese and in the patterns of the design system. In the
+# code the texts go through gettext, with the Portuguese one as the id; the generated tests expect
+# the text itself
 if [[ "$use_auth" == y ]]; then
     # replaces the render/1 of a generated LiveView with the one of a file
     swap_render() { # file, file with the new render/1
@@ -658,10 +660,10 @@ if [[ "$use_auth" == y ]]; then
 
     swap_render "$login" templates/auth/login_render.ex
     swap "$login" '"If your email is in our system, you will receive instructions for logging in shortly."' \
-        '"Se o e-mail tiver uma conta, as instruções para entrar chegam em instantes."'
+        'gettext("Se o e-mail tiver uma conta, as instruções para entrar chegam em instantes.")'
     # the error goes above the form, not in the flash of the corner
     swap "$session" 'put_flash(:error, "Invalid email or password")' \
-        'put_flash(:login_error, "E-mail ou senha incorretos.")'
+        'put_flash(:login_error, gettext("E-mail ou senha incorretos."))'
     for file in "$login_test" "$session_test"; do
         swap "$file" 'Phoenix.Flash.get(conn.assigns.flash, :error) == "Invalid email or password"' \
             'Phoenix.Flash.get(conn.assigns.flash, :login_error) == "E-mail ou senha incorretos."'
@@ -705,7 +707,7 @@ if [[ "$use_auth" == y ]]; then
     registration_test="test/${project_name}_web/live/user_live/registration_test.exs"
     swap_render "$registration" templates/auth/registration_render.ex
     swap "$registration" '"An email was sent to #{user.email}, please access it to confirm your account."' \
-        '"Enviamos um e-mail para #{user.email}: abra-o para confirmar a conta."'
+        'gettext("Enviamos um e-mail para %{email}: abra-o para confirmar a conta.", email: user.email)'
     swap "$registration_test" 'An email was sent to .*, please access it to confirm your account' \
         'Enviamos um e-mail para .*: abra-o para confirmar a conta'
     swap "$registration_test" '"Register"' '"Criar conta"'
@@ -714,7 +716,8 @@ if [[ "$use_auth" == y ]]; then
     confirmation="lib/${project_name}_web/live/user_live/confirmation.ex"
     confirmation_test="test/${project_name}_web/live/user_live/confirmation_test.exs"
     swap_render "$confirmation" templates/auth/confirmation_render.ex
-    swap "$confirmation" '"Magic link is invalid or it has expired."' '"O link é inválido ou expirou."'
+    swap "$confirmation" '"Magic link is invalid or it has expired."' \
+        'gettext("O link é inválido ou expirou.")'
     swap "$confirmation_test" '"Magic link is invalid or it has expired"' '"O link é inválido ou expirou"'
     swap "$confirmation_test" '"Confirm and stay logged in"' '"Confirmar e ficar conectado"'
     swap "$confirmation_test" 'refute html =~ "Confirm my account"' \
@@ -734,23 +737,24 @@ if [[ "$use_auth" == y ]]; then
     settings="lib/${project_name}_web/live/user_live/settings.ex"
     settings_test="test/${project_name}_web/live/user_live/settings_test.exs"
     swap_render "$settings" templates/auth/settings_render.ex
-    for file in "$settings" "$settings_test"; do
-        swap "$file" '"Email changed successfully."' '"E-mail trocado."'
-        swap "$file" '"Email change link is invalid or it has expired."' \
-            '"O link para trocar o e-mail é inválido ou expirou."'
-    done
+    swap "$settings" '"Email changed successfully."' 'gettext("E-mail trocado.")'
+    swap "$settings_test" '"Email changed successfully."' '"E-mail trocado."'
+    swap "$settings" '"Email change link is invalid or it has expired."' \
+        'gettext("O link para trocar o e-mail é inválido ou expirou.")'
+    swap "$settings_test" '"Email change link is invalid or it has expired."' \
+        '"O link para trocar o e-mail é inválido ou expirou."'
     swap "$settings" '"A link to confirm your email change has been sent to the new address."' \
-        '"Enviamos ao novo endereço um link para confirmar a troca."'
+        'gettext("Enviamos ao novo endereço um link para confirmar a troca.")'
     swap "$settings_test" '"A link to confirm your email"' '"Enviamos ao novo endereço um link"'
     swap "$settings_test" '"Change Email"' '"Trocar e-mail"'
     swap "$settings_test" '"Save Password"' '"Salvar senha"'
 
     # the messages of the session controller, and the tests that expect them
-    swap "$session" '"User confirmed successfully."' '"Conta confirmada."'
-    swap "$session" '"Welcome back!"' '"Que bom ter você de volta!"'
-    swap "$session" '"The link is invalid or it has expired."' '"O link é inválido ou expirou."'
-    swap "$session" '"Password updated successfully!"' '"Senha trocada."'
-    swap "$session" '"Logged out successfully."' '"Você saiu da conta."'
+    swap "$session" '"User confirmed successfully."' 'gettext("Conta confirmada.")'
+    swap "$session" '"Welcome back!"' 'gettext("Que bom ter você de volta!")'
+    swap "$session" '"The link is invalid or it has expired."' 'gettext("O link é inválido ou expirou.")'
+    swap "$session" '"Password updated successfully!"' 'gettext("Senha trocada.")'
+    swap "$session" '"Logged out successfully."' 'gettext("Você saiu da conta.")'
     for file in "$session_test" "$confirmation_test"; do
         swap "$file" '"Welcome back!"' '"Que bom ter você de volta!"'
     done
@@ -763,13 +767,18 @@ if [[ "$use_auth" == y ]]; then
     # the messages of the pages that ask for a log in, and the tests that expect them
     user_auth="lib/${project_name}_web/user_auth.ex"
     user_auth_test="test/${project_name}_web/user_auth_test.exs"
-    for file in "$user_auth" "$user_auth_test" "$settings_test"; do
+    swap "$user_auth" '"You must log in to access this page."' \
+        'gettext("Entre na sua conta para acessar esta página.")'
+    for file in "$user_auth_test" "$settings_test"; do
         swap "$file" '"You must log in to access this page."' '"Entre na sua conta para acessar esta página."'
     done
-    for file in "$user_auth" "$settings_test"; do
-        swap "$file" '"You must re-authenticate to access this page."' \
-            '"Confirme sua identidade para acessar esta página."'
-    done
+    swap "$user_auth" '"You must re-authenticate to access this page."' \
+        'gettext("Confirme sua identidade para acessar esta página.")'
+    swap "$settings_test" '"You must re-authenticate to access this page."' \
+        '"Confirme sua identidade para acessar esta página."'
+    # user_auth.ex is neither a controller nor a LiveView: it has no gettext yet
+    swap "$user_auth" "use ${app_module}Web, :verified_routes" "use ${app_module}Web, :verified_routes
+  use Gettext, backend: ${app_module}Web.Gettext"
 
     # the errors of the user schema (the message itself is in Portuguese, not in errors.po)
     user_schema="lib/${project_name}/accounts/user.ex"
@@ -787,22 +796,25 @@ if [[ "$use_auth" == y ]]; then
     # the account e-mails; the address stays alone on its line, where the generated tests cut the
     # token out of the text
     notifier="lib/${project_name}/accounts/user_notifier.ex"
-    swap "$notifier" 'Hi #{user.email},' 'Olá, #{user.email}.'
-    swap "$notifier" '"Update email instructions"' '"Confirme a troca de e-mail"'
+    swap "$notifier" '  import Swoosh.Email' "  use Gettext, backend: ${app_module}Web.Gettext
+
+  import Swoosh.Email"
+    swap "$notifier" 'Hi #{user.email},' '#{gettext("Olá, %{email}.", email: user.email)}'
+    swap "$notifier" '"Update email instructions"' 'gettext("Confirme a troca de e-mail")'
     swap "$notifier" 'You can change your email by visiting the URL below:' \
-        'Para trocar o e-mail da sua conta, abra o endereço abaixo:'
+        '#{gettext("Para trocar o e-mail da sua conta, abra o endereço abaixo:")}'
     swap "$notifier" "If you didn't request this change, please ignore this." \
-        'Se você não pediu essa troca, ignore este e-mail.'
-    swap "$notifier" '"Log in instructions"' '"Seu link para entrar"'
+        '#{gettext("Se você não pediu essa troca, ignore este e-mail.")}'
+    swap "$notifier" '"Log in instructions"' 'gettext("Seu link para entrar")'
     swap "$notifier" 'You can log into your account by visiting the URL below:' \
-        'Para entrar na sua conta, abra o endereço abaixo:'
+        '#{gettext("Para entrar na sua conta, abra o endereço abaixo:")}'
     swap "$notifier" "If you didn't request this email, please ignore this." \
-        'Se você não pediu este link, ignore este e-mail.'
-    swap "$notifier" '"Confirmation instructions"' '"Confirme sua conta"'
+        '#{gettext("Se você não pediu este link, ignore este e-mail.")}'
+    swap "$notifier" '"Confirmation instructions"' 'gettext("Confirme sua conta")'
     swap "$notifier" 'You can confirm your account by visiting the URL below:' \
-        'Para confirmar sua conta, abra o endereço abaixo:'
+        '#{gettext("Para confirmar sua conta, abra o endereço abaixo:")}'
     swap "$notifier" "If you didn't create an account with us, please ignore this." \
-        'Se você não criou uma conta, ignore este e-mail.'
+        '#{gettext("Se você não criou uma conta, ignore este e-mail.")}'
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)

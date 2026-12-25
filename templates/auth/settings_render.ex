@@ -3,11 +3,11 @@
     ~H"""
     <Layouts.app flash={@flash} width="2xl" current_scope={@current_scope}>
       <.header>
-        Configurações
-        <:subtitle>O e-mail e a senha da conta.</:subtitle>
+        {gettext("Configurações")}
+        <:subtitle>{gettext("O e-mail e a senha da conta.")}</:subtitle>
       </.header>
 
-      <.card title="E-mail">
+      <.card title={gettext("E-mail")}>
         <.form
           for={@email_form}
           id="email_form"
@@ -18,18 +18,20 @@
           <.input
             field={@email_form[:email]}
             type="email"
-            label="E-mail"
+            label={gettext("E-mail")}
             autocomplete="username"
             spellcheck="false"
             required
           />
           <div class="flex justify-end">
-            <.button variant="primary" phx-disable-with="Enviando…">Trocar e-mail</.button>
+            <.button variant="primary" phx-disable-with={gettext("Enviando…")}>
+              {gettext("Trocar e-mail")}
+            </.button>
           </div>
         </.form>
       </.card>
 
-      <.card title="Senha">
+      <.card title={gettext("Senha")}>
         <.form
           for={@password_form}
           id="password_form"
@@ -49,7 +51,7 @@
           <.input
             field={@password_form[:password]}
             type="password"
-            label="Nova senha"
+            label={gettext("Nova senha")}
             autocomplete="new-password"
             spellcheck="false"
             required
@@ -57,12 +59,14 @@
           <.input
             field={@password_form[:password_confirmation]}
             type="password"
-            label="Confirme a nova senha"
+            label={gettext("Confirme a nova senha")}
             autocomplete="new-password"
             spellcheck="false"
           />
           <div class="flex justify-end">
-            <.button variant="primary" phx-disable-with="Salvando…">Salvar senha</.button>
+            <.button variant="primary" phx-disable-with={gettext("Salvando…")}>
+              {gettext("Salvar senha")}
+            </.button>
           </div>
         </.form>
       </.card>
