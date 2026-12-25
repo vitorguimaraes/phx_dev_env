@@ -5,6 +5,11 @@ defmodule __APP_WEB_MODULE__.PrototypesTest do
 
   alias __APP_WEB_MODULE__.Prototypes
 
+  defmodule Named do
+    @moduledoc false
+    def __prototype__, do: %{name: "Lista de pedidos"}
+  end
+
   test "lists the prototypes", %{conn: conn} do
     {:ok, _view, html} = live(conn, ~p"/dev/prototypes")
 
@@ -21,6 +26,17 @@ defmodule __APP_WEB_MODULE__.PrototypesTest do
 
       assert {:ok, _view, _html} = live(conn, path), "#{path} does not render"
     end
+  end
+
+  test "names the tab after the prototype, unless the screen has a title of its own" do
+    socket = %Phoenix.LiveView.Socket{}
+    titled = Phoenix.Component.assign(socket, :page_title, "Pedidos")
+    url = "http://localhost/dev/prototypes/orders"
+
+    assert Prototypes.assign_prototype(socket, Named, %{}, url).assigns.page_title ==
+             "Lista de pedidos"
+
+    assert Prototypes.assign_prototype(titled, Named, %{}, url).assigns.page_title == "Pedidos"
   end
 
   test "shows a prototype in the mobile and desktop frames", %{conn: conn} do

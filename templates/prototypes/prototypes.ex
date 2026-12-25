@@ -21,6 +21,8 @@ defmodule __APP_WEB_MODULE__.Prototypes do
 
   Each prototype is routed in the `:prototypes` live session of the router. The state
   (`?state=`) and the variant (`?v=`) of the URL are assigned as `@state` and `@variant`.
+  The browser tab takes the `name` of the prototype, unless the screen assigns its own
+  `page_title`.
   """
   use __APP_WEB_MODULE__, :html
 
@@ -45,7 +47,8 @@ defmodule __APP_WEB_MODULE__.Prototypes do
   @doc """
   Assigns `@state`, `@variant` and `@prototype` (used by `toolbar/1`) from the URL.
 
-  Unknown states and variants fall back to the first one.
+  Unknown states and variants fall back to the first one. The name of the prototype becomes
+  the `@page_title`, unless the screen has set one.
   """
   def assign_prototype(socket, module, params, uri) do
     config = module.__prototype__()
@@ -54,7 +57,9 @@ defmodule __APP_WEB_MODULE__.Prototypes do
     state = pick(params["state"], states)
     variant = pick(params["v"], variants)
 
-    Phoenix.Component.assign(socket,
+    socket
+    |> Phoenix.Component.assign_new(:page_title, fn -> config.name end)
+    |> Phoenix.Component.assign(
       state: state,
       variant: variant,
       prototype: %{
