@@ -604,6 +604,10 @@ for file in "$html"/{new,edit}.html.heex.eex; do
 done
 swap "$html/resource_form.html.heex.eex" 'Save <%= schema.human_singular %>' "Salvar $singular"
 swap "$html/resource_form.html.heex.eex" '>Cancel</.button>' '>Cancelar</.button>'
+# the server validates the generated forms and says the error under the field, in Portuguese: no
+# balloon of the browser, but for a value typed wrong (see bad_input.js, below)
+swap "$form" 'phx-submit="save">' 'phx-submit="save" novalidate>'
+swap "$html/resource_form.html.heex.eex" 'action={@action}>' 'action={@action} novalidate>'
 
 html_test=$html/controller_test.exs.eex
 swap "$html_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
@@ -1219,6 +1223,11 @@ import rowFocus from \"./row_focus\""
 hooks='  hooks: {...colocatedHooks},'
 swap assets/js/app.js "$hooks" "$hooks
   dom: rowFocus,"
+
+# with novalidate (see the generators), a number or date typed wrong would reach the server empty
+cp templates/components/bad_input.js assets/js/bad_input.js
+swap assets/js/app.js "$topbar" "$topbar
+import \"./bad_input\""
 
 # Layouts.app limits the width only when asked to: forms and settings keep a readable one
 WIDTH_ATTR='  attr :width, :string,
