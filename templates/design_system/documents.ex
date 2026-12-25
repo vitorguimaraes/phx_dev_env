@@ -316,6 +316,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     ## Exemplo
 
+    Na tela do app, passe os textos por `gettext`, com o português como id:
+    `gettext("Meus pedidos")`. O exemplo os traz sem, para ficar curto.
+
     ```heex
     #{String.trim(component.example)}
     ```

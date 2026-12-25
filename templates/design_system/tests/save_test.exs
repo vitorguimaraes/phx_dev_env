@@ -137,6 +137,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "assets/css/app.css") == @app_css
     assert read(root, "design/DESIGN.md") =~ "[button](componentes/button.md)"
     assert read(root, "design/componentes/button.md") =~ "| `variant` |"
+    assert read(root, "design/componentes/button.md") =~ "passe os textos por `gettext`"
     assert read(root, "design/DECISOES.md") =~ "Tema padrão: light"
   end
 
