@@ -789,6 +789,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         keyboard:
           "Um Tab chega aos dias; setas andam por dia e semana, Home e End vão às pontas da semana, Page Up e Page Down trocam o mês; Enter seleciona.",
         example: ~S"""
+        <%!-- No mount: assign(socket, :today, brasilia_today()). Date.utc_today() já é amanhã a partir das 21h. --%>
         <.calendar month={@today} selected={@today} />
         """,
         forbidden: "Usar outra biblioteca de calendário sem aprovação."
