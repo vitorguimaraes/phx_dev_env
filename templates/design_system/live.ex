@@ -358,7 +358,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         <main
           id="main-content"
           tabindex="-1"
-          class="min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
+          class="relative min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
         >
           <div class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
             <div :if={@load_error} role="alert" class="alert alert-error mb-4 text-sm">
