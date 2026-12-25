@@ -655,6 +655,15 @@ if [[ "$use_auth" == y ]]; then
         'refute html =~ "Confirmar e ficar conectado"'
     swap "$confirmation_test" '"Keep me logged in on this device"' '"Entrar e continuar conectado"'
     swap "$confirmation_test" 'assert html =~ "Log in"' 'assert html =~ "Entrar"'
+    # log in and confirmation also open with a session: only then they keep the header, the way out
+    # a regex: the HEEx annotations of the tests come between the tag and its class
+    header='~r/<header [^>]*class="navbar/'
+    swap "$login_test" 'assert html =~ "Entrar"' "assert html =~ \"Entrar\"
+      refute html =~ $header"
+    swap "$login_test" 'refute html =~ "Criar conta"' "refute html =~ \"Criar conta\"
+      assert html =~ $header"
+    swap "$confirmation_test" 'assert html =~ "Entrar"' "assert html =~ \"Entrar\"
+      assert html =~ $header"
 
     settings="lib/${project_name}_web/live/user_live/settings.ex"
     settings_test="test/${project_name}_web/live/user_live/settings_test.exs"
@@ -960,9 +969,9 @@ grep -qF 'attr :width, :string' "$layouts" && grep -qF 'width_class: widths' "$l
     && grep -qF '<div class={["mx-auto space-y-4", @width_class]}>' "$layouts" \
     || die "Could not add the width option to $layouts."
 
-# log in, sign up and confirmation show only their card: Layouts.app can leave out the header, and
-# the account menu of phx.gen.auth hides itself on such a page (by CSS: the root layout is only
-# drawn on a page load, not on a LiveView navigation)
+# log in, sign up and confirmation show only their card when there is no session: Layouts.app can
+# leave out the header, and the account menu of phx.gen.auth hides itself on such a page (by CSS:
+# the root layout is only drawn on a page load, not on a LiveView navigation)
 HEADER_ATTR='  attr :header, :boolean,
     default: true,
     doc: "false on a page with only its content, as the ones to log in and sign up"

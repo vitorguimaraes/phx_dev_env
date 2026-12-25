@@ -203,7 +203,7 @@ fi
 if [[ "$use_auth" == y ]]; then
     check "authentication generated" test -f "lib/${name}/accounts.ex"
     check "authentication rules in AGENTS.md" grep -q "Authentication was generated" AGENTS.md
-    check "log in, sign up and confirmation without header" bash -c "for f in login registration confirmation; do grep -qF 'header={false}' lib/${name}_web/live/user_live/\$f.ex || exit 1; done; ! grep -qF 'header={false}' lib/${name}_web/live/user_live/settings.ex"
+    check "log in, sign up and confirmation without header, unless signed in" bash -c "cd lib/${name}_web/live/user_live && grep -qF 'header={false}' registration.ex && grep -qF 'header={!!@current_scope}' login.ex && grep -qF 'header={!!@current_scope}' confirmation.ex && ! grep -qF 'header={' settings.ex"
     check "account menu hidden on a page without header" grep -qF '[body:has([data-no-header])_&]:hidden' "lib/${name}_web/components/layouts/root.html.heex"
     check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
     check "registration screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/registration.ex && grep -q 'Já tem conta?' lib/${name}_web/live/user_live/registration.ex"
