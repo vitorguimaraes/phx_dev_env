@@ -28,7 +28,9 @@ done
 if [[ "$use_ecto" == y ]]; then run_flags+=(--ecto); else run_flags+=(--no-ecto); fi
 if [[ "$use_auth" == y ]]; then run_flags+=(--auth); else run_flags+=(--no-auth); fi
 
-id=$(date +%s)
+# the PID tells apart runs started in the same second; no "_", so that
+# module is the one Phoenix derives from name
+id=$(date +%s)$$
 name="e2e_$id"
 module="E2e$id"
 work=$(mktemp -d)
