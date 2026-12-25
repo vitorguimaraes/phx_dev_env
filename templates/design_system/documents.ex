@@ -495,7 +495,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
   defp rows_note(code) do
     String.contains?(code, "<.inputs_for") &&
-      "`add-item` e `remove-item` mexem nos parâmetros guardados em `validate`. Com Ecto, o " <>
+      "`add-item` e `remove-item` mexem nos parâmetros guardados em `validate`. A linha nova " <>
+        "vai sem as chaves dos campos (`%{}`): com a chave, mesmo vazia, o campo conta como " <>
+        "usado e a linha já aparece com erros. Com Ecto, o " <>
         "`<.inputs_for>` tira do changeset as linhas e o erro de cada uma (`cast_assoc` ou " <>
         "`cast_embed`, com `on_replace: :delete`). Sem Ecto, o form de um mapa não leva erros " <>
         "às linhas: monte um por linha, com `to_form(linha, as: \"order[items][\#{i}]\", " <>

@@ -129,6 +129,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert rows =~ "`validate`, `save`, `remove-item`, `add-item`"
     assert rows =~ "<.inputs_for"
     assert rows =~ "`@invalid?`"
+    assert rows =~ "sem as chaves dos campos (`%{}`)"
     assert rows =~ ~s|to_form(linha, as: "order[items][\#{i}]"|
 
     assert read(root, "AGENTS.md") =~
