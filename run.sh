@@ -921,6 +921,32 @@ swap "$layouts" 'gettext("Attempting to reconnect")' 'gettext("Tentando reconect
 swap "$layouts" 'gettext("Something went wrong!")' 'gettext("Algo deu errado")'
 swap "$core_components" 'gettext("close")' 'gettext("Fechar")'
 
+# the error pages of Phoenix answer with the English reason of the status ("Not Found")
+error_html="lib/${project_name}_web/controllers/error_html.ex"
+swap "$error_html" '  # The default is to render a plain text page based on
+  # the template name. For example, "404.html" becomes
+  # "Not Found".
+  def render(template, _assigns) do
+    Phoenix.Controller.status_message_from_template(template)
+  end' '  # The default is to render a plain text page. Add a clause for a status that
+  # deserves its own message.
+  def render("403.html", _assigns), do: gettext("Acesso negado")
+  def render("404.html", _assigns), do: gettext("Página não encontrada")
+  def render("500.html", _assigns), do: gettext("Erro interno do servidor")
+  def render(_template, _assigns), do: gettext("Não foi possível atender o pedido")'
+error_html_test="test/${project_name}_web/controllers/error_html_test.exs"
+swap "$error_html_test" '"Not Found"' '"Página não encontrada"'
+swap "$error_html_test" '"Internal Server Error"
+  end' '"Erro interno do servidor"
+  end
+
+  test "renders 403.html and, for the other statuses, a general message" do
+    assert render_to_string('"${web_module}"'.ErrorHTML, "403", "html", []) == "Acesso negado"
+
+    assert render_to_string('"${web_module}"'.ErrorHTML, "400", "html", []) ==
+             "Não foi possível atender o pedido"
+  end'
+
 # screen prototypes under /dev/prototypes (see templates/prototypes) and the design system
 # generator at /design-system (see templates/design_system): LiveViews in dev/, compiled in dev
 # and test only

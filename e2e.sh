@@ -172,6 +172,7 @@ check "the close button of the flash stands out" grep -qF 'opacity-80 group-hove
 check "flash at the bottom of the screen" bash -c "grep -qF 'toast toast-bottom toast-end' lib/${name}_web/components/core_components.ex && ! grep -q 'toast-top' lib/${name}_web/components/core_components.ex"
 check "the focus scrolls above an open flash" grep -qF 'scroll-padding-bottom: 11rem;' assets/css/app.css
 check "Phoenix messages of the layout and core_components in Portuguese" bash -c "grep -q 'Sem conexão com a internet' lib/${name}_web/components/layouts.ex && grep -q 'gettext(\"Fechar\")' lib/${name}_web/components/core_components.ex && grep -q 'gettext(\"Ações\")' lib/${name}_web/components/core_components.ex && ! grep -qE 'find the internet|Attempting to reconnect|Something went wrong|gettext\(\"(close|Actions)\"\)' lib/${name}_web/components/{layouts,core_components}.ex"
+check "error pages in Portuguese" bash -c "grep -qF 'gettext(\"Página não encontrada\")' lib/${name}_web/controllers/error_html.ex && ! grep -q 'status_message_from_template' lib/${name}_web/controllers/error_html.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
 check "no template markers or placeholders left" bash -c \
     '! grep -rqE "(db|auth|nologin):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml Dockerfile.dev makefile AGENTS.md README.md .github .claude docs'
