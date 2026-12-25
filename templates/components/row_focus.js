@@ -61,17 +61,22 @@ const openerOf = modal => {
   return openers.find(el => el.getAttribute("phx-click") === command) || openers[0]
 }
 
+// the focus of a <.modal> that is gone: to what opened it or, with the row gone with its item or
+// without the button, to another one, as in focusRow
+function giveBack(modal) {
+  const opener = openerOf(modal)
+  if (opener) return focus(opener)
+  const {row, others, index} = opened.get(modal)
+  if (row) focusRow(row, others, index)
+}
+
 // on close, the browser gives the focus back to what had it on open. When a patch drew that control
 // again in the meantime, there is nothing to give it to. "close" does not bubble
 document.addEventListener("close", ({target}) => {
   if (!opened.has(target) || target.open) return
   // the browser may not have moved the focus to <body> yet
   if (document.activeElement !== document.body && !target.contains(document.activeElement)) return
-  const opener = openerOf(target)
-  if (opener) return focus(opener)
-  // the row that opened it left with its item, or lost the button
-  const {row, others, index} = opened.get(target)
-  if (row) focusRow(row, others, index)
+  giveBack(target)
 }, true)
 
 // a patch that moves an open modal (a control before it was drawn again) stops it from being one:
@@ -113,7 +118,12 @@ export default {
 
   onPatchEnd() {
     modals.forEach(reopen)
-    if (!held || document.activeElement !== document.body) return
+    if (document.activeElement !== document.body) return
+    // a modal outside the rows that the patch takes out of the page, as one per item, fires no
+    // "close"
+    if (!held) {
+      return modals.forEach(({modal}) => !modal.isConnected && opened.has(modal) && giveBack(modal))
+    }
     const {focused, row, dialog, index, inDialog, others} = held
     // the patch only moved it. With an id in the row, a control without one can be moved to the row
     // of another item
