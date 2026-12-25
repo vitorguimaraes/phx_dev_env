@@ -89,6 +89,22 @@ has_texts() { # file, texts
     for text in "$@"; do grep -qF -- "$text" "$file" || return 1; done
 }
 
+# reserve a host port for this run, starting at the one of .env: runs started
+# together would pick the same one, which is only bound when the containers come
+# up. The lock lasts as long as the script, and goes away even if it is killed.
+port_locks="${XDG_CACHE_HOME:-$HOME/.cache}/phx_dev_env/e2e_ports"
+reserve_port() { # variable of the template's .env; leaves the port in $port
+    local lock
+    port=$(sed -n "s/^$1=//p" "$template/.env")
+    while true; do
+        exec {lock}>"$port_locks/$port"
+        if flock -n "$lock" && [[ -z "$(ss -ltnH "sport = :$port" 2>/dev/null)" ]]; then break; fi
+        exec {lock}>&-
+        port=$((port + 1))
+    done
+    sed -i "s/^$1=.*/$1=$port/" "$template/.env"
+}
+
 printf "== run.sh %s (in %s)\n" "${run_flags[*]}" "$work"
 # the copy has no .git: tell run.sh which template version it comes from
 if template_commit=$(git rev-parse --short HEAD 2>/dev/null); then
@@ -99,6 +115,11 @@ fi
 export PHX_DEV_ENV_COMMIT=$template_commit
 mkdir "$template"
 tar --exclude=.git -cf - . | tar -xf - -C "$template"
+mkdir -p "$port_locks"
+reserve_port APP_HOST_PORT
+app_port=$port
+reserve_port DB_HOST_PORT
+db_port=$port
 (cd "$template" && ./run.sh --name "$name" "${run_flags[@]}" </dev/null)
 cd "$project"
 source .env
@@ -176,6 +197,7 @@ check "dev/ in live reload, Tailwind, formatter and Credo" bash -c "grep -qF '~r
 check "AGENTS.md conventions and CLAUDE.md" bash -c 'grep -q "^## Development environment (Docker)" AGENTS.md && grep -qx "@AGENTS.md" CLAUDE.md'
 check "Docker names from the project name" bash -c "grep -qx APP_CONTAINER_NAME=${name}_app .env && grep -qx APP_IMAGE_NAME=${name}_app .env"
 check ".env ignored, .env.example created" bash -c 'grep -qx ".env" .gitignore && test -f .env.example'
+check "host ports reserved for this run" bash -c 'grep -qx "APP_HOST_PORT=$1" .env && { ! grep -q "^DB_HOST_PORT=" .env || grep -qx "DB_HOST_PORT=$2" .env; }' _ "$app_port" "$db_port"
 check "port registered" grep -q "^${name}	${APP_HOST_PORT}	" "$XDG_CONFIG_HOME/phx_dev_env/projects"
 check "docker-compose.yaml is valid" docker compose config -q
 check "CI workflow" test -f .github/workflows/ci.yml
