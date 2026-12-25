@@ -587,8 +587,9 @@ for file in "$show" "$html/show.html.heex.eex"; do
     swap "$file" "title=\"$field_name\"" "title={gettext(\"$field_name\")}"
 done
 
-# the values of a boolean and of an enum, in the columns, in the items and in the select of the forms,
-# come from field_values.eex, which goes at the top of each template that uses it
+# the values of a boolean, of an enum and of an array, in the columns and in the items, and the options
+# of the select of an enum come from field_values.eex, which goes at the top of each template that
+# uses it
 for entry in "$index:8:" "$html_index:4:" "$show:8:@" "$html/show.html.heex.eex:4:@"; do
     IFS=: read -r file indent at <<<"$entry"
     swap "$file" 'for {k, _} <- schema.attrs do' 'for {k, type} <- schema.attrs do'

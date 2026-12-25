@@ -410,7 +410,7 @@ if [[ "$use_ecto" == y ]]; then
     # the version of a migration is the time to the second: two equal ones stop ecto.migrate
     sleep 1
     # in another context, as phx.gen asks before writing into one that exists
-    in_app mix phx.gen.html Store Brand brands name:string vip:boolean kind:enum:simple:kit
+    in_app mix phx.gen.html Store Brand brands name:string vip:boolean kind:enum:simple:kit tags:array:string
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     # with --auth the generators scope the resources to the user: their routes go where a log in
@@ -447,6 +447,11 @@ if [[ "$use_ecto" == y ]]; then
     for page in "$item_live/index.ex" "$item_live/show.ex" "$brand_html"/{index,show}.html.heex; do
         check "values of a boolean and of an enum through gettext in ${page#lib/"${name}"_web/}" \
             has_gettext "$page" "Sim" "Não" "Simple" "Kit"
+    done
+    # and the items of an array separated by commas
+    for page in "$item_live/index.ex" "$item_live/show.ex" "$brand_html"/{index,show}.html.heex; do
+        check "items of an array separated by commas in ${page#lib/"${name}"_web/}" \
+            grep -qE 'Enum\.join\(List\.wrap\(@?(item|brand)\.tags\), ", "\)' "$page"
     done
     for page in "$item_live/form.ex" "$brand_html/brand_form.html.heex"; do
         check "options of the enum through gettext in ${page#lib/"${name}"_web/}" \

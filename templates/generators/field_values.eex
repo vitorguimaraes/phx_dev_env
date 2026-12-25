@@ -1,7 +1,8 @@
 <%
   # a boolean and an enum would show their raw value, in English ("true", "kit"): the pages and the
   # select of the form write it through gettext, "Sim" and "Não" or the name of the enum value as
-  # the id (run.sh puts this at the top of the templates that use it)
+  # the id. An array would show its items glued ("ab"), numbers as invisible bytes: the pages
+  # separate them by commas (run.sh puts this at the top of the templates that use it)
   enum_labels = fn {:enum, values} ->
     for value <- Mix.Phoenix.Schema.translate_enum_vals(values),
         do: {inspect(value), ~s|gettext("#{Phoenix.Naming.humanize(value)}")|}
@@ -18,6 +19,10 @@
           clauses = for {atom, label} <- enum_labels.(type), do: "  #{atom} -> #{label}"
           # a value added later to the schema shows raw, instead of breaking the page
           ["{case #{value} do"] ++ clauses ++ ["  other -> other", "end}"]
+
+        {:array, _} ->
+          # nil in a record saved without the field
+          [~s|{Enum.join(List.wrap(#{value}), ", ")}|]
 
         _ ->
           []
