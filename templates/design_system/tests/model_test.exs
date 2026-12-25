@@ -362,6 +362,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
              ~r/:where\(\.breadcrumbs\) \{[^}]+margin-inline: -0\.25rem;\s+padding-inline: 0\.25rem;/
   end
 
+  test "a long last item of the breadcrumbs ends in an ellipsis", %{model: model} do
+    css = CSS.theme_css(model)
+
+    assert css =~ ~r/:where\(\.breadcrumbs li:last-child\) \{\s+min-width: 6rem;/
+    assert css =~ ~r/:where\(\.breadcrumbs li:last-child\)::before \{\s+flex-shrink: 0;/
+    assert css =~ ~r/:where\(\.breadcrumbs li:last-child > \*\) \{[^}]+text-overflow: ellipsis;/
+  end
+
   describe "weights a family lacks" do
     defp family(weights) do
       faces =

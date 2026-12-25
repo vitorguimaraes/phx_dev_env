@@ -62,6 +62,23 @@
     padding-inline: 0.25rem;
   }
 
+  /* o último item, quando longo, era cortado na borda e fazia a trilha rolar: agora encolhe e
+     termina em reticências. O mínimo impede que suma quando os de antes já enchem a linha */
+  :where(.breadcrumbs li:last-child) {
+    min-width: 6rem;
+  }
+
+  /* a seta antes dele também é um item flex, e encolhia junto */
+  :where(.breadcrumbs li:last-child)::before {
+    flex-shrink: 0;
+  }
+
+  :where(.breadcrumbs li:last-child > *) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* a borda do cartão vem em base-200, quase igual ao fundo */
   :where(.card-border, .card-dash) {
     border-color: var(--color-base-300);
