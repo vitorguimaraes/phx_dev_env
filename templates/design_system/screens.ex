@@ -302,7 +302,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "lista", variant: "sem-resultado"} = assigns) do
-    assigns = assign(assigns, form: to_form(%{"q" => "Marina Alves"}, as: :search))
+    assigns = assign(assigns, orders: [], form: to_form(%{"q" => "Marina Alves"}, as: :search))
 
     ~H"""
     <div class="space-y-4">
@@ -322,10 +322,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       >
         <.input field={@form[:q]} type="search" label="Buscar por cliente" />
       </.form>
-      <.empty_state title="Nenhum pedido para “Marina Alves”" icon="lucide-search-x">
-        Confira o nome ou busque por outro cliente.
-        <:actions><.button phx-click="clear-search">Limpar busca</.button></:actions>
-      </.empty_state>
+      <.table id="list-orders" rows={@orders}>
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+        <:col :let={order} label="Status">
+          <.status_badge kind={order.kind}>{order.status}</.status_badge>
+        </:col>
+        <:col :let={order} label="Total" numeric>{order.total}</:col>
+        <:action :let={order}>
+          <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
+        </:action>
+        <:empty>
+          <.empty_state title="Nenhum pedido para “Marina Alves”" icon="lucide-search-x">
+            Confira o nome ou busque por outro cliente.
+            <:actions><.button phx-click="clear-search">Limpar busca</.button></:actions>
+          </.empty_state>
+        </:empty>
+      </.table>
     </div>
     """
   end

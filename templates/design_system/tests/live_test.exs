@@ -1019,7 +1019,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "[role=alert]", "E-mail ou senha incorretos.")
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=sem-resultado")
-    assert has_element?(view, "button", "Limpar busca")
+    # in the place of the table, so that the copy also works with a stream
+    assert has_element?(view, "table + div button", "Limpar busca")
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
     assert has_element?(view, "p[role=status]", "2 itens selecionados")
