@@ -29,16 +29,17 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     ]
   end
 
-  # the context tells the initials apart: two days can start with the same letter
-  defp weekday_initials do
+  # the initial fits the column and the name is what a screen reader says; the context of
+  # pgettext tells apart the days that start with the same letter
+  defp weekdays do
     [
-      pgettext("domingo", "D"),
-      pgettext("segunda-feira", "S"),
-      pgettext("terça-feira", "T"),
-      pgettext("quarta-feira", "Q"),
-      pgettext("quinta-feira", "Q"),
-      pgettext("sexta-feira", "S"),
-      pgettext("sábado", "S")
+      {pgettext("domingo", "D"), gettext("domingo")},
+      {pgettext("segunda-feira", "S"), gettext("segunda-feira")},
+      {pgettext("terça-feira", "T"), gettext("terça-feira")},
+      {pgettext("quarta-feira", "Q"), gettext("quarta-feira")},
+      {pgettext("quinta-feira", "Q"), gettext("quinta-feira")},
+      {pgettext("sexta-feira", "S"), gettext("sexta-feira")},
+      {pgettext("sábado", "S"), gettext("sábado")}
     ]
   end
 
@@ -58,7 +59,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
       assign(assigns,
         first: first,
         weeks: Enum.chunk_every(days, 7),
-        weekdays: weekday_initials(),
+        weekdays: weekdays(),
         title: title,
         previous: Date.add(first, -1),
         next: Date.add(Date.end_of_month(first), 1)
@@ -90,7 +91,10 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
       <table class="text-center text-sm" aria-label={@title}>
         <thead>
           <tr class="text-xs text-base-content/70">
-            <th :for={day <- @weekdays} scope="col" class="size-8 font-normal">{day}</th>
+            <th :for={{initial, name} <- @weekdays} scope="col" class="relative size-8 font-normal">
+              <span aria-hidden="true">{initial}</span>
+              <span class="sr-only">{name}</span>
+            </th>
           </tr>
         </thead>
         <tbody>

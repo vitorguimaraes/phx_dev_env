@@ -230,6 +230,11 @@ components="lib/${name}_web/components"
 check "no literal aria-label in the components" bash -c "! grep -rqE 'aria-label=\"[^\"{]' $components/ui $components/core_components.ex"
 check "table texts through gettext" has_gettext "$components/core_components.ex" "Selecionar todos" "Selecionar %{name}"
 check "calendar texts through gettext" has_gettext "$components/ui/data_input.ex" "Mês anterior" "Próximo mês" "janeiro" "dezembro" "%{month} de %{year}"
+# pgettext("domingo", "D") has the same words, so has_gettext would not tell the name from the initial
+check "names of the days of the calendar through gettext" bash -c '
+    for day in domingo segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado; do
+        grep -qE "(^|[^a-z])gettext\(\"$day\"\)" "$0" || exit 1
+    done' "$components/ui/data_input.ex"
 check "upload, filter and rating texts through gettext" has_gettext "$components/ui/data_input.ex" \
     "Solte o arquivo aqui ou clique para escolher" "Enviado" "Remover %{name}" "Envio de %{name}" \
     "O arquivo é grande demais" "Este tipo de arquivo não é aceito" "Há arquivos demais" \

@@ -7,7 +7,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.Actions, only: [bulk_actions: 1, dropdown: 1, push_hide_modal: 2]
   import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
-  import __APP_WEB_MODULE__.UI.DataInput, only: [filter: 1, upload: 1]
+  import __APP_WEB_MODULE__.UI.DataInput, only: [calendar: 1, filter: 1, upload: 1]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
@@ -341,6 +341,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
     assert inspect(socket.private) =~ "ui:hide-modal"
     assert inspect(socket.private) =~ "edit-order"
+  end
+
+  # the initials alone do not tell Monday from Friday
+  test "the calendar says the whole name of each day of the week" do
+    assigns = %{month: @date}
+
+    headers =
+      ~H"<.calendar month={@month} />"
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("th[scope=col]")
+
+    assert headers |> LazyHTML.query(".sr-only") |> Enum.map(&LazyHTML.text/1) ==
+             ~w(domingo segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado)
+
+    assert headers |> LazyHTML.query("[aria-hidden=true]") |> Enum.map(&LazyHTML.text/1) ==
+             ~w(D S T Q Q S S)
   end
 
   test "an upload has the drop area around the file input" do
