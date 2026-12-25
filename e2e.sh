@@ -711,12 +711,14 @@ else
     printf "  skip  calendar_keys.js: playwright-cli is not installed\n"
 fi
 
+# the pages of the browser tests leave the project: one kept by --keep has to pass mix precommit,
+# and they stay out of the release
+rm -f "lib/${name}_web/live/row_focus_live.ex" "lib/${name}_web/live/bad_input_live.ex" \
+    "lib/${name}_web/live/calendar_keys_live.ex"
+sed -i -E '/(RowFocus|BadInput|CalendarKeys)Live/d' "lib/${name}_web/router.ex"
+
 if [[ "$build_release" == y ]]; then
     printf "\n== Production image\n"
-    # without the pages of the browser tests
-    rm -f "lib/${name}_web/live/row_focus_live.ex" "lib/${name}_web/live/bad_input_live.ex" \
-        "lib/${name}_web/live/calendar_keys_live.ex"
-    sed -i -E '/(RowFocus|BadInput|CalendarKeys)Live/d' "lib/${name}_web/router.ex"
     docker build -t "${name}_release" .
     check "release boots its runtime config" docker run --rm \
         -e SECRET_KEY_BASE="$(printf 'x%.0s' $(seq 64))" \
