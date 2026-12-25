@@ -473,7 +473,7 @@ Só para as telas com `Prototype: required`, uma conversa por tela. `/prototype-
    e corrige o que encontrar
 3. Abra os links que ela te passar (a lista fica em
    [`localhost:__APP_HOST_PORT__/dev/prototypes`](http://localhost:__APP_HOST_PORT__/dev/prototypes)):
-   a barra de ferramentas embaixo troca os estados e o tema, e "Mobile and desktop" mostra a
+   a barra de ferramentas embaixo troca os estados e o tema, e "Celular e computador" mostra a
    tela nos dois tamanhos. Peça ajustes até ficar certo. Se um ajuste mudar uma regra (um
    estado novo, outro texto de erro, outro dado na tela), a IA atualiza os critérios na spec e
    a entrada em `docs/ui/screens.md` antes da aprovação: o protótipo nunca decide uma regra

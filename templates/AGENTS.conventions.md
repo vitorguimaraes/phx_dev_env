@@ -340,8 +340,8 @@ Nenhum modelo serve? Pergunte antes de inventar um padrão.
 - States (`?state=`) come from the screen's acceptance criteria; variants (`?v=`) only to
   compare layouts, and the rejected ones are deleted after the choice
 - Only the design system's resources, and the screen's text in Brazilian Portuguese through
-  `gettext`. The prototype pages (the index, the frames and the toolbar) are not translated:
-  labels in English. `/design-system` is in Portuguese
+  `gettext`. The prototype pages (the index, the frames and the toolbar) and `/design-system`
+  are dev tools, in Portuguese without `gettext`
 - After the approval, the screen's markup becomes a function component in
   `__APP_WEB__/components/<feature>_components.ex`: the real LiveView renders it with the
   real data and the prototype with its fake data. The real LiveView never copies the markup

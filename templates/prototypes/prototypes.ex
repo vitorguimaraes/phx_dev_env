@@ -121,7 +121,7 @@ defmodule __APP_WEB_MODULE__.Prototypes do
     Without a flash, the same 5rem keep the focus above the toolbar, and give the end of the page the
     room to scroll up there --%>
     <nav
-      aria-label="Prototype"
+      aria-label="Protótipo"
       class={[
         "fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 p-2",
         "w-max max-w-[calc(100vw-2rem)] overflow-x-auto whitespace-nowrap *:shrink-0",
@@ -130,7 +130,7 @@ defmodule __APP_WEB_MODULE__.Prototypes do
         "[html:has(&)]:scroll-pb-20 [body:has(&)]:pb-20"
       ]}
     >
-      <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-xs">Prototypes</.link>
+      <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-xs">Protótipos</.link>
       <span class="font-semibold">{@prototype.name}</span>
       <div class="join">
         <.link
@@ -156,7 +156,7 @@ defmodule __APP_WEB_MODULE__.Prototypes do
         }
         class="btn btn-ghost btn-xs"
       >
-        Mobile and desktop
+        Celular e computador
       </.link>
       <Layouts.theme_toggle />
     </nav>

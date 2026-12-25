@@ -427,7 +427,7 @@ git config core.hooksPath .githooks</code></pre></div>
       <div class="code"><pre><code>/prototype-screen &lt;nome ou rota da tela&gt;</code></pre></div>
       <ol>
         <li>A IA constrói a tela seguindo o modelo do <code>Pattern</code> (se o campo não apontar nenhum, pergunta qual seguir), com dados falsos e um estado por critério de aceite (<code>prototyped</code>), e confere cada um no navegador com o <code>playwright-cli</code>.</li>
-        <li>Abra <code>/dev/prototypes</code>: a barra de baixo troca os estados e o tema, e “Mobile and desktop” mostra os dois tamanhos. Peça ajustes. Se um ajuste mudar uma regra, a IA atualiza a spec antes.</li>
+        <li>Abra <code>/dev/prototypes</code>: a barra de baixo troca os estados e o tema, e “Celular e computador” mostra os dois tamanhos. Peça ajustes. Se um ajuste mudar uma regra, a IA atualiza a spec antes.</li>
         <li>Mude o status para <code>approved</code> em <code>docs/ui/screens.md</code>. A IA move o markup para um componente, que o LiveView real vai usar.</li>
       </ol>
       <p>Os tickets só são criados quando todas as telas <code>required</code> da spec estiverem aprovadas.</p>
