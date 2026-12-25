@@ -548,15 +548,27 @@ swap "$index" '{:noreply, stream_delete(socket, :<%= schema.collection %>, <%= s
 deleted='refute has_element?(index_live, "#<%= schema.plural %>-#{<%= schema.singular %>.<%= primary_key %>}")'
 swap "$live_test" "$deleted" "$deleted
       assert render(index_live) =~ \"Registro excluído.\""
-# with a scope (--auth), the delete also comes back by PubSub, and drawing the whole list again takes
-# the focus away: remove only the row
+# with a scope (--auth), the changes of the other tabs, and the delete of this one, come back by
+# PubSub. Drawing the whole list again takes the focus away: change only the row
 swap "$index" '  def handle_info({type, %<%= inspect schema.module %>{}}, socket)
-      when type in [:created, :updated, :deleted] do' '  def handle_info({:deleted, %<%= inspect schema.module %>{} = <%= schema.singular %>}, socket) do
+      when type in [:created, :updated, :deleted] do
+    {:noreply, stream(socket, :<%= schema.collection %>, list_<%= schema.plural %>(<%= socket_scope %>), reset: true)}
+  end' '  def handle_info({:deleted, %<%= inspect schema.module %>{} = <%= schema.singular %>}, socket) do
     {:noreply, stream_delete(socket, :<%= schema.collection %>, <%= schema.singular %>)}
   end
 
-  def handle_info({type, %<%= inspect schema.module %>{}}, socket)
-      when type in [:created, :updated] do'
+  # an edited row stays in its place and a new one goes to the end, as in a list without order_by
+  def handle_info({type, %<%= inspect schema.module %>{} = <%= schema.singular %>}, socket)
+      when type in [:created, :updated] do
+    {:noreply, stream_insert(socket, :<%= schema.collection %>, <%= schema.singular %>)}
+  end'
+# updating a row, LiveView replaces the links that have no id of their own, and the focus goes with
+# them: each one gets a fixed id (the ones of the delete modal have it in delete_modal.eex)
+show_path='navigate={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/#{<%= schema.singular %>}'
+swap "$index" '<:action :let={{_id, <%= schema.singular %>}}>' '<:action :let={{id, <%= schema.singular %>}}>'
+swap "$index" "<.link $show_path\"}>Ver</.link>" "<.link id={\"#{id}-show\"} $show_path\"}>Ver</.link>"
+swap "$index" "<.link $show_path/edit\"}>Editar</.link>" \
+    "<.link id={\"#{id}-edit\"} $show_path/edit\"}>Editar</.link>"
 controller=$html/controller.ex.eex
 [[ -f "$controller" ]] || cp "deps/phoenix/$controller" "$controller"
 swap "$controller" '<%= schema.human_singular %> created successfully.' 'Registro criado.'

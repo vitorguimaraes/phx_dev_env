@@ -1,10 +1,11 @@
-          <.link data-delete phx-click={show_modal("delete-#{id}")}>
+          <.link data-delete id={"#{id}-delete"} phx-click={show_modal("delete-#{id}")}>
             Excluir
           </.link>
           <.modal id={"delete-#{id}"} title="Excluir <%= String.downcase(schema.human_singular) %>?" close_label="Cancelar">
             Essa ação não pode ser desfeita.
             <:actions>
               <.button
+                id={"#{id}-confirm"}
                 variant="error"
                 phx-click={
                   JS.push("delete", value: %{<%= primary_key %>: <%= schema.singular %>.<%= primary_key %>})
