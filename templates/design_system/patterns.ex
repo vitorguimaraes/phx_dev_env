@@ -24,6 +24,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         notes: [
           "Com `phx.gen.auth`, entrar, cadastrar e confirmar já existem em `live/user_live/`: " <>
             "ajuste essas telas em vez de criar outras.",
+          "As telas deste padrão não têm o cabeçalho do app, para o logo não aparecer duas vezes: " <>
+            "passe também `header={false}` ao `<Layouts.app>`.",
           "O login gerado entra por senha ou por link no e-mail, e envia o formulário ao " <>
             "controller: mantenha o `action` e o `phx-trigger-action`, que criam a sessão.",
           "O `phx.gen.auth` não gera recuperação de senha, porque o link no e-mail já resolve a " <>

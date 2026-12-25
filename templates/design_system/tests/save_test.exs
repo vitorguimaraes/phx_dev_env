@@ -99,6 +99,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/padroes/login.md") =~ "<.card"
     # and what changes when it goes into the application
     assert read(root, "design/padroes/login.md") =~ ~s(width="sm">`, que já dá a largura)
+    assert read(root, "design/padroes/login.md") =~ "`header={false}` ao `<Layouts.app>`"
     # what phx.gen.auth already has, so the AI does not build it again
     assert read(root, "design/padroes/login.md") =~ "não gera recuperação de senha"
     assert read(root, "design/padroes/login-cadastro.md") =~ "`register`"
