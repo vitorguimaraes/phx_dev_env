@@ -61,8 +61,10 @@ cleanup() {
         local kept=$project
         [[ -d "$kept" ]] || kept=$template
         printf "\nKept %s. To remove it:\n" "$kept"
+        local images="${name}_app"
+        [[ "$build_release" == y ]] && images+=" ${name}_release"
         # rmi -f: run.sh may have failed before building the image, and rm must still run
-        printf "  (cd %s && docker compose down -v) && docker rmi -f %s_app && rm -rf %s\n" "$kept" "$name" "$work"
+        printf "  (cd %s && docker compose down -v) && docker rmi -f %s && rm -rf %s\n" "$kept" "$images" "$work"
         if [[ -n "$url" ]]; then
             printf "\nThe app is still running: %s (design system at %s/design-system)\n" "$url" "$url"
         fi
