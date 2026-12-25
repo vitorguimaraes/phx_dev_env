@@ -111,9 +111,14 @@ defmodule __APP_WEB_MODULE__.Prototypes do
 
   def toolbar(assigns) do
     ~H"""
+    <%!-- one row, with the same height at any width, so that the flash fits above it --%>
     <nav
       aria-label="Prototype"
-      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-box bg-base-300 p-2 text-xs shadow-lg"
+      class={[
+        "fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 p-2",
+        "w-max max-w-[calc(100vw-2rem)] overflow-x-auto whitespace-nowrap *:shrink-0",
+        "rounded-box bg-base-300 text-xs shadow-lg [body:has(&)_.toast]:bottom-24"
+      ]}
     >
       <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-xs">Prototypes</.link>
       <span class="font-semibold">{@prototype.name}</span>
