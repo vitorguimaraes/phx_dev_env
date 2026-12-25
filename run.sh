@@ -937,6 +937,23 @@ grep -qF 'attr :width, :string' "$layouts" && grep -qF 'width_class: widths' "$l
     && grep -qF '<div class={["mx-auto space-y-4", @width_class]}>' "$layouts" \
     || die "Could not add the width option to $layouts."
 
+# log in, sign up and confirmation show only their card: Layouts.app can leave out the header, and
+# the account menu of phx.gen.auth hides itself on such a page (by CSS: the root layout is only
+# drawn on a page load, not on a LiveView navigation)
+HEADER_ATTR='  attr :header, :boolean,
+    default: true,
+    doc: "false on a page with only its content, as the ones to log in and sign up"
+
+' perl -0pi -e 's/^(  slot :inner_block, required: true\n\n  def app\(assigns\) do\n)/$ENV{HEADER_ATTR}$1/m' "$layouts"
+sed -i 's/<header class="navbar/<header :if={@header} class="navbar/; s/<main id="main-content"/& data-no-header={!@header}/' "$layouts"
+grep -qF 'attr :header, :boolean' "$layouts" && grep -qF '<header :if={@header}' "$layouts" \
+    && grep -qF '<main id="main-content" data-no-header={!@header}' "$layouts" \
+    || die "Could not add the header option to $layouts."
+if [[ "$use_auth" == y ]]; then
+    swap "$root_layout" '<ul class="menu menu-horizontal ' \
+        '<ul class="[body:has([data-no-header])_&]:hidden menu menu-horizontal '
+fi
+
 # daisyUI is the base here: drop the Phoenix guideline against it
 sed -i '/^- \*\*Always\*\* manually write your own tailwind-based components instead of using daisyUI/d' AGENTS.md
 ! grep -q 'instead of using daisyUI' AGENTS.md || die "Could not remove the daisyUI guideline from AGENTS.md."

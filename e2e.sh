@@ -191,6 +191,8 @@ fi
 if [[ "$use_auth" == y ]]; then
     check "authentication generated" test -f "lib/${name}/accounts.ex"
     check "authentication rules in AGENTS.md" grep -q "Authentication was generated" AGENTS.md
+    check "log in, sign up and confirmation without header" bash -c "for f in login registration confirmation; do grep -qF 'header={false}' lib/${name}_web/live/user_live/\$f.ex || exit 1; done; ! grep -qF 'header={false}' lib/${name}_web/live/user_live/settings.ex"
+    check "account menu hidden on a page without header" grep -qF '[body:has([data-no-header])_&]:hidden' "lib/${name}_web/components/layouts/root.html.heex"
     check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
     check "registration screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/registration.ex && grep -q 'Já tem conta?' lib/${name}_web/live/user_live/registration.ex"
     check "confirmation screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'Confirmar e ficar conectado' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'O link é inválido ou expirou.' lib/${name}_web/live/user_live/confirmation.ex"
@@ -410,6 +412,15 @@ fi
 if [[ "$use_auth" == y ]]; then
     check "log in page responds 200" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/users/log-in) == 200 ]]"
     check "CSP nonce on the log in page" csp_page_ok /users/log-in
+    served_without_header() {
+        local path page
+        for path in log-in register; do
+            page=$(curl -s "$url/users/$path")
+            grep -qE '<main [^>]*id="main-content" data-no-header' <<< "$page" && ! grep -qE '<header[ >]' <<< "$page" || return 1
+        done
+        curl -s "$url/assets/css/app.css" | grep -q 'data-no-header'
+    }
+    check "log in and sign up served without header, with the CSS that hides the menu" served_without_header
 fi
 
 if [[ "$build_release" == y ]]; then
