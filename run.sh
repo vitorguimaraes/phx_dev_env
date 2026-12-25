@@ -790,6 +790,16 @@ fi
 sed -i 's/<html lang="en"/<html lang="pt-BR"/' "$root_layout"
 grep -q '<html lang="pt-BR"' "$root_layout" || die "Could not set the language of $root_layout."
 
+# the tab title ends with the name of the project, not with "Phoenix Framework", and a page without
+# a title of its own shows the name alone. <.live_title> would add its suffix to that name too;
+# LiveView adds data-suffix to the titles that arrive without loading the page again
+export TAB_TITLE="    <title data-suffix=\" · $app_module\">
+      {assigns[:page_title] && \"#{assigns[:page_title]} · \"}$app_module
+    </title>"
+perl -0pi -e 's#^ *<\.live_title [^\n]*Phoenix Framework.*?</\.live_title>#$ENV{TAB_TITLE}#ms' "$root_layout"
+grep -qF "<title data-suffix=\" · $app_module\">" "$root_layout" \
+    || die "Could not set the title of the tabs in $root_layout."
+
 # the account menu of phx.gen.auth: a long e-mail wraps instead of being cut off on the left, and
 # the links are in Portuguese
 if [[ "$use_auth" == y ]]; then

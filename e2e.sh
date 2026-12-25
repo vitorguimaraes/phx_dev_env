@@ -160,6 +160,7 @@ check "app port published only on 127.0.0.1" grep -qF -- '- "127.0.0.1:${APP_HOS
 check "Content-Security-Policy plug in the router" grep -q "plug ${module}Web.Plugs.ContentSecurityPolicy" "lib/${name}_web/router.ex"
 check "CSP nonce in the root layout" grep -q 'nonce={@csp_nonce}' "lib/${name}_web/components/layouts/root.html.heex"
 check "root layout in pt-BR" grep -q '<html lang="pt-BR"' "lib/${name}_web/components/layouts/root.html.heex"
+check "tab title with the name of the project" bash -c "grep -qF '<title data-suffix=\" · $module\">' lib/${name}_web/components/layouts/root.html.heex && ! grep -q 'Phoenix Framework' lib/${name}_web/components/layouts/root.html.heex"
 check "theme toggle buttons have accessible names" bash -c "[[ \$(grep -c 'aria-label={gettext(\"Usar o tema' lib/${name}_web/components/layouts.ex) == 3 ]]"
 check "skip link first in the page, before the account menu" bash -c "grep -A2 '<body' lib/${name}_web/components/layouts/root.html.heex | grep -qF 'href=\"#main-content\"'"
 check "skip link target and logo description in the layout" bash -c "! grep -q 'href=\"#main-content\"' lib/${name}_web/components/layouts.ex && grep -q 'id=\"main-content\"' lib/${name}_web/components/layouts.ex && grep -q '<.logo />' lib/${name}_web/components/layouts.ex && grep -q '>{gettext(\"Página inicial\")}<' lib/${name}_web/components/layouts.ex"
