@@ -214,6 +214,8 @@ if [[ "$use_auth" == y ]]; then
         'O link para trocar o e-mail é inválido ou expirou.'
     check "session messages of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/controllers/user_session_controller.ex" \
         'Conta confirmada.' 'Que bom ter você de volta!' 'O link é inválido ou expirou.' 'Senha trocada.' 'Você saiu da conta.'
+    check "log in required messages of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/user_auth.ex" \
+        'Entre na sua conta para acessar esta página.' 'Confirme sua identidade para acessar esta página.'
     # only the end of the e-mail error, so a rewording of its start does not fail the check
     check "user errors of phx.gen.auth in Portuguese" has_texts "lib/${name}/accounts/user.ex" \
         'não ter espaços"' '"não mudou"' '"não corresponde à senha"'

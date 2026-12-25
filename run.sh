@@ -694,6 +694,17 @@ if [[ "$use_auth" == y ]]; then
     swap "$confirmation_test" '"User confirmed successfully"' '"Conta confirmada"'
     swap "$settings_test" '"Password updated successfully"' '"Senha trocada"'
 
+    # the messages of the pages that ask for a log in, and the tests that expect them
+    user_auth="lib/${project_name}_web/user_auth.ex"
+    user_auth_test="test/${project_name}_web/user_auth_test.exs"
+    for file in "$user_auth" "$user_auth_test" "$settings_test"; do
+        swap "$file" '"You must log in to access this page."' '"Entre na sua conta para acessar esta página."'
+    done
+    for file in "$user_auth" "$settings_test"; do
+        swap "$file" '"You must re-authenticate to access this page."' \
+            '"Confirme sua identidade para acessar esta página."'
+    done
+
     # the errors of the user schema (the message itself is in Portuguese, not in errors.po)
     user_schema="lib/${project_name}/accounts/user.ex"
     accounts_test="test/${project_name}/accounts_test.exs"
