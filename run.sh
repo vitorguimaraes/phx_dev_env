@@ -568,6 +568,9 @@ translate_inputs "$html/resource_form.html.heex.eex" 2
 
 swap "$html_index" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
 swap "$html_index" 'New <%= schema.human_singular %>' "Adicionar $singular"
+# the button of the top is the main action of the list, as in the one of mix phx.gen.live. It is the
+# only button here until the empty state comes in, whose button stays neutral
+swap "$html_index" '<.button href=' '<.button variant="primary" href='
 swap "$html_index" '>Show</.link>' '>Ver</.link>'
 swap "$html_index" '>Edit</.link>' '>Editar</.link>'
 
