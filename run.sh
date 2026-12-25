@@ -845,6 +845,11 @@ sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' 
 sed -i 's/max-w-80 sm:max-w-96/max-w-[calc(100vw-2rem)] sm:max-w-96/' "$core_components"
 grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
     || die "Could not limit the width of the flash in $core_components."
+# the "×" of the flash comes at 40% of the color of the text, under the 3:1 that an icon needs.
+# At 80% it has it on the info and the error flash, light and dark
+sed -i 's/opacity-40 group-hover:opacity-70/opacity-80 group-hover:opacity-100/' "$core_components"
+grep -qF 'opacity-80 group-hover:opacity-100' "$core_components" \
+    || die "Could not raise the contrast of the close button of the flash in $core_components."
 # at the top, where Phoenix puts it, an open flash covers the theme buttons, also with the focus
 swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-end'
 # at the bottom, it covers what gets the focus by Tab. 11rem fits a flash of seven lines. Closed
