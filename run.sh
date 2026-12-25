@@ -927,16 +927,19 @@ grep -qF 'opacity-80 group-hover:opacity-100' "$core_components" \
 # at the top, where Phoenix puts it, an open flash covers the theme buttons, also with the focus
 swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-end'
 # at the bottom, it covers what gets the focus by Tab. 11rem fits a flash of seven lines. Closed
-# in a page without LiveView, the flash stays in the page with display: none
+# in a page without LiveView, the flash stays in the page with display: none. --flash-lift is set by
+# a page that shows the flash higher up, like a prototype with its toolbar
 cat >> assets/css/app.css <<'CSS'
 
 /* The flash sits over the bottom of the page: while one is open, the browser scrolls a control that
-   gets the focus to above it, and a narrow screen gets the room to scroll the last one up there */
+   gets the focus to above it, and a narrow screen gets the room to scroll the last one up there.
+   A page that shows the flash higher up says by how much in --flash-lift */
 html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
-  scroll-padding-bottom: 11rem;
+  scroll-padding-bottom: calc(11rem + var(--flash-lift, 0px));
+  body { padding-bottom: var(--flash-lift, 0px); }
 
   @media (width < 40rem) {
-    body { padding-bottom: 6rem; }
+    body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }
   }
 }
 CSS

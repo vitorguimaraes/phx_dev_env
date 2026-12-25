@@ -171,7 +171,7 @@ check "a long word wraps in the flash" grep -qF '<div class="min-w-0 wrap-anywhe
 check "flash fits a 320 px screen" grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "lib/${name}_web/components/core_components.ex"
 check "the close button of the flash stands out" grep -qF 'opacity-80 group-hover:opacity-100' "lib/${name}_web/components/core_components.ex"
 check "flash at the bottom of the screen" bash -c "grep -qF 'toast toast-bottom toast-end' lib/${name}_web/components/core_components.ex && ! grep -q 'toast-top' lib/${name}_web/components/core_components.ex"
-check "the focus scrolls above an open flash" grep -qF 'scroll-padding-bottom: 11rem;' assets/css/app.css
+check "the focus scrolls above an open flash" grep -qF 'scroll-padding-bottom: calc(11rem + var(--flash-lift, 0px));' assets/css/app.css
 check "Phoenix messages of the layout and core_components in Portuguese" bash -c "grep -q 'Sem conexão com a internet' lib/${name}_web/components/layouts.ex && grep -q 'gettext(\"Fechar\")' lib/${name}_web/components/core_components.ex && grep -q 'gettext(\"Ações\")' lib/${name}_web/components/core_components.ex && ! grep -qE 'find the internet|Attempting to reconnect|Something went wrong|gettext\(\"(close|Actions)\"\)' lib/${name}_web/components/{layouts,core_components}.ex"
 check "error pages in Portuguese" bash -c "grep -qF 'gettext(\"Página não encontrada\")' lib/${name}_web/controllers/error_html.ex && ! grep -q 'status_message_from_template' lib/${name}_web/controllers/error_html.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
@@ -455,7 +455,8 @@ check "CSP nonce on the mailbox preview" csp_page_ok /dev/mailbox
 check "CSP without unsafe-inline scripts" bash -c "! curl -sI $url | grep -i '^content-security-policy:' | grep -q \"script-src[^;]*unsafe-inline\""
 check "app.css has the Lucide icons" bash -c "curl -s $url/assets/css/app.css | grep -q 'lucide-'"
 check "app.css has the fonts" bash -c "curl -s $url/assets/css/app.css | grep -q 'figtree-latin-wght-normal.woff2'"
-check "app.css keeps the focus above the flash" bash -c "curl -s $url/assets/css/app.css | grep -q 'scroll-padding-bottom: 11rem'"
+check "app.css keeps the focus above the flash" bash -c "curl -s $url/assets/css/app.css | grep -q 'scroll-padding-bottom: calc(11rem'"
+check "the prototype toolbar raises that room with the flash" bash -c "curl -s $url/assets/css/app.css | grep -q -- '--flash-lift: 5rem'"
 check "fonts are served" bash -c "for f in figtree-latin-wght-normal figtree-latin-wght-italic lato-latin-400-normal lato-latin-700-normal; do [[ \$(curl -s -o /dev/null -w '%{http_code}' $url/fonts/\$f.woff2) == 200 ]] || exit 1; done"
 check "prototypes index lists the sample" bash -c "curl -s $url/dev/prototypes | grep -q 'Sample'"
 check "CSP nonce on the prototypes index" csp_page_ok /dev/prototypes
