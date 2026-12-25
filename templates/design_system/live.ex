@@ -286,7 +286,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
       <%!-- at lg the page is the height of the screen and only <main> scrolls: it gets the room that an
       open flash asks for (app.css). The body gives its own up, as there it only added a second scroll
-      bar, except on a short screen: only the page scroll lifts what is in a sticky preview --%>
+      bar, except on a short screen: only the page scroll lifts what is in a sticky preview. Below lg
+      the page scrolls, and the end of <main> tops up the 6.5rem of the body to those 11.5rem --%>
       <style>
         @media (min-width: 64rem) {
           html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
@@ -297,6 +298,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
           html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
             body { padding-bottom: 0; }
             #main-content > div { padding-bottom: 11.5rem; }
+          }
+        }
+        @media (width < 64rem) {
+          html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
+            #main-content > div { padding-bottom: 5rem; }
           }
         }
       </style>
