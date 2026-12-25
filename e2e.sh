@@ -108,6 +108,7 @@ check "generator notices in Portuguese" bash -c '! grep -rqE "successfully|was d
 check "phx.gen.live list tells that it deleted" bash -c 'grep -qF "put_flash(:info, \"Registro excluído.\")" priv/templates/phx.gen.live/index.ex.eex && grep -qF "assert render(index_live) =~ \"Registro excluído.\"" priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
 check "generated lists show \"Ver\" when it has the focus" bash -c 'for f in priv/templates/phx.gen.{live/index.ex,html/index.html.heex}.eex; do grep -qF "<div class=\"sr-only focus-within:not-sr-only\">" "$f" || exit 1; done'
+check "back button of the generated show pages has a name" bash -c 'for f in priv/templates/phx.gen.{live/show.ex,html/show.html.heex}.eex; do grep -qF "<.button aria-label=\"Voltar\" navigate=" "$f" || exit 1; done'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons
 check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md | grep -qvxE "hero-(content|overlay)"'

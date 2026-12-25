@@ -514,6 +514,11 @@ done
 swap "$html/show.html.heex.eex" 'This is a <%= schema.singular %> record from your database.' \
     'Dados deste registro.'
 swap "$html/show.html.heex.eex" 'Edit <%= schema.singular %>' "Editar $singular"
+# the button back to the list has only an icon: without a name, a screen reader finds a link with
+# nothing to read (in the show pages of both generators)
+for file in "$show" "$html/show.html.heex.eex"; do
+    swap "$file" '<.button navigate=' '<.button aria-label="Voltar" navigate='
+done
 swap "$html/new.html.heex.eex" 'New <%= schema.human_singular %>' "Adicionar $singular"
 swap "$html/edit.html.heex.eex" 'Edit <%= schema.human_singular %>' "Editar $singular"
 for file in "$html"/{new,edit}.html.heex.eex; do
