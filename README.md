@@ -183,7 +183,7 @@ O `e2e.sh` testa o `run.sh` de ponta a ponta: cria um projeto a partir de uma c�
 > ./e2e.sh --no-ecto  
 > ./e2e.sh --keep          # mantém o projeto para inspecioná-lo
 
-O workflow `Template` (`.github/workflows/template.yml`) roda o shellcheck nos scripts e o `e2e.sh` nos três modos a cada push e PR, e toda semana, porque as imagens e as dependências mudam sem nenhum commit aqui. Ele também pode ser rodado à mão, em Actions → Template → Run workflow.
+O workflow `Template` (`.github/workflows/template.yml`) roda o shellcheck nos scripts e o `e2e.sh` nos três modos a cada push e PR, e toda semana, porque as imagens e as dependências mudam sem nenhum commit aqui. O job do `e2e.sh` instala o `playwright-cli`, para o teste de foco no navegador não ser pulado. Ele também pode ser rodado à mão, em Actions → Template → Run workflow.
 Se o repositório passar 60 dias sem commits, o GitHub desativa o agendamento: reative-o na aba Actions.
 
 ### 8. Mantenha o template
@@ -202,7 +202,7 @@ Versões fixadas e onde ficam:
 | Trivy | 0.76.1 | `templates/ci.yml` | à mão; versões antigas deixam de baixar o banco de vulnerabilidades |
 | Actions do CI gerado | `checkout@v7`, `cache@v6`, `setup-buildx-action@v4`, `build-push-action@v7` | `templates/ci.yml` | à mão; o Dependabot atualiza nos projetos |
 | shellcheck e actionlint | v0.12.0, 1.7.12 | `.github/workflows/template.yml`, `e2e.sh` | à mão |
-| Playwright CLI e a skill | 0.1.27 | `.claude/skills/playwright-cli/`, `README.md`, `templates/README.development.md` | à mão: instale a versão nova, rode `playwright-cli install --skills` na raiz do template e mantenha o `LICENSE` na pasta |
+| Playwright CLI e a skill | 0.1.27 | `.claude/skills/playwright-cli/`, `README.md`, `templates/README.development.md`, `.github/workflows/template.yml` | à mão: instale a versão nova, rode `playwright-cli install --skills` na raiz do template e mantenha o `LICENSE` na pasta |
 | Skills do Matt Pocock | commit `49dd158` | `run.sh` (`mattpocock_skills_tested`), `templates/README.development.md` | à mão, depois de testar o fluxo |
 | Auditoria de segurança da Cloudflare (opcional) | commit `b76cf16` | `templates/README.development.md` (instalação) | à mão, depois de testar |
 | Modern Web Guidance (opcional) | testada na `1.0.4` | `templates/README.development.md` | sem versão fixa: a skill roda o `npx modern-web-guidance@latest` a cada busca |
