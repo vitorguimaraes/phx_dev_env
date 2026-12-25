@@ -280,7 +280,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
             <dt class="text-xs font-semibold">Estrutura</dt>
             <dd>
               <ul class="list-disc pl-4 text-base-content/70">
-                <li :for={item <- @pattern.structure}>{item}</li>
+                <li :for={item <- @pattern.structure}>{inline_code(item)}</li>
               </ul>
             </dd>
           </div>

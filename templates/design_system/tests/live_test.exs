@@ -779,6 +779,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     end
   end
 
+  test "shows the code marked in the structure of a pattern as code", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "screens")
+
+    for {id, code} <- [{"vazio", "<.table>"}, {"etapas", "steps"}] do
+      view |> element("#screen-#{id}") |> render_click()
+
+      assert has_element?(view, "li code", code)
+      refute has_element?(view, "li", "`")
+    end
+  end
+
   test "every variant of a screen is one click away, with its code", %{conn: conn} do
     {:ok, view, _html} = open(conn, "screens")
 
