@@ -357,6 +357,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
     assert css =~ "min-height: var(--size);"
   end
 
+  test "the breadcrumbs leave room for the focus ring", %{model: model} do
+    assert CSS.theme_css(model) =~
+             ~r/:where\(\.breadcrumbs\) \{[^}]+margin-inline: -0\.25rem;\s+padding-inline: 0\.25rem;/
+  end
+
   describe "weights a family lacks" do
     defp family(weights) do
       faces =

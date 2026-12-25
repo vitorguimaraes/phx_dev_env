@@ -84,6 +84,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
         padding-block: clamp(0px, (var(--size) - 1lh) / 2 - var(--border, 1px), 0.25rem);
       }
 
+      /* a trilha rola de lado, e isso cortava o anel de foco do link na ponta: o recuo dá lugar aos
+         4 px dele, e a margem negativa mantém o texto alinhado com o resto da tela */
+      :where(.breadcrumbs) {
+        max-width: calc(100% + 0.5rem);
+        margin-inline: -0.25rem;
+        padding-inline: 0.25rem;
+      }
+
       /* a borda do cartão vem em base-200, quase igual ao fundo */
       :where(.card-border, .card-dash) {
         border-color: var(--color-base-300);
