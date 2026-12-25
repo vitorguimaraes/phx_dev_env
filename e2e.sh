@@ -613,6 +613,7 @@ check "design system page responds 200" bash -c "curl -s $url/design-system | gr
 check "CSP nonce on the design system page" csp_page_ok /design-system
 check "the design system ends its main area above an open flash" bash -c "curl -s $url/design-system | grep -qF '#main-content > div { padding-bottom: 11.5rem; }'"
 check "the design system leaves room for an open flash below lg too" bash -c "curl -s $url/design-system | grep -A2 -F '@media (width < 64rem) {' | grep -qF '#main-content > div { padding-bottom: 5rem; }'"
+check "the design system ends a section above an open flash on a short wide screen" bash -c "curl -s $url/design-system | grep -A4 -F '@media (min-width: 64rem) {' | grep -qF '#main-content > div { padding-bottom: 5rem; }'"
 check "preview of the design system" bash -c "curl -s $url/design-system/preview/login | grep -q 'login-form'"
 check "CSP nonce on the preview" csp_page_ok /design-system/preview/painel
 check "Phoenix logo while the project has none" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url/images/phoenix-logo.svg) == 200 ]]"

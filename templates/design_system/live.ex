@@ -292,6 +292,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         @media (min-width: 64rem) {
           html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
             #main-content { scroll-padding-bottom: 11.5rem; }
+            /* on a short screen the body keeps its 6.5rem: this tops it up to 11.5rem */
+            #main-content > div { padding-bottom: 5rem; }
           }
         }
         @media (min-width: 64rem) and (min-height: 40rem) {
