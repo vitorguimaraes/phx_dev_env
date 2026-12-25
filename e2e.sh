@@ -519,6 +519,7 @@ check "app.css has the fonts" bash -c "curl -s $url/assets/css/app.css | grep -q
 check "app.css keeps the focus above the flash" bash -c "curl -s $url/assets/css/app.css | grep -q 'scroll-padding-bottom: calc(11rem'"
 check "the prototype toolbar raises that room with the flash" bash -c "curl -s $url/assets/css/app.css | grep -q -- '--flash-lift: 5rem'"
 check "the focus scrolls above the prototype toolbar without a flash" bash -c "curl -s $url/assets/css/app.css | grep -qF 'scroll-pb-20'"
+check "the design system keeps the room of the flash in its main area" bash -c "curl -s $url/design-system | grep -qF '#main-content { scroll-padding-bottom: 11rem; }'"
 check "fonts are served" bash -c "for f in figtree-latin-wght-normal figtree-latin-wght-italic lato-latin-400-normal lato-latin-700-normal; do [[ \$(curl -s -o /dev/null -w '%{http_code}' $url/fonts/\$f.woff2) == 200 ]] || exit 1; done"
 check "prototypes index lists the sample" bash -c "curl -s $url/dev/prototypes | grep -q 'Sample'"
 check "CSP nonce on the prototypes index" csp_page_ok /dev/prototypes
