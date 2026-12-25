@@ -47,7 +47,9 @@ gh repo create loja --private --source . --push
 em `localhost:6032`, as duas só nesta máquina), troca os Heroicons pelo Lucide, instala as
 fontes, define a Content-Security-Policy com nonce, adiciona o Credo, o Sobelow e as auditorias
 ao `mix precommit`, grava o `interface_rules_test.exs`, que reprova ali as telas fora do design
-system, e escreve o `AGENTS.md`, o `CLAUDE.md` e as skills do projeto.
+system, e escreve o `AGENTS.md`, o `CLAUDE.md` e as skills do projeto. As telas e os e-mails da
+conta, que o `phx.gen.auth` escreve em inglês, saem em português, e a página inicial do
+`phx.new` dá lugar a uma simples, também em português, com o nome do projeto.
 
 **No push**, a CI roda três jobs: `checks` (as mesmas verificações do `precommit`, com o
 PostgreSQL como serviço), `secrets` (o gitleaks no histórico) e `image` (o build da release e o
