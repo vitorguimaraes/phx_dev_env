@@ -473,6 +473,37 @@ in_app mix precommit
 in_app sh -c "MIX_ENV=test mix format --check-formatted && MIX_ENV=test mix deps.unlock --check-unused"
 check "files unchanged by mix precommit (generated code formatted)" git diff --quiet
 
+# dates and times come out as in Brazil, not in ISO. In resources of their own, after the check of
+# the format: with these fields, lines that Phoenix writes in the schema and in the tests pass the
+# width of mix format
+if [[ "$use_ecto" == y ]]; then
+    dates="starts_on:date opens_at:time seen_at:utc_datetime"
+    # shellcheck disable=SC2086 # one argument per field
+    in_app mix phx.gen.live Agenda Slot slots $dates
+    sleep 1
+    # shellcheck disable=SC2086
+    in_app mix phx.gen.html Front Visit visits $dates
+    sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/slots\", SlotLive.Index, :index\n\1live \"/slots/new\", SlotLive.Form, :new\n\1live \"/slots/:id\", SlotLive.Show, :show\n\1live \"/slots/:id/edit\", SlotLive.Form, :edit|" "lib/${name}_web/router.ex"
+    sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/visits\", VisitController|" "lib/${name}_web/router.ex"
+    in_app mix ecto.migrate
+    slot_live="lib/${name}_web/live/slot_live"
+    visit_html="lib/${name}_web/controllers/visit_html"
+    for page in "$slot_live"/{index,show}.ex "$visit_html"/{index,show}.html.heex; do
+        for field in 'starts_on, "%d/%m/%Y"' 'opens_at, "%H:%M"' 'seen_at, "%d/%m/%Y %H:%M"'; do
+            check "${field%%,*} in the Brazilian format in ${page#lib/"${name}"_web/}" \
+                grep -qE "Calendar\.strftime\(@?(slot|visit)\.$field\)" "$page"
+        done
+    done
+    check "generated pages with dates formatted" in_app sh -c \
+        "MIX_ENV=test mix format --check-formatted '$slot_live/*.ex' '$visit_html/*.heex'"
+    # the rest of what was generated, for a project kept by --keep
+    in_app mix format
+    check "tests of the resources with dates" in_app mix test \
+        "test/${name}/agenda_test.exs" "test/${name}/front_test.exs" \
+        "test/${name}_web/live/slot_live_test.exs" \
+        "test/${name}_web/controllers/visit_controller_test.exs"
+fi
+
 # the Ecto errors that the errors.pot of phx.new leaves out: the messages that Ecto gives come out
 # in Portuguese, and their translations survive mix gettext.merge
 if [[ "$use_ecto" == y ]]; then
