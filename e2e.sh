@@ -10,7 +10,8 @@
 #   --keep      keep the project, containers and images (prints the app URL and how to remove them)
 #
 # With playwright-cli on the machine, it also tests in a browser what the row_focus.js of the
-# generated project does with the focus (templates/e2e/). Without it, that test is skipped.
+# generated project does with the focus, and that its bad_input.js holds a form with a value typed
+# wrong (templates/e2e/). Without it, those tests are skipped.
 
 set -e
 
@@ -545,12 +546,14 @@ check "saves, compiles the CSS and saves again without changes" docker compose e
 check "writes the files for the AI" bash -c 'test -f design/tokens.json && test -f design/DESIGN.md && test -f design/DECISOES.md && test -f design/componentes/button.md && test -f design/padroes/lista-sem-resultado.md && test -f design/padroes/login.md && test -f design/padroes/modal-exclusao-ampla.md && test -f design/padroes/etapas-revisao.md && test -f design/padroes/sucesso.md'
 check "keeps the interface rules of AGENTS.md as generated" git diff --quiet -- AGENTS.md assets/css/app.css
 
-# the page of the focus test, added after the checks of the project as generated
-row_focus=n
+# the pages of the browser tests, added after the checks of the project as generated
+in_browser=n
 if command -v playwright-cli >/dev/null; then
-    row_focus=y
-    sed "s/__APP_WEB_MODULE__/${module}Web/g" "$work/e2e/row_focus_live.ex" >"lib/${name}_web/live/row_focus_live.ex"
-    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive|' "lib/${name}_web/router.ex"
+    in_browser=y
+    for page in row_focus bad_input; do
+        sed "s/__APP_WEB_MODULE__/${module}Web/g" "$work/e2e/${page}_live.ex" >"lib/${name}_web/live/${page}_live.ex"
+    done
+    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive\n\1live "/bad-input", BadInputLive|' "lib/${name}_web/router.ex"
 fi
 
 printf "\n== Server\n"
@@ -652,31 +655,44 @@ if [[ "$use_auth" == y ]]; then
         grep -qF ':page_title, gettext(\"Configurações\"))' lib/${name}_web/live/user_live/settings.ex"
 fi
 
-# where the focus goes after each kind of patch: one line per case, named by the fix it covers
-printf "\n== Focus in the browser\n"
-if [[ "$row_focus" == y ]]; then
+# one check per line of the report of a browser test, "ok|<case>" or "FAIL|<case>|<what was found>"
+browser_test() { # script of templates/e2e, address of its page, prefix of its checks
+    local report result scenario found
     browser_session="e2e-$id"
-    focus_report=$(cd "$work/e2e" &&
-        playwright-cli -s="$browser_session" open "$url/row-focus" >/dev/null 2>&1 &&
-        playwright-cli -s="$browser_session" --raw run-code --filename=row_focus.js 2>&1) || true
+    report=$(cd "$work/e2e" &&
+        playwright-cli -s="$browser_session" open "$url/$2" >/dev/null 2>&1 &&
+        playwright-cli -s="$browser_session" --raw run-code --filename="$1" 2>&1) || true
     # the value comes out as a JSON string
-    focus_report=$(perl -pe 's/^"|"$//g; s/\\n/\n/g; s/\\"/"/g' <<< "$focus_report")
+    report=$(perl -pe 's/^"|"$//g; s/\\n/\n/g; s/\\"/"/g' <<< "$report")
     while IFS='|' read -r result scenario found; do
         [[ "$result" == ok || "$result" == FAIL ]] || continue
-        check "focus, $scenario${found:+: $found}" test "$result" = ok
-    done <<< "$focus_report"
+        check "$3, $scenario${found:+: $found}" test "$result" = ok
+    done <<< "$report"
     # a browser that does not open, or a script that breaks, leaves no line of a case
-    grep -qE '^(ok|FAIL)\|' <<< "$focus_report" || printf "%s\n" "$focus_report" | tail -20
-    check "the focus test of row_focus.js ran" grep -qE '^(ok|FAIL)\|' <<< "$focus_report"
+    grep -qE '^(ok|FAIL)\|' <<< "$report" || printf "%s\n" "$report" | tail -20
+    check "the browser test of $1 ran" grep -qE '^(ok|FAIL)\|' <<< "$report"
+}
+
+# where the focus goes after each kind of patch: the cases are named by the fix they cover
+printf "\n== Focus in the browser\n"
+if [[ "$in_browser" == y ]]; then
+    browser_test row_focus.js row-focus focus
 else
     printf "  skip  row_focus.js: playwright-cli is not installed\n"
 fi
 
+printf "\n== Forms in the browser\n"
+if [[ "$in_browser" == y ]]; then
+    browser_test bad_input.js bad-input form
+else
+    printf "  skip  bad_input.js: playwright-cli is not installed\n"
+fi
+
 if [[ "$build_release" == y ]]; then
     printf "\n== Production image\n"
-    # without the page of the focus test
-    rm -f "lib/${name}_web/live/row_focus_live.ex"
-    sed -i '/RowFocusLive/d' "lib/${name}_web/router.ex"
+    # without the pages of the browser tests
+    rm -f "lib/${name}_web/live/row_focus_live.ex" "lib/${name}_web/live/bad_input_live.ex"
+    sed -i -E '/(RowFocus|BadInput)Live/d' "lib/${name}_web/router.ex"
     docker build -t "${name}_release" .
     check "release boots its runtime config" docker run --rm \
         -e SECRET_KEY_BASE="$(printf 'x%.0s' $(seq 64))" \
