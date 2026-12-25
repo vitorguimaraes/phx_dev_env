@@ -202,7 +202,7 @@ check "AGENTS.md conventions and CLAUDE.md" bash -c 'grep -q "^## Development en
 check "Docker names from the project name" bash -c "grep -qx APP_CONTAINER_NAME=${name}_app .env && grep -qx APP_IMAGE_NAME=${name}_app .env"
 check ".env ignored, .env.example created" bash -c 'grep -qx ".env" .gitignore && test -f .env.example'
 check "host ports reserved for this run" bash -c 'grep -qx "APP_HOST_PORT=$1" .env && { ! grep -q "^DB_HOST_PORT=" .env || grep -qx "DB_HOST_PORT=$2" .env; }' _ "$app_port" "$db_port"
-check "port registered" grep -q "^${name}	${APP_HOST_PORT}	" "$XDG_CONFIG_HOME/phx_dev_env/projects"
+check "port registered once, at the project folder" bash -c 'test "$(wc -l < "$1")" -eq 1 && grep -qxE "$2" "$1"' _ "$XDG_CONFIG_HOME/phx_dev_env/projects" "${name}	${APP_HOST_PORT}	([0-9]+|-)	${project}"
 check "docker-compose.yaml is valid" docker compose config -q
 check "CI workflow" test -f .github/workflows/ci.yml
 check "CI workflow passes actionlint" docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -no-color

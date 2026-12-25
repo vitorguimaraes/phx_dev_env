@@ -148,12 +148,42 @@ sed -i "s/^DB_CONTAINER_NAME=.*/DB_CONTAINER_NAME=$DB_CONTAINER_NAME/" .env
 # host ports of the projects created by run.sh (one line per project:
 # name, app port, database port, path), so stopped projects keep their ports
 projects_registry="${XDG_CONFIG_HOME:-$HOME/.config}/phx_dev_env/projects"
-reserved_ports=" "
-if [[ -f "$projects_registry" ]]; then
-    while IFS=$'\t' read -r _ app_port db_port path; do
-        if [[ -d "$path" ]]; then reserved_ports+="$app_port $db_port "; fi
+# the path of this run's entry until the folder is renamed
+template_path=$PWD
+
+# runs started together take turns at the registry, so that each one sees the
+# ports of the others before choosing its own
+lock_registry() {
+    mkdir -p "$(dirname "$projects_registry")"
+    exec {registry_lock}>"$projects_registry.lock"
+    flock "$registry_lock"
+}
+
+unlock_registry() {
+    flock -u "$registry_lock"
+    exec {registry_lock}>&-
+}
+
+# entries of the projects that still exist, except the one of this folder (of
+# this run, or of one that failed here)
+other_projects() {
+    local name app_port db_port path
+    [[ -f "$projects_registry" ]] || return 0
+    while IFS=$'\t' read -r name app_port db_port path; do
+        if [[ -d "$path" && "$path" != "$template_path" ]]; then
+            printf "%s\t%s\t%s\t%s\n" "$name" "$app_port" "$db_port" "$path"
+        fi
     done < "$projects_registry"
-fi
+}
+
+# call with the registry locked; $1 is the folder of the project now
+register_ports() {
+    {
+        other_projects
+        printf "%s\t%s\t%s\t%s\n" "$project_name" "$APP_HOST_PORT" "${DB_HOST_PORT:--}" "$1"
+    } > "$projects_registry.tmp"
+    mv "$projects_registry.tmp" "$projects_registry"
+}
 
 # first free host port from the default (e.g. 4001 if another project is using 4000)
 free_port() {
@@ -163,13 +193,21 @@ free_port() {
     done
     echo "$port"
 }
+
+lock_registry
+reserved_ports=" "
+while IFS=$'\t' read -r _ app_port db_port _; do
+    reserved_ports+="$app_port $db_port "
+done < <(other_projects)
 APP_HOST_PORT=$(free_port "$APP_HOST_PORT")
-sed -i -E "s/^APP_HOST_PORT=[0-9]+/APP_HOST_PORT=$APP_HOST_PORT/" .env
 if [[ "$use_ecto" == y ]]; then
     DB_HOST_PORT=$(free_port "$DB_HOST_PORT")
 else
     DB_HOST_PORT=
 fi
+register_ports "$template_path"
+unlock_registry
+sed -i -E "s/^APP_HOST_PORT=[0-9]+/APP_HOST_PORT=$APP_HOST_PORT/" .env
 
 # (re)build the image with the host user's UID/GID
 docker compose build app_service
@@ -1167,9 +1205,13 @@ docker compose down
 # from here on the template folder is renamed
 restore_hint="The project was created at $new_project_path, but the last steps did not finish."
 
-# rename current folder with project's name
+# rename current folder with project's name, and point the registry to it: both
+# under the lock, or another run could take this project as deleted in between
+lock_registry
 mv "$(pwd)" "$new_project_path"
 cd "$new_project_path"
+register_ports "$new_project_path"
+unlock_registry
 
 mv dev.sh scripts/
 
@@ -1204,20 +1246,6 @@ rm -rf .git
 git -c init.defaultBranch=main init
 git symbolic-ref HEAD refs/heads/main
 git config core.hooksPath .githooks
-
-# register the host ports (entries of deleted projects are dropped)
-mkdir -p "$(dirname "$projects_registry")"
-{
-    if [[ -f "$projects_registry" ]]; then
-        while IFS=$'\t' read -r name app_port db_port path; do
-            if [[ -d "$path" ]]; then
-                printf "%s\t%s\t%s\t%s\n" "$name" "$app_port" "$db_port" "$path"
-            fi
-        done < "$projects_registry"
-    fi
-    printf "%s\t%s\t%s\t%s\n" "$project_name" "$APP_HOST_PORT" "${DB_HOST_PORT:--}" "$new_project_path"
-} > "$projects_registry.tmp"
-mv "$projects_registry.tmp" "$projects_registry"
 
 printf "\nProject created at %s\n" "$new_project_path"
 if [[ "$use_ecto" == y ]]; then
