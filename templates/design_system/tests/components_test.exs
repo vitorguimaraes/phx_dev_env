@@ -7,7 +7,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.Actions, only: [bulk_actions: 1, dropdown: 1, push_hide_modal: 2]
   import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
-  import __APP_WEB_MODULE__.UI.DataInput, only: [calendar: 1, filter: 1, upload: 1]
+  import __APP_WEB_MODULE__.UI.DataInput, only: [brasilia_today: 1, calendar: 1, filter: 1, upload: 1]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
@@ -397,6 +397,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     assert stops.(~H"<.calendar month={@month} selected={@selected} />") == ["2026-10-20"]
     assert stops.(~H"<.calendar month={@month} selected={@elsewhere} />") == ["2026-10-01"]
     assert stops.(~H"<.calendar month={@month} />") == ["2026-10-01"]
+  end
+
+  # from 21h to midnight in Brasília, the UTC date is already the next day
+  test "today, for the calendar, is the date in Brasília" do
+    assert brasilia_today(~U[2026-10-01 23:59:59Z]) == ~D[2026-10-01]
+    assert brasilia_today(~U[2026-10-02 00:00:00Z]) == ~D[2026-10-01]
+    assert brasilia_today(~U[2026-10-02 02:59:59Z]) == ~D[2026-10-01]
+    assert brasilia_today(~U[2026-10-02 03:00:00Z]) == ~D[2026-10-02]
   end
 
   test "an upload has the drop area around the file input" do

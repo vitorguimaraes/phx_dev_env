@@ -56,7 +56,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
      # the Google font chosen for a use and not confirmed, and the one on its way
      |> assign(font_choice: nil, font_applying: nil)
      # the examples
-     |> assign(month: Date.utc_today(), selected_date: Date.utc_today(), page: 2)
+     |> assign(month: brasilia_today(), selected_date: brasilia_today(), page: 2)
      |> allow_upload(:example,
        accept: ~w(.pdf .png .jpg),
        max_entries: 2,

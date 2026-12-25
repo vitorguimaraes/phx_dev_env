@@ -43,6 +43,12 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     ]
   end
 
+  # the date in Brasília, UTC-3 all year round since Brazil dropped daylight saving time in 2019;
+  # from 21h there, the UTC date is already the next day
+  @doc false
+  def brasilia_today(now \\ DateTime.utc_now()),
+    do: now |> DateTime.add(-3, :hour) |> DateTime.to_date()
+
   # the selected day, when the month shown has it, or else its first one
   defp tab_stop(first, selected) do
     if selected && Date.beginning_of_month(selected) == first, do: selected, else: first
@@ -508,5 +514,5 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   defp day_class(day, selected) when day == selected, do: "btn-primary"
 
   defp day_class(day, _selected),
-    do: if(day == Date.utc_today(), do: "btn-outline", else: "btn-ghost")
+    do: if(day == brasilia_today(), do: "btn-outline", else: "btn-ghost")
 end
