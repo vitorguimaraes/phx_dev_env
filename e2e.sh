@@ -387,6 +387,19 @@ in_app mix precommit
 in_app sh -c "MIX_ENV=test mix format --check-formatted && MIX_ENV=test mix deps.unlock --check-unused"
 check "files unchanged by mix precommit (generated code formatted)" git diff --quiet
 
+# the Ecto errors that the errors.pot of phx.new leaves out: the messages that Ecto gives come out
+# in Portuguese, and their translations survive mix gettext.merge
+if [[ "$use_ecto" == y ]]; then
+    ecto_errors='import Ecto.Changeset
+number = validate_number(cast({%{}, %{n: :integer}}, %{n: 1}, [:n]), :n, not_equal_to: 1)
+constraints = number |> foreign_key_constraint(:n, name: :fk) |> exclusion_constraint(:n, name: :ex)
+errors = Keyword.values(number.errors) ++ for(c <- constraints.constraints, do: {c.error_message, []})
+["deve ser diferente de 1", "entra em conflito com outro registro", "não existe"] =
+  errors |> Enum.map(&'"$module"'Web.CoreComponents.translate_error/1) |> Enum.sort()'
+    check "Ecto errors left out by phx.new in Portuguese" in_app mix run --no-start -e "$ecto_errors"
+    check "mix gettext.merge keeps their translations" in_app sh -c 'rm -rf /tmp/gettext && cp -r priv/gettext /tmp/gettext && mix gettext.merge /tmp/gettext && for text in "não existe" "entra em conflito com outro registro" "deve ser diferente de %{number}"; do grep -qF "msgstr \"$text\"" /tmp/gettext/pt_BR/LC_MESSAGES/errors.po || exit 1; done'
+fi
+
 # a required list with nothing chosen: the select sends the field, and the schema refuses it
 if [[ "$use_ecto" == y && "$use_auth" == n ]]; then
     empty_list="test/${name}_web/empty_list_test.exs"
