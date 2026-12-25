@@ -1035,7 +1035,7 @@ cat >> assets/css/app.css <<'CSS'
    A page that shows the flash higher up says by how much in --flash-lift */
 html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
   scroll-padding-bottom: calc(11.5rem + var(--flash-lift, 0px));
-  body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }
+  body { padding-bottom: calc(6.5rem + var(--flash-lift, 0px)); }
 }
 CSS
 
