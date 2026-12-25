@@ -166,6 +166,7 @@ check "skip link target and logo description in the layout" bash -c "! grep -q '
 check "table with frame and selection, Layouts.app with a width option" bash -c "grep -qF 'attr :selected, :list' lib/${name}_web/components/core_components.ex && grep -qF 'attr :width, :string' lib/${name}_web/components/layouts.ex && grep -q 'width=\"xl\"' priv/templates/phx.gen.live/form.ex.eex"
 check "the focus stays when a row of a stream leaves the page" bash -c 'grep -q onPatchEnd assets/js/row_focus.js && grep -qF "import rowFocus from \"./row_focus\"" assets/js/app.js && grep -qxF "  dom: rowFocus," assets/js/app.js'
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
+check "a long word wraps in the flash" grep -qF '<div class="min-w-0 wrap-anywhere">' "lib/${name}_web/components/core_components.ex"
 check "flash fits a 320 px screen" grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "lib/${name}_web/components/core_components.ex"
 check "the close button of the flash stands out" grep -qF 'opacity-80 group-hover:opacity-100' "lib/${name}_web/components/core_components.ex"
 check "flash at the bottom of the screen" bash -c "grep -qF 'toast toast-bottom toast-end' lib/${name}_web/components/core_components.ex && ! grep -q 'toast-top' lib/${name}_web/components/core_components.ex"

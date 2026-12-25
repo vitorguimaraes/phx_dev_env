@@ -841,6 +841,10 @@ sed -i 's/"transition-all /"motion-safe:transition-[opacity,translate,scale] /' 
 [[ $(grep -cF '"motion-safe:transition-[opacity,translate,scale] ' "$core_components") == 2 ]] \
     && ! grep -q 'transition-all' "$core_components" \
     || die "Could not change the transitions in $core_components."
+# a long word in the flash, like an e-mail, would push its "×" off the screen
+swap "$core_components" '        <div>
+          <p :if={@title}' '        <div class="min-w-0 wrap-anywhere">
+          <p :if={@title}'
 # the flash of Phoenix is 320 px wide, more than a narrow screen has beside the margin of the toast
 sed -i 's/max-w-80 sm:max-w-96/max-w-[calc(100vw-2rem)] sm:max-w-96/' "$core_components"
 grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
@@ -992,6 +996,7 @@ grep -q "use ${web_module}.UI" "$web_file" || die "Could not import the componen
 
 # the button of core_components gets the colors, styles and sizes of daisyUI, and the header
 # wraps its actions and long words (like an e-mail in the title) on narrow screens
+# (the third wrap-anywhere counted below is the one of the flash)
 BUTTON_COMPONENT=$(<templates/components/button.ex) perl -0pi -e \
     's/  \@doc """\n  Renders a button with navigation support\..*?\n  def button\(.*?\n  end\n/$ENV{BUTTON_COMPONENT}\n/s' \
     "$core_components"
@@ -1001,7 +1006,7 @@ perl -pi -e 's/(<h1 class="text-lg font-semibold leading-8)"/$1 wrap-anywhere"/;
     "$core_components"
 grep -qF 'flex flex-wrap items-center justify-between gap-x-6' "$core_components" \
     && grep -qF '<div class="flex flex-wrap gap-2">{render_slot(@actions)}</div>' "$core_components" \
-    && [[ $(grep -c 'wrap-anywhere' "$core_components") == 2 ]] \
+    && [[ $(grep -c 'wrap-anywhere' "$core_components") == 3 ]] \
     || die "Could not change the header component in $core_components."
 
 # and the table gets a frame, numeric columns, stacked rows on narrow screens and selection
