@@ -9,11 +9,38 @@ const controlsOf = row => all(row).filter(el => !el.closest("dialog"))
 // without scrolling: the next row takes the place of the one that left, and who had scrolled away
 // from it stays where they are
 const focus = el => el.focus({preventScroll: true})
-let held
+let held, modals
+
+// the control that opens a <.modal>, by its show_modal(id)
+const openerOf = modal => [...document.querySelectorAll("[phx-click]")].find(el => {
+  const command = el.getAttribute("phx-click")
+  return command.includes("ui:show-modal") && command.includes(`"#${modal.id}"`)
+})
+
+// a patch that moves an open modal (a control before it was drawn again) stops it from being one:
+// it stays open, but the page behind answers again and Escape does not close it. Open it again, with
+// the focus where it was
+function reopen({modal, focused, index}) {
+  // one that left with its row is not opened again
+  if (!modal.isConnected || !modal.open || modal.matches(":modal")) return
+  // on close, the browser gives the focus back to what had it on open
+  const opener = openerOf(modal)
+  if (opener) focus(opener)
+  // nothing may read the styles between these two, or the opening animation plays again
+  modal.removeAttribute("open")
+  modal.showModal()
+  const target = focused?.isConnected
+    ? focused
+    : all(modal)[index] || modal.querySelector("[data-close]")
+  // here with scrolling: a long modal that was moved is back at its top
+  target?.focus()
+}
 
 export default {
   onPatchStart() {
     const focused = document.activeElement
+    modals = [...document.querySelectorAll("dialog:modal")].map(modal =>
+      ({modal, focused: modal.contains(focused) ? focused : null, index: all(modal).indexOf(focused)}))
     const row = focused.closest("[data-phx-stream]") || focused.closest("tbody > tr")
     if (!row) return (held = null)
     const dialog = focused.closest("dialog")
@@ -31,6 +58,7 @@ export default {
   },
 
   onPatchEnd() {
+    modals.forEach(reopen)
     if (!held || document.activeElement !== document.body) return
     const {focused, row, dialog, index, inDialog, others} = held
     // the patch only moved it. With an id in the row, a control without one can be moved to the row
