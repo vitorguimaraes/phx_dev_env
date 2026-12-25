@@ -534,6 +534,15 @@ for file in "$form" "$live_test"; do
     swap "$file" '<%= schema.human_singular %> updated successfully' 'Registro salvo.'
 done
 swap "$show" 'The current <%= schema.singular %> was deleted.' 'Este registro foi excluído.'
+# the list of mix phx.gen.live deletes without a notice: give it the one of mix phx.gen.html
+swap "$index" '{:noreply, stream_delete(socket, :<%= schema.collection %>, <%= schema.singular %>)}' \
+    '{:noreply,
+     socket
+     |> put_flash(:info, "Registro excluído.")
+     |> stream_delete(:<%= schema.collection %>, <%= schema.singular %>)}'
+deleted='refute has_element?(index_live, "#<%= schema.plural %>-#{<%= schema.singular %>.<%= primary_key %>}")'
+swap "$live_test" "$deleted" "$deleted
+      assert render(index_live) =~ \"Registro excluído.\""
 controller=$html/controller.ex.eex
 [[ -f "$controller" ]] || cp "deps/phoenix/$controller" "$controller"
 swap "$controller" '<%= schema.human_singular %> created successfully.' 'Registro criado.'
