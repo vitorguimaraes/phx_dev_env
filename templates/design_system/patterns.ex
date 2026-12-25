@@ -266,7 +266,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("vazio", "Vazio", "Uma lista ou área sem nenhum item.",
         components: ~w(empty-state button),
-        structure: ["Ícone, título, uma frase que explica e a ação para começar"],
+        structure: [
+          "Ícone, título, uma frase que explica e a ação para começar",
+          "Em lista com `<.table>`, o estado vazio vai no slot `:empty` dela, também com `stream`"
+        ],
         states: "Vazio inicial e vazio por filtro têm textos diferentes"
       ),
       pattern("carregando", "Carregando", "Enquanto os dados não chegam.",

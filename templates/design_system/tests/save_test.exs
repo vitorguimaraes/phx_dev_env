@@ -108,6 +108,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/padroes/login-confira-email.md") =~ "`resend-link`"
     assert read(root, "design/padroes/lista.md") =~ "`export-csv`, `export-pdf`, `search`, `page`"
     assert read(root, "design/padroes/lista-sem-resultado.md") =~ "## Ao copiar"
+    assert read(root, "design/padroes/vazio.md") =~ "no slot `:empty` dela"
     selection = read(root, "design/padroes/lista-selecao.md")
     assert selection =~ "`select-row`, `select-all`, `clear-selection`"
     assert selection =~ "`push_hide_modal/2`"
