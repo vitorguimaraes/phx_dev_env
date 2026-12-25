@@ -80,6 +80,13 @@ in_app() {
     docker compose exec -T app_service "$@"
 }
 
+# every text is in the file
+has_texts() { # file, texts
+    local file=$1 text
+    shift
+    for text in "$@"; do grep -qF -- "$text" "$file" || return 1; done
+}
+
 printf "== run.sh %s (in %s)\n" "${run_flags[*]}" "$work"
 # the copy has no .git: tell run.sh which template version it comes from
 if template_commit=$(git rev-parse --short HEAD 2>/dev/null); then
@@ -196,6 +203,17 @@ if [[ "$use_auth" == y ]]; then
     check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
     check "registration screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/registration.ex && grep -q 'Já tem conta?' lib/${name}_web/live/user_live/registration.ex"
     check "confirmation screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'Confirmar e ficar conectado' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'O link é inválido ou expirou.' lib/${name}_web/live/user_live/confirmation.ex"
+    check "account settings screen in Portuguese" has_texts "lib/${name}_web/live/user_live/settings.ex" \
+        'Trocar e-mail' 'Salvar senha' 'E-mail trocado.' 'Enviamos ao novo endereço um link' \
+        'O link para trocar o e-mail é inválido ou expirou.'
+    check "session messages of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/controllers/user_session_controller.ex" \
+        'Conta confirmada.' 'Que bom ter você de volta!' 'O link é inválido ou expirou.' 'Senha trocada.' 'Você saiu da conta.'
+    # only the end of the e-mail error, so a rewording of its start does not fail the check
+    check "user errors of phx.gen.auth in Portuguese" has_texts "lib/${name}/accounts/user.ex" \
+        'não ter espaços"' '"não mudou"' '"não corresponde à senha"'
+    # no generated test reads these links
+    check "account menu of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/components/layouts/root.html.heex" \
+        'gettext("Configurações")' 'gettext("Sair")' 'gettext("Criar conta")' 'gettext("Entrar")'
 else
     check "no authentication" test ! -e "lib/${name}/accounts.ex"
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'
