@@ -174,7 +174,7 @@ check "the focus scrolls above an open flash" grep -qF 'scroll-padding-bottom: 1
 check "Phoenix messages of the layout and core_components in Portuguese" bash -c "grep -q 'Sem conexão com a internet' lib/${name}_web/components/layouts.ex && grep -q 'gettext(\"Fechar\")' lib/${name}_web/components/core_components.ex && grep -q 'gettext(\"Ações\")' lib/${name}_web/components/core_components.ex && ! grep -qE 'find the internet|Attempting to reconnect|Something went wrong|gettext\(\"(close|Actions)\"\)' lib/${name}_web/components/{layouts,core_components}.ex"
 check "icons hidden from screen readers" grep -qF '<span class={[@name, @class]} aria-hidden="true" />' "lib/${name}_web/components/core_components.ex"
 check "no template markers or placeholders left" bash -c \
-    '! grep -rqE "(db|auth):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml Dockerfile.dev makefile AGENTS.md README.md .github .claude docs'
+    '! grep -rqE "(db|auth|nologin):(start|end)|__[A-Z_]+__" .env .env.example docker-compose.yaml Dockerfile.dev makefile AGENTS.md README.md .github .claude docs'
 check "README in Brazilian Portuguese, without the Phoenix one" bash -c "[[ \$(head -1 README.md) == '# ${module}' ]] && grep -q '^## Construção da aplicação' README.md && ! grep -q 'To start your Phoenix server' README.md"
 check "/screens skill" grep -q "^name: screens" .claude/skills/screens/SKILL.md
 check "/next-step skill" grep -q "^name: next-step" .claude/skills/next-step/SKILL.md
@@ -229,6 +229,7 @@ fi
 if [[ "$use_auth" == y ]]; then
     check "authentication generated" test -f "lib/${name}/accounts.ex"
     check "authentication rules in AGENTS.md" grep -q "Authentication was generated" AGENTS.md
+    check "no note about adding authentication in AGENTS.md" bash -c '! grep -q "created without authentication" AGENTS.md'
     check "log in, sign up and confirmation without header, unless signed in" bash -c "cd lib/${name}_web/live/user_live && grep -qF 'header={false}' registration.ex && grep -qF 'header={!!@current_scope}' login.ex && grep -qF 'header={!!@current_scope}' confirmation.ex && ! grep -qF 'header={' settings.ex"
     check "account menu hidden on a page without header" grep -qF '[body:has([data-no-header])_&]:hidden' "lib/${name}_web/components/layouts/root.html.heex"
     check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
@@ -256,6 +257,7 @@ if [[ "$use_auth" == y ]]; then
 else
     check "no authentication" test ! -e "lib/${name}/accounts.ex"
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'
+    check "how to add authentication later in AGENTS.md" grep -q "created without authentication" AGENTS.md
 fi
 
 # suggestions of optional skills, with a home folder where no skill is installed

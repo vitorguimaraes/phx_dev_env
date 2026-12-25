@@ -243,6 +243,8 @@ app_module=$(sed -E 's/(^|_)([a-z0-9])/\U\2/g' <<< "$project_name")
 cp templates/AGENTS.conventions.md conventions.md.tmp
 keep_blocks db "$use_ecto" conventions.md.tmp
 keep_blocks auth "$use_auth" conventions.md.tmp
+# how to add authentication later, only in a project created without it
+keep_blocks nologin "$([[ "$use_auth" == y ]] && echo n || echo y)" conventions.md.tmp
 conventions=$(<conventions.md.tmp)
 rm conventions.md.tmp
 conventions=${conventions//__APP_CONTAINER__/$APP_CONTAINER_NAME}
