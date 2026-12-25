@@ -278,7 +278,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       phx-hook=".Page"
       data-unsaved={@unsaved}
       data-scheme={@theme.scheme}
-      class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden [&_#flash-group_.toast]:top-auto! [&_#flash-group_.toast]:bottom-4!"
+      class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden"
     >
       <style id="design-system-fonts">
         <%= font_faces(@model) %>
