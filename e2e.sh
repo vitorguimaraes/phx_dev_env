@@ -165,7 +165,7 @@ check "texts of phx.gen.html and of the delete modals go through gettext" bash -
     f=priv/templates/phx.gen.live/index.ex.eex
     grep -qF "close_label={gettext(\"Cancelar\")}" "$f" && ! grep -qE "^ *(Excluir|Essa ação.*)$" "$f"'
 check "generator notices in Portuguese" bash -c '! grep -rqE "successfully|was deleted" priv/templates/phx.gen.live priv/templates/phx.gen.html'
-check "phx.gen.live list tells that it deleted" bash -c 'grep -qF "put_flash(:info, \"Registro excluído.\")" priv/templates/phx.gen.live/index.ex.eex && grep -qF "assert render(index_live) =~ \"Registro excluído.\"" priv/templates/phx.gen.live/live_test.exs.eex'
+check "phx.gen.live list tells that it deleted" bash -c 'grep -qF "put_flash(:info, gettext(\"Registro excluído.\"))" priv/templates/phx.gen.live/index.ex.eex && grep -qF "assert render(index_live) =~ \"Registro excluído.\"" priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.live list keeps the focus after a delete" bash -c 'grep -qF "<.link data-delete " priv/templates/phx.gen.live/index.ex.eex && grep -qF "|> JS.focus(to: \"##{id} + tr [data-delete]\")" priv/templates/phx.gen.live/index.ex.eex && grep -qF "def handle_info({:deleted, " priv/templates/phx.gen.live/index.ex.eex'
 check "phx.gen.live list keeps the focus when another tab creates or edits" bash -c 'f=priv/templates/phx.gen.live/index.ex.eex; for part in show edit delete confirm; do grep -qF "id={\"#{id}-$part\"}" "$f" || exit 1; done; grep -qF "{:noreply, stream_insert(socket, :<%= schema.collection %>, <%= schema.singular %>)}" "$f" && ! grep -q "reset: true" "$f"'
 check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
@@ -410,7 +410,20 @@ if [[ "$use_ecto" == y ]]; then
     # \1 is the indentation of the line before: mix format must find nothing to change
     sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/items\", ItemLive.Index, :index\n\1live \"/items/new\", ItemLive.Form, :new\n\1live \"/items/:id\", ItemLive.Show, :show\n\1live \"/items/:id/edit\", ItemLive.Form, :edit|" "lib/${name}_web/router.ex"
     sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/brands\", BrandController|" "lib/${name}_web/router.ex"
-    check "select of the generated form in Portuguese" bash -c "grep -qF 'prompt=\"Escolha uma opção\"' lib/${name}_web/live/item_live/form.ex && grep -qF '{\"Opção 1\"' lib/${name}_web/live/item_live/form.ex"
+    check "select of the generated form in Portuguese" has_gettext "lib/${name}_web/live/item_live/form.ex" \
+        "Escolha uma opção" "Opção 1" "Opção 2"
+    item_live="lib/${name}_web/live/item_live"
+    check "list of phx.gen.live through gettext" has_gettext "$item_live/index.ex" \
+        "Items" "Adicionar item" "Ver" "Editar" "Registro excluído." "Nenhum registro ainda" \
+        "Os registros aparecem aqui assim que o primeiro for criado." "Adicionar o primeiro registro"
+    check "form of phx.gen.live through gettext" has_gettext "$item_live/form.ex" \
+        "Preencha os campos e salve." "Salvando…" "Salvar item" "Cancelar" "Editar item" \
+        "Adicionar item" "Registro criado." "Registro salvo."
+    check "show page of phx.gen.live through gettext" has_gettext "$item_live/show.ex" \
+        "Dados deste registro." "Editar item" "Detalhes de item"
+    # only --auth writes it in the page: the template has it in both modes
+    check "notice of a record deleted elsewhere through gettext" \
+        has_gettext priv/templates/phx.gen.live/show.ex.eex "Este registro foi excluído."
     check "phx.gen.html resource routed" grep -q 'resources "/brands", BrandController' "lib/${name}_web/router.ex"
     check "phx.gen.live resource routed" grep -q 'live "/items", ItemLive.Index, :index' "lib/${name}_web/router.ex"
     check "the show pages are titled by the first text field" bash -c "grep -qF '<:item>{@item.name}</:item>' lib/${name}_web/live/item_live/show.ex && grep -qF '<:item>{@brand.name}</:item>' lib/${name}_web/controllers/brand_html/show.html.heex"

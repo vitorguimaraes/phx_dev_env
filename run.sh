@@ -520,7 +520,8 @@ grep -qF '<.modal' "$html_index" && ! grep -q 'data-confirm' "$html_index" \
     || die "Could not confirm the delete in a modal in $html_index."
 
 # the screens of mix phx.gen.live in Portuguese. The gender of the resource is not known: the
-# texts avoid the words that depend on it, as in "Adicionar product"
+# texts avoid the words that depend on it, as in "Adicionar product". They go through gettext,
+# with the Portuguese one as the id, as the rules of the generated project ask
 singular='<%= String.downcase(schema.human_singular) %>'
 form=priv/templates/phx.gen.live/form.ex.eex
 show=priv/templates/phx.gen.live/show.ex.eex
@@ -529,29 +530,36 @@ show=priv/templates/phx.gen.live/show.ex.eex
 # the generator writes the prompt of a select and the sample options of a list in the fields
 # themselves, not in the templates: translate them where a template prints the fields
 translate_inputs() { # template, indentation
-    local replace='IO.iodata_to_binary() |> String.replace("Choose a value", "Escolha uma opção")'
-    replace+=' |> String.replace(~s({"Option ), ~s({"Opção ))'
+    local replace='IO.iodata_to_binary()'
+    replace+=' |> String.replace(~s|prompt="Choose a value"|, ~s|prompt={gettext("Escolha uma opção")}|)'
+    replace+=' |> String.replace(~r/\{"Option (\d)"/, ~S|{gettext("Opção \1")|)'
     swap "$1" "<%= Mix.Tasks.Phx.Gen.Html.indent_inputs(inputs, $2) %>" \
         "<%= inputs |> Mix.Tasks.Phx.Gen.Html.indent_inputs($2) |> $replace %>"
 }
 translate_inputs "$form" 8
 
-swap "$index" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
-swap "$index" 'New <%= schema.human_singular %>' "Adicionar $singular"
-swap "$index" '>Show</.link>' '>Ver</.link>'
-swap "$index" '>Edit</.link>' '>Editar</.link>'
+swap "$index" '"Listing <%= schema.human_plural %>"' 'gettext("<%= schema.human_plural %>")'
+swap "$index" 'Listing <%= schema.human_plural %>' '{gettext("<%= schema.human_plural %>")}'
+swap "$index" 'New <%= schema.human_singular %>' "{gettext(\"Adicionar $singular\")}"
+# "Ver" and "Editar" get their gettext below, with the id of the link
 
 swap "$form" 'Use this form to manage <%= schema.singular %> records in your database.' \
-    'Preencha os campos e salve.'
-swap "$form" 'phx-disable-with="Saving..."' 'phx-disable-with="Salvando…"'
-swap "$form" 'Save <%= schema.human_singular %>' "Salvar $singular"
-swap "$form" '>Cancel</.button>' '>Cancelar</.button>'
-swap "$form" '"Edit <%= schema.human_singular %>"' "\"Editar $singular\""
-swap "$form" '"New <%= schema.human_singular %>"' "\"Adicionar $singular\""
+    '{gettext("Preencha os campos e salve.")}'
+swap "$form" 'phx-disable-with="Saving..."' 'phx-disable-with={gettext("Salvando…")}'
+# the text of the buttons goes on a line of its own, where mix format keeps it for any name
+swap "$form" '>Save <%= schema.human_singular %></.button>' ">
+            {gettext(\"Salvar $singular\")}
+          </.button>"
+swap "$form" '>Cancel</.button>' '>
+            {gettext("Cancelar")}
+          </.button>'
+swap "$form" '"Edit <%= schema.human_singular %>"' "gettext(\"Editar $singular\")"
+swap "$form" '"New <%= schema.human_singular %>"' "gettext(\"Adicionar $singular\")"
 
-swap "$show" 'This is a <%= schema.singular %> record from your database.' 'Dados deste registro.'
-swap "$show" 'Edit <%= schema.singular %>' "Editar $singular"
-swap "$show" '"Show <%= schema.human_singular %>"' "\"Detalhes de $singular\""
+swap "$show" 'This is a <%= schema.singular %> record from your database.' \
+    '{gettext("Dados deste registro.")}'
+swap "$show" 'Edit <%= schema.singular %>' "{gettext(\"Editar $singular\")}"
+swap "$show" '"Show <%= schema.human_singular %>"' "gettext(\"Detalhes de $singular\")"
 
 swap "$live_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
 swap "$live_test" 'New <%= schema.human_singular %>' "Adicionar $singular"
@@ -624,16 +632,17 @@ swap "$html_test" "$title_assert$title_id" \
     "$title_assert$title_field@create_attrs.<%= attr %><% else %>$title_id<% end %>"
 
 # the notices of create, save and delete, without the gender of the resource
-for file in "$form" "$live_test"; do
-    swap "$file" '<%= schema.human_singular %> created successfully' 'Registro criado.'
-    swap "$file" '<%= schema.human_singular %> updated successfully' 'Registro salvo.'
-done
-swap "$show" 'The current <%= schema.singular %> was deleted.' 'Este registro foi excluído.'
+swap "$form" '"<%= schema.human_singular %> created successfully"' 'gettext("Registro criado.")'
+swap "$form" '"<%= schema.human_singular %> updated successfully"' 'gettext("Registro salvo.")'
+swap "$live_test" '<%= schema.human_singular %> created successfully' 'Registro criado.'
+swap "$live_test" '<%= schema.human_singular %> updated successfully' 'Registro salvo.'
+swap "$show" '"The current <%= schema.singular %> was deleted."' \
+    'gettext("Este registro foi excluído.")'
 # the list of mix phx.gen.live deletes without a notice: give it the one of mix phx.gen.html
 swap "$index" '{:noreply, stream_delete(socket, :<%= schema.collection %>, <%= schema.singular %>)}' \
     '{:noreply,
      socket
-     |> put_flash(:info, "Registro excluído.")
+     |> put_flash(:info, gettext("Registro excluído."))
      |> stream_delete(:<%= schema.collection %>, <%= schema.singular %>)}'
 deleted='refute has_element?(index_live, "#<%= schema.plural %>-#{<%= schema.singular %>.<%= primary_key %>}")'
 swap "$live_test" "$deleted" "$deleted
@@ -656,9 +665,12 @@ swap "$index" '  def handle_info({type, %<%= inspect schema.module %>{}}, socket
 # them: each one gets a fixed id (the ones of the delete modal have it in delete_modal.eex)
 show_path='navigate={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/#{<%= schema.singular %>}'
 swap "$index" '<:action :let={{_id, <%= schema.singular %>}}>' '<:action :let={{id, <%= schema.singular %>}}>'
-swap "$index" "<.link $show_path\"}>Ver</.link>" "<.link id={\"#{id}-show\"} $show_path\"}>Ver</.link>"
-swap "$index" "<.link $show_path/edit\"}>Editar</.link>" \
-    "<.link id={\"#{id}-edit\"} $show_path/edit\"}>Editar</.link>"
+swap "$index" "<.link $show_path\"}>Show</.link>" "<.link id={\"#{id}-show\"} $show_path\"}>
+              {gettext(\"Ver\")}
+            </.link>"
+swap "$index" "<.link $show_path/edit\"}>Edit</.link>" "<.link id={\"#{id}-edit\"} $show_path/edit\"}>
+            {gettext(\"Editar\")}
+          </.link>"
 controller=$html/controller.ex.eex
 [[ -f "$controller" ]] || cp "deps/phoenix/$controller" "$controller"
 swap "$controller" '"<%= schema.human_singular %> created successfully."' 'gettext("Registro criado.")'
