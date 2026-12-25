@@ -24,10 +24,6 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
     controllers/user_registration_html/
     controllers/user_session_html/
     controllers/user_settings_html/
-    live/user_live/confirmation.ex
-    live/user_live/login.ex
-    live/user_live/registration.ex
-    live/user_live/settings.ex
   )
 
   @components %{
