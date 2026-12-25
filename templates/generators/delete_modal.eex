@@ -1,8 +1,12 @@
           <.link data-delete id={"#{id}-delete"} phx-click={show_modal("delete-#{id}")}>
-            Excluir
+            {gettext("Excluir")}
           </.link>
-          <.modal id={"delete-#{id}"} title="Excluir <%= String.downcase(schema.human_singular) %>?" close_label="Cancelar">
-            Essa ação não pode ser desfeita.
+          <.modal
+            id={"delete-#{id}"}
+            title={gettext("Excluir <%= String.downcase(schema.human_singular) %>?")}
+            close_label={gettext("Cancelar")}
+          >
+            {gettext("Essa ação não pode ser desfeita.")}
             <:actions>
               <.button
                 id={"#{id}-confirm"}
@@ -19,7 +23,7 @@
                   |> JS.focus(to: "##{id} + tr [data-delete]")
                 }
               >
-                Excluir
+                {gettext("Excluir")}
               </.button>
             </:actions>
           </.modal>

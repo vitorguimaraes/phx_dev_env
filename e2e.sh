@@ -154,9 +154,16 @@ stamp_flags="--$([[ $use_ecto == y ]] || echo no-)ecto --uuid --$([[ $use_auth =
 check "template origin recorded in .phx_dev_env" bash -c "grep -qxF 'template_commit=$PHX_DEV_ENV_COMMIT' .phx_dev_env && grep -qx 'phx_new=[0-9.]*' .phx_dev_env && grep -qx 'elixir=[0-9.]*' .phx_dev_env && grep -qx 'otp=[0-9.]*' .phx_dev_env && grep -qx 'mattpocock_skills_tested=[0-9a-f]*' .phx_dev_env && grep -qx 'flags=$stamp_flags' .phx_dev_env"
 check "Dockerfile.dev and the CI use the production builder image" bash -c 'grep -q "^FROM docker.io/hexpm/elixir:" Dockerfile.dev && scripts/check-images.sh'
 check "phx.gen.live tests expect the pt_BR validation error" bash -c 'grep -q "não pode ficar em branco" priv/templates/phx.gen.live/live_test.exs.eex && ! grep -q failed_render_change_message priv/templates/phx.gen.live/live_test.exs.eex'
-check "phx.gen.live confirms a delete in a modal" bash -c 'grep -q "<.modal " priv/templates/phx.gen.live/index.ex.eex && ! grep -q data-confirm priv/templates/phx.gen.live/index.ex.eex'
+check "phx.gen.live confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.live/index.ex.eex && ! grep -q data-confirm priv/templates/phx.gen.live/index.ex.eex'
 check "phx.gen.live screens in Portuguese" bash -c '! grep -qE "Listing |New <%|Edit <%|Show <%|Save <%|>(Cancel|Edit|Show)<|Delete|This cannot|Saving|Use this form|This is a" priv/templates/phx.gen.live/{index,form,show}.ex.eex priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.html pages in Portuguese" bash -c '! grep -qE "Listing |New <%|Edit <%|Save <%|>(Cancel|Edit|Show)<|Delete|This cannot|Use this form|This is a" priv/templates/phx.gen.html/{index,show,new,edit,resource_form}.html.heex.eex priv/templates/phx.gen.html/controller_test.exs.eex'
+check "texts of phx.gen.html and of the delete modals go through gettext" bash -c '
+    for f in priv/templates/phx.gen.html/{{index,show,new,edit,resource_form}.html.heex,controller.ex}.eex; do
+        ! sed -E "s/gettext\(\"[^\"]*\"\)//g" "$f" |
+            grep -qE "Adicionar|Editar|Salvar|Cancelar|Excluir|>Ver<|Preencha|Dados deste|Essa ação|Registro " || exit 1
+    done
+    f=priv/templates/phx.gen.live/index.ex.eex
+    grep -qF "close_label={gettext(\"Cancelar\")}" "$f" && ! grep -qE "^ *(Excluir|Essa ação.*)$" "$f"'
 check "generator notices in Portuguese" bash -c '! grep -rqE "successfully|was deleted" priv/templates/phx.gen.live priv/templates/phx.gen.html'
 check "phx.gen.live list tells that it deleted" bash -c 'grep -qF "put_flash(:info, \"Registro excluído.\")" priv/templates/phx.gen.live/index.ex.eex && grep -qF "assert render(index_live) =~ \"Registro excluído.\"" priv/templates/phx.gen.live/live_test.exs.eex'
 check "phx.gen.live list keeps the focus after a delete" bash -c 'grep -qF "<.link data-delete " priv/templates/phx.gen.live/index.ex.eex && grep -qF "|> JS.focus(to: \"##{id} + tr [data-delete]\")" priv/templates/phx.gen.live/index.ex.eex && grep -qF "def handle_info({:deleted, " priv/templates/phx.gen.live/index.ex.eex'

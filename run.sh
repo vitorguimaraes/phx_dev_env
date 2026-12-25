@@ -507,7 +507,7 @@ DELETE_MODAL=$(<templates/generators/delete_modal.eex) perl -0pi -e \
     's/ +<\.link\n +phx-click=\{JS\.push\("delete".*?<\/\.link>(?=\n)/$ENV{DELETE_MODAL}/s' "$index"
 perl -pi -e 's/^( +)assert index_live \|> element\("#(<%= schema\.collection %>-.*?\}) a", "Delete"\) \|> render_click\(\)$/$1assert index_live\n$1       |> element("#delete-$2 button", "Excluir")\n$1       |> render_click()\n/' \
     "$live_test"
-grep -qF '<.modal id={"delete-#{id}"}' "$index" && ! grep -q 'data-confirm' "$index" \
+grep -qF 'id={"delete-#{id}"}' "$index" && ! grep -q 'data-confirm' "$index" \
     && grep -qF 'element("#delete-<%= schema.collection %>' "$live_test" \
     || die "Could not confirm the delete in a modal in $index and $live_test."
 # the same in the list without LiveView, where the button of the modal sends the DELETE
@@ -566,13 +566,15 @@ for file in "$html"/{show.html.heex,resource_form.html.heex,controller_test.exs}
 done
 translate_inputs "$html/resource_form.html.heex.eex" 2
 
-swap "$html_index" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
-swap "$html_index" 'New <%= schema.human_singular %>' "Adicionar $singular"
+# the texts of these pages go through gettext, with the Portuguese as the id: pt_BR is the only
+# language, so they read the same
+swap "$html_index" 'Listing <%= schema.human_plural %>' '{gettext("<%= schema.human_plural %>")}'
+swap "$html_index" 'New <%= schema.human_singular %>' "{gettext(\"Adicionar $singular\")}"
 # the button of the top is the main action of the list, as in the one of mix phx.gen.live. It is the
 # only button here until the empty state comes in, whose button stays neutral
 swap "$html_index" '<.button href=' '<.button variant="primary" href='
-swap "$html_index" '>Show</.link>' '>Ver</.link>'
-swap "$html_index" '>Edit</.link>' '>Editar</.link>'
+swap "$html_index" '>Show</.link>' '>{gettext("Ver")}</.link>'
+swap "$html_index" '>Edit</.link>' '>{gettext("Editar")}</.link>'
 
 # a click on the row opens the record, so "Ver" is out of sight, for the keyboard and the screen
 # readers: it shows while it has the focus
@@ -581,8 +583,8 @@ for file in "$index" "$html_index"; do
 done
 
 swap "$html/show.html.heex.eex" 'This is a <%= schema.singular %> record from your database.' \
-    'Dados deste registro.'
-swap "$html/show.html.heex.eex" 'Edit <%= schema.singular %>' "Editar $singular"
+    '{gettext("Dados deste registro.")}'
+swap "$html/show.html.heex.eex" 'Edit <%= schema.singular %>' "{gettext(\"Editar $singular\")}"
 # the top of the show pages of both generators follows the "detalhe" pattern: breadcrumbs from the
 # list instead of a button with only an arrow, and the first text field as the title, "Product 3"
 # without one (see templates/generators/show_top.eex)
@@ -596,14 +598,15 @@ for file in "$show" "$html/show.html.heex.eex"; do
         $found += s!^ *<\.button navigate=[^\n]*\n *<\.icon name="lucide-arrow-left" />\n *</\.button>\n!!m;
         END { exit !($found == 2) }' "$file" || die "Could not add the breadcrumbs to $file."
 done
-swap "$html/new.html.heex.eex" 'New <%= schema.human_singular %>' "Adicionar $singular"
-swap "$html/edit.html.heex.eex" 'Edit <%= schema.human_singular %>' "Editar $singular"
+swap "$html/new.html.heex.eex" 'New <%= schema.human_singular %>' "{gettext(\"Adicionar $singular\")}"
+swap "$html/edit.html.heex.eex" 'Edit <%= schema.human_singular %>' "{gettext(\"Editar $singular\")}"
 for file in "$html"/{new,edit}.html.heex.eex; do
     swap "$file" 'Use this form to manage <%= schema.singular %> records in your database.' \
-        'Preencha os campos e salve.'
+        '{gettext("Preencha os campos e salve.")}'
 done
-swap "$html/resource_form.html.heex.eex" 'Save <%= schema.human_singular %>' "Salvar $singular"
-swap "$html/resource_form.html.heex.eex" '>Cancel</.button>' '>Cancelar</.button>'
+swap "$html/resource_form.html.heex.eex" 'Save <%= schema.human_singular %>' \
+    "{gettext(\"Salvar $singular\")}"
+swap "$html/resource_form.html.heex.eex" '>Cancel</.button>' '>{gettext("Cancelar")}</.button>'
 # the server validates the generated forms and says the error under the field, in Portuguese: no
 # balloon of the browser, but for a value typed wrong (see bad_input.js, below)
 swap "$form" 'phx-submit="save">' 'phx-submit="save" novalidate>'
@@ -658,9 +661,9 @@ swap "$index" "<.link $show_path/edit\"}>Editar</.link>" \
     "<.link id={\"#{id}-edit\"} $show_path/edit\"}>Editar</.link>"
 controller=$html/controller.ex.eex
 [[ -f "$controller" ]] || cp "deps/phoenix/$controller" "$controller"
-swap "$controller" '<%= schema.human_singular %> created successfully.' 'Registro criado.'
-swap "$controller" '<%= schema.human_singular %> updated successfully.' 'Registro salvo.'
-swap "$controller" '<%= schema.human_singular %> deleted successfully.' 'Registro excluído.'
+swap "$controller" '"<%= schema.human_singular %> created successfully."' 'gettext("Registro criado.")'
+swap "$controller" '"<%= schema.human_singular %> updated successfully."' 'gettext("Registro salvo.")'
+swap "$controller" '"<%= schema.human_singular %> deleted successfully."' 'gettext("Registro excluído.")'
 
 # a list without records shows the empty state in the place of the table, by the :empty slot of
 # <.table> (see templates/generators/empty_list*.eex), which goes before the closing tag
