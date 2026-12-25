@@ -570,10 +570,18 @@ done
 swap "$html/show.html.heex.eex" 'This is a <%= schema.singular %> record from your database.' \
     'Dados deste registro.'
 swap "$html/show.html.heex.eex" 'Edit <%= schema.singular %>' "Editar $singular"
-# the button back to the list has only an icon: without a name, a screen reader finds a link with
-# nothing to read (in the show pages of both generators)
+# the top of the show pages of both generators follows the "detalhe" pattern: breadcrumbs from the
+# list instead of a button with only an arrow, and the first text field as the title, "Product 3"
+# without one (see templates/generators/show_top.eex)
 for file in "$show" "$html/show.html.heex.eex"; do
-    swap "$file" '<.button navigate=' '<.button aria-label="Voltar" navigate='
+    SHOW_TOP=$(<templates/generators/show_top.eex) perl -0pi -e '
+        $found += s!^( *)<\.header>\n *<%= schema\.human_singular %> \{\@<%= schema\.singular %>\.<%= primary_key %>\}\n!
+            my $indent = $1;
+            (my $top = "$ENV{SHOW_TOP}\n") =~ s/^(?=.)/$indent/mg;
+            $top
+        !me;
+        $found += s!^ *<\.button navigate=[^\n]*\n *<\.icon name="lucide-arrow-left" />\n *</\.button>\n!!m;
+        END { exit !($found == 2) }' "$file" || die "Could not add the breadcrumbs to $file."
 done
 swap "$html/new.html.heex.eex" 'New <%= schema.human_singular %>' "Adicionar $singular"
 swap "$html/edit.html.heex.eex" 'Edit <%= schema.human_singular %>' "Editar $singular"
@@ -588,6 +596,12 @@ html_test=$html/controller_test.exs.eex
 swap "$html_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
 swap "$html_test" 'New <%= schema.human_singular %>' "Adicionar $singular"
 swap "$html_test" 'Edit <%= schema.human_singular %>' "Editar $singular"
+# the title of the show page is the first text field (show_top.eex)
+title_assert='assert html_response(conn, 200) =~ '
+title_id='"<%= schema.human_singular %> #{<%= primary_key %>}"'
+title_field='<%= if attr = Enum.find_value(schema.attrs, fn {key, type} -> type == :string && key end) do %>'
+swap "$html_test" "$title_assert$title_id" \
+    "$title_assert$title_field@create_attrs.<%= attr %><% else %>$title_id<% end %>"
 
 # the notices of create, save and delete, without the gender of the resource
 for file in "$form" "$live_test"; do

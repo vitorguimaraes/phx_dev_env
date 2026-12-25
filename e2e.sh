@@ -156,7 +156,7 @@ check "phx.gen.live list keeps the focus after a delete" bash -c 'grep -qF "<.li
 check "phx.gen.live list keeps the focus when another tab creates or edits" bash -c 'f=priv/templates/phx.gen.live/index.ex.eex; for part in show edit delete confirm; do grep -qF "id={\"#{id}-$part\"}" "$f" || exit 1; done; grep -qF "{:noreply, stream_insert(socket, :<%= schema.collection %>, <%= schema.singular %>)}" "$f" && ! grep -q "reset: true" "$f"'
 check "phx.gen.html confirms a delete in a modal" bash -c 'grep -q "<.modal" priv/templates/phx.gen.html/index.html.heex.eex && ! grep -q data-confirm priv/templates/phx.gen.html/index.html.heex.eex'
 check "generated lists show \"Ver\" when it has the focus" bash -c 'for f in priv/templates/phx.gen.{live/index.ex,html/index.html.heex}.eex; do grep -qF "<div class=\"sr-only focus-within:not-sr-only\">" "$f" || exit 1; done'
-check "back button of the generated show pages has a name" bash -c 'for f in priv/templates/phx.gen.{live/show.ex,html/show.html.heex}.eex; do grep -qF "<.button aria-label=\"Voltar\" navigate=" "$f" || exit 1; done'
+check "show pages of the generators with breadcrumbs, not an arrow button" bash -c 'for f in priv/templates/phx.gen.{live/show.ex,html/show.html.heex}.eex; do grep -qF "<.breadcrumbs>" "$f" && ! grep -q "lucide-arrow-left" "$f" || exit 1; done'
 check "scripts/dev.sh" test -x scripts/dev.sh
 # hero-content and hero-overlay are classes of daisyUI's hero component, not icons
 check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templates AGENTS.md | grep -qvxE "hero-(content|overlay)"'
@@ -367,6 +367,7 @@ if [[ "$use_ecto" == y ]]; then
     check "select of the generated form in Portuguese" bash -c "grep -qF 'prompt=\"Escolha uma opção\"' lib/${name}_web/live/item_live/form.ex && grep -qF '{\"Opção 1\"' lib/${name}_web/live/item_live/form.ex"
     check "phx.gen.html resource routed" grep -q 'resources "/brands", BrandController' "lib/${name}_web/router.ex"
     check "phx.gen.live resource routed" grep -q 'live "/items", ItemLive.Index, :index' "lib/${name}_web/router.ex"
+    check "the show pages are titled by the first text field" bash -c "grep -qF '<:item>{@item.name}</:item>' lib/${name}_web/live/item_live/show.ex && grep -qF '<:item>{@brand.name}</:item>' lib/${name}_web/controllers/brand_html/show.html.heex"
 fi
 # stage everything, so the changes made by mix precommit show up in git diff
 git add -A

@@ -1,0 +1,8 @@
+<% record_title = if attr = Enum.find_value(schema.attrs, fn {key, type} -> type == :string && key end), do: "{@#{schema.singular}.#{attr}}", else: "{gettext(\"#{schema.human_singular}\")} {@#{schema.singular}.#{primary_key}}" %><.breadcrumbs>
+  <:item navigate={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>"}>
+    {gettext("<%= schema.human_plural %>")}
+  </:item>
+  <:item><%= record_title %></:item>
+</.breadcrumbs>
+<.header>
+  <%= record_title %>
