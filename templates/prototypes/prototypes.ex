@@ -112,14 +112,17 @@ defmodule __APP_WEB_MODULE__.Prototypes do
   def toolbar(assigns) do
     ~H"""
     <%!-- one row, with the same height at any width, so that the flash fits above it. The flash goes
-    up 5rem, from bottom-4 to bottom-24, and --flash-lift tells app.css to scroll the focus above it --%>
+    up 5rem, from bottom-4 to bottom-24, and --flash-lift tells app.css to scroll the focus above it.
+    Without a flash, the same 5rem keep the focus above the toolbar, and give the end of the page the
+    room to scroll up there --%>
     <nav
       aria-label="Prototype"
       class={[
         "fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 p-2",
         "w-max max-w-[calc(100vw-2rem)] overflow-x-auto whitespace-nowrap *:shrink-0",
         "rounded-box bg-base-300 text-xs shadow-lg",
-        "[body:has(&)_.toast]:bottom-24 [html:has(&)]:[--flash-lift:5rem]"
+        "[body:has(&)_.toast]:bottom-24 [html:has(&)]:[--flash-lift:5rem]",
+        "[html:has(&)]:scroll-pb-20 [body:has(&)]:pb-20"
       ]}
     >
       <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-xs">Prototypes</.link>
