@@ -56,8 +56,13 @@ check() {
 
 cleanup() {
     if [[ "$keep" == y ]]; then
-        printf "\nKept %s. To remove it:\n" "$project"
-        printf "  (cd %s && docker compose down -v) && docker rmi %s_app && rm -rf %s\n" "$project" "$name" "$work"
+        # run.sh renames the template's folder at the end: if it failed before that, it is the
+        # one left
+        local kept=$project
+        [[ -d "$kept" ]] || kept=$template
+        printf "\nKept %s. To remove it:\n" "$kept"
+        # rmi -f: run.sh may have failed before building the image, and rm must still run
+        printf "  (cd %s && docker compose down -v) && docker rmi -f %s_app && rm -rf %s\n" "$kept" "$name" "$work"
         if [[ -n "$url" ]]; then
             printf "\nThe app is still running: %s (design system at %s/design-system)\n" "$url" "$url"
         fi
