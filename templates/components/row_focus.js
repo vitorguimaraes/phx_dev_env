@@ -12,13 +12,39 @@ const focus = el => el.focus({preventScroll: true})
 let held, modals
 
 const rowOf = el => el.closest("[data-phx-stream]") || el.closest("tbody > tr")
+// the other rows, the ones after it first, each side from the nearest
+const neighbors = row => {
+  const after = [], before = []
+  for (let el = row.nextElementSibling; el; el = el.nextElementSibling) after.push(el)
+  for (let el = row.previousElementSibling; el; el = el.previousElementSibling) before.push(el)
+  return [...after, ...before]
+}
+
+// to the control in the same place of the row, or of a row that stays, or else to the title of the page
+function focusRow(row, others, index) {
+  // a row of a list without an id stays in its place, and then shows the next item
+  const next = row.isConnected
+    ? row
+    : document.getElementById(row.id) || others.find(el => el.isConnected)
+  const target = next && (controlsOf(next)[index] || controlsOf(next)[0])
+  if (target) return focus(target)
+  const title = document.querySelector("h1")
+  if (!title) return
+  title.setAttribute("tabindex", "-1")
+  focus(title)
+}
 
 // what opened each <.modal>, to find it again when a patch draws it anew
 const opened = new WeakMap()
 document.addEventListener("ui:show-modal", ({target, detail}) => {
   const control = detail?.dispatcher
   if (!control) return
-  opened.set(target, {control, row: rowOf(control), command: control.getAttribute("phx-click")})
+  const row = rowOf(control)
+  opened.set(target, {
+    control, row, command: control.getAttribute("phx-click"),
+    // where to go if the row leaves while the modal is open
+    others: row && neighbors(row), index: row && controlsOf(row).indexOf(control)
+  })
 }, true)
 
 // the control that opened a <.modal>, or else the one with the same show_modal(id), in the same row
@@ -42,7 +68,10 @@ document.addEventListener("close", ({target}) => {
   // the browser may not have moved the focus to <body> yet
   if (document.activeElement !== document.body && !target.contains(document.activeElement)) return
   const opener = openerOf(target)
-  if (opener) focus(opener)
+  if (opener) return focus(opener)
+  // the row that opened it left with its item, or lost the button
+  const {row, others, index} = opened.get(target)
+  if (row) focusRow(row, others, index)
 }, true)
 
 // a patch that moves an open modal (a control before it was drawn again) stops it from being one:
@@ -74,14 +103,11 @@ export default {
     const dialog = focused.closest("dialog")
     // from a modal that leaves with its row, go to the control that opens it
     const control = dialog ? row.querySelector("[data-delete]") : focused
-    const after = [], before = []
-    for (let el = row.nextElementSibling; el; el = el.nextElementSibling) after.push(el)
-    for (let el = row.previousElementSibling; el; el = el.previousElementSibling) before.push(el)
     held = {
       focused, row, dialog,
       index: controlsOf(row).indexOf(control),
       inDialog: dialog && all(dialog).indexOf(focused),
-      others: [...after, ...before]
+      others: neighbors(row)
     }
   },
 
@@ -97,15 +123,6 @@ export default {
       const same = all(dialog)[inDialog]
       return same && focus(same)
     }
-    // a row of a list without an id stays in its place, and then shows the next item
-    const next = row.isConnected
-      ? row
-      : document.getElementById(row.id) || others.find(el => el.isConnected)
-    const target = next && (controlsOf(next)[index] || controlsOf(next)[0])
-    if (target) return focus(target)
-    const title = document.querySelector("h1")
-    if (!title) return
-    title.setAttribute("tabindex", "-1")
-    focus(title)
+    focusRow(row, others, index)
   }
 }
