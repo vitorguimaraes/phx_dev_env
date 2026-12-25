@@ -448,10 +448,12 @@ if [[ "$use_ecto" == y ]]; then
         check "values of a boolean and of an enum through gettext in ${page#lib/"${name}"_web/}" \
             has_gettext "$page" "Sim" "Não" "Simple" "Kit"
     done
-    # and the items of an array separated by commas
+    # and the items of an array separated by commas, with the texts of the options of the select
     for page in "$item_live/index.ex" "$item_live/show.ex" "$brand_html"/{index,show}.html.heex; do
         check "items of an array separated by commas in ${page#lib/"${name}"_web/}" \
-            grep -qE 'Enum\.join\(List\.wrap\(@?(item|brand)\.tags\), ", "\)' "$page"
+            grep -qE 'Enum\.map_join\(List\.wrap\(@?(item|brand)\.tags\), ", ", fn' "$page"
+        check "options of the array through gettext in ${page#lib/"${name}"_web/}" \
+            has_gettext "$page" "Opção 1" "Opção 2"
     done
     for page in "$item_live/form.ex" "$brand_html/brand_form.html.heex"; do
         check "options of the enum through gettext in ${page#lib/"${name}"_web/}" \
