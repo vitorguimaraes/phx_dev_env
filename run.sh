@@ -955,6 +955,15 @@ TABLE_COMPONENT=$(<templates/components/table.ex) perl -0pi -e \
 grep -qF 'attr :selected, :list' "$core_components" \
     || die "Could not replace the table component in $core_components."
 
+# a row of a stream that leaves (deleted here or in another tab) must not take the focus with it
+cp templates/components/row_focus.js assets/js/row_focus.js
+topbar='import topbar from "../vendor/topbar"'
+swap assets/js/app.js "$topbar" "$topbar
+import rowFocus from \"./row_focus\""
+hooks='  hooks: {...colocatedHooks},'
+swap assets/js/app.js "$hooks" "$hooks
+  dom: rowFocus,"
+
 # Layouts.app limits the width only when asked to: forms and settings keep a readable one
 WIDTH_ATTR='  attr :width, :string,
     default: "full",
