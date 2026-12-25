@@ -1033,6 +1033,11 @@ done
 # mix precommit fails on a screen that does not use the components or the colors of the theme
 render templates/interface_rules_test.exs "test/${project_name}_web/interface_rules_test.exs"
 
+# the home page of phx.new is an English page about Phoenix: a plain one, with the components
+render templates/pages/home.html.heex "lib/${project_name}_web/controllers/page_html/home.html.heex"
+swap "test/${project_name}_web/controllers/page_controller_test.exs" \
+    '"Peace of mind from prototype to production"' '"Esta página inicial ainda não tem conteúdo."'
+
 # the components of the application (see templates/components), imported in every template
 for file in templates/components/ui/*.ex; do
     render "$file" "lib/${project_name}_web/components/ui/$(basename "$file")"

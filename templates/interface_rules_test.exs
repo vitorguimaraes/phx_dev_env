@@ -20,7 +20,6 @@ defmodule __APP_WEB_MODULE__.InterfaceRulesTest do
     components/layouts/
     components/ui.ex
     components/ui/
-    controllers/page_html/
     controllers/user_registration_html/
     controllers/user_session_html/
     controllers/user_settings_html/

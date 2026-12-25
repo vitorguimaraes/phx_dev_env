@@ -430,6 +430,8 @@ for _ in $(seq 60); do
     sleep 2
 done
 check "home page responds 200" bash -c "[[ \$(curl -s -o /dev/null -w '%{http_code}' $url) == 200 ]]"
+check "home page in Portuguese, instead of the one of Phoenix" bash -c \
+    "body=\$(curl -s $url) && grep -qF 'Esta página inicial ainda não tem conteúdo.' <<< \"\$body\" && ! grep -qF 'Peace of mind' <<< \"\$body\""
 # the address logged by the endpoint is the one of the links in the emails
 check "URLs built by the app use the port of the host" in_app grep -q "at $url\$" /tmp/server.log
 # every inline script has the nonce of the response header and there are no inline handlers
