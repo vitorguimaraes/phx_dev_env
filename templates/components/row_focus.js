@@ -11,11 +11,39 @@ const controlsOf = row => all(row).filter(el => !el.closest("dialog"))
 const focus = el => el.focus({preventScroll: true})
 let held, modals
 
-// the control that opens a <.modal>, by its show_modal(id)
-const openerOf = modal => [...document.querySelectorAll("[phx-click]")].find(el => {
-  const command = el.getAttribute("phx-click")
-  return command.includes("ui:show-modal") && command.includes(`"#${modal.id}"`)
-})
+const rowOf = el => el.closest("[data-phx-stream]") || el.closest("tbody > tr")
+
+// what opened each <.modal>, to find it again when a patch draws it anew
+const opened = new WeakMap()
+document.addEventListener("ui:show-modal", ({target, detail}) => {
+  const control = detail?.dispatcher
+  if (!control) return
+  opened.set(target, {control, row: rowOf(control), command: control.getAttribute("phx-click")})
+}, true)
+
+// the control that opened a <.modal>, or else the one with the same show_modal(id), in the same row
+const openerOf = modal => {
+  const {control, row, command} = opened.get(modal) || {}
+  if (control?.isConnected) return control
+  const sameRow = row && (row.isConnected ? row : document.getElementById(row.id))
+  // never the button of another item: a modal outside the list can be opened by every row
+  if (row && !sameRow) return
+  const openers = [...(sameRow || document).querySelectorAll("[phx-click]")].filter(el => {
+    const click = el.getAttribute("phx-click")
+    return click.includes("ui:show-modal") && click.includes(`"#${modal.id}"`)
+  })
+  return openers.find(el => el.getAttribute("phx-click") === command) || openers[0]
+}
+
+// on close, the browser gives the focus back to what had it on open. When a patch drew that control
+// again in the meantime, there is nothing to give it to. "close" does not bubble
+document.addEventListener("close", ({target}) => {
+  if (!opened.has(target) || target.open) return
+  // the browser may not have moved the focus to <body> yet
+  if (document.activeElement !== document.body && !target.contains(document.activeElement)) return
+  const opener = openerOf(target)
+  if (opener) focus(opener)
+}, true)
 
 // a patch that moves an open modal (a control before it was drawn again) stops it from being one:
 // it stays open, but the page behind answers again and Escape does not close it. Open it again, with
@@ -41,7 +69,7 @@ export default {
     const focused = document.activeElement
     modals = [...document.querySelectorAll("dialog:modal")].map(modal =>
       ({modal, focused: modal.contains(focused) ? focused : null, index: all(modal).indexOf(focused)}))
-    const row = focused.closest("[data-phx-stream]") || focused.closest("tbody > tr")
+    const row = rowOf(focused)
     if (!row) return (held = null)
     const dialog = focused.closest("dialog")
     // from a modal that leaves with its row, go to the control that opens it
