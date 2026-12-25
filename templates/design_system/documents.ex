@@ -415,6 +415,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   end
 
   defp variant(pattern, variant) do
+    # opening with a session is up to each screen of the pattern
+    screen = %{pattern | signed_in: variant.signed_in}
+
     """
     #{@generated}
 
@@ -426,7 +429,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
     Estrutura, componentes e estados em [#{pattern.title}](#{pattern.id}.md).
 
-    #{example(pattern, Screens.source(pattern.id, variant.id), variant.notes)}\
+    #{example(screen, Screens.source(pattern.id, variant.id), variant.notes)}\
     """
   end
 
@@ -503,12 +506,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   defp frame_note(%{width: nil}, _code), do: "Envolva a tela em `<Layouts.app flash={@flash}>`."
 
   # the screen sets its own width, for the preview: in the application Layouts.app does it
-  defp frame_note(%{width: width}, code) do
-    note = "Envolva a tela em `<Layouts.app flash={@flash} width=\"#{width}\">`"
+  defp frame_note(%{width: width} = pattern, code) do
+    header = if pattern.header, do: "", else: " header={false}"
+    note = "Envolva a tela em `<Layouts.app flash={@flash} width=\"#{width}\"#{header}>`"
 
-    if String.contains?(code, "max-w-#{width}"),
-      do: note <> ", que já dá a largura: tire o `max-w-#{width}` da primeira `div`.",
-      else: note <> "."
+    width_note =
+      if String.contains?(code, "max-w-#{width}"),
+        do: ", que já dá a largura: tire o `max-w-#{width}` da primeira `div`.",
+        else: "."
+
+    note <> width_note <> header_note(pattern)
+  end
+
+  defp header_note(%{header: true}), do: ""
+
+  defp header_note(%{signed_in: signed_in}) do
+    without = " O cabeçalho do app fica de fora, para o logo não aparecer duas vezes."
+
+    session =
+      " Com `phx.gen.auth`, entrar e confirmar também abrem com a sessão (antes de uma ação " <>
+        "sensível): nelas, use `header={!!@current_scope}`, para o menu da conta dar a saída."
+
+    if signed_in, do: without <> session, else: without
   end
 
   defp data_note(code) do

@@ -98,10 +98,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/padroes/login.md") =~ "```heex"
     assert read(root, "design/padroes/login.md") =~ "<.card"
     # and what changes when it goes into the application
-    assert read(root, "design/padroes/login.md") =~ ~s(width="sm">`, que já dá a largura)
-    assert read(root, "design/padroes/login.md") =~ "`header={false}` ao `<Layouts.app>`"
-    # with a session, log in and confirmation keep the header
-    assert read(root, "design/padroes/login.md") =~ "`header={!!@current_scope}`"
+    assert read(root, "design/padroes/login.md") =~
+             ~s(width="sm" header={false}>`, que já dá a largura)
+
     # what phx.gen.auth already has, so the AI does not build it again
     assert read(root, "design/padroes/login.md") =~ "não gera recuperação de senha"
     assert read(root, "design/padroes/login-cadastro.md") =~ "`register`"
@@ -228,6 +227,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
           {"tab", "Ficam abaixo do `header`"}
         ] do
       assert read(root, "design/componentes/#{component}.md") =~ rule, component
+    end
+  end
+
+  test "leaves the header out of every log in screen, saying where a session brings it back", %{
+    root: root,
+    model: model
+  } do
+    save(model, root)
+
+    variants = Enum.map(Patterns.get("login").variants, & &1.id)
+
+    for name <- ["login" | Enum.map(variants, &"login-#{&1}")] do
+      doc = read(root, "design/padroes/#{name}.md")
+      assert doc =~ ~s(width="sm" header={false}>`), name
+
+      # only the screens to log in (the confirmation is told in login.md) open with a session
+      assert doc =~ "`header={!!@current_scope}`" == name in ~w(login login-erro), name
     end
   end
 

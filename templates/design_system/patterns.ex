@@ -2,9 +2,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   @moduledoc """
   The screen patterns: the example screens of the preview and `design/padroes/<id>.md`. A
   variant is another screen of the same pattern, in `design/padroes/<id>-<variant>.md`.
-  `width` is the one of `<Layouts.app>`, `public` a page without the header of the app, `map`
-  the need it answers, in the map of `AGENTS.md` (the states have none), and `notes` what to
-  know when copying the screen that its code does not say.
+  `width` is the one of `<Layouts.app>`, `header` false when it goes without the header of the
+  app, and `signed_in` true on a screen that also opens with a session, where that header comes
+  back. `public` is a page with a header of its own, `map` the need it answers, in the map of
+  `AGENTS.md` (the states have none), and `notes` what to know when copying the screen that its
+  code does not say.
   """
 
   def all do
@@ -13,6 +15,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         map: "Entrar, cadastrar ou recuperar o acesso",
         components: ~w(card input button link divider logo),
         width: "sm",
+        # the card already has the logo; to log in, the screen also opens with a session
+        header: false,
+        signed_in: true,
         structure: [
           "Cartão central com largura máxima de 24rem, logo acima do título",
           "Um formulário com um campo por linha e a ação principal em largura total",
@@ -24,10 +29,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         notes: [
           "Com `phx.gen.auth`, entrar, cadastrar e confirmar já existem em `live/user_live/`: " <>
             "ajuste essas telas em vez de criar outras.",
-          "As telas deste padrão não têm o cabeçalho do app, para o logo não aparecer duas vezes: " <>
-            "passe também `header={false}` ao `<Layouts.app>`.",
-          "As telas de entrar e de confirmar também abrem com a sessão (antes de uma ação " <>
-            "sensível): nelas, use `header={!!@current_scope}`, para o menu da conta dar a saída.",
           "O login gerado entra por senha ou por link no e-mail, e envia o formulário ao " <>
             "controller: mantenha o `action` e o `phx-trigger-action`, que criam a sessão.",
           "O `phx.gen.auth` não gera recuperação de senha, porque o link no e-mail já resolve a " <>
@@ -69,7 +70,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
               "Com `phx.gen.auth`, o erro vem do controller em `put_flash(:error, …)`, que vira o " <>
                 "aviso do canto: troque a chave por `:login_error`, leia-a com " <>
                 "`Phoenix.Flash.get/2` em `UserLive.Login` e ajuste os dois testes que a conferem."
-            ]
+            ],
+            signed_in: true
           )
         ]
       ),
@@ -312,11 +314,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
   end
 
   defp pattern(id, title, when_to_use, extra) do
-    %{id: id, title: title, when: when_to_use, variants: [], map: nil, width: nil, public: false, notes: []}
+    %{id: id, title: title, when: when_to_use, variants: [], notes: []}
+    |> Map.merge(%{map: nil, width: nil, public: false, header: true, signed_in: false})
     |> Map.merge(Map.new(extra))
   end
 
   # `notes` are added to the ones read from the code, under "Ao copiar"
-  defp variant(id, title, when_to_use, notes \\ []),
-    do: %{id: id, title: title, when: when_to_use, notes: notes}
+  defp variant(id, title, when_to_use, notes \\ [], extra \\ []) do
+    %{id: id, title: title, when: when_to_use, notes: notes, signed_in: false}
+    |> Map.merge(Map.new(extra))
+  end
 end
