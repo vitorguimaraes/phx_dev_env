@@ -12,6 +12,7 @@
           phx-submit="save"
           phx-change="validate"
           class="flex flex-col"
+          novalidate
         >
           <.input
             field={@form[:email]}

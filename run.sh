@@ -634,6 +634,32 @@ if [[ "$use_auth" == y ]]; then
     swap "$login_test" '"You need to reauthenticate"' '"Confirme sua identidade"'
     swap "$login_test" 'refute html =~ "Register"' 'refute html =~ "Criar conta"'
     swap "$login_test" 'assert login_html =~ "Register"' 'assert login_html =~ "Criar conta"'
+    # the forms have no browser validation, so the link by e-mail validates on the server: a blank
+    # e-mail would answer that the instructions are on their way
+    swap "$login" 'assign(socket, form: form, trigger_submit: false)' \
+        'assign(socket, form: form, magic_form: form, trigger_submit: false)'
+    swap "$login" 'def handle_event("submit_magic", %{"user" => %{"email" => email}}, socket) do' \
+        'def handle_event("submit_magic", %{"user" => user_params}, socket) do
+    changeset = Accounts.change_user_email(%Accounts.User{}, user_params, validate_unique: false)
+
+    case Ecto.Changeset.apply_action(changeset, :insert) do
+      {:ok, %{email: email}} -> send_magic_link(socket, email)
+      {:error, changeset} -> {:noreply, assign(socket, :magic_form, to_form(changeset))}
+    end
+  end
+
+  defp send_magic_link(socket, email) do'
+    magic_tests='  describe "user login - magic link" do'
+    swap "$login_test" "$magic_tests" "$magic_tests"'
+    test "shows the error under a blank e-mail", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/log-in")
+
+      html = lv |> form("#login_form_magic", user: %{email: ""}) |> render_submit()
+
+      assert html =~ "não pode ficar em branco"
+      refute html =~ "Se o e-mail tiver uma conta"
+    end
+'
 
     registration="lib/${project_name}_web/live/user_live/registration.ex"
     registration_test="test/${project_name}_web/live/user_live/registration_test.exs"

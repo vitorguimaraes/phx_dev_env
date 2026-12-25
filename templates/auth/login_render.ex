@@ -28,6 +28,7 @@
           phx-submit="submit_password"
           phx-trigger-action={@trigger_submit}
           class="flex flex-col"
+          novalidate
         >
           <.input
             readonly={!!@current_scope}
@@ -61,11 +62,12 @@
 
         <.form
           :let={f}
-          for={@form}
+          for={@magic_form}
           id="login_form_magic"
           action={~p"/users/log-in"}
           phx-submit="submit_magic"
           class="flex flex-col"
+          novalidate
         >
           <.input
             readonly={!!@current_scope}

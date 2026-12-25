@@ -208,6 +208,8 @@ if [[ "$use_auth" == y ]]; then
     check "account menu hidden on a page without header" grep -qF '[body:has([data-no-header])_&]:hidden' "lib/${name}_web/components/layouts/root.html.heex"
     check "login screen in Portuguese and in the pattern" bash -c "grep -q 'Entrar e continuar conectado' lib/${name}_web/live/user_live/login.ex && grep -q '<.logo' lib/${name}_web/live/user_live/login.ex && grep -q ':login_error, \"E-mail ou senha incorretos.\"' lib/${name}_web/controllers/user_session_controller.ex"
     check "registration screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/registration.ex && grep -q 'Já tem conta?' lib/${name}_web/live/user_live/registration.ex"
+    # the blank e-mail of the link is covered by a test that run.sh adds to login_test.exs
+    check "log in and sign up leave the validation to the server" bash -c "cd lib/${name}_web/live/user_live && [[ \$(grep -c novalidate login.ex) == 2 ]] && grep -q novalidate registration.ex && grep -qF 'magic_form: form' login.ex"
     check "confirmation screen in Portuguese and in the pattern" bash -c "grep -q '<.logo' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'Confirmar e ficar conectado' lib/${name}_web/live/user_live/confirmation.ex && grep -q 'O link é inválido ou expirou.' lib/${name}_web/live/user_live/confirmation.ex"
     check "account settings screen in Portuguese" has_texts "lib/${name}_web/live/user_live/settings.ex" \
         'Trocar e-mail' 'Salvar senha' 'E-mail trocado.' 'Enviamos ao novo endereço um link' \
