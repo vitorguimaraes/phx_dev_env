@@ -5,13 +5,42 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   `CoreComponents.input/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1, translate_error: 1]
 
   @colors ~w(neutral primary secondary accent info success warning error)
   @sizes ~w(xs sm md lg xl)
-  @months ~w(janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro
-             dezembro)
+
+  defp month_names do
+    [
+      gettext("janeiro"),
+      gettext("fevereiro"),
+      gettext("março"),
+      gettext("abril"),
+      gettext("maio"),
+      gettext("junho"),
+      gettext("julho"),
+      gettext("agosto"),
+      gettext("setembro"),
+      gettext("outubro"),
+      gettext("novembro"),
+      gettext("dezembro")
+    ]
+  end
+
+  # the context tells the initials apart: two days can start with the same letter
+  defp weekday_initials do
+    [
+      pgettext("domingo", "D"),
+      pgettext("segunda-feira", "S"),
+      pgettext("terça-feira", "T"),
+      pgettext("quarta-feira", "Q"),
+      pgettext("quinta-feira", "Q"),
+      pgettext("sexta-feira", "S"),
+      pgettext("sábado", "S")
+    ]
+  end
 
   attr :month, Date, required: true, doc: "any day of the month shown"
   attr :selected, Date, default: nil
@@ -22,12 +51,14 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     first = Date.beginning_of_month(assigns.month)
     start = Date.beginning_of_week(first, :sunday)
     days = Enum.map(0..41, &Date.add(start, &1))
-    title = String.capitalize("#{Enum.at(@months, first.month - 1)} de #{first.year}")
+    month = Enum.at(month_names(), first.month - 1)
+    title = String.capitalize(gettext("%{month} de %{year}", month: month, year: first.year))
 
     assigns =
       assign(assigns,
         first: first,
         weeks: Enum.chunk_every(days, 7),
+        weekdays: weekday_initials(),
         title: title,
         previous: Date.add(first, -1),
         next: Date.add(Date.end_of_month(first), 1)
@@ -41,7 +72,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           class="btn btn-ghost btn-sm btn-square"
           phx-click={@on_month}
           phx-value-date={@previous}
-          aria-label="Mês anterior"
+          aria-label={gettext("Mês anterior")}
         >
           <.icon name="lucide-chevron-left" class="size-4" />
         </button>
@@ -51,7 +82,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           class="btn btn-ghost btn-sm btn-square"
           phx-click={@on_month}
           phx-value-date={@next}
-          aria-label="Próximo mês"
+          aria-label={gettext("Próximo mês")}
         >
           <.icon name="lucide-chevron-right" class="size-4" />
         </button>
@@ -59,7 +90,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
       <table class="text-center text-sm" aria-label={@title}>
         <thead>
           <tr class="text-xs text-base-content/70">
-            <th :for={day <- ~w(D S T Q Q S S)} scope="col" class="size-8 font-normal">{day}</th>
+            <th :for={day <- @weekdays} scope="col" class="size-8 font-normal">{day}</th>
           </tr>
         </thead>
         <tbody>
@@ -159,7 +190,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         class="flex cursor-pointer flex-col items-center gap-1 rounded-box border border-dashed border-base-300 p-6 text-center hover:bg-base-200 focus-within:outline-2 focus-within:outline-offset-2 [&.phx-drop-target-active]:bg-base-200"
       >
         <.icon name="lucide-upload" class="size-6" />
-        <span class="text-sm">Solte o arquivo aqui ou clique para escolher</span>
+        <span class="text-sm">{gettext("Solte o arquivo aqui ou clique para escolher")}</span>
         <span :if={@hint} class="text-xs text-base-content/70">{@hint}</span>
         <.live_file_input upload={@upload} class="sr-only" aria-label={@label} />
       </label>
@@ -173,21 +204,21 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
               class="btn btn-ghost btn-sm btn-square"
               phx-click={@on_remove}
               phx-value-ref={entry.ref}
-              aria-label={"Remover #{entry.client_name}"}
+              aria-label={gettext("Remover %{name}", name: entry.client_name)}
             >
               <.icon name="lucide-x" />
             </button>
           </div>
           <%!-- a refused file has no progress, and a sent one says so in words --%>
           <p :if={entry.done?} role="status" class="flex items-center gap-2 text-sm">
-            <.icon name="lucide-circle-check" class="size-5 shrink-0" /> Enviado
+            <.icon name="lucide-circle-check" class="size-5 shrink-0" /> {gettext("Enviado")}
           </p>
           <progress
             :if={!entry.done? and upload_errors(@upload, entry) == []}
             class="progress w-full"
             value={entry.progress}
             max="100"
-            aria-label={"Envio de #{entry.client_name}"}
+            aria-label={gettext("Envio de %{name}", name: entry.client_name)}
           ></progress>
           <.upload_error :for={error <- upload_errors(@upload, entry)} error={error} />
         </li>
@@ -207,10 +238,10 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     """
   end
 
-  defp upload_message(:too_large), do: "O arquivo é grande demais"
-  defp upload_message(:not_accepted), do: "Este tipo de arquivo não é aceito"
-  defp upload_message(:too_many_files), do: "Há arquivos demais"
-  defp upload_message(_error), do: "O envio falhou: tente de novo"
+  defp upload_message(:too_large), do: gettext("O arquivo é grande demais")
+  defp upload_message(:not_accepted), do: gettext("Este tipo de arquivo não é aceito")
+  defp upload_message(:too_many_files), do: gettext("Há arquivos demais")
+  defp upload_message(_error), do: gettext("O envio falhou: tente de novo")
 
   attr :name, :string, required: true
   attr :label, :string, required: true, doc: "what is filtered"
@@ -233,7 +264,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         type="radio"
         name={@name}
         value=""
-        aria-label="Todos"
+        aria-label={gettext("Todos")}
       />
       <input
         :for={option <- @options}
@@ -358,7 +389,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         value={star}
         checked={star == @value}
         disabled={@readonly}
-        aria-label={"#{star} de #{@max}"}
+        aria-label={gettext("%{star} de %{max}", star: star, max: @max)}
         class="mask mask-star-2 bg-warning"
       />
     </div>

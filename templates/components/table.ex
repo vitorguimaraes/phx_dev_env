@@ -65,9 +65,9 @@
                   class="checkbox checkbox-sm"
                   checked={@all_selected?}
                   phx-click={@on_select_all}
-                  aria-label="Selecionar todos"
+                  aria-label={gettext("Selecionar todos")}
                 />
-                <span class="sm:hidden" aria-hidden="true">Selecionar todos</span>
+                <span class="sm:hidden" aria-hidden="true">{gettext("Selecionar todos")}</span>
               </label>
             </th>
             <th
@@ -96,7 +96,7 @@
                 checked={MapSet.member?(@selected_ids, @row_value.(row))}
                 phx-click={@on_select}
                 phx-value-id={@row_value.(row)}
-                aria-label={"Selecionar #{@row_name.(@row_item.(row))}"}
+                aria-label={gettext("Selecionar %{name}", name: @row_name.(@row_item.(row)))}
               />
             </td>
             <td

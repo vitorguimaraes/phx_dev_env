@@ -5,6 +5,7 @@ defmodule __APP_WEB_MODULE__.UI.DataDisplay do
   the data list are `CoreComponents.table/1` and `CoreComponents.list/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
 
@@ -416,7 +417,7 @@ defmodule __APP_WEB_MODULE__.UI.DataDisplay do
             name={if event[:done], do: "lucide-circle-check", else: "lucide-circle"}
             class="size-4"
           />
-          <span class="sr-only">{if event[:done], do: "concluído", else: "pendente"}</span>
+          <span class="sr-only">{if event[:done], do: gettext("concluído"), else: gettext("pendente")}</span>
         </div>
         <div class="timeline-end mb-4 ml-1">
           <time class="block text-xs text-base-content/70">{event.time}</time>

@@ -3,6 +3,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
   Navigation: breadcrumbs, dock, links, menu, navbar, pagination, steps and tabs.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
 
@@ -14,7 +15,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
 
   def breadcrumbs(assigns) do
     ~H"""
-    <nav class="breadcrumbs text-sm" aria-label="Trilha">
+    <nav class="breadcrumbs text-sm" aria-label={gettext("Trilha")}>
       <ul>
         <li :for={{item, index} <- Enum.with_index(@item)}>
           <.link :if={item[:navigate]} navigate={item[:navigate]}>{render_slot(item)}</.link>
@@ -128,14 +129,14 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
     assigns = assign(assigns, pages: pages(assigns.page, assigns.total_pages))
 
     ~H"""
-    <nav class="join" aria-label="Paginação">
+    <nav class="join" aria-label={gettext("Paginação")}>
       <button
         type="button"
         class="btn join-item btn-sm"
         phx-click={@on_page}
         phx-value-page={@page - 1}
         disabled={@page <= 1}
-        aria-label="Página anterior"
+        aria-label={gettext("Página anterior")}
       >
         <.icon name="lucide-chevron-left" class="size-4" />
       </button>
@@ -148,7 +149,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
           phx-click={@on_page}
           phx-value-page={page}
           aria-current={page == @page && "page"}
-          aria-label={"Página #{page}"}
+          aria-label={gettext("Página %{page}", page: page)}
         >
           {page}
         </button>
@@ -159,7 +160,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
         phx-click={@on_page}
         phx-value-page={@page + 1}
         disabled={@page >= @total_pages}
-        aria-label="Próxima página"
+        aria-label={gettext("Próxima página")}
       >
         <.icon name="lucide-chevron-right" class="size-4" />
       </button>

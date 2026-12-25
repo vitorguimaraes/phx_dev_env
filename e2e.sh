@@ -216,6 +216,21 @@ check "no design system files before the first save" bash -c 'test ! -e design &
 check "prototype files" bash -c "test -f dev/${name}_web/prototypes.ex && test -f dev/${name}_web/prototypes/index_live.ex && test -f dev/${name}_web/prototypes/frame_live.ex && test -f test/${name}_web/prototypes_test.exs"
 check "design system generator and its tests" bash -c "test -f dev/${name}_web/design_system/live.ex && test -f dev/${name}_web/design_system/save.ex && test -f test/${name}_web/design_system/live_test.exs && grep -q 'live_session :design_system_preview' lib/${name}_web/router.ex"
 check "components imported in the templates" bash -c "test -f lib/${name}_web/components/ui/actions.ex && test -f lib/${name}_web/components/ui/brand.ex && grep -q 'use ${module}Web.UI' lib/${name}_web.ex && grep -q 'xs sm md lg xl' lib/${name}_web/components/core_components.ex"
+# the texts of the components go through gettext, with the Portuguese one as the id
+components="lib/${name}_web/components"
+check "no literal aria-label in the components" bash -c "! grep -rqE 'aria-label=\"[^\"{]' $components/ui $components/core_components.ex"
+check "table texts through gettext" has_gettext "$components/core_components.ex" "Selecionar todos" "Selecionar %{name}"
+check "calendar texts through gettext" has_gettext "$components/ui/data_input.ex" "Mês anterior" "Próximo mês" "janeiro" "dezembro" "%{month} de %{year}"
+check "upload, filter and rating texts through gettext" has_gettext "$components/ui/data_input.ex" \
+    "Solte o arquivo aqui ou clique para escolher" "Enviado" "Remover %{name}" "Envio de %{name}" \
+    "O arquivo é grande demais" "Este tipo de arquivo não é aceito" "Há arquivos demais" \
+    "O envio falhou: tente de novo" "Todos" "%{star} de %{max}"
+check "navigation texts through gettext" has_gettext "$components/ui/navigation.ex" "Trilha" "Paginação" "Página anterior" "Página %{page}" "Próxima página"
+check "bulk bar and modal texts through gettext" has_gettext "$components/ui/actions.ex" "%{count} item selecionado" "Limpar seleção" "Fechar"
+check "loading, drawer, timeline and code texts through gettext" bash -c '
+    grep -qF "gettext(\"Carregando\")" "$0/feedback.ex" && grep -qF "gettext(\"Fechar\")" "$0/layout.ex" &&
+    grep -qF "gettext(\"concluído\")" "$0/data_display.ex" && grep -qF "gettext(\"pendente\")" "$0/data_display.ex" &&
+    grep -qF "gettext(\"Código\")" "$0/mockup.ex"' "$components/ui"
 check "no soft primary button in the pages and generator templates" bash -c '! grep -rq "btn-primary btn-soft" lib priv/templates'
 check "no template placeholders in the code" bash -c '! grep -rqE "__APP[A-Z_]*__" lib dev test assets/css'
 check "themes and fonts in theme.css, imported by app.css" bash -c "[[ \$(grep -c '^@plugin \"daisyui/packages/bundle/daisyui-theme\"' assets/css/theme.css) == 2 ]] && grep -q 'design-system:inicio' assets/css/app.css && grep -qx '@import \"./theme.css\";' assets/css/app.css && ! grep -q 'daisyui-theme' assets/css/app.css"

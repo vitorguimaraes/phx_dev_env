@@ -3,6 +3,7 @@ defmodule __APP_WEB_MODULE__.UI.Layout do
   Layout: divider, drawer, footer, hero, indicator, join, mask and stack.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   @colors ~w(neutral primary secondary accent info success warning error)
 
@@ -44,7 +45,7 @@ defmodule __APP_WEB_MODULE__.UI.Layout do
       <input id={@id} type="checkbox" class="drawer-toggle" aria-label={@label} />
       <div class="drawer-content">{render_slot(@inner_block)}</div>
       <div class="drawer-side z-20">
-        <label for={@id} aria-label="Fechar" class="drawer-overlay"></label>
+        <label for={@id} aria-label={gettext("Fechar")} class="drawer-overlay"></label>
         <aside class="min-h-full w-64 bg-base-200 p-4">{render_slot(@side)}</aside>
       </div>
     </div>

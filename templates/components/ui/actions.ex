@@ -4,6 +4,7 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   button is `CoreComponents.button/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [button: 1, icon: 1]
 
@@ -111,11 +112,14 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
     }>
       <%!-- always in the page, so screen readers hear the count change --%>
       <p role="status" class="text-sm font-semibold">
-        {if @count == 1, do: "1 item selecionado"}{if @count > 1, do: "#{@count} itens selecionados"}
+        {if @count > 0,
+          do: ngettext("%{count} item selecionado", "%{count} itens selecionados", @count)}
       </p>
       <div :if={@count > 0} class="flex flex-wrap gap-2">
         {render_slot(@inner_block)}
-        <.button variant="ghost" size="sm" phx-click={@on_clear}>Limpar seleção</.button>
+        <.button variant="ghost" size="sm" phx-click={@on_clear}>
+          {gettext("Limpar seleção")}
+        </.button>
       </div>
     </div>
     """
@@ -137,6 +141,10 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
     """
   end
 
+  # the default stays a literal in attr, which the reference of /design-system shows
+  defp close_label("Fechar"), do: gettext("Fechar")
+  defp close_label(label), do: label
+
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :close_label, :string, default: "Fechar"
@@ -156,7 +164,7 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
         <div class="py-3">{render_slot(@inner_block)}</div>
         <div class="modal-action">
           {render_slot(@actions)}
-          <button type="button" class="btn">{@close_label}</button>
+          <button type="button" class="btn">{close_label(@close_label)}</button>
         </div>
       </div>
     </div>
@@ -177,7 +185,9 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
         <div class="py-3">{render_slot(@inner_block)}</div>
         <div class="modal-action">
           {render_slot(@actions)}
-          <form method="dialog"><button class="btn" data-close>{@close_label}</button></form>
+          <form method="dialog">
+            <button class="btn" data-close>{close_label(@close_label)}</button>
+          </form>
         </div>
       </div>
     </dialog>

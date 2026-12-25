@@ -4,6 +4,7 @@ defmodule __APP_WEB_MODULE__.UI.Mockup do
   containers of the application's own screens.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   attr :url, :string, required: true
   slot :inner_block, required: true
@@ -19,6 +20,10 @@ defmodule __APP_WEB_MODULE__.UI.Mockup do
     """
   end
 
+  # the default stays a literal in attr, which the reference of /design-system shows
+  defp code_label("Código"), do: gettext("Código")
+  defp code_label(label), do: label
+
   attr :label, :string, default: "Código"
 
   slot :line, required: true do
@@ -27,7 +32,11 @@ defmodule __APP_WEB_MODULE__.UI.Mockup do
 
   def mockup_code(assigns) do
     ~H"""
-    <div class="mockup-code w-full bg-neutral text-neutral-content" role="group" aria-label={@label}>
+    <div
+      class="mockup-code w-full bg-neutral text-neutral-content"
+      role="group"
+      aria-label={code_label(@label)}
+    >
       <pre :for={line <- @line} data-prefix={line[:prefix] || "$"}><code>{render_slot(line)}</code></pre>
     </div>
     """

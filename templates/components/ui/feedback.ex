@@ -4,6 +4,7 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
   tooltip. Flash messages are `CoreComponents.flash/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
 
@@ -77,6 +78,10 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     """
   end
 
+  # the default stays a literal in attr, which the reference of /design-system shows
+  defp loading_label("Carregando"), do: gettext("Carregando")
+  defp loading_label(label), do: label
+
   attr :type, :string, default: "spinner", values: ~w(spinner dots ring ball bars infinity)
   attr :size, :string, default: "md", values: ~w(xs sm md lg xl)
   attr :label, :string, default: "Carregando"
@@ -104,7 +109,7 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     ~H"""
     <span role="status">
       <span class={["loading", @type_class, @size_class]} aria-hidden="true"></span>
-      <span class="sr-only">{@label}</span>
+      <span class="sr-only">{loading_label(@label)}</span>
     </span>
     """
   end
