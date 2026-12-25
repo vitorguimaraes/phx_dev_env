@@ -8,6 +8,9 @@
 #   --auth      generate authentication (mix phx.gen.auth)
 #   --release   also build the production image (slow)
 #   --keep      keep the project, containers and images (prints the app URL and how to remove them)
+#
+# With playwright-cli on the machine, it also tests in a browser what the row_focus.js of the
+# generated project does with the focus (templates/e2e/). Without it, that test is skipped.
 
 set -e
 
@@ -43,6 +46,8 @@ export XDG_CONFIG_HOME="$work/config"
 failures=0
 # set once the server is started
 url=
+# set while the browser of the focus test may be open
+browser_session=
 check() {
     local description=$1
     shift
@@ -55,6 +60,10 @@ check() {
 }
 
 cleanup() {
+    # closed from the folder it was opened in
+    if [[ -n "$browser_session" ]]; then
+        (cd "$work/e2e" && playwright-cli -s="$browser_session" close) >/dev/null 2>&1 || true
+    fi
     if [[ "$keep" == y ]]; then
         # run.sh renames the template's folder at the end: if it failed before that, it is the
         # one left
@@ -138,6 +147,8 @@ reserve_port APP_HOST_PORT
 app_port=$port
 reserve_port DB_HOST_PORT
 db_port=$port
+# run.sh removes templates/: the focus test is run from a copy
+cp -R "$template/templates/e2e" "$work/e2e"
 (cd "$template" && ./run.sh --name "$name" "${run_flags[@]}" </dev/null)
 cd "$project"
 source .env
@@ -527,6 +538,14 @@ check "saves, compiles the CSS and saves again without changes" docker compose e
 check "writes the files for the AI" bash -c 'test -f design/tokens.json && test -f design/DESIGN.md && test -f design/DECISOES.md && test -f design/componentes/button.md && test -f design/padroes/lista-sem-resultado.md && test -f design/padroes/login.md && test -f design/padroes/modal-exclusao-ampla.md && test -f design/padroes/etapas-revisao.md && test -f design/padroes/sucesso.md'
 check "keeps the interface rules of AGENTS.md as generated" git diff --quiet -- AGENTS.md assets/css/app.css
 
+# the page of the focus test, added after the checks of the project as generated
+row_focus=n
+if command -v playwright-cli >/dev/null; then
+    row_focus=y
+    sed "s/__APP_WEB_MODULE__/${module}Web/g" "$work/e2e/row_focus_live.ex" >"lib/${name}_web/live/row_focus_live.ex"
+    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive|' "lib/${name}_web/router.ex"
+fi
+
 printf "\n== Server\n"
 in_app sh -c "nohup mix phx.server > /tmp/server.log 2>&1 &"
 url="http://localhost:$APP_HOST_PORT"
@@ -625,8 +644,31 @@ if [[ "$use_auth" == y ]]; then
         grep -qF ':page_title, gettext(\"Configurações\"))' lib/${name}_web/live/user_live/settings.ex"
 fi
 
+# where the focus goes after each kind of patch: one line per case, named by the fix it covers
+printf "\n== Focus in the browser\n"
+if [[ "$row_focus" == y ]]; then
+    browser_session="e2e-$id"
+    focus_report=$(cd "$work/e2e" &&
+        playwright-cli -s="$browser_session" open "$url/row-focus" >/dev/null 2>&1 &&
+        playwright-cli -s="$browser_session" --raw run-code --filename=row_focus.js 2>&1) || true
+    # the value comes out as a JSON string
+    focus_report=$(perl -pe 's/^"|"$//g; s/\\n/\n/g; s/\\"/"/g' <<< "$focus_report")
+    while IFS='|' read -r result scenario found; do
+        [[ "$result" == ok || "$result" == FAIL ]] || continue
+        check "focus, $scenario${found:+: $found}" test "$result" = ok
+    done <<< "$focus_report"
+    # a browser that does not open, or a script that breaks, leaves no line of a case
+    grep -qE '^(ok|FAIL)\|' <<< "$focus_report" || printf "%s\n" "$focus_report" | tail -20
+    check "the focus test of row_focus.js ran" grep -qE '^(ok|FAIL)\|' <<< "$focus_report"
+else
+    printf "  skip  row_focus.js: playwright-cli is not installed\n"
+fi
+
 if [[ "$build_release" == y ]]; then
     printf "\n== Production image\n"
+    # without the page of the focus test
+    rm -f "lib/${name}_web/live/row_focus_live.ex"
+    sed -i '/RowFocusLive/d' "lib/${name}_web/router.ex"
     docker build -t "${name}_release" .
     check "release boots its runtime config" docker run --rm \
         -e SECRET_KEY_BASE="$(printf 'x%.0s' $(seq 64))" \

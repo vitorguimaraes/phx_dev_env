@@ -174,7 +174,7 @@ O diagrama foi gerado com a skill [Archify](https://github.com/tt-a1i/archify); 
 
 ### 7. Teste o template
 
-O `e2e.sh` testa o `run.sh` de ponta a ponta: cria um projeto a partir de uma cópia temporária desta pasta (incluindo as mudanças não commitadas), confere os arquivos gerados, roda o `mix setup`, o `mix precommit` e o servidor nos containers reais, e remove tudo no fim.
+O `e2e.sh` testa o `run.sh` de ponta a ponta: cria um projeto a partir de uma cópia temporária desta pasta (incluindo as mudanças não commitadas), confere os arquivos gerados, roda o `mix setup`, o `mix precommit` e o servidor nos containers reais, e remove tudo no fim. Com o `playwright-cli` na máquina, confere também no navegador para onde vai o foco quando uma atualização tira ou troca o que o tinha (`templates/e2e/`); sem ele, avisa que pulou.
 
 > ./e2e.sh                 # com Ecto  
 > ./e2e.sh --auth --release   # com autenticação, gerando também a imagem de produção  
