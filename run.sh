@@ -847,6 +847,20 @@ grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
     || die "Could not limit the width of the flash in $core_components."
 # at the top, where Phoenix puts it, an open flash covers the theme buttons, also with the focus
 swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-end'
+# at the bottom, it covers what gets the focus by Tab. 11rem fits a flash of seven lines. Closed
+# in a page without LiveView, the flash stays in the page with display: none
+cat >> assets/css/app.css <<'CSS'
+
+/* The flash sits over the bottom of the page: while one is open, the browser scrolls a control that
+   gets the focus to above it, and a narrow screen gets the room to scroll the last one up there */
+html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
+  scroll-padding-bottom: 11rem;
+
+  @media (width < 40rem) {
+    body { padding-bottom: 6rem; }
+  }
+}
+CSS
 
 # a multiple select with nothing chosen sends nothing: the error of a required list stays hidden,
 # and editing keeps the old choices. A hidden field sends it anyway, as the checkbox does
