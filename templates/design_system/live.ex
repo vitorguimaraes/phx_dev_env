@@ -410,7 +410,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         </main>
       </div>
 
-      <div id="copy-status" class="toast toast-center z-50" role="status" phx-update="ignore">
+      <%!-- at the top: the flash sits at the bottom and would cover it --%>
+      <div
+        id="copy-status"
+        class="toast toast-top toast-center z-50"
+        role="status"
+        phx-update="ignore"
+      >
         <span data-copy-message class="alert hidden shadow-md"></span>
       </div>
 
