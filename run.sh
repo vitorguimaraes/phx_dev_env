@@ -534,6 +534,8 @@ translate_inputs() { # template, indentation
     replace+=' |> String.replace(~r/label="([^"]*)"/, ~S|label={gettext("\1")}|)'
     replace+=' |> String.replace(~s|prompt="Choose a value"|, ~s|prompt={gettext("Escolha uma opção")}|)'
     replace+=' |> String.replace(~r/\{"Option (\d)"/, ~S|{gettext("Opção \1")|)'
+    # enum_options comes from field_values.eex, below
+    replace+=' |> then(&Regex.replace(~r/^( *)options=\{Ecto\.Enum\.values\([^,]+, :(\w+)\)\}/m, &1, enum_options))'
     swap "$1" "<%= Mix.Tasks.Phx.Gen.Html.indent_inputs(inputs, $2) %>" \
         "<%= inputs |> Mix.Tasks.Phx.Gen.Html.indent_inputs($2) |> $replace %>"
 }
@@ -583,6 +585,19 @@ for file in "$index" "$html_index"; do
 done
 for file in "$show" "$html/show.html.heex.eex"; do
     swap "$file" "title=\"$field_name\"" "title={gettext(\"$field_name\")}"
+done
+
+# the values of a boolean and of an enum, in the columns, in the items and in the select of the forms,
+# come from field_values.eex, which goes at the top of each template that uses it
+for entry in "$index:8:" "$html_index:4:" "$show:8:@" "$html/show.html.heex.eex:4:@"; do
+    IFS=: read -r file indent at <<<"$entry"
+    swap "$file" 'for {k, _} <- schema.attrs do' 'for {k, type} <- schema.attrs do'
+    swap "$file" "{$at<%= schema.singular %>.<%= k %>}" \
+        "<%= field_value.(type, \"$at#{schema.singular}.#{k}\", $indent) %>"
+done
+for file in "$index" "$html_index" "$show" "$html/show.html.heex.eex" "$form" \
+    "$html/resource_form.html.heex.eex"; do
+    printf '%s%s\n' "$(<templates/generators/field_values.eex)" "$(<"$file")" >"$file"
 done
 
 # the texts of these pages go through gettext, with the Portuguese as the id: pt_BR is the only

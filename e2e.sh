@@ -404,11 +404,11 @@ check "dev container runs the Elixir and OTP of the production Dockerfile" bash 
 if [[ "$use_ecto" == y ]]; then
     # short names: the generators of Phoenix write on one line what mix format breaks when it is
     # long, as the calls with the scope of --auth and the form in the edit page of phx.gen.html
-    in_app mix phx.gen.live Shop Item items name:string kind:enum:simple:kit tags:array:string
+    in_app mix phx.gen.live Shop Item items name:string vip:boolean kind:enum:simple:kit tags:array:string
     # the version of a migration is the time to the second: two equal ones stop ecto.migrate
     sleep 1
     # in another context, as phx.gen asks before writing into one that exists
-    in_app mix phx.gen.html Store Brand brands name:string kind:enum:simple:kit
+    in_app mix phx.gen.html Store Brand brands name:string vip:boolean kind:enum:simple:kit
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     # with --auth the generators scope the resources to the user: their routes go where a log in
@@ -439,6 +439,16 @@ if [[ "$use_ecto" == y ]]; then
     for page in index show brand_form; do
         check "field names of $page of phx.gen.html through gettext" \
             has_gettext "lib/${name}_web/controllers/brand_html/$page.html.heex" "Name" "Kind"
+    done
+    # a boolean and an enum come out in words (templates/generators/field_values.eex)
+    brand_html="lib/${name}_web/controllers/brand_html"
+    for page in "$item_live/index.ex" "$item_live/show.ex" "$brand_html"/{index,show}.html.heex; do
+        check "values of a boolean and of an enum through gettext in ${page#lib/"${name}"_web/}" \
+            has_gettext "$page" "Sim" "Não" "Simple" "Kit"
+    done
+    for page in "$item_live/form.ex" "$brand_html/brand_form.html.heex"; do
+        check "options of the enum through gettext in ${page#lib/"${name}"_web/}" \
+            has_gettext "$page" "Simple" "Kit"
     done
     # only --auth writes it in the page: the template has it in both modes
     check "notice of a record deleted elsewhere through gettext" \

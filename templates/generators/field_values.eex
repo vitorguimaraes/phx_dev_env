@@ -1,0 +1,42 @@
+<%
+  # a boolean and an enum would show their raw value, in English ("true", "kit"): the pages and the
+  # select of the form write it through gettext, "Sim" and "Não" or the name of the enum value as
+  # the id (run.sh puts this at the top of the templates that use it)
+  enum_labels = fn {:enum, values} ->
+    for value <- Mix.Phoenix.Schema.translate_enum_vals(values),
+        do: {inspect(value), ~s|gettext("#{Phoenix.Naming.humanize(value)}")|}
+  end
+
+  # what goes between the tags of a column or of an item
+  field_value = fn type, value, indent ->
+    lines =
+      case type do
+        :boolean ->
+          [~s|{if #{value}, do: gettext("Sim"), else: gettext("Não")}|]
+
+        {:enum, _} ->
+          clauses = for {atom, label} <- enum_labels.(type), do: "  #{atom} -> #{label}"
+          # a value added later to the schema shows raw, instead of breaking the page
+          ["{case #{value} do"] ++ clauses ++ ["  other -> other", "end}"]
+
+        _ ->
+          []
+      end
+
+    case lines do
+      [] ->
+        "{#{value}}"
+
+      _ ->
+        inner = String.duplicate(" ", indent + 2)
+        Enum.map_join(lines, &"\n#{inner}#{&1}") <> "\n" <> String.duplicate(" ", indent)
+    end
+  end
+
+  # the options of the select of an enum, in the place of Ecto.Enum.values
+  enum_options = fn _match, indent, key ->
+    type = Keyword.fetch!(schema.attrs, String.to_existing_atom(key))
+    options = for {atom, label} <- enum_labels.(type), do: "#{indent}  {#{label}, #{atom}}"
+    "#{indent}options={[\n#{Enum.join(options, ",\n")}\n#{indent}]}"
+  end
+%>
