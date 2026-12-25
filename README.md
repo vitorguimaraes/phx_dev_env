@@ -98,10 +98,9 @@ Depois, ele:
 Se o Docker for instalado pelo script, saia da sessão e entre de novo (para aplicar o grupo `docker`) e rode o `./run.sh` outra vez.  
 Veja o [`run.sh`](https://github.com/VitorGuimaraes/phx_dev_env/blob/main/run.sh) para mais detalhes.  
 
-Se o script falhar no meio, restaure a pasta e rode-o de novo. Isto descarta as mudanças no `.env` e apaga os arquivos não versionados (o terceiro comando só os lista):
+Se o script falhar no meio, restaure a pasta e rode-o de novo (os containers, a rede e os volumes dele já são removidos na saída). Isto descarta as mudanças no `.env` e apaga os arquivos não versionados (o segundo comando só os lista):
 
 ```bash
-docker compose down
 git checkout -- .
 git clean -ndx
 git clean -fdx

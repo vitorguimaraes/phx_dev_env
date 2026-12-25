@@ -43,7 +43,6 @@ set -eE
 # git clean needs -x: the .gitignore copied from the Phoenix project ignores deps/ and _build/
 restore_hint="The template folder may be partially changed. To restore it and try again
 (this also discards your changes to .env and deletes every untracked file):
-  docker compose down
   git checkout -- .
   git clean -ndx   # lists what will be deleted
   git clean -fdx"
@@ -136,6 +135,23 @@ changed=1
 
 # stop and remove any running services of this project
 docker compose down --remove-orphans
+
+# compose names the project after the folder: from here on use a name of this run alone, or a
+# run.sh in another folder of the same name (a second clone) would remove the containers of this
+# one. The name of the new project is not enough: a project of that name may exist elsewhere
+export COMPOSE_PROJECT_NAME="${project_name}_run$$"
+# whatever happens, leave no container, network or volume under that name. The new project has
+# its own, named after its folder. The container of an interrupted "run --rm" may still be going
+# away when "down" reaches its volume: try again
+remove_run_resources() {
+    local label="label=com.docker.compose.project=$COMPOSE_PROJECT_NAME"
+    for _ in 1 2 3 4 5; do
+        docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+        [[ -n "$(docker volume ls -q --filter "$label"; docker network ls -q --filter "$label")" ]] || break
+        sleep 1
+    done
+}
+trap remove_run_resources EXIT
 
 # unique Docker names per project, so several generated projects can run at the same time
 APP_IMAGE_NAME="${project_name}_app"
@@ -1213,9 +1229,6 @@ fi
 # image (Alpine, musl): compile it again in the new one
 rm -rf _build
 docker compose build app_service
-
-# stop services before renaming the folder (compose identifies the project by folder name)
-docker compose down
 
 # from here on the template folder is renamed
 restore_hint="The project was created at $new_project_path, but the last steps did not finish."

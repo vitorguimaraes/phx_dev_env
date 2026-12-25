@@ -58,7 +58,6 @@ cleanup() {
     if [[ "$keep" == y ]]; then
         printf "\nKept %s. To remove it:\n" "$project"
         printf "  (cd %s && docker compose down -v) && docker rmi %s_app && rm -rf %s\n" "$project" "$name" "$work"
-        printf "  docker volume ls -q --filter name=^e2e_template_%s_ | xargs -r docker volume rm\n" "$id"
         if [[ -n "$url" ]]; then
             printf "\nThe app is still running: %s (design system at %s/design-system)\n" "$url" "$url"
         fi
@@ -70,8 +69,10 @@ cleanup() {
             (cd "$dir" && docker compose down -v --remove-orphans >/dev/null 2>&1) || true
         fi
     done
-    # volumes created by run.sh before it renamed the template folder (compose names them after it)
-    docker volume ls -q --filter "name=^e2e_template_${id}_" | xargs -r docker volume rm >/dev/null 2>&1 || true
+    # what an interrupted run.sh may have left under the name it gave compose
+    docker ps -aq --filter "name=^${name}_run" | xargs -r docker rm -f >/dev/null 2>&1 || true
+    docker volume ls -q --filter "name=^${name}_run" | xargs -r docker volume rm >/dev/null 2>&1 || true
+    docker network ls -q --filter "name=^${name}_run" | xargs -r docker network rm >/dev/null 2>&1 || true
     docker rmi -f "${name}_app" "${name}_release" >/dev/null 2>&1 || true
     rm -rf "$work"
 }
@@ -135,6 +136,11 @@ cd "$project"
 source .env
 
 printf "\n== Generated files\n"
+# run.sh gives compose a name of its own and removes what it created under it: nothing is left
+# under that name, nor under the name of the folder it ran in
+leftovers="name=^(e2e_template_${id}_|${name}_run)"
+check "run.sh leaves no network or volume behind" bash -c \
+    "[[ -z \$(docker volume ls -q --filter '$leftovers'; docker network ls -q --filter '$leftovers') ]]"
 check "template files removed" bash -c '[[ ! -e run.sh && ! -e docker.sh && ! -e e2e.sh && ! -e templates && ! -e LICENSE && ! -e .github/workflows/template.yml && ! -e PRODUCT.md && ! -e DESIGN.md && ! -e .impeccable ]]'
 # the run.sh flags, in the order written to .phx_dev_env
 stamp_flags="--$([[ $use_ecto == y ]] || echo no-)ecto --uuid --$([[ $use_auth == y ]] || echo no-)auth"
