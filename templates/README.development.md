@@ -54,6 +54,9 @@ docker run --rm -p 8080:4000 -e PHX_HOST=localhost \
 <!-- db:start -->
   -e DATABASE_URL=ecto://user:password@host/database \
 <!-- db:end -->
+<!-- auth:start -->
+  -e MAIL_FROM=nao-responda@seudominio.com.br \
+<!-- auth:end -->
   __APP__
 ```
 
@@ -61,6 +64,14 @@ docker run --rm -p 8080:4000 -e PHX_HOST=localhost \
 Rode as migrations com a mesma imagem e as mesmas variáveis: `docker run ... __APP__ /app/bin/migrate`.
 
 <!-- db:end -->
+<!-- auth:start -->
+Antes de publicar, acerte o envio dos e-mails da conta (entrar, confirmar e trocar o e-mail):
+
+- defina `MAIL_FROM` com um endereço seu; sem ela, o remetente é `contact@example.com`
+- configure um adapter do Swoosh em `config/runtime.exs` (há um exemplo comentado lá): o projeto
+  vem com o `Swoosh.Adapters.Local`, com o qual o envio falha em produção
+
+<!-- auth:end -->
 ## Comandos do makefile
 
 Os comandos `app.*` funcionam tanto pelo host (eles rodam via `docker compose exec`) quanto dentro

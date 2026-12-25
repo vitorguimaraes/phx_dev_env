@@ -347,6 +347,7 @@ cp templates/errors.pt_BR.po priv/gettext/pt_BR/LC_MESSAGES/errors.po
 sed -e "s/__APP_HOST_PORT__/$APP_HOST_PORT/g; s/__APP_CONTAINER__/$APP_CONTAINER_NAME/g" \
     -e "s/__APP__/$project_name/g" templates/README.development.md > README.development.md.tmp
 keep_blocks db "$use_ecto" README.development.md.tmp
+keep_blocks auth "$use_auth" README.development.md.tmp
 { printf "# %s\n" "$app_module"; cat README.development.md.tmp; } > README.md
 rm README.development.md.tmp
 
@@ -859,6 +860,8 @@ if [[ "$use_auth" == y ]]; then
         '#{gettext("Para confirmar sua conta, abra o endereço abaixo:")}'
     swap "$notifier" "If you didn't create an account with us, please ignore this." \
         '#{gettext("Se você não criou uma conta, ignore este e-mail.")}'
+    # the sender comes from the environment: production sets it without a change in the code
+    swap "$notifier" '"contact@example.com"' 'System.get_env("MAIL_FROM", "contact@example.com")'
 fi
 
 # Content-Security-Policy with a nonce per request (see templates/csp)

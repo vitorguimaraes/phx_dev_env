@@ -290,11 +290,16 @@ if [[ "$use_auth" == y ]]; then
         'Para confirmar sua conta, abra o endereço abaixo:' 'Se você não criou uma conta, ignore este e-mail.'
     check "no English in the account e-mails" bash -c '! grep -qE "Hi #|You can |If you didn|instructions\"" "$1"' \
         _ "lib/${name}/accounts/user_notifier.ex"
+    check "sender of the account e-mails from MAIL_FROM" grep -qF 'System.get_env("MAIL_FROM", "contact@example.com")' \
+        "lib/${name}/accounts/user_notifier.ex"
+    check "README says how to send the account e-mails in production" bash -c \
+        "grep -qF -- '-e MAIL_FROM=' README.md && grep -q 'adapter do Swoosh' README.md"
     # no generated test reads these links
     check "account menu of phx.gen.auth in Portuguese" has_texts "lib/${name}_web/components/layouts/root.html.heex" \
         'gettext("Configurações")' 'gettext("Sair")' 'gettext("Criar conta")' 'gettext("Entrar")'
 else
     check "no authentication" test ! -e "lib/${name}/accounts.ex"
+    check "no note about the account e-mails in README" bash -c '! grep -qE "MAIL_FROM|Swoosh" README.md'
     check "no authentication rules in AGENTS.md" bash -c '! grep -q "Authentication was generated" AGENTS.md'
     check "how to add authentication later in AGENTS.md" grep -q "created without authentication" AGENTS.md
 fi
