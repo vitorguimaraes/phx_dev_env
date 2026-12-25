@@ -67,16 +67,18 @@ Depois, ele:
 
 - cria o projeto Phoenix pelo container, com os arquivos no seu usuário;
 - configura o `config/dev.exs` e o `config/test.exs` para usar o banco do `.env` (sem Ecto, o serviço e as variáveis do banco são removidos);
-- opcionalmente, gera a autenticação com páginas em LiveView (`mix phx.gen.auth Accounts User users --live`), com o menu da conta em português e as telas de entrar, criar conta, confirmar a conta e configurações em português e no padrão das telas modelo;
+- opcionalmente, gera a autenticação com páginas em LiveView (`mix phx.gen.auth Accounts User users --live`), com o menu da conta e os e-mails da conta em português e as telas de entrar, criar conta, confirmar a conta e configurações em português e no padrão das telas modelo;
 - renomeia a pasta atual com o nome do projeto;
 - move o `dev.sh` para `scripts/`;
 - cria o `.env.example` e adiciona o `.env` ao `.gitignore`;
 - adiciona as convenções do projeto ao `AGENTS.md` (Docker, commits, testes, UI e idioma) e cria o `CLAUDE.md`, que o importa;
 - adiciona um hook `commit-msg` que valida mensagens no formato `<gitmoji> <type>(<scope>): <description>`;
-- define `pt_BR` como locale padrão, com os erros de validação do Ecto traduzidos;
+- define `pt_BR` como locale padrão e deixa em português, pelo Gettext, os erros de validação do Ecto, os textos do layout e dos componentes, os textos fixos das telas do `mix phx.gen.live` e do `mix phx.gen.html` (os nomes dados ao gerador ficam como foram escritos) e as páginas de erro (em desenvolvimento, o Phoenix segue mostrando a tela de depuração);
+- troca a página inicial do `phx.new` por uma simples em português, com o nome do projeto;
 - troca os Heroicons pelos ícones do [`Lucide`](https://lucide.dev/icons), inclusive nos geradores `mix phx.gen.*` (veja `templates/icons/`);
 - adiciona [`credo`](https://github.com/rrrene/credo), [`sobelow`](https://github.com/nccgroup/sobelow), [`mix_audit`](https://github.com/mirego/mix_audit) e [`mix_test_watch`](https://github.com/lpil/mix-test.watch) como dependências de dev/test, com o Credo, o Sobelow, o `mix deps.audit` e o `mix hex.audit` no `mix precommit`;
 - faz o `mix precommit` reprovar uma tela com botão, campo, tabela ou formulário em HTML, classe de componente escrita à mão, cor fora do tema ou `data-confirm`, também nos protótipos (`templates/interface_rules_test.exs`), e o `mix phx.gen.live` e o `mix phx.gen.html` confirmarem a exclusão em um modal, no lugar do `data-confirm` do navegador;
+- faz as listas do `mix phx.gen.live` e do `mix phx.gen.html` mostrarem um estado vazio enquanto não há registros;
 - define uma Content-Security-Policy com um nonce por requisição (`templates/csp/`), para que scripts inline só rodem com o nonce;
 - adiciona uma CI no GitHub Actions (`.github/workflows/ci.yml`) com as verificações do `mix precommit`, a busca de segredos commitados ([gitleaks](https://github.com/gitleaks/gitleaks)) e de vulnerabilidades na imagem de produção ([Trivy](https://trivy.dev)), e o Dependabot (`.github/dependabot.yml`); os detalhes estão em "Verificações" no README do projeto;
 - gera uma imagem de release para produção (`Dockerfile`, `mix phx.gen.release --docker`); a imagem de desenvolvimento (`Dockerfile.dev`) e a CI usam a mesma imagem do builder de produção (`hexpm/elixir`, Debian), com as mesmas versões de Elixir e OTP;

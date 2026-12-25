@@ -125,7 +125,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 <!-- db:end -->
 | Swoosh | envio de e-mails; em dev, as mensagens aparecem em `/dev/mailbox` | nos e-mails da autenticação e nos que você criar |
 | Req | cliente HTTP | ao chamar APIs externas; o Swoosh o usa em produção |
-| Gettext | traduções; o locale padrão é `pt_BR`, com os erros do Ecto traduzidos | em todo texto da interface |
+| Gettext | traduções; o locale padrão é `pt_BR`, e já saem em português os erros do Ecto, os textos do layout e dos componentes, os textos fixos das telas do `mix phx.gen.live` e do `mix phx.gen.html`, a página inicial, as páginas de erro e, com `--auth`, as telas e os e-mails da conta | em todo texto da interface |
 | Jason | JSON | nas APIs, nos logs e no LiveView |
 | Telemetry e LiveDashboard | métricas da app em `/dev/dashboard` | em dev, para investigar desempenho |
 | `dns_cluster` | conecta os nós da release por DNS | só em produção, se houver mais de um nó |
