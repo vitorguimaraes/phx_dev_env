@@ -668,7 +668,7 @@ if [[ "$use_auth" == y ]]; then
     user_schema="lib/${project_name}/accounts/user.ex"
     accounts_test="test/${project_name}/accounts_test.exs"
     for file in "$user_schema" "$accounts_test" "$registration_test" "$settings_test"; do
-        swap "$file" '"must have the @ sign and no spaces"' '"deve ter o sinal @ e não ter espaços"'
+        swap "$file" '"must have the @ sign and no spaces"' '"deve ter @ e não ter espaços"'
     done
     for file in "$user_schema" "$settings_test"; do
         swap "$file" '"did not change"' '"não mudou"'
