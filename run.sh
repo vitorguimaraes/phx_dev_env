@@ -527,10 +527,11 @@ form=priv/templates/phx.gen.live/form.ex.eex
 show=priv/templates/phx.gen.live/show.ex.eex
 [[ -f "$show" ]] || cp "deps/phoenix/$show" "$show"
 
-# the generator writes the prompt of a select and the sample options of a list in the fields
-# themselves, not in the templates: translate them where a template prints the fields
+# the generator writes the label of a field, the prompt of a select and the sample options of a list
+# in the fields themselves, not in the templates: translate them where a template prints the fields
 translate_inputs() { # template, indentation
     local replace='IO.iodata_to_binary()'
+    replace+=' |> String.replace(~r/label="([^"]*)"/, ~S|label={gettext("\1")}|)'
     replace+=' |> String.replace(~s|prompt="Choose a value"|, ~s|prompt={gettext("Escolha uma opção")}|)'
     replace+=' |> String.replace(~r/\{"Option (\d)"/, ~S|{gettext("Opção \1")|)'
     swap "$1" "<%= Mix.Tasks.Phx.Gen.Html.indent_inputs(inputs, $2) %>" \
@@ -573,6 +574,16 @@ for file in "$html"/{show.html.heex,resource_form.html.heex,controller_test.exs}
     [[ -f "$file" ]] || cp "deps/phoenix/$file" "$file"
 done
 translate_inputs "$html/resource_form.html.heex.eex" 2
+
+# the labels made from the names given to the generators, as "Name", also go through gettext (the
+# ones of the forms, by translate_inputs): the columns of the lists and the items of the show pages
+field_name='<%= Phoenix.Naming.humanize(Atom.to_string(k)) %>'
+for file in "$index" "$html_index"; do
+    swap "$file" "label=\"$field_name\"" "label={gettext(\"$field_name\")}"
+done
+for file in "$show" "$html/show.html.heex.eex"; do
+    swap "$file" "title=\"$field_name\"" "title={gettext(\"$field_name\")}"
+done
 
 # the texts of these pages go through gettext, with the Portuguese as the id: pt_BR is the only
 # language, so they read the same

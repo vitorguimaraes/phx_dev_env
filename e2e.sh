@@ -427,12 +427,18 @@ if [[ "$use_ecto" == y ]]; then
     item_live="lib/${name}_web/live/item_live"
     check "list of phx.gen.live through gettext" has_gettext "$item_live/index.ex" \
         "Items" "Adicionar item" "Ver" "Editar" "Registro excluído." "Nenhum registro ainda" \
-        "Os registros aparecem aqui assim que o primeiro for criado." "Adicionar o primeiro registro"
+        "Os registros aparecem aqui assim que o primeiro for criado." "Adicionar o primeiro registro" \
+        "Name" "Kind" "Tags"
     check "form of phx.gen.live through gettext" has_gettext "$item_live/form.ex" \
         "Preencha os campos e salve." "Salvando…" "Salvar item" "Cancelar" "Editar item" \
-        "Adicionar item" "Registro criado." "Registro salvo."
+        "Adicionar item" "Registro criado." "Registro salvo." "Name" "Kind" "Tags"
     check "show page of phx.gen.live through gettext" has_gettext "$item_live/show.ex" \
-        "Dados deste registro." "Editar item" "Detalhes de item"
+        "Dados deste registro." "Editar item" "Detalhes de item" "Name" "Kind" "Tags"
+    # the columns, items and labels made from the names given to mix phx.gen.html
+    for page in index show brand_form; do
+        check "field names of $page of phx.gen.html through gettext" \
+            has_gettext "lib/${name}_web/controllers/brand_html/$page.html.heex" "Name" "Kind"
+    done
     # only --auth writes it in the page: the template has it in both modes
     check "notice of a record deleted elsewhere through gettext" \
         has_gettext priv/templates/phx.gen.live/show.ex.eex "Este registro foi excluído."
