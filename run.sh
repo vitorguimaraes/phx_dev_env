@@ -988,15 +988,11 @@ swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-en
 cat >> assets/css/app.css <<'CSS'
 
 /* The flash sits over the bottom of the page: while one is open, the browser scrolls a control that
-   gets the focus to above it, and a narrow screen gets the room to scroll the last one up there.
+   gets the focus to above it, and the page gets the room to scroll the last one up there.
    A page that shows the flash higher up says by how much in --flash-lift */
 html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
   scroll-padding-bottom: calc(11rem + var(--flash-lift, 0px));
-  body { padding-bottom: var(--flash-lift, 0px); }
-
-  @media (width < 40rem) {
-    body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }
-  }
+  body { padding-bottom: calc(6rem + var(--flash-lift, 0px)); }
 }
 CSS
 
