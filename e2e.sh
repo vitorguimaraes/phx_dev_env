@@ -361,6 +361,8 @@ if [[ "$use_ecto" == y ]]; then
     # short names: the generators of Phoenix write on one line what mix format breaks when it is
     # long, as the calls with the scope of --auth and the form in the edit page of phx.gen.html
     in_app mix phx.gen.live Shop Item items name:string kind:enum:simple:kit tags:array:string
+    # the version of a migration is the time to the second: two equal ones stop ecto.migrate
+    sleep 1
     # in another context, as phx.gen asks before writing into one that exists
     in_app mix phx.gen.html Store Brand brands name:string kind:enum:simple:kit
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
