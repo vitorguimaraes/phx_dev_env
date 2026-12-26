@@ -198,6 +198,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
        selected: ["1042", "1041"],
        expense: Screens.new_expense(),
        order: Screens.new_order(),
+       choice: Screens.new_choice(),
        account: %{"name" => ""}
      )
      |> allow_upload(:receipt, Screens.upload_options())}
@@ -263,6 +264,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
     {:noreply, assign(socket, order: Map.put(order, "items", rows))}
   end
 
+  # the search and the choice of a customer
+  def handle_event("search-customers", %{"q" => term}, socket),
+    do: {:noreply, assign(socket, choice: Screens.search_customers(socket.assigns.choice, term))}
+
+  def handle_event("validate", %{"purchase" => params}, socket),
+    do: {:noreply, assign(socket, choice: %{socket.assigns.choice | params: params})}
+
   # a row without fields, so no error shows before it is used, and with an id of its own, so it
   # does not take the inputs of a removed one
   def handle_event("add-item", _params, socket) do
@@ -280,6 +288,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   # the file of the form with an upload: it is sent, and never read
   def handle_event("remove-upload", %{"ref" => ref}, socket),
     do: {:noreply, cancel_upload(socket, :receipt, ref)}
+
+  # saving without a customer shows what is missing
+  def handle_event("save", %{"purchase" => params}, socket) do
+    Process.sleep(1_000)
+    choice = %{socket.assigns.choice | params: params, submitted?: true}
+    {:noreply, assign(socket, choice: choice)}
+  end
 
   # long enough to see the button say "Salvando…"; the modal of an edit closes once it is saved
   def handle_event("save", _params, socket) do
@@ -328,6 +343,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
         logo={@logo}
         expense={@expense}
         order={@order}
+        choice={@choice}
         upload={@uploads.receipt}
         account={@account}
       />

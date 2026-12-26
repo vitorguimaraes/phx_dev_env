@@ -139,6 +139,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     attachment = read(root, "design/padroes/formulario-arquivo.md")
     assert attachment =~ "`validate`, `save`, `remove-upload`"
     assert attachment =~ "`consume_uploaded_entries/3`"
+    choice = read(root, "design/padroes/formulario-escolha.md")
+    assert choice =~ "`search-customers`, `validate`, `save`"
+    assert read(root, "design/componentes/select.md") =~ "formulario-escolha.md"
+    assert read(root, "design/componentes/radio.md") =~ "formulario-escolha.md"
+
     rows = read(root, "design/padroes/formulario-itens.md")
     assert rows =~ "`validate`, `save`, `remove-item`, `add-item`"
     assert rows =~ "<.inputs_for"

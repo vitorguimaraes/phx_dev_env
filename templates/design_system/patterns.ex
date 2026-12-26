@@ -152,6 +152,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "itens",
             "Itens que se repetem",
             "Uma lista dentro do formulário, como os itens de um pedido: adicionar, remover e erro por linha."
+          ),
+          variant(
+            "escolha",
+            "Escolha de um registro",
+            "O formulário pede um registro que cresce com o uso, como o cliente de um pedido: busca, até 5 resultados e um `radio_group`.",
+            [
+              "Só para registros. Opções fixas vão no `radio_group` (até 5) ou no `select`.",
+              "A busca tem o próprio `<.form>`, fora do formulário: assim o Enter só busca, e não salva.",
+              "`search-customers` consulta com o termo (`ilike`, com `limit: 5`) e conta o total. O " <>
+                "escolhido que ficar de fora entra no começo da lista. Escolher não refaz a busca, " <>
+                "para as setas não reordenarem as opções."
+            ]
           )
         ]
       ),
@@ -196,7 +208,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         notes: [
           "Cada etapa é uma `live_action` da mesma LiveView, com a própria rota: o que já foi " <>
             "validado fica nos assigns, e avançar ou voltar é um `push_patch/2` ou `patch`.",
-          "Quem abrir uma etapa adiante sem os dados anteriores volta para a primeira."
+          "Quem abrir uma etapa adiante sem os dados anteriores volta para a primeira.",
+          "Para escolher um registro em uma etapa, como o cliente, siga " <>
+            "`design/padroes/formulario-escolha.md`."
         ],
         variants: [
           variant(

@@ -996,6 +996,50 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute has_element?(view, "#items-step input[name='order[items][2][product]']")
   end
 
+  test "the form that picks a record searches, keeps the choice and does not move it", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=escolha")
+
+    radios = fn -> view |> render() |> String.split(~s(type="radio")) |> length() |> Kernel.-(1) end
+    status = fn -> view |> element("p[aria-live=polite]") |> render() end
+
+    assert radios.() == 5
+    assert status.() =~ "12 clientes encontrados"
+    # Enter in the search field submits its own form, not the one that saves
+    assert has_element?(view, "#customer-search[phx-submit=search-customers] input[type=search]")
+    refute has_element?(view, "#purchase-form input[type=search]")
+
+    # saved without a customer: the summary on top and the error below the options
+    refute has_element?(view, "[role=alert]", "Corrija")
+    view |> form("#purchase-form") |> render_submit()
+    assert has_element?(view, "[role=alert]", "Corrija 1 campo para salvar")
+    assert has_element?(view, "#purchase-form fieldset", "escolha um cliente")
+
+    view |> form("#customer-search", %{"q" => "marcos"}) |> render_change()
+    assert radios.() == 1
+    assert status.() =~ "1 cliente encontrado"
+
+    render_change(view, "validate", %{"purchase" => %{"customer_id" => "12"}})
+    assert has_element?(view, "input[type=radio][value='12'][checked]")
+    refute has_element?(view, "#purchase-form fieldset", "escolha um cliente")
+    refute has_element?(view, "[role=alert]", "Corrija")
+
+    # the chosen one stays in sight under a search that does not match it
+    view |> form("#customer-search", %{"q" => "ana"}) |> render_change()
+    assert has_element?(view, "input[type=radio][value='12'][checked]")
+    assert radios.() == 3
+
+    # choosing another one does not search again, so the options stay where they are
+    render_change(view, "validate", %{"purchase" => %{"customer_id" => "1"}})
+    assert has_element?(view, "input[type=radio][value='12']")
+    assert has_element?(view, "input[type=radio][value='1'][checked]")
+
+    view |> form("#customer-search", %{"q" => "zz"}) |> render_change()
+    assert status.() =~ "Nenhum cliente encontrado"
+    assert radios.() == 1
+  end
+
   test "the form with repeated rows adds, removes and shows the error of each row", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=itens")
     assert has_element?(view, "input[name='order[items][0][product]'][value='Tênis de caminhada']")

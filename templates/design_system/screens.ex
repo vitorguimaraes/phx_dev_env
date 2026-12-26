@@ -47,6 +47,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     %{id: "2", product: "Meia esportiva", quantity: 2, price: "R$ 25,00", total: "R$ 50,00"}
   ]
 
+  # more than the 5 a search shows
+  @customers [
+    %{id: "1", name: "Ana Souza", email: "ana.souza@example.com"},
+    %{id: "2", name: "Bruno Lima", email: "bruno.lima@example.com"},
+    %{id: "3", name: "Carla Mendes", email: "carla.mendes@example.com"},
+    %{id: "4", name: "Daniel Rocha", email: "daniel.rocha@example.com"},
+    %{id: "5", name: "Elisa Prado", email: "elisa.prado@example.com"},
+    %{id: "6", name: "Fábio Nunes", email: "fabio.nunes@example.com"},
+    %{id: "7", name: "Gabriela Reis", email: "gabriela.reis@example.com"},
+    %{id: "8", name: "Heitor Alves", email: "heitor.alves@example.com"},
+    %{id: "9", name: "Ana Beatriz Costa", email: "ana.costa@example.com"},
+    %{id: "10", name: "João Pereira", email: "joao.pereira@example.com"},
+    %{id: "11", name: "Larissa Gomes", email: "larissa.gomes@example.com"},
+    %{id: "12", name: "Marcos Vieira", email: "marcos.vieira@example.com"}
+  ]
+
   @order_history [
     %{at: "15/10/2026 08:40", who: "Rafael Nunes", what: "alterou o endereço de entrega"},
     %{at: "14/10/2026 09:20", who: "Sistema", what: "aprovou o pagamento"},
@@ -74,6 +90,30 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   def new_expense, do: @new_expense
   def new_order, do: @new_order
+
+  @doc "The choice of the customer of an order, as it opens."
+  def new_choice,
+    do: search_customers(%{params: %{"customer_id" => ""}, submitted?: false}, "")
+
+  @doc """
+  `choice` after a search for `term`: at most 5 customers, the chosen one among them even when
+  the term does not match it, and how many matched. Choosing does not search again, so the
+  options do not move under the arrow keys.
+  """
+  def search_customers(choice, term) do
+    typed = term |> String.trim() |> String.downcase()
+
+    matches =
+      Enum.filter(@customers, &String.contains?(String.downcase("#{&1.name} #{&1.email}"), typed))
+
+    chosen = Enum.find(@customers, &(&1.id == choice.params["customer_id"]))
+    first = Enum.take(matches, 5)
+
+    found =
+      if chosen && chosen not in first, do: [chosen | Enum.take(first, 4)], else: first
+
+    Map.merge(choice, %{term: term, found: found, total: length(matches)})
+  end
 
   @doc "What allow_upload/3 takes for the file of the form with an upload."
   def upload_options,
@@ -133,6 +173,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
   attr :expense, :map, doc: "what was typed in the form with an upload"
   attr :order, :map, doc: "what was typed in the form with repeated rows"
+  attr :choice, :map, doc: "the search and the choice of the form that picks a record"
   attr :upload, Phoenix.LiveView.UploadConfig, doc: "of the form with an upload"
   attr :account, :map, doc: "what was typed to confirm that the account is deleted"
 
@@ -595,6 +636,68 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             </.button>
           </div>
         </.fieldset>
+        <div class="flex justify-end gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar pedido</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "formulario", variant: "escolha"} = assigns) do
+    choice = Map.get_lazy(assigns, :choice, &new_choice/0)
+    missing? = choice.submitted? and choice.params["customer_id"] == ""
+    errors = if missing?, do: [customer_id: {"escolha um cliente", []}], else: []
+
+    assigns =
+      assign(assigns,
+        customers: choice.found,
+        total: choice.total,
+        submitted?: choice.submitted?,
+        search: to_form(%{"q" => choice.term}),
+        form: to_form(choice.params, as: :purchase, errors: errors)
+      )
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.error_summary :if={@submitted?} form={@form} fields={[customer_id: "Cliente"]} />
+      <.form
+        for={@search}
+        id="customer-search"
+        phx-change="search-customers"
+        phx-submit="search-customers"
+        novalidate
+      >
+        <.input
+          field={@search[:q]}
+          type="search"
+          label="Buscar por nome ou e-mail"
+          phx-debounce="300"
+        />
+      </.form>
+      <p aria-live="polite" class="text-sm text-base-content/70">
+        <span :if={@total == 0}>Nenhum cliente encontrado.</span>
+        <span :if={@total == 1}>1 cliente encontrado.</span>
+        <span :if={@total > 1}>{@total} clientes encontrados.</span>
+        <span :if={@total > 5}>Escreva mais para ver os outros.</span>
+      </p>
+      <.form
+        for={@form}
+        id="purchase-form"
+        phx-change="validate"
+        phx-submit="save"
+        class="space-y-3"
+        novalidate
+      >
+        <.radio_group
+          field={@form[:customer_id]}
+          legend="Cliente"
+          options={
+            for customer <- @customers, do: {"#{customer.name} · #{customer.email}", customer.id}
+          }
+        />
         <div class="flex justify-end gap-2">
           <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
           <.button variant="primary" phx-disable-with="Salvando…">Salvar pedido</.button>

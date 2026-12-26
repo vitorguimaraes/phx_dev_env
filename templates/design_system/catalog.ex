@@ -672,7 +672,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("select", "Seleção", "entrada", Core, :input,
         when: "Uma escolha entre 6 ou mais opções já conhecidas.",
         rule: "Até 5 opções, prefira `radio`; acima disso, `select`.",
-        when_not: "Até 5 opções: use `radio`, que mostra todas.",
+        when_not:
+          "Até 5 opções: use `radio`, que mostra todas. Um registro que cresce com o uso " <>
+            "(cliente, produto): busca, como em `design/padroes/formulario-escolha.md`.",
         states: "Vazio (`prompt`), selecionado, erro.",
         keyboard: "Setas trocam; digitar procura.",
         example: ~S"""
@@ -695,7 +697,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("radio", "Opções exclusivas", "entrada", DataInput, :radio_group,
         when: "Uma escolha entre 2 a 5 opções visíveis.",
         rule: "Em formulário, use `field`: ele traz o nome, o valor e o erro abaixo das opções.",
-        when_not: "Muitas opções: use `select`.",
+        when_not:
+          "Muitas opções fixas: use `select`. Um registro entre muitos (o cliente de um " <>
+            "pedido): busca, como em `design/padroes/formulario-escolha.md`.",
         states: "Selecionada, erro, desabilitada.",
         keyboard: "Setas trocam a opção.",
         example: ~S"""
