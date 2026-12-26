@@ -1058,6 +1058,9 @@ grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "$core_components" \
 sed -i 's/opacity-40 group-hover:opacity-70/opacity-80 group-hover:opacity-100/' "$core_components"
 grep -qF 'opacity-80 group-hover:opacity-100' "$core_components" \
     || die "Could not raise the contrast of the close button of the flash in $core_components."
+# a long message under a field squeezes its icon, which has to keep its size
+swap "$core_components" '<.icon name="lucide-circle-alert" class="size-5" />' \
+    '<.icon name="lucide-circle-alert" class="size-5 shrink-0" />'
 # at the top, where Phoenix puts it, an open flash covers the theme buttons, also with the focus
 swap "$core_components" 'toast toast-top toast-end' 'toast toast-bottom toast-end'
 # at the bottom, it covers what gets the focus by Tab. 11.5rem fits a flash of seven lines. Closed
