@@ -417,9 +417,9 @@ if [[ "$use_ecto" == y ]]; then
     # arrays that have no options (the date ones), with and without one that has them: in resources
     # of their own, as their lists would make the lines of the ones above too long for mix format
     sleep 1
-    in_app mix phx.gen.live Log Entry entries name:string tags:array:string days:array:date
+    in_app mix phx.gen.live Log Entry entries name:string tags:array:string days:array:date price:decimal
     sleep 1
-    in_app mix phx.gen.html Diary Note notes name:string days:array:date
+    in_app mix phx.gen.html Diary Note notes name:string days:array:date price:decimal
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     # with --auth the generators scope the resources to the user: their routes go where a log in
@@ -475,6 +475,10 @@ if [[ "$use_ecto" == y ]]; then
     for page in "lib/${name}_web/live/entry_live/form.ex" "lib/${name}_web/controllers/note_html/note_form.html.heex"; do
         check "no input for a list without options in ${page#lib/"${name}"_web/}" \
             bash -c 'grep -qF "\"Days\" has no input" "$1" && ! grep -qF "options={[]}" "$1"' _ "$page"
+    done
+    for page in "lib/${name}_web/live/entry_live/"{index,show}.ex "lib/${name}_web/controllers/note_html/"{index,show}.html.heex; do
+        check "a decimal written with a comma in ${page#lib/"${name}"_web/}" \
+            grep -qE 'String\.replace\(Decimal\.to_string\(@?(entry|note)\.price, :normal\)' "$page"
     done
     check "phx.gen.html resource routed" grep -q 'resources "/brands", BrandController' "lib/${name}_web/router.ex"
     check "phx.gen.live resource routed" grep -q 'live "/items", ItemLive.Index, :index' "lib/${name}_web/router.ex"
