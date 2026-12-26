@@ -431,6 +431,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     end
   end
 
+  # these two labels are not the .label of daisyUI, which theme.css lets wrap
+  test "the labels of the radio group and of the toggle wrap anywhere" do
+    assigns = %{}
+
+    for html <- [
+          ~H|<.radio_group name="r" legend="Cliente" options={[{"Ana", 1}]} />|,
+          ~H|<.toggle name="t" label="Ativo" />|
+        ] do
+      labels = html |> rendered_to_string() |> LazyHTML.from_fragment() |> LazyHTML.query("label")
+      assert [classes] = LazyHTML.attribute(labels, "class")
+      assert classes =~ "wrap-anywhere"
+    end
+  end
+
   # the days are one stop of Tab, and calendar_keys.js moves between them
   test "Tab reaches the selected day of the calendar, or else the first one" do
     assigns = %{month: @date, selected: ~D[2026-10-20], elsewhere: ~D[2026-11-20]}

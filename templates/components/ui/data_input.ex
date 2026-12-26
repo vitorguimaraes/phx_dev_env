@@ -366,7 +366,10 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
       <%!-- a group with nothing chosen sends nothing: without this, used_input?/1 would keep
           the error of a required choice from showing --%>
       <input type="hidden" name={@name} value="" />
-      <label :for={{text, value} <- @options} class="flex min-h-6 items-center gap-2 text-sm">
+      <label
+        :for={{text, value} <- @options}
+        class="flex min-h-6 items-center gap-2 text-sm wrap-anywhere"
+      >
         <input
           type="radio"
           name={@name}
@@ -496,7 +499,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
 
     ~H"""
     <div>
-      <label class="flex min-h-6 items-center gap-2 text-sm">
+      <label class="flex min-h-6 items-center gap-2 text-sm wrap-anywhere">
         <input type="hidden" name={@name} value="false" disabled={@rest[:disabled]} />
         <input
           type="checkbox"

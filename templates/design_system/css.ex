@@ -133,6 +133,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
 
       :where(label:not(.input, .select) > .label, label.label) {
         color: var(--color-base-content);
+        /* o daisyUI não quebra o rótulo, e um comprido fazia a página rolar de lado */
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
     }
     """

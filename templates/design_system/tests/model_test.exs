@@ -377,6 +377,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
     assert css =~ ~r/:where\(\.breadcrumbs li:last-child > \*\) \{[^}]+text-overflow: ellipsis;/
   end
 
+  test "a long label of a field wraps", %{model: model} do
+    assert CSS.theme_css(model) =~
+             ~r/> \.label, label\.label\) \{[^}]+white-space: normal;\s+overflow-wrap: anywhere;/
+  end
+
   describe "weights a family lacks" do
     defp family(weights) do
       faces =
