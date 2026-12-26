@@ -286,9 +286,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Vazio inicial e vazio por filtro têm textos diferentes"
       ),
       pattern("carregando", "Carregando", "Enquanto os dados não chegam.",
-        components: ~w(skeleton loading),
+        components: ~w(skeleton),
         structure: [
-          "Skeleton no formato do conteúdo que vai chegar; loading só em ações pontuais"
+          "Skeleton no formato do conteúdo que vai chegar, sem `<.loading>` junto: ele é só " <>
+            "para ações pontuais, como dentro de um botão",
+          "O skeleton não é lido pelo leitor de tela: diga o que está carregando em um " <>
+            "`<p role=\"status\" class=\"sr-only\">`"
         ],
         states: "Depois de erro, troca para o padrão de erro"
       ),
