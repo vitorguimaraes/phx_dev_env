@@ -5,8 +5,9 @@
   # separate them by commas, and an array of strings writes the sample options of the generator as
   # its select does, "Opção 1". A date and a time would show in ISO ("2026-12-25 10:00:00Z"): the
   # pages write them as in Brazil, with the hour that was saved, the one typed in the form, with no
-  # time zone. A decimal would show with a dot: the pages write it with a comma (run.sh puts this at
-  # the top of the templates that use it)
+  # time zone. A decimal and a float would show with a dot: the pages write them with a comma, and
+  # separate the items of a list of them by semicolons (run.sh puts this at the top of the templates
+  # that use it)
   enum_labels = fn {:enum, values} ->
     for value <- Mix.Phoenix.Schema.translate_enum_vals(values),
         do: {inspect(value), ~s|gettext("#{Phoenix.Naming.humanize(value)}")|}
@@ -21,6 +22,23 @@
     utc_datetime: "%d/%m/%Y %H:%M",
     utc_datetime_usec: "%d/%m/%Y %H:%M"
   }
+
+  # as in Brazil, "1.234,50", with the places that were saved
+  br_number = fn type, value ->
+    decimal = if type == :float, do: "Decimal.from_float(#{value})", else: value
+
+    # broken by hand: mix format breaks the longer ones, and keeps the short ones broken
+    [
+      "String.replace(",
+      ~s|  Decimal.to_string(#{decimal}, :normal),|,
+      ~s|  ~r/\\B(?=(\\d{3})+(?!\\d))\|\\..*/,|,
+      "  fn",
+      ~s|    "" -> "."|,
+      ~s|    "." <> places -> "," <> places|,
+      "  end",
+      ")"
+    ]
+  end
 
   # what goes between the tags of a column or of an item
   field_value = fn type, value, indent ->
@@ -44,20 +62,19 @@
             "end)}"
           ]
 
+        {:array, item} when item in [:decimal, :float] ->
+          # a comma is taken by the decimal places
+          [~s|{Enum.map_join(List.wrap(#{value}), "; ", fn number ->|, "  number &&"] ++
+            Enum.map(br_number.(item, "number"), &"    #{&1}") ++ ["end)}"]
+
         {:array, _} ->
           # nil in a record saved without the field
           [~s|{Enum.join(List.wrap(#{value}), ", ")}|]
 
-        :decimal ->
-          # as in Brazil, "1.234,50", with the places that were saved. nil in a record saved
-          # without the field
-          [
-            "{#{value} &&",
-            ~s|  String.replace(Decimal.to_string(#{value}, :normal), ~r/\\B(?=(\\d{3})+(?!\\d))\|\\..*/, fn|,
-            ~s|    "" -> "."|,
-            ~s|    "." <> places -> "," <> places|,
-            "  end)}"
-          ]
+        number when number in [:decimal, :float] ->
+          # nil in a record saved without the field
+          lines = ["{#{value} &&"] ++ Enum.map(br_number.(number, value), &"  #{&1}")
+          List.update_at(lines, -1, &(&1 <> "}"))
 
         _ ->
           case date_formats[type] do

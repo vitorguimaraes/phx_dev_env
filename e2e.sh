@@ -497,7 +497,7 @@ if [[ "$use_ecto" == y ]]; then
     done
     for page in "lib/${name}_web/live/entry_live/"{index,show}.ex "lib/${name}_web/controllers/note_html/"{index,show}.html.heex; do
         check "a decimal written with a comma in ${page#lib/"${name}"_web/}" \
-            grep -qE 'String\.replace\(Decimal\.to_string\(@?(entry|note)\.price, :normal\)' "$page"
+            grep -qE 'Decimal\.to_string\(@?(entry|note)\.price, :normal\)' "$page"
     done
     check "phx.gen.html resource routed" grep -q 'resources "/brands", BrandController' "lib/${name}_web/router.ex"
     check "phx.gen.live resource routed" grep -q 'live "/items", ItemLive.Index, :index' "lib/${name}_web/router.ex"
@@ -510,16 +510,18 @@ in_app mix precommit
 in_app sh -c "MIX_ENV=test mix format --check-formatted && MIX_ENV=test mix deps.unlock --check-unused"
 check "files unchanged by mix precommit (generated code formatted)" git diff --quiet
 
-# dates and times come out as in Brazil, not in ISO. In resources of their own, after the check of
+# dates and times come out as in Brazil, not in ISO, and the floats and the lists of numbers with a
+# comma. In resources of their own, after the check of
 # the format: with these fields, lines that Phoenix writes in the schema and in the tests pass the
 # width of mix format
 if [[ "$use_ecto" == y ]]; then
     dates="starts_on:date opens_at:time seen_at:utc_datetime"
+    numbers="rating:float sizes:array:decimal weights:array:float"
     # shellcheck disable=SC2086 # one argument per field
-    in_app mix phx.gen.live Agenda Slot slots $dates
+    in_app mix phx.gen.live Agenda Slot slots $dates $numbers
     sleep 1
     # shellcheck disable=SC2086
-    in_app mix phx.gen.html Front Visit visits $dates
+    in_app mix phx.gen.html Front Visit visits $dates $numbers
     sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/slots\", SlotLive.Index, :index\n\1live \"/slots/new\", SlotLive.Form, :new\n\1live \"/slots/:id\", SlotLive.Show, :show\n\1live \"/slots/:id/edit\", SlotLive.Form, :edit|" "lib/${name}_web/router.ex"
     sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/visits\", VisitController|" "lib/${name}_web/router.ex"
     in_app mix ecto.migrate
@@ -529,6 +531,14 @@ if [[ "$use_ecto" == y ]]; then
         for field in 'starts_on, "%d/%m/%Y"' 'opens_at, "%H:%M"' 'seen_at, "%d/%m/%Y %H:%M"'; do
             check "${field%%,*} in the Brazilian format in ${page#lib/"${name}"_web/}" \
                 grep -qE "Calendar\.strftime\(@?(slot|visit)\.$field\)" "$page"
+        done
+    done
+    for page in "$slot_live"/{index,show}.ex "$visit_html"/{index,show}.html.heex; do
+        check "a float written with a comma in ${page#lib/"${name}"_web/}" \
+            grep -qE 'Decimal\.to_string\(Decimal\.from_float\(@?(slot|visit)\.rating\), :normal\)' "$page"
+        for list in sizes weights; do
+            check "numbers of $list separated by semicolons in ${page#lib/"${name}"_web/}" \
+                grep -qE "Enum\.map_join\(List\.wrap\(@?(slot|visit)\.$list\), \"; \", fn number" "$page"
         done
     done
     check "generated pages with dates formatted" in_app sh -c \
