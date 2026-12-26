@@ -990,6 +990,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "#order-form", "precisa ser maior que zero")
     refute has_element?(view, "#order-form", "escolha um produto")
 
+    # the price is typed with a comma, in a text input
+    price = "input[name='order[items][0][price]'][inputmode='decimal'][value='199,90']"
+    assert has_element?(view, price)
+    refute has_element?(view, "#order-form", "escreva um valor")
+
+    items = %{"0" => %{"_persistent_id" => "0", "price" => "doze"}}
+    render_change(view, "validate", %{"order" => %{"items" => items}})
+    assert has_element?(view, "#order-form", "escreva um valor, como 12,50")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=itens")
+
     # a sample row keeps its error while the person changes another field
     meia = %{"_persistent_id" => "1", "quantity" => "0", "_unused_quantity" => ""}
     tenis = %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1"}

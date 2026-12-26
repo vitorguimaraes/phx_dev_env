@@ -28,12 +28,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ExampleForm do
   def row_errors(row) do
     [
       product: row["product"] in [nil, ""] && {"escolha um produto", []},
-      quantity: !positive?(row["quantity"]) && {"precisa ser maior que zero", []}
+      quantity: !positive?(row["quantity"]) && {"precisa ser maior que zero", []},
+      price: !amount?(row["price"]) && {"escreva um valor, como 12,50", []}
     ]
     |> Enum.filter(fn {field, error} -> error && used?(row, to_string(field)) end)
   end
 
   defp positive?(value), do: match?({number, ""} when number > 0, Integer.parse(value || ""))
+
+  # what the type `Money` of an application with Ecto reads: "1.234,56", "12" and "12.50"
+  defp amount?(value),
+    do: String.match?(value || "", ~r/\A((\d{1,3}(\.\d{3})+|\d+)(,\d{0,2})?|\d+\.\d{1,2})\z/)
 
   # LiveView sends "_unused_<field>" for the fields not touched yet
   defp used?(row, field),

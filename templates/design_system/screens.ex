@@ -59,8 +59,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   @new_order %{
     "customer" => "Ana Souza",
     "items" => [
-      %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1"},
-      %{"_persistent_id" => "1", "product" => "Meia esportiva", "quantity" => "0"}
+      %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1", "price" => "199,90"},
+      %{"_persistent_id" => "1", "product" => "Meia esportiva", "quantity" => "0", "price" => "25,00"}
     ]
   }
 
@@ -569,11 +569,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <.input field={@form[:customer]} label="Cliente" />
         <.fieldset legend="Itens">
           <.inputs_for :let={item} field={@form[:items]}>
-            <div class="grid grid-cols-[1fr_auto] items-start gap-x-2 border-b border-base-300 sm:grid-cols-[1fr_13rem_auto]">
-              <div class="col-span-2 sm:col-span-1">
+            <div class="grid grid-cols-[1fr_1fr_auto] items-start gap-x-2 border-b border-base-300 sm:grid-cols-[1fr_6rem_8rem_auto]">
+              <div class="col-span-3 sm:col-span-1">
                 <.input field={item[:product]} label="Produto" />
               </div>
               <.input field={item[:quantity]} type="number" label="Quantidade" />
+              <%!-- com Ecto, o preço é do tipo `Money` e leva `value={Money.input_value(...)}` --%>
+              <.input field={item[:price]} label="Preço (R$)" inputmode="decimal" />
               <div class="pt-6">
                 <.button
                   type="button"
