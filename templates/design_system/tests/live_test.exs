@@ -914,7 +914,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       |> LazyHTML.query("ul.timeline time")
       |> Enum.map(&LazyHTML.text/1)
 
-    assert times == ["15/10 08:40", "14/10 09:20", "14/10 09:12"]
+    assert times == ["15/10/2026 08:40", "14/10/2026 09:20", "14/10/2026 09:12"]
     assert has_element?(view, "ul.timeline li strong", "Rafael Nunes")
 
     # the dangerous action is on every tab

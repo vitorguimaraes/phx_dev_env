@@ -116,7 +116,7 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
     `<.link>`, `onKeyDown` as `phx-keydown`, state in the URL as `handle_params/3` with `patch`,
     and virtualized lists (`virtua`) as `stream/3` or pagination
   - Format dates and numbers in Elixir (e.g. `Calendar.strftime/3`), not with a JS hook for
-    `Intl.*`
+    `Intl.*`; dates are dd/mm/aaaa, with the time dd/mm/aaaa HH:MM
   - Do not add `preconnect` or any other external origin (see "Security")
 - Icons: always `<.icon name="lucide-...">` with a **literal, full name**
   (e.g. `lucide-shopping-cart`); never build icon names dynamically, because

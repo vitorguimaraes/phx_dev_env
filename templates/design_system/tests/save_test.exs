@@ -223,6 +223,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert design =~ ~s(Ação secundária não é `variant="secondary"`)
     assert design =~ "Nunca: `data-confirm`"
     assert design =~ "`secondary` | Segunda cor da marca"
+    assert design =~ "Data na tela como dd/mm/aaaa"
+    assert design =~ "dd/mm/aaaa HH:MM"
 
     for {component, rule} <- [
           {"button", "`ghost` é para cancelar"},

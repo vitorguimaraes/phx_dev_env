@@ -48,9 +48,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   ]
 
   @order_history [
-    %{at: "15/10 08:40", who: "Rafael Nunes", what: "alterou o endereço de entrega"},
-    %{at: "14/10 09:20", who: "Sistema", what: "aprovou o pagamento"},
-    %{at: "14/10 09:12", who: "Ana Souza", what: "criou o pedido"}
+    %{at: "15/10/2026 08:40", who: "Rafael Nunes", what: "alterou o endereço de entrega"},
+    %{at: "14/10/2026 09:20", who: "Sistema", what: "aprovou o pagamento"},
+    %{at: "14/10/2026 09:12", who: "Ana Souza", what: "criou o pedido"}
   ]
 
   # what was typed in the forms with an upload and with repeated rows, the second row wrong
@@ -479,7 +479,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.header>
         Pedido 1042
         <.status_badge kind="success">Pago</.status_badge>
-        <:subtitle>Criado em 14 de outubro</:subtitle>
+        <:subtitle>Criado em 14/10/2026</:subtitle>
         <:actions><.button>Editar</.button></:actions>
       </.header>
       <.tabs label="Pedido 1042">
@@ -730,7 +730,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     <div class="space-y-4">
       <.header>
         Pedido 1042
-        <:subtitle>Criado em 14 de outubro</:subtitle>
+        <:subtitle>Criado em 14/10/2026</:subtitle>
         <:actions>
           <.button variant="primary" phx-click={show_modal("edit-delivery")}>Editar entrega</.button>
         </:actions>

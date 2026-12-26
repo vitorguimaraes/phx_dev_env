@@ -142,6 +142,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       raio por `rounded-box`, `rounded-field` e `rounded-selector`.
     - Texto pelos tamanhos `text-xs` a `text-6xl` e pelas classes de fonte abaixo.
     - Ícones: `<.icon name="lucide-..." />`. Logo: `<.logo />`, sem alterá-lo.
+    - Data na tela como dd/mm/aaaa (`Calendar.strftime(data, "%d/%m/%Y")`); com hora,
+      dd/mm/aaaa HH:MM (`"%d/%m/%Y %H:%M"`). Vale em lista, detalhe, subtítulo e histórico.
     - Funciona a partir de 320 px; `<.table>` já rola na própria moldura e empilha as linhas
       no celular.
     - Toda tela com dados trata carregando, vazio e erro.
