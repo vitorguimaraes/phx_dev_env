@@ -1166,7 +1166,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     ~H"""
     <div class="space-y-4" aria-busy="true">
       <.header>Pedidos</.header>
-      <p role="status" class="sr-only">Carregando os pedidos</p>
+      <p aria-live="polite" class="sr-only">Carregando os pedidos</p>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <.skeleton class="h-24 w-full" />
         <.skeleton class="h-24 w-full" />

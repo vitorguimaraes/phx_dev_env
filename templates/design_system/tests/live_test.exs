@@ -794,7 +794,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/carregando")
 
     assert has_element?(view, ".skeleton")
-    assert has_element?(view, ~s|p.sr-only[role="status"]|, "Carregando os pedidos")
+    assert has_element?(view, ~s|p.sr-only[aria-live="polite"]:not([role])|, "Carregando os pedidos")
     refute has_element?(view, ".loading")
   end
 

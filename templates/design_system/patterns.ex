@@ -295,7 +295,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           "Skeleton no formato do conteúdo que vai chegar, sem `<.loading>` junto: ele é só " <>
             "para ações pontuais, como dentro de um botão",
           "O skeleton não é lido pelo leitor de tela: diga o que está carregando em um " <>
-            "`<p role=\"status\" class=\"sr-only\">`"
+            "`<p aria-live=\"polite\" class=\"sr-only\">`, sem `role=\"status\"`: com ele, " <>
+            "o leitor de tela Orca não anuncia o texto"
         ],
         states: "Depois de erro, troca para o padrão de erro"
       ),
