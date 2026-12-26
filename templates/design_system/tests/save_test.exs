@@ -133,6 +133,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
     assert read(root, "design/padroes/modal-exclusao.md") =~ "`delete-address`"
     assert read(root, "design/padroes/etapas-revisao.md") =~ "design/padroes/sucesso.md"
+    step = read(root, "design/padroes/etapas-itens.md")
+    assert step =~ "`validate`, `next`, `remove-item`, `add-item`"
+    assert step =~ "<.inputs_for"
     attachment = read(root, "design/padroes/formulario-arquivo.md")
     assert attachment =~ "`validate`, `save`, `remove-upload`"
     assert attachment =~ "`consume_uploaded_entries/3`"

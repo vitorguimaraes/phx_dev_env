@@ -791,6 +791,63 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           options={[{"Normal, 5 dias", "normal"}, {"Expresso, 1 dia", "express"}]}
         />
         <div class="flex justify-between gap-2">
+          <.button variant="ghost" patch={~p"/design-system/preview/etapas?variant=itens"}>
+            Voltar
+          </.button>
+          <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas", variant: "itens"} = assigns) do
+    assigns = assign_new(assigns, :order, &new_order/0)
+    invalid? = Enum.any?(assigns.order["items"], &(ExampleForm.row_errors(&1) != []))
+    assigns = assign(assigns, form: ExampleForm.new(assigns.order), invalid?: invalid?)
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step done>Cliente</:step>
+        <:step current>Itens</:step>
+        <:step>Entrega</:step>
+        <:step>Revisão</:step>
+      </.steps>
+      <.alert :if={@invalid?} kind="error" title="Há itens para corrigir">
+        Veja os campos marcados abaixo.
+      </.alert>
+      <.form for={@form} id="items-step" phx-change="validate" phx-submit="next" class="space-y-3" novalidate>
+        <.fieldset legend="Itens">
+          <.inputs_for :let={item} field={@form[:items]}>
+            <div class="grid grid-cols-[1fr_1fr_auto] items-start gap-x-2 border-b border-base-300 sm:grid-cols-[1fr_6rem_8rem_auto]">
+              <div class="col-span-3 sm:col-span-1">
+                <.input field={item[:product]} label="Produto" />
+              </div>
+              <.input field={item[:quantity]} type="number" label="Quantidade" />
+              <%!-- com Ecto, o preço é do tipo `Money` e leva `value={Money.input_value(...)}` --%>
+              <.input field={item[:price]} label="Preço (R$)" inputmode="decimal" />
+              <div class="pt-6">
+                <.button
+                  type="button"
+                  variant="ghost"
+                  phx-click="remove-item"
+                  phx-value-index={item.index}
+                  aria-label={"Remover o item #{item.index + 1}"}
+                >
+                  <.icon name="lucide-trash" />
+                </.button>
+              </div>
+            </div>
+          </.inputs_for>
+          <div>
+            <.button type="button" phx-click="add-item">
+              <.icon name="lucide-plus" class="size-4" /> Adicionar item
+            </.button>
+          </div>
+        </.fieldset>
+        <div class="flex justify-between gap-2">
           <.button variant="ghost" patch={~p"/design-system/preview/etapas"}>Voltar</.button>
           <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
         </div>
@@ -825,7 +882,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <section class="space-y-2">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-lg font-semibold">Itens</h2>
-          <.button variant="ghost" size="sm" navigate={~p"/design-system/preview/formulario?variant=itens"}>
+          <.button variant="ghost" size="sm" patch={~p"/design-system/preview/etapas?variant=itens"}>
             Alterar<span class="sr-only"> os itens</span>
           </.button>
         </div>

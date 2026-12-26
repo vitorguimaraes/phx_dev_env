@@ -984,6 +984,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute has_element?(view, "#expense-form progress")
   end
 
+  test "the step of the items has its rows, and the review goes back to it", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/etapas?variant=revisao")
+    view |> element("a", "os itens") |> render_click()
+    assert_patch(view, ~p"/design-system/preview/etapas?variant=itens")
+
+    assert has_element?(view, "#items-step input[name='order[items][1][product]']")
+    view |> element("button", "Adicionar item") |> render_click()
+    assert has_element?(view, "#items-step input[name='order[items][2][product]']")
+    view |> element("button[aria-label='Remover o item 3']") |> render_click()
+    refute has_element?(view, "#items-step input[name='order[items][2][product]']")
+  end
+
   test "the form with repeated rows adds, removes and shows the error of each row", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=itens")
     assert has_element?(view, "input[name='order[items][0][product]'][value='Tênis de caminhada']")

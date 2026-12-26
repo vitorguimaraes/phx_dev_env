@@ -185,7 +185,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("etapas", "Etapas", "Uma tarefa longa em partes de ordem fixa, uma dependendo da outra.",
         map: "Tarefa longa com ordem fixa",
-        components: ~w(header steps input radio card list error-summary alert button),
+        components: ~w(header steps input radio fieldset card list table error-summary alert button),
         width: "xl",
         structure: [
           "Título, `steps` com a etapa atual e só os campos da etapa",
@@ -203,6 +203,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "erro",
             "Etapa com erro",
             "Continuar com um campo inválido: a etapa não avança e diz o que corrigir."
+          ),
+          variant(
+            "itens",
+            "Etapa dos itens",
+            "Uma etapa com linhas repetidas: adicionar, remover e ver o erro de cada uma.",
+            ["Continuar só avança com todas as linhas válidas; Voltar mantém o que foi digitado."]
           ),
           variant(
             "revisao",
