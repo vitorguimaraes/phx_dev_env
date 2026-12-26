@@ -233,7 +233,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
           {"steps", "Cada etapa tem URL"},
           {"flash", "pede uma tela de sucesso"},
           {"header", "Toda tela do app começa com ele"},
-          {"tab", "Ficam abaixo do `header`"}
+          {"tab", "Ficam abaixo do `header`"},
+          {"toggle", "vale ao salvar"}
         ] do
       assert read(root, "design/componentes/#{component}.md") =~ rule, component
     end

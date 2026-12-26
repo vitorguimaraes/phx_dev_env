@@ -661,10 +661,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         forbidden: "Menu próprio imitando um `select`."
       ),
       entry("checkbox", "Caixa de seleção", "entrada", Core, :input,
-        when: "Ligar ou desligar uma opção que vale ao enviar o formulário.",
+        when: "Marcar uma ou várias opções em um formulário, ou aceitar algo.",
         rule:
-          "`checkbox` para várias opções, `radio` para uma só, `toggle` para o que vale na hora.",
-        when_not: "Efeito imediato: use `toggle`. Uma opção entre várias: `radio`.",
+          "`checkbox` para várias opções, `radio` para uma só, `toggle` para ligar e desligar.",
+        when_not: "Ligar e desligar uma configuração: use `toggle`. Uma opção entre várias: `radio`.",
         states: "Marcado, desmarcado, erro, desabilitado.",
         keyboard: "Tab foca; Espaço marca.",
         example: ~S"""
@@ -683,8 +683,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         forbidden: "Nenhuma opção padrão quando a escolha é obrigatória e há uma óbvia."
       ),
       entry("toggle", "Chave", "entrada", DataInput, :toggle,
-        when: "Ligar ou desligar algo, de preferência com efeito imediato.",
-        rule: "Vale na hora, sem botão de salvar.",
+        when: "Ligar ou desligar uma configuração ou um estado, como \"ativo\".",
+        rule:
+          "Fora de formulário, vale na hora. Em formulário com botão de salvar, vale ao salvar.",
         when_not: "Aceite de termos: use `checkbox`.",
         states: "Ligado, desligado, desabilitado.",
         keyboard: "Tab foca; Espaço alterna.",
