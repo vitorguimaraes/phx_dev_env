@@ -291,11 +291,13 @@ if [[ "$use_ecto" == y ]]; then
     check "database service in the CI" grep -q 'db_service:' .github/workflows/ci.yml
     check "Dependabot updates the Postgres image" grep -q 'package-ecosystem: docker-compose' .github/dependabot.yml
     check "Ecto.Repo callbacks hint in AGENTS.md" grep -q "Ecto.Repo functions are callbacks" AGENTS.md
+    check "amounts in reais with a type of the app, said in AGENTS.md" bash -c 'test -f "test/$0/money_test.exs" && grep -q "^defmodule $1.Money do" "lib/$0/money.ex" && grep -qF "field :price, $1.Money" AGENTS.md' "$name" "$module"
 else
     check "no database service" bash -c "! docker compose config --services | grep -qx db_service"
     check "no database variables" bash -c '! grep -qE "POSTGRES|DATABASE_URL|DB_" .env'
     check "no database in the CI" bash -c '! grep -q "db_service" .github/workflows/ci.yml'
     check "no Postgres in Dependabot" bash -c '! grep -q "docker-compose" .github/dependabot.yml'
+    check "no type of amounts without Ecto" bash -c '[[ ! -e lib/$0/money.ex && ! -e test/$0/money_test.exs ]] && ! grep -qF ".Money" AGENTS.md' "$name"
     check "no database rules in AGENTS.md" bash -c '! grep -q "The database host is" AGENTS.md && ! grep -q "Ecto.Repo functions" AGENTS.md'
 fi
 

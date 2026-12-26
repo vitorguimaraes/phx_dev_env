@@ -74,6 +74,7 @@ Depois, ele:
 - adiciona as convenções do projeto ao `AGENTS.md` (Docker, commits, testes, UI e idioma) e cria o `CLAUDE.md`, que o importa;
 - adiciona um hook `commit-msg` que valida mensagens no formato `<gitmoji> <type>(<scope>): <description>`;
 - define `pt_BR` como locale padrão e deixa em português, pelo Gettext, os erros de validação do Ecto, os textos do layout e dos componentes, os textos fixos das telas do `mix phx.gen.live` e do `mix phx.gen.html` (os nomes dados ao gerador ficam como foram escritos) e as páginas de erro (em desenvolvimento, o Phoenix segue mostrando a tela de depuração);
+- com Ecto, traz o tipo `Money` para valores em reais: o campo aceita "12,50" e a tela mostra "R$ 12,50";
 - troca a página inicial do `phx.new` por uma simples em português, com o nome do projeto;
 - troca os Heroicons pelos ícones do [`Lucide`](https://lucide.dev/icons), inclusive nos geradores `mix phx.gen.*` (veja `templates/icons/`);
 - adiciona [`credo`](https://github.com/rrrene/credo), [`sobelow`](https://github.com/nccgroup/sobelow), [`mix_audit`](https://github.com/mirego/mix_audit) e [`mix_test_watch`](https://github.com/lpil/mix-test.watch) como dependências de dev/test, com o Credo, o Sobelow, o `mix deps.audit` e o `mix hex.audit` no `mix precommit`;

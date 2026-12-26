@@ -107,6 +107,13 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   and scroll features) over a JS hook written by hand. When the `modern-web-guidance` skill is
   available, search it before writing JS or CSS for a UI behavior, and apply its guides within
   these rules (theme colors only, no inline event handlers)
+<!-- db:start -->
+- Amounts in reais use the type `__APP_MODULE__.Money` (`lib/__APP__/money.ex`), never a bare
+  `:decimal` field, which does not read "12,50": `field :price, __APP_MODULE__.Money` in the schema
+  (`add :price, :decimal` in the migration; a generator takes `price:decimal`, then change the type
+  of the field), a text input with `value={__APP_MODULE__.Money.input_value(@form[:price].value)}`
+  and `inputmode="decimal"`, and `__APP_MODULE__.Money.format/1` to show it ("R$ 1.234,56")
+<!-- db:end -->
 - Accessibility: every input has a `label`, icon-only buttons have `aria-label`
 - When reviewing with the `web-design-guidelines` skill (optional), these conventions win over
   its rules, which assume React and English text:

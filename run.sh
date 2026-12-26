@@ -1240,6 +1240,12 @@ for file in templates/components/ui/*.ex; do
     render "$file" "lib/${project_name}_web/components/ui/$(basename "$file")"
 done
 render templates/components/ui.ex "lib/${project_name}_web/components/ui.ex"
+# amounts in reais, typed and shown as "1.234,56": the :decimal of Ecto does not read the comma
+if [[ "$use_ecto" == y ]]; then
+    mkdir -p "lib/${project_name}" "test/${project_name}"
+    sed "s/__APP_MODULE__/$app_module/g" templates/money.ex > "lib/${project_name}/money.ex"
+    sed "s/__APP_MODULE__/$app_module/g" templates/money_test.exs > "test/${project_name}/money_test.exs"
+fi
 web_file="lib/${project_name}_web.ex"
 sed -i -E "s/^( *)import ${web_module}\.CoreComponents\$/&\n\1use ${web_module}.UI/" "$web_file"
 grep -q "use ${web_module}.UI" "$web_file" || die "Could not import the components in $web_file."

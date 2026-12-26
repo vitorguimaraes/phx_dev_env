@@ -144,6 +144,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     - Ícones: `<.icon name="lucide-..." />`. Logo: `<.logo />`, sem alterá-lo.
     - Data na tela como dd/mm/aaaa (`Calendar.strftime(data, "%d/%m/%Y")`); com hora,
       dd/mm/aaaa HH:MM (`"%d/%m/%Y %H:%M"`). Vale em lista, detalhe, subtítulo e histórico.
+    - Valor em reais como R$ 1.234,56, e no campo do formulário com vírgula nos centavos. Com Ecto,
+      o app tem o tipo e a formatação prontos: o módulo `Money`, descrito no `AGENTS.md`.
     - Funciona a partir de 320 px; `<.table>` já rola na própria moldura e empilha as linhas
       no celular.
     - Toda tela com dados trata carregando, vazio e erro.
