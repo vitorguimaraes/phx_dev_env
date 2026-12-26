@@ -464,6 +464,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       frame_note(pattern, code),
       "Passe os textos por `gettext`, com o português como id: `gettext(\"Meus pedidos\")`.",
       data_note(code),
+      summary_note(code),
       String.contains?(code, "<.status_badge") &&
         "O `kind` e o texto de cada status saem de uma função por recurso, como `order_kind/1`.",
       String.contains?(code, "<.tabs") &&
@@ -540,6 +541,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
         "sensível): nelas, use `header={!!@current_scope}`, para o menu da conta dar a saída."
 
     if signed_in, do: without <> session, else: without
+  end
+
+  defp summary_note(code) do
+    String.contains?(code, "<.error_summary") &&
+      "`@submitted?` começa `false` e vira `true` quando salvar ou continuar falha: antes " <>
+        "disso, o resumo apareceria enquanto a pessoa ainda digita. Em etapas, volta a " <>
+        "`false` ao avançar."
   end
 
   defp data_note(code) do

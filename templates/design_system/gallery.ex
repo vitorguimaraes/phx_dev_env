@@ -512,6 +512,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     """
   end
 
+  defp render_demo(%{id: "error-summary"} = assigns) do
+    errors = [name: {"não pode ficar em branco", []}, email: {"precisa ter um domínio", []}]
+    assigns = assign(assigns, form: to_form(%{}, as: :summary, errors: errors))
+
+    ~H"""
+    <.error_summary form={@form} fields={[name: "Nome", email: "E-mail"]} />
+    <.error_summary form={@form} fields={[email: "E-mail"]} action="continue" />
+    """
+  end
+
   defp render_demo(%{id: "flash"} = assigns) do
     ~H"""
     <div class="relative h-44 [transform:translateZ(0)]">

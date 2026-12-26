@@ -255,6 +255,9 @@ check "upload, filter and rating texts through gettext" has_gettext "$components
     "Solte o arquivo aqui ou clique para escolher" "Enviado" "Remover %{name}" "Envio de %{name}" \
     "O arquivo é grande demais" "Este tipo de arquivo não é aceito" "Há arquivos demais" \
     "O envio falhou: tente de novo" "Todos" "%{star} de %{max}"
+check "error summary texts through gettext" has_gettext "$components/ui/feedback.ex" \
+    "Corrija %{count} campo para salvar" "Corrija %{count} campo para continuar" \
+    "%{fields} precisa de atenção." "%{fields} precisam de atenção." "%{items} e %{last}"
 check "navigation texts through gettext" has_gettext "$components/ui/navigation.ex" "Trilha" "Paginação" "Página anterior" "Página %{page}" "Próxima página"
 check "bulk bar and modal texts through gettext" has_gettext "$components/ui/actions.ex" "%{count} item selecionado" "Limpar seleção" "Fechar"
 check "loading, drawer, timeline and code texts through gettext" bash -c '

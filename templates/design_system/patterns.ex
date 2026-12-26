@@ -134,11 +134,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("formulario", "Formulário com erros", "Criar ou editar um item.",
         map: "Criar ou editar",
-        components: ~w(header input fieldset radio toggle alert button upload),
+        components: ~w(header input fieldset radio toggle error-summary alert button upload),
         width: "xl",
         structure: [
           "Uma coluna, rótulo acima do campo, grupos em fieldset",
-          "Erro abaixo do campo e um resumo em alert no topo",
+          "Erro abaixo do campo e, depois de tentar salvar, o `<.error_summary>` no topo",
           "Ação principal e cancelar ao fim; enquanto envia, o botão fica desabilitado e diz “Salvando…”"
         ],
         states: "Inválido, enviando, salvo (flash)",
@@ -185,7 +185,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("etapas", "Etapas", "Uma tarefa longa em partes de ordem fixa, uma dependendo da outra.",
         map: "Tarefa longa com ordem fixa",
-        components: ~w(header steps input radio card list alert button),
+        components: ~w(header steps input radio card list error-summary alert button),
         width: "xl",
         structure: [
           "Título, `steps` com a etapa atual e só os campos da etapa",

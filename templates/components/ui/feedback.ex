@@ -1,7 +1,7 @@
 defmodule __APP_WEB_MODULE__.UI.Feedback do
   @moduledoc """
-  Feedback: alert, empty state, loading, progress, radial progress, skeleton, toast and
-  tooltip. Flash messages are `CoreComponents.flash/1`.
+  Feedback: alert, error summary, empty state, loading, progress, radial progress, skeleton,
+  toast and tooltip. Flash messages are `CoreComponents.flash/1`.
   """
   use Phoenix.Component
   use Gettext, backend: __APP_WEB_MODULE__.Gettext
@@ -58,6 +58,64 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
       <div :if={@actions != []} class="flex gap-2">{render_slot(@actions)}</div>
     </div>
     """
+  end
+
+  @doc """
+  The summary at the top of a form: how many of its fields have an error, and which ones.
+  It shows nothing without an error. Each field still shows its own message below it.
+  """
+  attr :form, Phoenix.HTML.Form, required: true
+
+  attr :fields, :list,
+    required: true,
+    doc: "`[name: \"Nome\"]`: the fields and their labels, in the order of the screen"
+
+  attr :action, :string,
+    default: "save",
+    values: ~w(save continue),
+    doc: "what the errors keep the person from doing"
+
+  def error_summary(assigns) do
+    labels = for {field, label} <- assigns.fields, assigns.form[field].errors != [], do: label
+    assigns = assign(assigns, count: length(labels), labels: labels)
+
+    ~H"""
+    <.alert :if={@count > 0} kind="error" title={summary_title(@action, @count)}>
+      {summary_text(@labels)}
+    </.alert>
+    """
+  end
+
+  defp summary_title("save", count) do
+    ngettext("Corrija %{count} campo para salvar", "Corrija %{count} campos para salvar", count)
+  end
+
+  defp summary_title("continue", count) do
+    ngettext(
+      "Corrija %{count} campo para continuar",
+      "Corrija %{count} campos para continuar",
+      count
+    )
+  end
+
+  defp summary_text([label]), do: gettext("%{fields} precisa de atenção.", fields: label)
+
+  # "Nome, e-mail e CPF precisam de atenção."
+  defp summary_text([first | rest]) do
+    {others, [last]} = rest |> Enum.map(&inside_sentence/1) |> Enum.split(-1)
+    names = gettext("%{items} e %{last}", items: Enum.join([first | others], ", "), last: last)
+
+    gettext("%{fields} precisam de atenção.", fields: names)
+  end
+
+  # a label loses its capital inside the sentence, unless it starts with an acronym
+  defp inside_sentence(label) do
+    if label =~ ~r/^\p{Lu}{2}/u do
+      label
+    else
+      {initial, others} = String.split_at(label, 1)
+      String.downcase(initial) <> others
+    end
   end
 
   attr :title, :string, required: true

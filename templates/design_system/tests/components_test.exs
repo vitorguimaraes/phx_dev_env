@@ -9,7 +9,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
   import __APP_WEB_MODULE__.UI.DataInput,
     only: [brasilia_today: 1, calendar: 1, filter: 1, radio_group: 1, toggle: 1, upload: 1]
-  import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
+  import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1, error_summary: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
   alias __APP_WEB_MODULE__.DesignSystem.Catalog
@@ -93,6 +93,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
         rows: [%{name: "Ana", status: "Pago", total: "R$ 1,00"}],
         form: Phoenix.Component.to_form(%{}, as: "example"),
         today: @date,
+        submitted?: true,
         flash: %{},
         selected: ["1"],
         uploads: %{receipt: upload_config()}
@@ -100,6 +101,53 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
       assert render_component(&compiled.example/1, assigns) =~ "<", component.id
     end
+  end
+
+  defp summary(errors, fields, action) do
+    form = Phoenix.Component.to_form(%{}, as: :customer, errors: errors)
+    assigns = %{form: form, fields: fields, action: action}
+
+    ~H"""
+    <.error_summary form={@form} fields={@fields} action={@action} />
+    """
+    |> rendered_to_string()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("[role=alert]")
+    |> LazyHTML.text()
+    |> String.split()
+    |> Enum.join(" ")
+  end
+
+  test "the summary of errors counts and names the fields of the screen, in their order" do
+    fields = [name: "Nome", email: "E-mail", tax_id: "CPF"]
+    message = {"inválido", []}
+
+    # two errors in one field count once, and a field that is not on the screen is left out
+    errors = [tax_id: message, email: message, email: message, other: message]
+    two = summary(errors, fields, "save")
+    assert two =~ "Corrija 2 campos para salvar"
+    assert two =~ "E-mail e CPF precisam de atenção."
+
+    three = summary([name: message, email: message, tax_id: message], fields, "save")
+    assert three =~ "Corrija 3 campos para salvar"
+    assert three =~ "Nome, e-mail e CPF precisam de atenção."
+
+    one = summary([tax_id: message], fields, "continue")
+    assert one =~ "Corrija 1 campo para continuar"
+    assert one =~ "CPF precisa de atenção."
+
+    assert summary([other: message], fields, "save") == ""
+    assert summary([], fields, "save") == ""
+  end
+
+  test "the screens with errors at the top count them with the summary" do
+    form = render_component(&Screens.screen/1, id: "formulario", variant: nil)
+    assert form =~ "Corrija 2 campos para salvar"
+    assert form =~ "Nome e e-mail precisam de atenção."
+
+    step = render_component(&Screens.screen/1, id: "etapas", variant: "erro")
+    assert step =~ "Corrija 1 campo para continuar"
+    assert step =~ "CEP precisa de atenção."
   end
 
   test "every component has a demo" do

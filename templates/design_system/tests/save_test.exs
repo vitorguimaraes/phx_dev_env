@@ -110,6 +110,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert read(root, "design/padroes/lista-sem-resultado.md") =~ "## Ao copiar"
     assert read(root, "design/padroes/vazio.md") =~ "no slot `:empty` dela"
     assert read(root, "design/padroes/sucesso.md") =~ "Nunca o `id` do banco"
+    assert read(root, "design/componentes/error-summary.md") =~ "<.error_summary"
+
+    for pattern <- ~w(formulario etapas-erro) do
+      document = read(root, "design/padroes/#{pattern}.md")
+      assert document =~ "<.error_summary"
+      assert document =~ "`@submitted?` começa `false`"
+    end
     selection = read(root, "design/padroes/lista-selecao.md")
     assert selection =~ "`select-row`, `select-all`, `clear-selection`"
     assert selection =~ "`push_hide_modal/2`"

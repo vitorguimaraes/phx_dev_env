@@ -524,6 +524,26 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         """,
         forbidden: "Detalhes técnicos ou stack trace no texto."
       ),
+      entry("error-summary", "Resumo de erros", "retorno", Feedback, :error_summary,
+        when: "No topo de um formulário que não pôde ser salvo ou continuado.",
+        rule:
+          "Mostre depois de a pessoa tentar: `:submitted?` começa `false` e vira `true` quando " <>
+            "salvar falha. Em `fields`, os campos na ordem da tela, cada um com o rótulo dele; o " <>
+            "erro de cada um continua abaixo do campo.",
+        when_not:
+          "Itens que se repetem (o erro vai na linha) ou falha que não é de um campo: use `alert`.",
+        states: "Sem erros (não aparece), um campo, vários campos; para salvar ou continuar.",
+        keyboard: "Não recebe foco. É um `alert`: o leitor de tela o anuncia quando aparece.",
+        example: ~S"""
+        <%!-- No mount: assign(socket, :submitted?, false). Vira true quando o salvar falha. --%>
+        <.error_summary :if={@submitted?} form={@form} fields={[name: "Nome", email: "E-mail"]} />
+        <.form for={@form} id="customer-form" phx-change="validate" phx-submit="save" novalidate>
+          <.input field={@form[:name]} label="Nome" />
+          <.input field={@form[:email]} type="email" label="E-mail" />
+        </.form>
+        """,
+        forbidden: "Escrever outro resumo à mão ou mostrá-lo enquanto a pessoa ainda digita."
+      ),
       entry("flash", "Mensagem passageira", "retorno", Core, :flash,
         when: "Retorno de uma ação (`put_flash/3`).",
         rule:

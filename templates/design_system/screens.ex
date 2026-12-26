@@ -608,13 +608,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     params = %{"name" => "", "email" => "ana@", "notes" => "", "person" => "person"}
     errors = [name: {"não pode ficar em branco", []}, email: {"precisa ter um domínio", []}]
     assigns = assign(assigns, form: to_form(params, as: :customer, errors: errors))
+    assigns = assign_new(assigns, :submitted?, fn -> true end)
 
     ~H"""
     <div class="mx-auto w-full max-w-xl space-y-4">
       <.header>Novo cliente</.header>
-      <.alert kind="error" title="Corrija 2 campos para salvar">
-        Nome e e-mail precisam de atenção.
-      </.alert>
+      <.error_summary :if={@submitted?} form={@form} fields={[name: "Nome", email: "E-mail"]} />
       <.form
         for={@form}
         id="customer-form"
@@ -764,6 +763,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     params = %{"zip" => "0100", "address" => "Rua das Acácias, 120", "shipping" => "normal"}
     errors = [zip: {"precisa ter 8 números", []}]
     assigns = assign(assigns, form: to_form(params, as: :delivery, errors: errors))
+    assigns = assign_new(assigns, :submitted?, fn -> true end)
 
     ~H"""
     <div class="mx-auto w-full max-w-xl space-y-4">
@@ -774,7 +774,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:step current>Entrega</:step>
         <:step>Revisão</:step>
       </.steps>
-      <.alert kind="error" title="Corrija 1 campo para continuar">O CEP precisa de atenção.</.alert>
+      <.error_summary :if={@submitted?} form={@form} fields={[zip: "CEP"]} action="continue" />
       <.form
         for={@form}
         id="delivery-step"
