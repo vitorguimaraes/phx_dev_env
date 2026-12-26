@@ -7,7 +7,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.Actions, only: [bulk_actions: 1, dropdown: 1, push_hide_modal: 2]
   import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
-  import __APP_WEB_MODULE__.UI.DataInput, only: [brasilia_today: 1, calendar: 1, filter: 1, upload: 1]
+  import __APP_WEB_MODULE__.UI.DataInput,
+    only: [brasilia_today: 1, calendar: 1, filter: 1, radio_group: 1, toggle: 1, upload: 1]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
@@ -418,6 +419,46 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
     assert Enum.count(LazyHTML.query(document, "label[phx-drop-target] input[type=file]")) == 1
     assert LazyHTML.text(document) =~ "PDF até 2 MB"
+  end
+
+  defp choices(params, errors) do
+    assigns = %{form: Phoenix.Component.to_form(params, as: :order, errors: errors)}
+
+    ~H"""
+    <.radio_group field={@form[:plan]} legend="Plano" options={[{"Mensal", 1}, {"Anual", 2}]} />
+    <.toggle field={@form[:news]} label="Novidades" />
+    """
+    |> rendered_to_string()
+    |> LazyHTML.from_fragment()
+  end
+
+  test "a radio group and a toggle of a form show the error below, once the field was used" do
+    errors = [plan: {"escolha um plano", []}, news: {"precisa ser aceito", []}]
+    shown = fn params -> params |> choices(errors) |> LazyHTML.query("p.text-error") end
+
+    # submitted: the fields are in the params, the group with nothing chosen included
+    sent = shown.(%{"plan" => "", "news" => "false"})
+    assert Enum.count(sent) == 2
+    assert Enum.count(LazyHTML.query(sent, "span.lucide-circle-alert.shrink-0")) == 2
+    assert LazyHTML.text(sent) =~ "escolha um plano"
+    assert LazyHTML.text(sent) =~ "precisa ser aceito"
+
+    assert Enum.empty?(shown.(%{}))
+    untouched = %{"plan" => "", "_unused_plan" => "", "news" => "false", "_unused_news" => ""}
+    assert Enum.empty?(shown.(untouched))
+  end
+
+  test "a radio group sends its name even with nothing chosen, and takes the value of the form" do
+    none = choices(%{}, [])
+    assert Enum.count(LazyHTML.query(none, "input[type=hidden][name='order[plan]'][value='']")) == 1
+    assert Enum.count(LazyHTML.query(none, "input[type=radio][name='order[plan]']")) == 2
+    assert Enum.empty?(LazyHTML.query(none, "input[type=radio][checked]"))
+
+    # the params have text, and the value of an option may be a number
+    chosen = choices(%{"plan" => "2"}, [])
+
+    assert chosen |> LazyHTML.query("input[type=radio][checked]") |> LazyHTML.attribute("value") ==
+             ["2"]
   end
 
   test "a button of a form can be one that does not submit it" do

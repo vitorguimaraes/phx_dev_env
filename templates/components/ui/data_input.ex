@@ -260,9 +260,19 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
 
   defp upload_error(assigns) do
     ~H"""
-    <p role="alert" class="mt-1.5 flex items-center gap-2 text-sm text-error">
+    <.field_error role="alert">{upload_message(@error)}</.field_error>
+    """
+  end
+
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  # as the error below a field of CoreComponents.input/1
+  defp field_error(assigns) do
+    ~H"""
+    <p class="mt-1.5 flex items-center gap-2 text-sm text-error" {@rest}>
       <.icon name="lucide-circle-alert" class="size-5 shrink-0" />
-      {upload_message(@error)}
+      {render_slot(@inner_block)}
     </p>
     """
   end
@@ -308,12 +318,24 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     """
   end
 
-  attr :name, :string, required: true
+  attr :field, Phoenix.HTML.FormField, default: nil, doc: "gives the name, value and errors"
+  attr :name, :string, default: nil, doc: "needed without a field"
   attr :legend, :string, required: true
   attr :options, :list, required: true, doc: "{label, value} pairs"
-  attr :value, :string, default: nil
+  attr :value, :any, default: nil
+  attr :errors, :list, default: [], doc: "the messages, without a field"
   attr :color, :string, default: "primary", values: @colors
   attr :size, :string, default: "md", values: @sizes
+
+  def radio_group(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+    errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
+
+    assigns
+    |> assign(field: nil, name: assigns.name || field.name)
+    |> assign(value: assigns.value || field.value)
+    |> assign(errors: Enum.map(errors, &translate_error/1))
+    |> radio_group()
+  end
 
   def radio_group(assigns) do
     colors = %{
@@ -340,17 +362,21 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     ~H"""
     <fieldset class="fieldset">
       <legend class="fieldset-legend">{@legend}</legend>
+      <%!-- a group with nothing chosen sends nothing: without this, used_input?/1 would keep
+          the error of a required choice from showing --%>
+      <input type="hidden" name={@name} value="" />
       <label :for={{text, value} <- @options} class="flex min-h-6 items-center gap-2 text-sm">
         <input
           type="radio"
           name={@name}
           value={value}
-          checked={value == @value}
+          checked={@value != nil and to_string(value) == to_string(@value)}
           aria-label={if text == "", do: @legend}
           class={["radio" | @classes]}
         />
         {text}
       </label>
+      <.field_error :for={error <- @errors}>{error}</.field_error>
     </fieldset>
     """
   end
@@ -429,6 +455,8 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   attr :name, :string, default: nil
   attr :checked, :boolean, default: false
   attr :label, :string, required: true
+  # declared, or the call of the first clause would drop it: rest is global
+  attr :errors, :list, default: [], doc: "the messages, without a field"
   attr :color, :string, default: "primary", values: @colors
   attr :size, :string, default: "md", values: @sizes
   attr :rest, :global, include: ~w(disabled required)
@@ -463,10 +491,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
       "xl" => "toggle-xl"
     }
 
-    assigns =
-      assigns
-      |> assign_new(:errors, fn -> [] end)
-      |> assign(classes: [colors[assigns.color], sizes[assigns.size]])
+    assigns = assign(assigns, classes: [colors[assigns.color], sizes[assigns.size]])
 
     ~H"""
     <div>
@@ -482,7 +507,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         />
         {@label}
       </label>
-      <p :for={error <- @errors} class="mt-1 text-sm text-error">{error}</p>
+      <.field_error :for={error <- @errors}>{error}</.field_error>
     </div>
     """
   end

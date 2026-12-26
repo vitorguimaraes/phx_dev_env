@@ -749,6 +749,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       options={[{"Mensal", "month"}, {"Anual", "year"}]}
       value="month"
     />
+    <.radio_group
+      name="demo-plan-error"
+      legend="Com erro"
+      options={[{"Mensal", "month"}, {"Anual", "year"}]}
+      errors={["escolha um plano"]}
+    />
     <.variations id="radio">
       <.row label="Cores e tamanhos">
         <.radio_group

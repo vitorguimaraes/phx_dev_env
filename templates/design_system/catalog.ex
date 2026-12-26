@@ -674,11 +674,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       ),
       entry("radio", "Opções exclusivas", "entrada", DataInput, :radio_group,
         when: "Uma escolha entre 2 a 5 opções visíveis.",
+        rule: "Em formulário, use `field`: ele traz o nome, o valor e o erro abaixo das opções.",
         when_not: "Muitas opções: use `select`.",
-        states: "Selecionada, desabilitada.",
+        states: "Selecionada, erro, desabilitada.",
         keyboard: "Setas trocam a opção.",
         example: ~S"""
-        <.radio_group name="plan" legend="Plano" options={[{"Mensal", "month"}, {"Anual", "year"}]} value="month" />
+        <.radio_group field={@form[:plan]} legend="Plano" options={[{"Mensal", "month"}, {"Anual", "year"}]} />
         """,
         forbidden: "Nenhuma opção padrão quando a escolha é obrigatória e há uma óbvia."
       ),

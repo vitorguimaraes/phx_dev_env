@@ -627,8 +627,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.input field={@form[:notes]} type="textarea" label="Observações" />
         </.fieldset>
         <.radio_group
-          name={@form[:person].name}
-          value={@form[:person].value}
+          field={@form[:person]}
           legend="Tipo"
           options={[{"Pessoa física", "person"}, {"Empresa", "company"}]}
         />
@@ -785,8 +784,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <.input field={@form[:zip]} label="CEP" inputmode="numeric" />
         <.input field={@form[:address]} label="Endereço" />
         <.radio_group
-          name={@form[:shipping].name}
-          value={@form[:shipping].value}
+          field={@form[:shipping]}
           legend="Envio"
           options={[{"Normal, 5 dias", "normal"}, {"Expresso, 1 dia", "express"}]}
         />
@@ -1088,8 +1086,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           </p>
           <.form for={@form} id="buy-form" phx-submit="add-to-cart" class="space-y-3" novalidate>
             <.radio_group
-              name={@form[:size].name}
-              value={@form[:size].value}
+              field={@form[:size]}
               legend="Numeração"
               options={[{"38", "38"}, {"39", "39"}, {"40", "40"}]}
             />
