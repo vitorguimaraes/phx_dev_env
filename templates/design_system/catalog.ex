@@ -156,7 +156,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("table", "Tabela", "exibicao", Core, :table,
         when: "Muitos itens com as mesmas colunas.",
         rule:
-          "O status usa `status_badge`, e a coluna de número leva `numeric`. A moldura, a rolagem e as linhas empilhadas no celular já vêm prontas. Para marcar linhas, use `selected` com a lista da página, nunca com `stream`, junto de `bulk_actions`. O que aparece sem nenhuma linha vai no slot `:empty`, também com `stream`: um `empty_state` com a ação de criar o primeiro item ou, com busca ou filtro, a de limpar.",
+          "O status usa `status_badge`, e a coluna de número leva `numeric`. A moldura, a rolagem e as linhas empilhadas no celular já vêm prontas. Para marcar linhas, use `selected` com a lista da página, nunca com `stream`, junto de `bulk_actions`. O que aparece sem nenhuma linha vai no slot `:empty`, também com `stream`: um `empty_state` com a ação de criar o primeiro item ou, com busca ou filtro, a de limpar. Com título próprio, use um `h2` acima da tabela, nunca um `card` em volta.",
         when_not: "Um item só: use `list`.",
         states:
           "Vazia (slot `:empty` com `empty-state`), carregando, linha clicável (`row_click`), com seleção.",

@@ -81,7 +81,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         structure: [
           "Título da página com a ação principal à direita",
           "Indicadores em linha (empilham no celular)",
-          "Conteúdo em cartões: tabela recente e resumo ao lado"
+          "Abaixo, a tabela recente sob um título, sem `card` em volta, e o resumo ao lado " <>
+            "em um cartão"
         ],
         states:
           "Carregando com skeleton, vazio com ação para criar o primeiro item, erro com tentar de novo"
@@ -208,6 +209,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "Revisão",
             "A última etapa: tudo o que foi informado, antes de concluir.",
             [
+              "Cada parte fica em um `card` com `list`. Itens repetidos vão em um `<.table>` " <>
+                "sob um `h2`, com o “Alterar” ao lado e sem `card` em volta: a tabela já tem " <>
+                "moldura.",
               "Depois de enviar, leve à tela de sucesso (`design/padroes/sucesso.md`) com " <>
                 "`push_navigate/2`."
             ]
@@ -286,12 +290,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Vazio inicial e vazio por filtro têm textos diferentes"
       ),
       pattern("carregando", "Carregando", "Enquanto os dados não chegam.",
-        components: ~w(skeleton),
+        components: ~w(skeleton loading),
         structure: [
-          "Skeleton no formato do conteúdo que vai chegar, sem `<.loading>` junto: ele é só " <>
-            "para ações pontuais, como dentro de um botão",
-          "O skeleton não é lido pelo leitor de tela: diga o que está carregando em um " <>
-            "`<p role=\"status\" class=\"sr-only\">`"
+          "Skeleton no formato do conteúdo que vai chegar; loading só em ações pontuais"
         ],
         states: "Depois de erro, troca para o padrão de erro"
       ),

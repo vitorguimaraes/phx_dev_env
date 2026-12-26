@@ -279,7 +279,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:stat title="Clientes novos" value="19" />
       </.stats>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <.card title="Pedidos recentes" class="lg:col-span-2">
+        <section class="space-y-2 lg:col-span-2">
+          <h2 class="text-lg font-semibold">Pedidos recentes</h2>
           <.table id="dashboard-orders" rows={@orders}>
             <:col :let={order} label="Pedido">{order.id}</:col>
             <:col :let={order} label="Cliente">{order.customer}</:col>
@@ -288,7 +289,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             </:col>
             <:col :let={order} label="Total" numeric>{order.total}</:col>
           </.table>
-        </.card>
+        </section>
         <.card title="Meta do mês">
           <div class="flex justify-center">
             <.radial_progress label="Meta atingida" value={80} color="primary" />
@@ -768,6 +769,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.header>Novo pedido</.header>
       <.steps label="Etapas do pedido">
         <:step done>Cliente</:step>
+        <:step done>Itens</:step>
         <:step current>Entrega</:step>
         <:step>Revisão</:step>
       </.steps>
@@ -798,11 +800,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "etapas", variant: "revisao"} = assigns) do
+    assigns = assign(assigns, items: @order_items)
+
     ~H"""
     <div class="mx-auto w-full max-w-xl space-y-4">
       <.header>Novo pedido</.header>
       <.steps label="Etapas do pedido">
         <:step done>Cliente</:step>
+        <:step done>Itens</:step>
         <:step done>Entrega</:step>
         <:step current>Revisão</:step>
       </.steps>
@@ -817,6 +822,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           </.button>
         </:actions>
       </.card>
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold">Itens</h2>
+          <.button variant="ghost" size="sm" navigate={~p"/design-system/preview/formulario?variant=itens"}>
+            Alterar<span class="sr-only"> os itens</span>
+          </.button>
+        </div>
+        <.table id="review-items" rows={@items}>
+          <:col :let={item} label="Produto">{item.product}</:col>
+          <:col :let={item} label="Quantidade" numeric>{item.quantity}</:col>
+          <:col :let={item} label="Preço" numeric>{item.price}</:col>
+          <:col :let={item} label="Total" numeric>{item.total}</:col>
+        </.table>
+      </section>
       <.card title="Entrega">
         <.list>
           <:item title="Endereço">Rua das Acácias, 120, 01001-000</:item>
@@ -847,6 +866,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.header>Novo pedido</.header>
       <.steps label="Etapas do pedido">
         <:step current>Cliente</:step>
+        <:step>Itens</:step>
         <:step>Entrega</:step>
         <:step>Revisão</:step>
       </.steps>
@@ -1146,8 +1166,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def screen(%{id: "carregando"} = assigns) do
     ~H"""
     <div class="space-y-4" aria-busy="true">
-      <.header>Pedidos</.header>
-      <p role="status" class="sr-only">Carregando os pedidos</p>
+      <.header>
+        Pedidos
+        <:actions><.loading label="Carregando os pedidos" /></:actions>
+      </.header>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <.skeleton class="h-24 w-full" />
         <.skeleton class="h-24 w-full" />
