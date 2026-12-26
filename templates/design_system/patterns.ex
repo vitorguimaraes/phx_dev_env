@@ -309,8 +309,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         states: "Sem detalhes técnicos nem stack trace na tela"
       ),
       pattern("sem-permissao", "Sem permissão", "A pessoa não pode ver a página.",
-        components: ~w(empty-state button),
-        structure: ["Título claro, sem revelar o que existe, e o caminho de volta"],
+        components: ~w(header empty-state button),
+        structure: [
+          "`<.header>` com o nome da seção, sem nada do item",
+          "Título claro, sem revelar o que existe, e o caminho de volta"
+        ],
         states: "Não mostrar dados do item"
       ),
       pattern("offline", "Offline", "A conexão caiu.",

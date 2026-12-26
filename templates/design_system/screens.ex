@@ -1196,10 +1196,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   def screen(%{id: "sem-permissao"} = assigns) do
     ~H"""
-    <div class="flex min-h-[24rem] flex-col justify-center">
+    <div class="space-y-4">
+      <.header>Pedidos</.header>
       <.empty_state title="Você não tem acesso a esta página" icon="lucide-lock">
         Peça acesso a quem administra a conta.
-        <:actions><.button variant="primary">Voltar ao início</.button></:actions>
+        <:actions>
+          <.button variant="primary" navigate="/design-system">Voltar ao início</.button>
+        </:actions>
       </.empty_state>
     </div>
     """

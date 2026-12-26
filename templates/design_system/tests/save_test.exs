@@ -122,6 +122,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert detail =~ ~s|<.table :if={@tab == "itens"}|
     assert read(root, "design/padroes/detalhe-nao-encontrado.md") =~ "<.header>Pedido</.header>"
     assert read(root, "design/padroes/erro.md") =~ "design/padroes/detalhe-nao-encontrado.md"
+    assert read(root, "design/padroes/sem-permissao.md") =~ "<.header>Pedidos</.header>"
     assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
     assert read(root, "design/padroes/modal-exclusao.md") =~ "`delete-address`"
     assert read(root, "design/padroes/etapas-revisao.md") =~ "design/padroes/sucesso.md"

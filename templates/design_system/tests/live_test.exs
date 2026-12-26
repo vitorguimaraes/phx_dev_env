@@ -1060,6 +1060,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "h1", "Pedido")
     assert has_element?(view, "[data-empty-state] h2", "Pedido não encontrado")
 
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/sem-permissao")
+    assert has_element?(view, "h1", "Pedidos")
+    assert has_element?(view, "[data-empty-state] a", "Voltar ao início")
+
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
     assert has_element?(view, "p[role=status]", "2 itens selecionados")
     view |> element("thead input[type=checkbox]") |> render_click()
