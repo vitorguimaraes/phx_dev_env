@@ -420,6 +420,21 @@ if [[ "$use_ecto" == y ]]; then
     in_app mix phx.gen.live Log Entry entries name:string tags:array:string days:array:date price:decimal
     sleep 1
     in_app mix phx.gen.html Diary Note notes name:string days:array:date price:decimal
+    # only lists: with one that has options, the pages and their tests take it; with none, the
+    # generators of the pages refuse the resource
+    sleep 1
+    in_app mix phx.gen.live Stock Tag tags tags:array:string days:array:date
+    refused() { # mix task, arguments
+        local output
+        output=$(in_app mix "$@" 2>&1) && return 1
+        grep -q "is a list without options" <<<"$output"
+    }
+    for task in phx.gen.live phx.gen.html; do
+        check "$task refuses a resource with only lists without options" \
+            refused "$task" Void Blank blanks days:array:date
+    done
+    check "a refused resource leaves no file" bash -c \
+        '[[ ! -e lib/$0/void && ! -e lib/$0_web/live/blank_live && ! -e lib/$0_web/controllers/blank_controller.ex ]]' "$name"
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     # with --auth the generators scope the resources to the user: their routes go where a log in
@@ -432,7 +447,7 @@ if [[ "$use_ecto" == y ]]; then
         html_after=$live_after
     fi
     # \1 is the indentation of the line before: mix format must find nothing to change
-    sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/items\", ItemLive.Index, :index\n\1live \"/items/new\", ItemLive.Form, :new\n\1live \"/items/:id\", ItemLive.Show, :show\n\1live \"/items/:id/edit\", ItemLive.Form, :edit\n\1live \"/entries\", EntryLive.Index, :index\n\1live \"/entries/new\", EntryLive.Form, :new\n\1live \"/entries/:id\", EntryLive.Show, :show\n\1live \"/entries/:id/edit\", EntryLive.Form, :edit|" "lib/${name}_web/router.ex"
+    sed -i -E "s|^( *)$live_after\$|&\n\n\1live \"/items\", ItemLive.Index, :index\n\1live \"/items/new\", ItemLive.Form, :new\n\1live \"/items/:id\", ItemLive.Show, :show\n\1live \"/items/:id/edit\", ItemLive.Form, :edit\n\1live \"/entries\", EntryLive.Index, :index\n\1live \"/entries/new\", EntryLive.Form, :new\n\1live \"/entries/:id\", EntryLive.Show, :show\n\1live \"/entries/:id/edit\", EntryLive.Form, :edit\n\1live \"/tags\", TagLive.Index, :index\n\1live \"/tags/new\", TagLive.Form, :new\n\1live \"/tags/:id\", TagLive.Show, :show\n\1live \"/tags/:id/edit\", TagLive.Form, :edit|" "lib/${name}_web/router.ex"
     sed -i -E "s|^( *)$html_after\$|&\n\1resources \"/brands\", BrandController\n\1resources \"/notes\", NoteController|" "lib/${name}_web/router.ex"
     check "select of the generated form in Portuguese" has_gettext "lib/${name}_web/live/item_live/form.ex" \
         "Escolha uma opção" "Opção 1" "Opção 2"

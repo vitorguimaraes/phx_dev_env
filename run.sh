@@ -1112,6 +1112,20 @@ for action in create update; do
         "for {key, value} <- schema.params.$action, not match?({:array, t} when t not in [:string, :integer], schema.attrs[key])"
 done
 
+# with only lists without options, there is nothing to fill in: the pages refuse the resource.
+# controller.ex and show.ex are the first templates that each generator writes
+for file in "$controller" "$show"; do
+    printf '%s%s\n' "$(<templates/generators/lists_only.eex)" "$(<"$file")" >"$file"
+done
+# a list with nothing selected sends [""] from the browser. The LiveView tests of a resource with
+# only lists send it too: without it, the params do not have the resource
+swap "$live_test" 'Mix.Phoenix.Schema.invalid_form_value()} %>' \
+    'Mix.Phoenix.Schema.invalid_form_value()} %><% lists_only = Enum.all?(schema.attrs, &match?({_, {:array, _}}, &1)) %><%= if lists_only do %>
+  # nothing selected in the lists, as the browser sends it
+  @nothing_selected <%= inspect(Map.new(for {key, {:array, t}} <- schema.attrs, t in [:string, :integer], do: {key, [""]})) %><% end %>'
+swap "$live_test" '|> render_change() =~' \
+    '|> render_change(<%= if lists_only do %><%= schema.singular %>: @nothing_selected<% end %>) =~'
+
 # the messages of Phoenix in the layout and in core_components, in Portuguese
 swap "$layouts" "We can't find the internet" 'Sem conexão com a internet'
 swap "$layouts" 'gettext("Attempting to reconnect")' 'gettext("Tentando reconectar")'

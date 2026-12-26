@@ -1,0 +1,12 @@
+<%
+  # with only lists that have no options (date, boolean…), the form has no field: it does not
+  # compile, and the generated tests fail. The generators of the pages refuse the resource, before
+  # writing any file (run.sh puts this at the top of the first template of each)
+  if schema.attrs != [] and
+       Enum.all?(schema.attrs, &match?({_, {:array, t}} when t not in [:string, :integer], &1)) do
+    Mix.raise(
+      "Every field of this resource is a list without options (date, boolean and the like), " <>
+        "so its pages would have nothing to fill in. Add a field of another type, as name:string."
+    )
+  end
+%>
