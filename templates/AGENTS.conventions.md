@@ -274,6 +274,8 @@ tests the screens together, for bugs and inconsistencies
 - DEVE tratar carregando, vazio e erro em telas com dados.
 - DEVE funcionar a partir de 320 px de largura.
 - DEVE definir o `page_title` de toda tela nova: é o nome que aparece na aba do navegador.
+- DEVE ligar toda tela nova do app às que já existem: a de criar, ao botão do topo e ao do estado
+  vazio da lista; sem lista, e as outras telas, a um link onde a pessoa vai procurá-las.
 - NUNCA declarar uma tela pronta sem rodar mix precommit.
 
 ### Qual tela seguir

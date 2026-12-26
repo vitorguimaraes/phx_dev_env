@@ -137,6 +137,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
              "<!-- design-system:inicio -->\n" <>
                Documents.interface() <> "<!-- design-system:fim -->"
 
+    assert read(root, "AGENTS.md") =~ "DEVE ligar toda tela nova do app"
     assert read(root, "assets/css/app.css") == @app_css
     assert read(root, "design/DESIGN.md") =~ "[button](componentes/button.md)"
     assert read(root, "design/componentes/button.md") =~ "| `variant` |"
