@@ -120,6 +120,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert detail =~ "`handle_params/3`"
     assert detail =~ "`push_hide_modal/2`"
     assert detail =~ ~s|<.table :if={@tab == "itens"}|
+    assert read(root, "design/padroes/detalhe-nao-encontrado.md") =~ "<.header>Pedido</.header>"
+    assert read(root, "design/padroes/erro.md") =~ "design/padroes/detalhe-nao-encontrado.md"
     assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
     assert read(root, "design/padroes/modal-exclusao.md") =~ "`delete-address`"
     assert read(root, "design/padroes/etapas-revisao.md") =~ "design/padroes/sucesso.md"

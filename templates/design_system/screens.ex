@@ -449,6 +449,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "detalhe", variant: "nao-encontrado"} = assigns) do
+    ~H"""
+    <div class="space-y-4">
+      <.breadcrumbs>
+        <:item navigate="/design-system">Pedidos</:item>
+        <:item>Pedido</:item>
+      </.breadcrumbs>
+      <.header>Pedido</.header>
+      <.empty_state title="Pedido não encontrado" icon="lucide-search-x">
+        Ele pode ter sido excluído, ou o endereço está errado.
+        <:actions>
+          <.button variant="primary" navigate="/design-system">Voltar aos pedidos</.button>
+        </:actions>
+      </.empty_state>
+    </div>
+    """
+  end
+
   def screen(%{id: "detalhe"} = assigns) do
     assigns = assign(assigns, items: @order_items, history: @order_history)
 

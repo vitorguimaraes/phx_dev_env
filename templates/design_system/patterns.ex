@@ -118,7 +118,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
           "Histórico em timeline, com quem fez, o quê e quando, do mais novo para o mais antigo",
           "Ação destrutiva em um cartão próprio, no fim da página, confirmada em modal"
         ],
-        states: "Carregando, não encontrado, sem permissão"
+        states: "Carregando, não encontrado, sem permissão",
+        variants: [
+          variant(
+            "nao-encontrado",
+            "Não encontrado",
+            "O endereço pede um registro que não existe ou foi excluído.",
+            [
+              "O topo continua, com os breadcrumbs e o `<.header>`: o `<.empty_state>` vai abaixo " <>
+                "dele, nunca no lugar da tela inteira."
+            ]
+          )
+        ]
       ),
       pattern("formulario", "Formulário com erros", "Criar ou editar um item.",
         map: "Criar ou editar",
@@ -284,7 +295,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       pattern("erro", "Erro", "Algo falhou ao carregar ou salvar.",
         components: ~w(empty-state alert button),
         structure: [
-          "O que aconteceu, em linguagem simples, e o que fazer: tentar de novo ou voltar"
+          "O que aconteceu, em linguagem simples, e o que fazer: tentar de novo ou voltar",
+          "O `<.header>` da tela continua acima do erro; para o registro que não existe, siga " <>
+            "`design/padroes/detalhe-nao-encontrado.md`"
         ],
         states: "Sem detalhes técnicos nem stack trace na tela"
       ),

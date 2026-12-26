@@ -1033,6 +1033,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     # in the place of the table, so that the copy also works with a stream
     assert has_element?(view, "table + div button", "Limpar busca")
 
+    {:ok, view, _html} =
+      live(conn, ~p"/design-system/preview/detalhe?variant=nao-encontrado")
+
+    # the top of the page stays above the empty state
+    assert has_element?(view, "h1", "Pedido")
+    assert has_element?(view, "[data-empty-state] h2", "Pedido não encontrado")
+
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
     assert has_element?(view, "p[role=status]", "2 itens selecionados")
     view |> element("thead input[type=checkbox]") |> render_click()
