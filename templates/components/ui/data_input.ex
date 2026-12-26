@@ -324,6 +324,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   attr :options, :list, required: true, doc: "{label, value} pairs"
   attr :value, :any, default: nil
   attr :errors, :list, default: [], doc: "the messages, without a field"
+  attr :disabled, :boolean, default: false, doc: "of the whole group, which then sends nothing"
   attr :color, :string, default: "primary", values: @colors
   attr :size, :string, default: "md", values: @sizes
 
@@ -360,7 +361,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     assigns = assign(assigns, classes: [colors[assigns.color], sizes[assigns.size]])
 
     ~H"""
-    <fieldset class="fieldset">
+    <fieldset class="fieldset" disabled={@disabled}>
       <legend class="fieldset-legend">{@legend}</legend>
       <%!-- a group with nothing chosen sends nothing: without this, used_input?/1 would keep
           the error of a required choice from showing --%>

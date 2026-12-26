@@ -509,6 +509,25 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
              ["2"]
   end
 
+  test "a disabled radio group is disabled as a whole, its empty value included" do
+    assigns = %{options: [{"Mensal", "month"}, {"Anual", "year"}]}
+
+    disabled =
+      ~H|<.radio_group name="plan" legend="Plano" options={@options} disabled />|
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+
+    assert Enum.count(LazyHTML.query(disabled, "fieldset[disabled] input[type=hidden]")) == 1
+    assert Enum.count(LazyHTML.query(disabled, "fieldset[disabled] input[type=radio]")) == 2
+
+    enabled =
+      ~H|<.radio_group name="plan" legend="Plano" options={@options} />|
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+
+    assert Enum.empty?(LazyHTML.query(enabled, "[disabled]"))
+  end
+
   test "a button of a form can be one that does not submit it" do
     assigns = %{}
 
