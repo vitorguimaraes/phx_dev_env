@@ -790,6 +790,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     end
   end
 
+  test "loads the content with skeletons only, and says so to screen readers", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/carregando")
+
+    assert has_element?(view, ".skeleton")
+    assert has_element?(view, ~s|p.sr-only[role="status"]|, "Carregando os pedidos")
+    refute has_element?(view, ".loading")
+  end
+
   test "leaves the tables of the model screens without a second frame", %{conn: conn} do
     for {path, id} <- [
           {~p"/design-system/preview/painel", "dashboard-orders"},
