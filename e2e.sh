@@ -216,6 +216,7 @@ check "a value typed wrong does not reach the server" bash -c 'grep -qF "el.vali
 check "the arrows move between the days of the calendar" bash -c 'grep -qF "[data-calendar] tbody button" assets/js/calendar_keys.js && grep -qxF "import \"./calendar_keys\"" assets/js/app.js'
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
 check "the icon of a field error keeps its size" grep -qF '<.icon name="lucide-circle-alert" class="size-5 shrink-0" />' "lib/${name}_web/components/core_components.ex"
+check "the message of an error is tied to its field" bash -c "test \$(grep -cF '{error_aria(@rest, @errors, @id || @name)}' lib/${name}_web/components/core_components.ex) = 4"
 check "a long word wraps in the flash" grep -qF '<div class="min-w-0 wrap-anywhere">' "lib/${name}_web/components/core_components.ex"
 check "flash fits a 320 px screen" grep -qF 'max-w-[calc(100vw-2rem)] sm:max-w-96' "lib/${name}_web/components/core_components.ex"
 check "the close button of the flash stands out" grep -qF 'opacity-80 group-hover:opacity-100' "lib/${name}_web/components/core_components.ex"

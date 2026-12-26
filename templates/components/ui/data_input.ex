@@ -7,7 +7,8 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   use Phoenix.Component
   use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
-  import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1, translate_error: 1]
+  import __APP_WEB_MODULE__.CoreComponents,
+    only: [icon: 1, translate_error: 1, error_aria: 3, error_id: 2]
 
   @colors ~w(neutral primary secondary accent info success warning error)
   @sizes ~w(xs sm md lg xl)
@@ -377,10 +378,13 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           checked={@value != nil and to_string(value) == to_string(@value)}
           aria-label={if text == "", do: @legend}
           class={["radio" | @classes]}
+          {error_aria(%{}, @errors, @name)}
         />
         {text}
       </label>
-      <.field_error :for={error <- @errors}>{error}</.field_error>
+      <.field_error :for={{error, i} <- Enum.with_index(@errors)} id={error_id(@name, i)}>
+        {error}
+      </.field_error>
     </fieldset>
     """
   end
@@ -507,11 +511,13 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           value="true"
           checked={@checked}
           class={["toggle" | @classes]}
-          {@rest}
+          {error_aria(@rest, @errors, @name)}
         />
         {@label}
       </label>
-      <.field_error :for={error <- @errors}>{error}</.field_error>
+      <.field_error :for={{error, i} <- Enum.with_index(@errors)} id={error_id(@name, i)}>
+        {error}
+      </.field_error>
     </div>
     """
   end

@@ -3,7 +3,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
   import Phoenix.Component, only: [sigil_H: 2]
   import Phoenix.LiveViewTest
-  import __APP_WEB_MODULE__.CoreComponents, only: [button: 1, table: 1]
+  import __APP_WEB_MODULE__.CoreComponents, only: [button: 1, input: 1, table: 1]
   import __APP_WEB_MODULE__.UI.Actions, only: [bulk_actions: 1, dropdown: 1, push_hide_modal: 2]
   import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
@@ -610,5 +610,43 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     ~r/class=(?:"([^"]*)"|\{([^}]*)\})/
     |> Regex.scan(source, capture: :all_but_first)
     |> Enum.flat_map(&String.split(Enum.join(&1, " "), [" ", "\"", "\n"], trim: true))
+  end
+
+  test "the message of an error is tied to its field" do
+    assigns = %{errors: ["can't be blank", "is too short"]}
+
+    html =
+      rendered_to_string(~H"""
+      <.input type="text" id="a" name="a" value="" errors={@errors} aria-describedby="hint" />
+      <.input type="select" id="b" name="b" value="" options={[]} errors={@errors} />
+      <.input type="textarea" id="c" name="c" value="" errors={@errors} />
+      <.input type="checkbox" id="d" name="d" errors={@errors} />
+      <.toggle name="e" label="E" errors={@errors} />
+      <.radio_group name="f" legend="F" options={[{"One", "1"}]} errors={@errors} />
+      <.input type="text" id="g" name="g" value="" />
+      """)
+
+    doc = LazyHTML.from_fragment(html)
+
+    for {id, key} <- [a: "a", b: "b", c: "c", d: "d"] do
+      control = LazyHTML.query(doc, "##{id}")
+      assert LazyHTML.attribute(control, "aria-invalid") == ["true"]
+      [described] = LazyHTML.attribute(control, "aria-describedby")
+      assert described =~ "#{key}-error-0 #{key}-error-1"
+    end
+
+    assert LazyHTML.attribute(LazyHTML.query(doc, "#a"), "aria-describedby") ==
+             ["hint a-error-0 a-error-1"]
+
+    for selector <- ["[type=checkbox][name=e]", "[type=radio][name=f]"] do
+      assert LazyHTML.attribute(LazyHTML.query(doc, selector), "aria-invalid") == ["true"]
+    end
+
+    for key <- ~w(a b c d e f), i <- 0..1 do
+      assert Enum.count(LazyHTML.query(doc, "##{key}-error-#{i}")) == 1
+    end
+
+    assert LazyHTML.attribute(LazyHTML.query(doc, "#g"), "aria-invalid") == []
+    assert LazyHTML.attribute(LazyHTML.query(doc, "#g"), "aria-describedby") == []
   end
 end

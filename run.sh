@@ -1090,6 +1090,34 @@ swap "$core_components" '        <select
         />
         <select
           id={@id}'
+# the message of an error is tied to its field (aria-describedby and aria-invalid): without that, a
+# screen reader does not say it when the field gets the focus
+perl -0pi -e 's{(def input\(%\{type: "checkbox"\}.*?)(?=  # Helper used by inputs)}{
+    my $inputs = $1;
+    $inputs =~ s/\{\@rest\}/{error_aria(\@rest, \@errors, \@id || \@name)}/g;
+    $inputs =~ s{( +)<\.error :for=\{msg <- \@errors\}>\{msg\}</\.error>}
+        {$1<.error :for={{msg, i} <- Enum.with_index(\@errors)} id={error_id(\@id || \@name, i)}>\n$1  {msg}\n$1</.error>}g;
+    $inputs
+}se' "$core_components"
+[[ $(grep -cF '{error_aria(@rest, @errors, @id || @name)}' "$core_components") == 4 ]] \
+    && [[ $(grep -cF 'id={error_id(@id || @name, i)}' "$core_components") == 4 ]] \
+    || die "Could not tie the error messages to the fields in $core_components."
+swap "$core_components" '<p class="mt-1.5 flex gap-2 items-center text-sm text-error">' \
+    '<p id={@id} class="mt-1.5 flex gap-2 items-center text-sm text-error">'
+swap "$core_components" '  # Helper used by inputs to generate form errors' '  @doc false
+  # the attributes of a control, plus the ones that tie it to the messages of its errors
+  def error_aria(rest, [], _key), do: rest
+
+  def error_aria(rest, errors, key) do
+    ids = Enum.map(0..(length(errors) - 1), &error_id(key, &1))
+    described = Enum.reject([rest[:"aria-describedby"] | ids], &is_nil/1)
+    Map.merge(rest, %{"aria-invalid": "true", "aria-describedby": Enum.join(described, " ")})
+  end
+
+  @doc false
+  def error_id(key, index), do: "#{key}-error-#{index}"
+
+  # Helper used by inputs to generate form errors'
 # Ecto casts that [""] to [], which validate_required accepts: in the schemas of the generators
 # with a list, an empty one is a value not given
 schema_template=priv/templates/phx.gen.schema/schema.ex.eex
