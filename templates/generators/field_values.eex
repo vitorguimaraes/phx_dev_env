@@ -112,4 +112,28 @@
         input
     end
   end
+
+  # the summary at the top of the form, with the fields that have an input, in their order (see
+  # without_options). Broken in lines, which mix format keeps for any number of fields
+  error_summary = fn attrs, indent ->
+    fields =
+      for {key, type} <- schema.attrs,
+          type != :map,
+          not match?({:array, item} when item not in [:string, :integer], type) do
+        ~s|#{key}: gettext("#{Phoenix.Naming.humanize(Atom.to_string(key))}")|
+      end
+
+    lines =
+      ["<.error_summary"] ++
+        Enum.map(attrs, &"  #{&1}") ++
+        ["  fields={[", Enum.map_join(fields, ",\n", &"    #{&1}"), "  ]}", "/>"]
+
+    pad = String.duplicate(" ", indent)
+
+    if fields == [] do
+      ""
+    else
+      "\n" <> (lines |> Enum.join("\n") |> String.replace(~r/^/m, pad))
+    end
+  end
 %>

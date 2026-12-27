@@ -646,6 +646,18 @@ swap "$html/resource_form.html.heex.eex" '>Cancel</.button>' '>{gettext("Cancela
 # balloon of the browser, but for a value typed wrong (see bad_input.js, below)
 swap "$form" 'phx-submit="save">' 'phx-submit="save" novalidate>'
 swap "$html/resource_form.html.heex.eex" 'action={@action}>' 'action={@action} novalidate>'
+# and, after a save that fails, a summary at the top says how many fields have an error and which
+# ones, as the "formulario" pattern asks. Without LiveView, the changeset only has errors then
+swap "$form" 'phx-submit="save" novalidate>' \
+    'phx-submit="save" novalidate><%= error_summary.([":if={@submitted?}", "form={@form}"], 8) %>'
+swap "$html/resource_form.html.heex.eex" 'action={@action} novalidate>' \
+    'action={@action} novalidate><%= error_summary.(["form={f}"], 2) %>'
+swap "$form" "|> assign(:return_to, return_to(params[\"return_to\"]))" \
+    "|> assign(:return_to, return_to(params[\"return_to\"]))
+     |> assign(:submitted?, false)"
+# the two saves, of the new record and of the edited one
+swap "$form" '{:noreply, assign(socket, form: to_form(changeset))}' \
+    '{:noreply, assign(socket, form: to_form(changeset), submitted?: true)}'
 
 html_test=$html/controller_test.exs.eex
 swap "$html_test" 'Listing <%= schema.human_plural %>' '<%= schema.human_plural %>'
