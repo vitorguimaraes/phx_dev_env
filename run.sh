@@ -1355,6 +1355,11 @@ swap assets/js/app.js "$topbar" "$topbar
 import choiceFocus from \"./choice_focus\""
 swap assets/js/app.js '  dom: rowFocus,' '  dom: choiceFocus(rowFocus),'
 
+# after a save that fails, the focus goes to the <.error_summary>, which may be off the screen
+cp templates/components/error_focus.js assets/js/error_focus.js
+swap assets/js/app.js "$topbar" "$topbar
+import \"./error_focus\""
+
 # one stop of Tab for the days of the <.calendar>, and the arrows between them
 cp templates/components/calendar_keys.js assets/js/calendar_keys.js
 swap assets/js/app.js "$topbar" "$topbar

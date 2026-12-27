@@ -63,6 +63,7 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
   @doc """
   The summary at the top of a form: how many of its fields have an error, and which ones.
   It shows nothing without an error. Each field still shows its own message below it.
+  After a save that fails, it takes the focus (assets/js/error_focus.js).
   """
   attr :form, Phoenix.HTML.Form, required: true
 
@@ -80,9 +81,16 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     assigns = assign(assigns, count: length(labels), labels: labels)
 
     ~H"""
-    <.alert :if={@count > 0} kind="error" title={summary_title(@action, @count)}>
-      {summary_text(@labels)}
-    </.alert>
+    <div
+      :if={@count > 0}
+      data-error-summary={@form.name}
+      tabindex="-1"
+      class="scroll-mt-2 rounded-box focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <.alert kind="error" title={summary_title(@action, @count)}>
+        {summary_text(@labels)}
+      </.alert>
+    </div>
     """
   end
 

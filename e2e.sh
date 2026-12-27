@@ -11,8 +11,9 @@
 #
 # With playwright-cli on the machine, it also tests in a browser what the row_focus.js of the
 # generated project does with the focus, that its bad_input.js holds a form with a value typed
-# wrong, that its calendar_keys.js moves between the days of the calendar and that its
-# choice_focus.js keeps the focus on a radio or checkbox (templates/e2e/).
+# wrong, that its calendar_keys.js moves between the days of the calendar, that its
+# choice_focus.js keeps the focus on a radio or checkbox and that its error_focus.js takes it to the
+# summary of the errors (templates/e2e/).
 # Without it, those tests are skipped.
 
 set -e
@@ -215,6 +216,7 @@ check "skip link target and logo description in the layout" bash -c "! grep -q '
 check "table with frame and selection, Layouts.app with a width option" bash -c "grep -qF 'attr :selected, :list' lib/${name}_web/components/core_components.ex && grep -qF 'attr :width, :string' lib/${name}_web/components/layouts.ex && grep -q 'width=\"xl\"' priv/templates/phx.gen.live/form.ex.eex"
 check "the focus stays when a row of a stream leaves the page" bash -c 'grep -q onPatchEnd assets/js/row_focus.js && grep -qF "import rowFocus from \"./row_focus\"" assets/js/app.js && grep -qxF "  dom: choiceFocus(rowFocus)," assets/js/app.js'
 check "a value typed wrong does not reach the server" bash -c 'grep -qF "el.validity.badInput" assets/js/bad_input.js && grep -qxF "import \"./bad_input\"" assets/js/app.js'
+check "a save that fails takes the focus to the summary" bash -c 'grep -qF "data-error-summary" assets/js/error_focus.js && grep -qxF "import \"./error_focus\"" assets/js/app.js'
 check "a moved radio or checkbox keeps the focus" bash -c 'grep -qF "dom: choiceFocus(rowFocus)," assets/js/app.js && grep -qxF "import choiceFocus from \"./choice_focus\"" assets/js/app.js'
 check "the arrows move between the days of the calendar" bash -c 'grep -qF "[data-calendar] tbody button" assets/js/calendar_keys.js && grep -qxF "import \"./calendar_keys\"" assets/js/app.js'
 check "no transition-all or left animation" bash -c "! grep -qE 'transition-all|transition-\[left\]' lib/${name}_web/components/{core_components,layouts}.ex"
@@ -652,10 +654,10 @@ check "keeps the interface rules of AGENTS.md as generated" git diff --quiet -- 
 in_browser=n
 if command -v playwright-cli >/dev/null; then
     in_browser=y
-    for page in row_focus bad_input calendar_keys choice_focus; do
+    for page in row_focus bad_input calendar_keys choice_focus error_focus; do
         sed "s/__APP_WEB_MODULE__/${module}Web/g" "$work/e2e/${page}_live.ex" >"lib/${name}_web/live/${page}_live.ex"
     done
-    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive\n\1live "/bad-input", BadInputLive\n\1live "/calendar-keys", CalendarKeysLive\n\1live "/choice-focus", ChoiceFocusLive|' "lib/${name}_web/router.ex"
+    sed -i -E 's|^( *)get "/", PageController, :home$|&\n\1live "/row-focus", RowFocusLive\n\1live "/bad-input", BadInputLive\n\1live "/calendar-keys", CalendarKeysLive\n\1live "/choice-focus", ChoiceFocusLive\n\1live "/error-focus", ErrorFocusLive|' "lib/${name}_web/router.ex"
 fi
 
 printf "\n== Server\n"
@@ -808,11 +810,19 @@ else
     printf "  skip  choice_focus.js: playwright-cli is not installed\n"
 fi
 
+printf "\n== Error summary in the browser\n"
+if [[ "$in_browser" == y ]]; then
+    browser_test error_focus.js error-focus summary
+else
+    printf "  skip  error_focus.js: playwright-cli is not installed\n"
+fi
+
 # the pages of the browser tests leave the project: one kept by --keep has to pass mix precommit,
 # and they stay out of the release
 rm -f "lib/${name}_web/live/row_focus_live.ex" "lib/${name}_web/live/bad_input_live.ex" \
-    "lib/${name}_web/live/calendar_keys_live.ex" "lib/${name}_web/live/choice_focus_live.ex"
-sed -i -E '/(RowFocus|BadInput|CalendarKeys|ChoiceFocus)Live/d' "lib/${name}_web/router.ex"
+    "lib/${name}_web/live/calendar_keys_live.ex" "lib/${name}_web/live/choice_focus_live.ex" \
+    "lib/${name}_web/live/error_focus_live.ex"
+sed -i -E '/(RowFocus|BadInput|CalendarKeys|ChoiceFocus|ErrorFocus)Live/d' "lib/${name}_web/router.ex"
 
 if [[ "$build_release" == y ]]; then
     printf "\n== Production image\n"
