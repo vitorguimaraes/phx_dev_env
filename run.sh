@@ -1328,6 +1328,12 @@ cp templates/components/bad_input.js assets/js/bad_input.js
 swap assets/js/app.js "$topbar" "$topbar
 import \"./bad_input\""
 
+# the focus of a radio or checkbox that a patch moves, which LiveView only gives back to other fields
+cp templates/components/choice_focus.js assets/js/choice_focus.js
+swap assets/js/app.js "$topbar" "$topbar
+import choiceFocus from \"./choice_focus\""
+swap assets/js/app.js '  dom: rowFocus,' '  dom: choiceFocus(rowFocus),'
+
 # one stop of Tab for the days of the <.calendar>, and the arrows between them
 cp templates/components/calendar_keys.js assets/js/calendar_keys.js
 swap assets/js/app.js "$topbar" "$topbar
