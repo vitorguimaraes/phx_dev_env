@@ -8,7 +8,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
   import __APP_WEB_MODULE__.UI.Brand, only: [logo: 1]
   import __APP_WEB_MODULE__.UI.DataDisplay, only: [badge: 1, status_badge: 1]
   import __APP_WEB_MODULE__.UI.DataInput,
-    only: [brasilia_today: 1, calendar: 1, filter: 1, radio_group: 1, toggle: 1, upload: 1]
+    only: [
+      brasilia_today: 1,
+      calendar: 1,
+      filter: 1,
+      radio_group: 1,
+      range: 1,
+      toggle: 1,
+      upload: 1
+    ]
   import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1, error_summary: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
@@ -431,13 +439,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     end
   end
 
-  # these two labels are not the .label of daisyUI, which theme.css lets wrap
-  test "the labels of the radio group and of the toggle wrap anywhere" do
+  # these labels are not the .label of daisyUI, which theme.css lets wrap
+  test "the labels of the radio group, of the toggle and of the range wrap anywhere" do
     assigns = %{}
 
     for html <- [
           ~H|<.radio_group name="r" legend="Cliente" options={[{"Ana", 1}]} />|,
-          ~H|<.toggle name="t" label="Ativo" />|
+          ~H|<.toggle name="t" label="Ativo" />|,
+          ~H|<.range name="p" label="Preço máximo" value={50} />|
         ] do
       labels = html |> rendered_to_string() |> LazyHTML.from_fragment() |> LazyHTML.query("label")
       assert [classes] = LazyHTML.attribute(labels, "class")

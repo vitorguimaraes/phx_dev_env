@@ -421,7 +421,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     assigns = assign(assigns, classes: [colors[assigns.color], sizes[assigns.size]])
 
     ~H"""
-    <label class="flex flex-col gap-1 text-sm">
+    <label class="flex flex-col gap-1 text-sm wrap-anywhere">
       <span>{@label}</span>
       <input
         type="range"
