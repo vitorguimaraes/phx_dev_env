@@ -105,7 +105,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
     </.heading>
 
     <div class="mb-4 rounded-box border border-base-300 p-3">
-      <p id="wcag-summary" role="status" class="flex items-center gap-2 text-sm font-semibold">
+      <p id="wcag-summary" aria-live="polite" class="flex items-center gap-2 text-sm font-semibold">
         <.icon
           name={if @summary.failing?, do: "lucide-triangle-alert", else: "lucide-circle-check"}
           class={["size-4 shrink-0", (@summary.failing? && "text-error") || "text-success"]}

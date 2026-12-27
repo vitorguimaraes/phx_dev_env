@@ -439,7 +439,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       <div
         id="copy-status"
         class="toast toast-top toast-center z-50"
-        role="status"
+        aria-live="polite"
         phx-update="ignore"
       >
         <span data-copy-message class="alert hidden shadow-md"></span>

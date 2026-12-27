@@ -34,7 +34,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
       data-width={@width}
       class="flex h-[70dvh] min-h-112 gap-3"
     >
-      <p :if={!@connected} role="status" class="m-auto text-sm text-base-content/70">
+      <p :if={!@connected} aria-live="polite" class="m-auto text-sm text-base-content/70">
         Carregando a prévia…
       </p>
       <div

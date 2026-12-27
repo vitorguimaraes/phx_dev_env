@@ -114,7 +114,7 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
       }
     >
       <%!-- always in the page, so screen readers hear the count change --%>
-      <p role="status" class="text-sm font-semibold">
+      <p aria-live="polite" class="text-sm font-semibold">
         {if @count > 0,
           do: ngettext("%{count} item selecionado", "%{count} itens selecionados", @count)}
       </p>

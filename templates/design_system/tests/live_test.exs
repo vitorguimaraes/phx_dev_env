@@ -678,7 +678,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "dialog#css-dialog")
 
     render_hook(view, "copied", %{"ok" => true})
-    assert has_element?(view, "#css-dialog [role=status] p", "CSS copiado.")
+    assert has_element?(view, "#css-dialog [aria-live=polite]:not([role]) p", "CSS copiado.")
     refute has_element?(view, "#flash-group #flash-info")
   end
 
@@ -873,11 +873,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     ])
     |> render_upload("nota.pdf")
 
-    assert has_element?(view, "#component-upload p[role=status]", "Enviado")
+    assert has_element?(view, "#component-upload p[aria-live=polite]:not([role])", "Enviado")
 
     view |> element("#component-upload button[aria-label='Remover nota.pdf']") |> render_click()
 
-    refute has_element?(view, "#component-upload p[role=status]")
+    refute has_element?(view, "#component-upload p[aria-live=polite]:not([role])")
   end
 
   test "changes the page of the pagination example", %{conn: conn} do
@@ -970,7 +970,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     render_upload(receipt, "nota.pdf", 50)
     assert has_element?(view, "#expense-form progress[value='50']")
     render_upload(receipt, "nota.pdf", 50)
-    assert has_element?(view, "#expense-form p[role=status]", "Enviado")
+    assert has_element?(view, "#expense-form p[aria-live=polite]:not([role])", "Enviado")
     refute has_element?(view, "#expense-form progress")
     # what was typed survives the render of the upload
     assert has_element?(view, "#expense_description[value='Hotel']")
@@ -1135,11 +1135,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "[data-empty-state] a", "Voltar ao início")
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
-    assert has_element?(view, "p[role=status]", "2 itens selecionados")
+    assert has_element?(view, "p[aria-live=polite]:not([role])", "2 itens selecionados")
     view |> element("thead input[type=checkbox]") |> render_click()
-    assert has_element?(view, "p[role=status]", "4 itens selecionados")
+    assert has_element?(view, "p[aria-live=polite]:not([role])", "4 itens selecionados")
     view |> element("input[phx-value-id='1042']") |> render_click()
-    assert has_element?(view, "p[role=status]", "3 itens selecionados")
+    assert has_element?(view, "p[aria-live=polite]:not([role])", "3 itens selecionados")
     view |> element("button", "Limpar seleção") |> render_click()
     refute has_element?(view, "input[type=checkbox][checked]")
 

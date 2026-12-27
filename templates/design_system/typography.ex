@@ -336,7 +336,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
           </button>
         </div>
 
-        <p :if={@applying} role="status" class="mt-2 flex items-center gap-2 text-xs">
+        <p :if={@applying} aria-live="polite" class="mt-2 flex items-center gap-2 text-xs">
           <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
           Baixando {@applying}…
         </p>

@@ -40,7 +40,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
           </button>
         </div>
         {render_slot(@inner_block)}
-        <div role="status">
+        <div aria-live="polite">
           <p
             :for={{kind, message} <- @flash}
             class={["alert mt-3 text-sm", (kind == "error" && "alert-error") || "alert-info"]}
@@ -338,7 +338,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
           >
             Aa
           </span>
-          <p id="picker-contrast" role="status" class="text-xs">
+          <p id="picker-contrast" aria-live="polite" aria-atomic="true" class="text-xs">
             <span class="block font-bold">{grade(@ratio)}</span>
             {Editor.ratio_text(@ratio)} com {@against}
           </p>

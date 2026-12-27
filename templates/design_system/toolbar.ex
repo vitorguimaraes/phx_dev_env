@@ -73,7 +73,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Toolbar do
     <div class="flex items-center gap-1 max-sm:mr-auto">
       <p
         id="status"
-        role="status"
+        aria-live="polite" aria-atomic="true"
         title={@sentence}
         class="flex items-center gap-2 whitespace-nowrap text-sm"
       >

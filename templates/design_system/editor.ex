@@ -380,7 +380,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     <p
       :if={@missing != []}
       id={"role-#{@token}-weights"}
-      role="status"
+      aria-live="polite" aria-atomic="true"
       class={["mt-1 flex gap-1 text-xs", !@warn? && "text-base-content/70"]}
     >
       <.icon :if={@warn?} name="lucide-triangle-alert" class="size-3.5 shrink-0" />

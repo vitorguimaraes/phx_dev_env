@@ -17,7 +17,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
       toggle: 1,
       upload: 1
     ]
-  import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1, error_summary: 1]
+  import __APP_WEB_MODULE__.UI.Feedback, only: [alert: 1, error_summary: 1, loading: 1]
   import __APP_WEB_MODULE__.UI.Navigation, only: [tabs: 1, text_link: 1]
 
   alias __APP_WEB_MODULE__.DesignSystem.Catalog
@@ -335,6 +335,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     assert two =~ "2 itens selecionados"
     assert two =~ "Exportar"
     assert two =~ ~s(phx-click="clear-selection")
+  end
+
+  # Orca does not speak text written straight into a role="status"
+  test "the notices of the components are live regions without a role" do
+    assigns = %{}
+
+    for html <- [
+          ~H|<.loading />|,
+          ~H|<.bulk_actions count={2}><.button>Exportar</.button></.bulk_actions>|
+        ] do
+      document = html |> rendered_to_string() |> LazyHTML.from_fragment()
+      assert Enum.count(LazyHTML.query(document, "[aria-live=polite]:not([role])")) == 1
+      assert Enum.empty?(LazyHTML.query(document, "[role=status]"))
+    end
   end
 
   test "a dropdown item is an action or a link, and a danger one is set apart" do

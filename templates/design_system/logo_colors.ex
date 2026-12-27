@@ -45,10 +45,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LogoColors do
 
       <div :if={@logo} id="logo-reader" phx-hook=".ReadColors" data-src={@logo}></div>
 
-      <p :if={@logo && is_nil(@colors)} role="status" class="mt-1 text-xs text-base-content/70">
+      <p :if={@logo && is_nil(@colors)} aria-live="polite" class="mt-1 text-xs text-base-content/70">
         Lendo as cores do logo…
       </p>
-      <p :if={@logo && @colors == []} role="status" class="mt-1 text-xs">
+      <p :if={@logo && @colors == []} aria-live="polite" class="mt-1 text-xs">
         Não foi possível ler cores deste arquivo. Escolha as cores abaixo.
       </p>
 

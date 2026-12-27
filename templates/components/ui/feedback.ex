@@ -165,7 +165,7 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     assigns = assign(assigns, type_class: types[assigns.type], size_class: sizes[assigns.size])
 
     ~H"""
-    <span role="status">
+    <span aria-live="polite">
       <span class={["loading", @type_class, @size_class]} aria-hidden="true"></span>
       <span class="sr-only">{loading_label(@label)}</span>
     </span>
