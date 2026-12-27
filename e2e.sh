@@ -427,7 +427,7 @@ if [[ "$use_ecto" == y ]]; then
     sleep 1
     in_app mix phx.gen.html Diary Note notes name:string days:array:date price:decimal
     # only lists: with one that has options, the pages and their tests take it; with none, the
-    # generators of the pages refuse the resource
+    # generators refuse the resource
     sleep 1
     in_app mix phx.gen.live Stock Tag tags tags:array:string days:array:date
     refused() { # mix task, arguments
@@ -435,12 +435,14 @@ if [[ "$use_ecto" == y ]]; then
         output=$(in_app mix "$@" 2>&1) && return 1
         grep -q "is a list without options" <<<"$output"
     }
-    for task in phx.gen.live phx.gen.html; do
+    for task in phx.gen.live phx.gen.html phx.gen.json phx.gen.context; do
         check "$task refuses a resource with only lists without options" \
             refused "$task" Void Blank blanks days:array:date
     done
+    check "phx.gen.context --no-schema refuses it too" \
+        refused phx.gen.context Void Blank blanks days:array:date --no-schema
     check "a refused resource leaves no file" bash -c \
-        '[[ ! -e lib/$0/void && ! -e lib/$0_web/live/blank_live && ! -e lib/$0_web/controllers/blank_controller.ex ]]' "$name"
+        '[[ ! -e lib/$0/void && ! -e lib/$0/void.ex && ! -e lib/$0_web/live/blank_live && ! -e lib/$0_web/controllers/blank_controller.ex && ! -e lib/$0_web/controllers/blank_json.ex ]] && ! compgen -G "priv/repo/migrations/*_create_blanks.exs"' "$name"
     # the dev database too: Phoenix.Ecto.CheckRepoStatus fails every page with a pending migration
     in_app mix ecto.migrate
     # with --auth the generators scope the resources to the user: their routes go where a log in

@@ -1140,9 +1140,18 @@ for action in create update; do
         "for {key, value} <- schema.params.$action, not match?({:array, t} when t not in [:string, :integer], schema.attrs[key])"
 done
 
-# with only lists without options, there is nothing to fill in: the pages refuse the resource.
-# controller.ex and show.ex are the first templates that each generator writes
-for file in "$controller" "$show"; do
+# with only lists without options, there is nothing to require or fill in: the generators refuse the
+# resource. The first template that each one writes: controller.ex and show.ex of the pages,
+# controller.ex of the JSON API, and of the context the schema or, with --no-schema, the context
+context_templates=priv/templates/phx.gen.context
+json_controller=priv/templates/phx.gen.json/controller.ex.eex
+lists_only=("$schema_template" "$json_controller" "$context_templates/context.ex.eex"
+    "$context_templates/access_no_schema.ex.eex" "$context_templates/access_no_schema_scope.ex.eex")
+for file in "${lists_only[@]}"; do
+    mkdir -p "$(dirname "$file")"
+    [[ -f "$file" ]] || cp "deps/phoenix/$file" "$file"
+done
+for file in "$controller" "$show" "${lists_only[@]}"; do
     printf '%s%s\n' "$(<templates/generators/lists_only.eex)" "$(<"$file")" >"$file"
 done
 # a list with nothing selected sends [""] from the browser. The LiveView tests of a resource with
