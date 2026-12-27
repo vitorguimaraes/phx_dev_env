@@ -1428,6 +1428,8 @@ rm .github/workflows/template.yml
 rm -rf templates
 # design context (/impeccable) and browser output (playwright-cli) of the template itself
 rm -rf PRODUCT.md DESIGN.md .impeccable .playwright-cli
+# the Haiku subagent of the template itself
+rm -rf .claude/agents
 
 # the template version this project comes from (see "Trazer melhorias do template" in README.md)
 yes_no_flag() { if [[ $1 == y ]]; then echo "--$2"; else echo "--no-$2"; fi; }
