@@ -197,7 +197,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
        page: 2,
        selected: ["1042", "1041"],
        expense: Screens.new_expense(),
-       order: Screens.new_order(),
        choice: Screens.new_choice(),
        account: %{"name" => ""}
      )
@@ -208,6 +207,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
   @impl true
   def handle_params(params, _uri, socket) do
     screen = screen(params["screen"])
+
+    # what was typed in the rows stays between the variants of a screen
+    socket =
+      if screen == socket.assigns[:screen],
+        do: socket,
+        else: assign(socket, order: sample_order(screen))
 
     {:noreply,
      assign(socket,
@@ -357,6 +362,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
     do: Map.reject(row, fn {key, _value} -> String.starts_with?(key, "_unused_") end)
 
   defp sample_as_sent(row), do: row
+
+  defp sample_order("etapas"), do: Screens.new_step_order()
+  defp sample_order(_screen), do: Screens.new_order()
 
   defp update_rows(socket, fun),
     do: assign(socket, order: Map.update!(socket.assigns.order, "items", fun))

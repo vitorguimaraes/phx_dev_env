@@ -989,7 +989,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     view |> element("a", "os itens") |> render_click()
     assert_patch(view, ~p"/design-system/preview/etapas?variant=itens")
 
+    # the same items as the review, with nothing to fix
     assert has_element?(view, "#items-step input[name='order[items][1][product]']")
+    assert has_element?(view, "#items-step input[name='order[items][1][quantity]'][value='2']")
+    refute render(view) =~ "Há itens para corrigir"
     view |> element("button", "Adicionar item") |> render_click()
     assert has_element?(view, "#items-step input[name='order[items][2][product]']")
     view |> element("button[aria-label='Remover o item 3']") |> render_click()

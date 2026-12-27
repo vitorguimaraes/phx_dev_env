@@ -91,6 +91,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def new_expense, do: @new_expense
   def new_order, do: @new_order
 
+  @doc "The items as the step of the items opens: nothing wrong, and the same as the review."
+  def new_step_order, do: put_in(@new_order, ["items", Access.at(1), "quantity"], "2")
+
   @doc "The choice of the customer of an order, as it opens."
   def new_choice,
     do: search_customers(%{params: %{"customer_id" => ""}, submitted?: false}, "")
@@ -905,7 +908,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "etapas", variant: "itens"} = assigns) do
-    assigns = assign_new(assigns, :order, &new_order/0)
+    assigns = assign_new(assigns, :order, &new_step_order/0)
     invalid? = Enum.any?(assigns.order["items"], &(ExampleForm.row_errors(&1) != []))
     assigns = assign(assigns, form: ExampleForm.new(assigns.order), invalid?: invalid?)
 
