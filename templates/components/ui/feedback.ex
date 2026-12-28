@@ -16,6 +16,10 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
   slot :inner_block, required: true
   slot :actions
 
+  attr :announce, :boolean,
+    default: true,
+    doc: "`false` when something else says it, as the focus on `error_summary/1`"
+
   def alert(assigns) do
     # alert class, icon and the color of the icon where the background is not that color
     kinds = %{
@@ -47,9 +51,9 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
 
     ~H"""
     <div
-      role={if @kind in ~w(warning error), do: "alert"}
-      aria-live={if @kind in ~w(info success), do: "polite"}
-      aria-atomic={if @kind in ~w(info success), do: "true"}
+      role={if @announce and @kind in ~w(warning error), do: "alert"}
+      aria-live={if @announce and @kind in ~w(info success), do: "polite"}
+      aria-atomic={if @announce and @kind in ~w(info success), do: "true"}
       class={["alert", @kind_class, @variant_class]}
     >
       <.icon name={@icon} class={["size-5 shrink-0", @icon_color]} />
@@ -65,7 +69,9 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
   @doc """
   The summary at the top of a form: how many of its fields have an error, and which ones.
   It shows nothing without an error. Each field still shows its own message below it.
-  After a save that fails, it takes the focus (assets/js/error_focus.js).
+  After a save that fails, it takes the focus (assets/js/error_focus.js), and the focus is what
+  makes the screen reader say it: it is not an alert, which would be said a second time. So show
+  it only as the answer to a form that was submitted.
   """
   attr :form, Phoenix.HTML.Form, required: true
 
@@ -80,17 +86,22 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
 
   def error_summary(assigns) do
     labels = for {field, label} <- assigns.fields, assigns.form[field].errors != [], do: label
-    assigns = assign(assigns, count: length(labels), labels: labels)
+    # one id for each action: a screen may sum up the same form for both
+    id = "#{assigns.form.id}-#{assigns.action}-summary"
+    assigns = assign(assigns, count: length(labels), labels: labels, id: id)
 
     ~H"""
     <div
       :if={@count > 0}
       data-error-summary={@form.name}
+      role="group"
+      aria-labelledby={"#{@id}-title #{@id}-text"}
       tabindex="-1"
       class="scroll-mt-2 rounded-box focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <.alert kind="error" title={summary_title(@action, @count)}>
-        {summary_text(@labels)}
+      <.alert kind="error" announce={false}>
+        <p id={"#{@id}-title"} class="font-semibold">{summary_title(@action, @count)}</p>
+        <p id={"#{@id}-text"}>{summary_text(@labels)}</p>
       </.alert>
     </div>
     """

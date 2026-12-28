@@ -1014,9 +1014,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute has_element?(view, "#purchase-form input[type=search]")
 
     # saved without a customer: the summary on top and the error below the options
-    refute has_element?(view, "[role=alert]", "Corrija")
+    refute has_element?(view, "[data-error-summary]", "Corrija")
     view |> form("#purchase-form") |> render_submit()
-    assert has_element?(view, "[role=alert]", "Corrija 1 campo para salvar")
+    assert has_element?(view, "[data-error-summary]", "Corrija 1 campo para salvar")
     assert has_element?(view, "#purchase-form fieldset", "escolha um cliente")
 
     view |> form("#customer-search", %{"q" => "marcos"}) |> render_change()
@@ -1026,7 +1026,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     render_change(view, "validate", %{"purchase" => %{"customer_id" => "12"}})
     assert has_element?(view, "input[type=radio][value='12'][checked]")
     refute has_element?(view, "#purchase-form fieldset", "escolha um cliente")
-    refute has_element?(view, "[role=alert]", "Corrija")
+    refute has_element?(view, "[data-error-summary]", "Corrija")
 
     # the chosen one stays in sight under a search that does not match it
     view |> form("#customer-search", %{"q" => "ana"}) |> render_change()

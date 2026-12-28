@@ -23,6 +23,12 @@ async page => {
     return page.evaluate(name => {
       const el = document.activeElement
       if (el.dataset.errorSummary !== name) return `the focus is on ${el.tagName} ${el.id}`
+      // the focus is what says the summary: the group needs the name its texts give
+      const texts = (el.getAttribute("aria-labelledby") || "").split(" ")
+        .map(id => document.getElementById(id)?.textContent.trim())
+      if (el.getAttribute("role") !== "group" || !texts.every(Boolean)) {
+        return `the summary has no name (${el.getAttribute("aria-labelledby")})`
+      }
       const {top, bottom} = el.getBoundingClientRect()
       if (top < 0 || bottom > innerHeight) return `the summary is out of the screen (${top})`
     }, name)

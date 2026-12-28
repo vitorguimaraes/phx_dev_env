@@ -533,7 +533,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         when_not:
           "Itens que se repetem (o erro vai na linha) ou falha que não é de um campo: use `alert`.",
         states: "Sem erros (não aparece), um campo, vários campos; para salvar ou continuar.",
-        keyboard: "Não recebe foco. É um `alert`: o leitor de tela o anuncia quando aparece.",
+        keyboard:
+          "Recebe o foco depois de um envio que falha, e é assim que o leitor de tela o anuncia: " <>
+            "mostre-o só em resposta a um formulário enviado.",
         example: ~S"""
         <%!-- No mount: assign(socket, :submitted?, false). Vira true quando o salvar falha. --%>
         <.error_summary :if={@submitted?} form={@form} fields={[name: "Nome", email: "E-mail"]} />

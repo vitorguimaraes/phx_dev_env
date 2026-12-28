@@ -120,7 +120,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     """
     |> rendered_to_string()
     |> LazyHTML.from_fragment()
-    |> LazyHTML.query("[role=alert]")
+    |> LazyHTML.query("[data-error-summary]")
     |> LazyHTML.text()
     |> String.split()
     |> Enum.join(" ")
@@ -146,6 +146,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
     assert summary([other: message], fields, "save") == ""
     assert summary([], fields, "save") == ""
+  end
+
+  # an alert that also takes the focus is said twice by the screen reader
+  test "the summary of errors is a group named after its texts, not an alert" do
+    errors = [name: {"inválido", []}]
+    form = Phoenix.Component.to_form(%{}, as: :customer, errors: errors)
+    assigns = %{form: form}
+
+    html =
+      ~H"""
+      <.error_summary form={@form} fields={[name: "Nome"]} />
+      """
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+
+    assert Enum.empty?(LazyHTML.query(html, "[role=alert], [aria-live]"))
+
+    group = LazyHTML.query(html, "[data-error-summary][role=group][tabindex]")
+    [ids] = LazyHTML.attribute(group, "aria-labelledby")
+
+    assert for(id <- String.split(ids), do: LazyHTML.text(LazyHTML.query(html, "##{id}"))) ==
+             ["Corrija 1 campo para salvar", "Nome precisa de atenção."]
   end
 
   test "the screens with errors at the top count them with the summary" do
