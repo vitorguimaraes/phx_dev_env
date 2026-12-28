@@ -47,7 +47,9 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
 
     ~H"""
     <div
-      role={if @kind in ~w(warning error), do: "alert", else: "status"}
+      role={if @kind in ~w(warning error), do: "alert"}
+      aria-live={if @kind in ~w(info success), do: "polite"}
+      aria-atomic={if @kind in ~w(info success), do: "true"}
       class={["alert", @kind_class, @variant_class]}
     >
       <.icon name={@icon} class={["size-5 shrink-0", @icon_color]} />

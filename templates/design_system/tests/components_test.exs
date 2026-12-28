@@ -343,7 +343,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
 
     for html <- [
           ~H|<.loading />|,
-          ~H|<.bulk_actions count={2}><.button>Exportar</.button></.bulk_actions>|
+          ~H|<.bulk_actions count={2}><.button>Exportar</.button></.bulk_actions>|,
+          ~H|<.alert kind="info">Loja fechada.</.alert>|,
+          ~H|<.alert kind="success">Pedido salvo.</.alert>|
         ] do
       document = html |> rendered_to_string() |> LazyHTML.from_fragment()
       assert Enum.count(LazyHTML.query(document, "[aria-live=polite]:not([role])")) == 1
