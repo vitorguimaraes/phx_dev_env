@@ -1175,6 +1175,15 @@ swap "$live_test" 'Mix.Phoenix.Schema.invalid_form_value()} %>' \
 swap "$live_test" '|> render_change() =~' \
     '|> render_change(<%= if lists_only do %><%= schema.singular %>: @nothing_selected<% end %>) =~'
 
+# the tests of both generators see the <.error_summary> show up after a save that fails: in the
+# LiveView ones, not while the person is still typing. "Corrija " is only in its title
+perl -0pi -e '$n += s{^( +assert form_live\n +\|> form\(("#<%= schema\.singular %>-form", <%= schema\.singular %>: \@invalid_attrs)\)\n +\|> render_change\(([^\n]*)\) =~ [^\n]*\n)}
+    {$1\n      refute render(form_live) =~ "Corrija "\n\n      assert form_live\n             |> form($2)\n             |> render_submit($3) =~ "Corrija "\n}mg; END { exit($n != 3) }' "$live_test" \
+    || die "Could not check the error summary in $live_test."
+perl -0pi -e '$n += s{(: \@invalid_attrs\)\n +assert html_response\(conn, 200\) =~ [^\n]*\n)}
+    {$1      assert html_response(conn, 200) =~ "Corrija "\n}g; END { exit($n != 2) }' "$html_test" \
+    || die "Could not check the error summary in $html_test."
+
 # the messages of Phoenix in the layout and in core_components, in Portuguese
 swap "$layouts" "We can't find the internet" 'Sem conexão com a internet'
 swap "$layouts" 'gettext("Attempting to reconnect")' 'gettext("Tentando reconectar")'
