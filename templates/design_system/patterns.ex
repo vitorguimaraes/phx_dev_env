@@ -187,7 +187,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "exclusao-ampla",
             "Exclusão ampla",
             "Irreversível e amplo (a conta, muitos itens): diga a consequência e peça para digitar " <>
-              "o nome ou a quantidade.",
+              "“excluir”, em destaque.",
             [
               "Confira o texto digitado de novo no servidor, em `delete-account`: o botão " <>
                 "desabilitado não protege nada."

@@ -431,6 +431,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ComponentsTest do
     end
   end
 
+  test "a danger modal sets apart what it is about and closes before it concludes" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <__APP_WEB_MODULE__.UI.Actions.modal
+        id="remove"
+        variant="danger"
+        title="Remover?"
+        subject="Loja Aurora"
+        close_label="Voltar"
+      >
+        Não dá para desfazer.
+        <:actions><button>Remover</button></:actions>
+      </__APP_WEB_MODULE__.UI.Actions.modal>
+      """)
+
+    assert html =~ "lucide-triangle-alert"
+    assert html =~ ~s(aria-describedby="remove-subject")
+    assert html =~ ~s(id="remove-subject")
+    assert :binary.match(html, "Voltar") < :binary.match(html, ">Remover</button>")
+  end
+
   test "the LiveView can close a modal" do
     socket = push_hide_modal(%Phoenix.LiveView.Socket{}, "edit-order")
 

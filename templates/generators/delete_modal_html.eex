@@ -3,6 +3,7 @@
       </.link>
       <.modal
         id={"delete-<%= schema.singular %>-#{Phoenix.Param.to_param(<%= schema.singular %>)}"}
+        variant="danger"
         title={gettext("Excluir <%= String.downcase(schema.human_singular) %>?")}
         close_label={gettext("Cancelar")}
       >

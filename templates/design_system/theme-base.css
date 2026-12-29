@@ -108,3 +108,13 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* um campo em foco tem um contorno só, na cor principal, no lugar da borda escura do daisyUI
+   dentro de uma segunda linha. O campo com erro mantém a cor dele */
+:is(.input, .select, .textarea):is(:focus, :focus-within) {
+  outline-offset: 0;
+}
+
+:is(.input:not(.input-error), .select:not(.select-error), .textarea:not(.textarea-error)):is(:focus, :focus-within) {
+  --input-color: var(--color-primary);
+}

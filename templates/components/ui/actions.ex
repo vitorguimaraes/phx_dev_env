@@ -152,6 +152,19 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   attr :title, :string, required: true
   attr :close_label, :string, default: "Fechar"
 
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default danger),
+    doc: "danger is for what removes or cancels something"
+
+  attr :icon, :string,
+    default: nil,
+    doc: "a literal Lucide name; a danger modal without one shows the warning sign"
+
+  attr :subject, :string,
+    default: nil,
+    doc: "the name of what a confirmation is about, set apart from the sentences around it"
+
   attr :inline, :boolean,
     default: false,
     doc: "drawn in the page, always visible: to show how it looks, it does not block anything"
@@ -162,13 +175,20 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   def modal(%{inline: true} = assigns) do
     ~H"""
     <div id={@id} role="group" aria-labelledby={"#{@id}-title"}>
-      <div class="modal-box mx-auto scale-100 text-left text-base font-normal opacity-100">
-        <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
-        <div class="py-3">{render_slot(@inner_block)}</div>
-        <div class="modal-action">
-          {render_slot(@actions)}
-          <button type="button" class="btn">{close_label(@close_label)}</button>
-        </div>
+      <div class={["mx-auto scale-100 opacity-100", modal_box_class(@variant)]}>
+        <.modal_content
+          id={@id}
+          title={@title}
+          subject={@subject}
+          variant={@variant}
+          icon={@icon}
+        >
+          <:close>
+            <button type="button" class="btn btn-outline">{close_label(@close_label)}</button>
+          </:close>
+          <:actions>{render_slot(@actions)}</:actions>
+          {render_slot(@inner_block)}
+        </.modal_content>
       </div>
     </div>
     """
@@ -180,18 +200,26 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
       id={@id}
       class="modal modal-bottom sm:modal-middle"
       aria-labelledby={"#{@id}-title"}
+      aria-describedby={@subject && "#{@id}-subject"}
       phx-hook=".Modal"
       phx-mounted={JS.ignore_attributes(["open"])}
     >
-      <div class="modal-box text-left text-base font-normal">
-        <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
-        <div class="py-3">{render_slot(@inner_block)}</div>
-        <div class="modal-action">
-          {render_slot(@actions)}
-          <form method="dialog">
-            <button class="btn" data-close>{close_label(@close_label)}</button>
-          </form>
-        </div>
+      <div class={modal_box_class(@variant)}>
+        <.modal_content
+          id={@id}
+          title={@title}
+          subject={@subject}
+          variant={@variant}
+          icon={@icon}
+        >
+          <:close>
+            <form method="dialog" class="contents">
+              <button class="btn btn-outline" data-close>{close_label(@close_label)}</button>
+            </form>
+          </:close>
+          <:actions>{render_slot(@actions)}</:actions>
+          {render_slot(@inner_block)}
+        </.modal_content>
       </div>
     </dialog>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Modal">
@@ -211,6 +239,62 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
         }
       }
     </script>
+    """
+  end
+
+  defp modal_box_class("default"), do: "modal-box p-0 text-left text-base font-normal"
+
+  defp modal_box_class("danger"),
+    do: "modal-box border-t-4 border-error p-0 text-left text-base font-normal"
+
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :subject, :string, required: true
+  attr :variant, :string, required: true
+  attr :icon, :string, required: true
+  slot :close, required: true
+  slot :actions, required: true
+  slot :inner_block, required: true
+
+  # title, content and a footer set apart. On a phone the buttons take the whole width, with the
+  # one that concludes on top; the one that closes comes first for the keyboard
+  defp modal_content(assigns) do
+    assigns =
+      assign(assigns,
+        sign: assigns.icon || (assigns.variant == "danger" && "lucide-triangle-alert")
+      )
+
+    ~H"""
+    <div class="flex flex-col items-center gap-3 px-4 pt-5 text-center sm:flex-row sm:px-6 sm:text-left">
+      <span
+        :if={@sign}
+        aria-hidden="true"
+        class={[
+          "grid size-12 shrink-0 place-items-center rounded-field",
+          if(@variant == "danger",
+            do: "bg-error text-error-content",
+            else: "bg-neutral text-neutral-content"
+          )
+        ]}
+      >
+        <.icon name={@sign} class="size-6" />
+      </span>
+      <h2 id={"#{@id}-title"} class="font-display text-xl font-bold text-balance">{@title}</h2>
+    </div>
+    <div class="px-4 py-4 sm:px-6">
+      <p
+        :if={@subject}
+        id={"#{@id}-subject"}
+        class="mb-3 rounded-field border border-base-300 bg-base-200 px-3 py-2 text-center font-display text-lg font-bold text-balance text-primary sm:text-left"
+      >
+        {@subject}
+      </p>
+      {render_slot(@inner_block)}
+    </div>
+    <div class="modal-action mt-0 flex-col-reverse gap-2 border-t border-base-300 bg-base-200 px-4 py-3 sm:flex-row sm:justify-end sm:px-6">
+      {render_slot(@close)}
+      {render_slot(@actions)}
+    </div>
     """
   end
 

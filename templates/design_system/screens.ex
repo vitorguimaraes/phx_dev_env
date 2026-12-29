@@ -429,7 +429,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <p class="text-sm">4 de 128 pedidos</p>
         <.pagination page={@page} total_pages={32} />
       </div>
-      <.modal id="cancel-orders" title="Cancelar os pedidos marcados?" close_label="Voltar">
+      <.modal
+        id="cancel-orders"
+        variant="danger"
+        title="Cancelar os pedidos marcados?"
+        close_label="Voltar"
+      >
         Pedidos marcados: {length(@selected)}. O valor é devolvido em até 7 dias. Essa ação não
         pode ser desfeita.
         <:actions>
@@ -572,7 +577,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.button variant="error" phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
         </:actions>
       </.card>
-      <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Voltar">
+      <.modal
+        id="cancel-order"
+        variant="danger"
+        title="Cancelar o pedido?"
+        subject="Pedido 1042"
+        close_label="Voltar"
+      >
         O valor é devolvido em até 7 dias. Essa ação não pode ser desfeita.
         <:actions>
           <.button variant="error" phx-click="cancel-order" phx-disable-with="Cancelando…">
@@ -775,7 +786,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           </.button>
           <.modal
             id={"delete-address-#{address.id}"}
-            title={"Excluir o endereço #{address.name}?"}
+            variant="danger"
+            title="Excluir o endereço?"
+            subject={address.name}
             close_label="Voltar"
           >
             Os pedidos já feitos continuam com ele. Essa ação não pode ser desfeita.
@@ -810,7 +823,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.button variant="error" phx-click={show_modal("delete-account")}>Apagar conta</.button>
         </:actions>
       </.card>
-      <.modal id="delete-account" title="Apagar a conta da Loja Aurora?" close_label="Voltar">
+      <.modal
+        id="delete-account"
+        variant="danger"
+        title="Apagar a conta?"
+        subject="Loja Aurora"
+        close_label="Voltar"
+      >
         <p>
           Os 128 pedidos e os 3 acessos são apagados. Essa ação não pode ser desfeita.
         </p>
@@ -822,13 +841,25 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           class="mt-3"
           novalidate
         >
-          <.input field={@form[:name]} label="Digite Loja Aurora para confirmar" autocomplete="off" />
+          <p id="delete-account-instruction" class="mb-2">
+            Para confirmar, digite
+            <strong class="rounded-field bg-error px-2 py-0.5 text-lg text-error-content">
+              excluir
+            </strong>
+          </p>
+          <.input
+            field={@form[:name]}
+            label="Confirmação"
+            aria-describedby="delete-account-instruction"
+            autocomplete="off"
+            autocapitalize="none"
+          />
         </.form>
         <:actions>
           <.button
             variant="error"
             form="delete-account-form"
-            disabled={@form[:name].value != "Loja Aurora"}
+            disabled={@form[:name].value != "excluir"}
             phx-disable-with="Apagando…"
           >
             Apagar conta
@@ -1192,7 +1223,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       <.modal
         :if={@tab == "perfil"}
         id="delete-account"
-        title="Apagar a conta de Ana Souza?"
+        variant="danger"
+        title="Apagar a conta?"
+        subject="Ana Souza"
         close_label="Voltar"
       >
         <p>Os dados são removidos. Essa ação não pode ser desfeita.</p>
@@ -1204,13 +1237,25 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           class="mt-3"
           novalidate
         >
-          <.input field={@delete_form[:name]} label="Digite Ana Souza para confirmar" autocomplete="off" />
+          <p id="delete-account-instruction" class="mb-2">
+            Para confirmar, digite
+            <strong class="rounded-field bg-error px-2 py-0.5 text-lg text-error-content">
+              excluir
+            </strong>
+          </p>
+          <.input
+            field={@delete_form[:name]}
+            label="Confirmação"
+            aria-describedby="delete-account-instruction"
+            autocomplete="off"
+            autocapitalize="none"
+          />
         </.form>
         <:actions>
           <.button
             variant="error"
             form="delete-account-form"
-            disabled={@delete_form[:name].value != "Ana Souza"}
+            disabled={@delete_form[:name].value != "excluir"}
             phx-disable-with="Apagando…"
           >
             Apagar conta

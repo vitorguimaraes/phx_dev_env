@@ -67,7 +67,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
       entry("modal", "Modal", "acoes", Actions, :modal,
         when: "Confirmar que se apaga ou cancela algo, ou editar até 3 campos sem sair da tela.",
         rule:
-          "Se dá para desfazer, não confirme: execute e avise com `flash`. Ao apagar ou cancelar um item, o título faz a pergunta e o botão repete o verbo, nunca \"Sim\" e \"Não\". Se for irreversível e amplo (conta, muitos itens), diga a consequência e peça para digitar o nome ou a quantidade. Com formulário, o botão de salvar leva `form` com o id dele, e a LiveView fecha com `push_hide_modal(socket, id)` só depois de salvar.",
+          "Se dá para desfazer, não confirme: execute e avise com `flash`. Ao apagar ou cancelar um item, o título faz a pergunta e o botão repete o verbo, nunca \"Sim\" e \"Não\". Se for irreversível e amplo (conta, muitos itens), diga a consequência e peça para digitar “excluir”, mostrado em destaque. O que apaga ou cancela se confirma com `variant=\"danger\"`, e o nome do que vai embora vai em `subject`, fora do título. Com formulário, o botão de salvar leva `form` com o id dele, e a LiveView fecha com `push_hide_modal(socket, id)` só depois de salvar.",
         when_not:
           "Edição com mais de 3 campos, ou que se queira abrir por link: use uma página de formulário.",
         states:
@@ -75,7 +75,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Catalog do
         keyboard: "Esc fecha; Tab percorre só o que está dentro.",
         example: ~S"""
         <.button phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
-        <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Manter pedido">
+        <.modal
+          id="cancel-order"
+          variant="danger"
+          title="Cancelar o pedido?"
+          subject="Pedido 1042"
+          close_label="Manter pedido"
+        >
           O valor volta para o cartão em até 7 dias. Essa ação não pode ser desfeita.
           <:actions>
             <.button variant="error" phx-click="cancel" phx-disable-with="Cancelando…">

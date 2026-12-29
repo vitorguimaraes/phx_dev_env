@@ -98,7 +98,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
     <div class="rounded-box bg-neutral/40 p-4">
       <.modal
         id="demo-modal-inline"
-        title="Cancelar o pedido 1042?"
+        variant="danger"
+        title="Cancelar o pedido?"
+        subject="Pedido 1042"
         close_label="Manter pedido"
         inline
       >
@@ -107,7 +109,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Gallery do
       </.modal>
     </div>
     <.button phx-click={show_modal("demo-modal")}>Abrir o modal</.button>
-    <.modal id="demo-modal" title="Apagar o pedido?">
+    <.modal id="demo-modal" variant="danger" title="Apagar o pedido?">
       Essa ação não pode ser desfeita.
       <:actions><.button variant="error">Apagar</.button></:actions>
     </.modal>

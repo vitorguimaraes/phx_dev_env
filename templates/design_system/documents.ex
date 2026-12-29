@@ -36,7 +36,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   | --- | --- |
   | Dá para desfazer | Execute direto e avise com `flash` |
   | Apaga ou cancela um item | Modal: o título pergunta, o botão repete o verbo |
-  | Irreversível e amplo (conta, muitos itens) | Modal com a consequência e a digitação do nome ou da quantidade |
+  | Irreversível e amplo (conta, muitos itens) | Modal com a consequência e a digitação de “excluir”, em destaque |
   | Edição de até 3 campos, sem precisar de URL | Modal com formulário |
   | Edição maior, ou que se queira abrir por link | Página de formulário |
 
