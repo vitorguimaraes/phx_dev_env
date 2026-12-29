@@ -331,13 +331,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
   test "the base size is the size of the root, and the steps are multiples of it", %{
     model: model
   } do
-    refute CSS.theme_css(model) =~ "html:not(:has(#design-system))"
+    refute CSS.theme_css(model) =~ "html {"
 
     model = %{model | typography: TypeScale.put(model.typography, :base, "18")}
     css = CSS.theme_css(model)
 
     # the editor at /design-system keeps its own size
-    assert css =~ ~r/html:not\(:has\(#design-system\)\) \{\s+font-size: 112\.5%;/
+    assert css =~ ~r/html \{\s+font-size: 112\.5%;/
     assert css =~ "--text-base: 1rem;"
 
     [theme | _] = model.themes
@@ -518,6 +518,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
           pair.text in Enum.map(LogoPalette.brand(), &(&1 <> "-content")) do
         assert pair.pass, "#{option.id} #{text}: #{Theme.describe(pair)}"
       end
+    end
+
+    test "the tinted text is told apart from white and black", %{model: model} do
+      theme = hd(model.themes)
+      [tinted | _] = LogoPalette.options(theme, ["#1d3a8a"], "tint")
+      [plain | _] = LogoPalette.options(theme, ["#1d3a8a"], "plain")
+      {_, chroma, _} = Color.lch(tinted.changes["primary-content"])
+
+      assert plain.changes["primary-content"] == "#ffffff"
+      assert chroma > 0.02
     end
 
     test "the text over a button can be another color of the logo", %{model: model} do

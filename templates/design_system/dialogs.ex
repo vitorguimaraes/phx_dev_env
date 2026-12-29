@@ -242,6 +242,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
   attr :color, :string, required: true
   attr :theme, :map, required: true
+  attr :contrasts, :list, required: true
   attr :typed, :string, default: nil, doc: "a typed value that is not a color"
   attr :logo_colors, :list, default: [], doc: "the colors read from the logo"
 
@@ -271,8 +272,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
         against: if(text == assigns.color, do: background, else: text)
       )
 
+    # the pair of the sample above is not listed again
+    {required, optional} =
+      assigns.contrasts
+      |> checks(assigns.theme, assigns.color)
+      |> Enum.reject(&(&1.pair_id == "#{text}-on-#{background}-100"))
+      |> Enum.split_with(& &1.required)
+
+    assigns =
+      assign(assigns,
+        required: required,
+        optional: optional,
+        as_text: Enum.find(assigns.contrasts, &(&1.text == assigns.color and Theme.as_text?(&1)))
+      )
+
     ~H"""
-    <%!-- not modal: it covers the controls, or the head of a narrow screen, never the preview --%>
+    <%!-- not modal: it takes the place of the swatches, or covers the head of a narrow screen,
+          never the preview --%>
     <div
       id="color-dialog"
       role="dialog"
@@ -283,7 +299,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
       phx-mounted={JS.focus_first(to: "#color-dialog")}
       phx-hook=".ReturnFocus"
       data-return={"swatch-" <> @color}
-      class="absolute inset-0 z-20 flex flex-col overflow-y-auto bg-base-100 max-lg:fixed max-lg:bottom-auto max-lg:max-h-[60dvh] max-lg:border-b max-lg:border-base-300 max-lg:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
+      class="flex flex-col bg-base-100 lg:rounded-box lg:border lg:border-base-300 max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-20 max-lg:overflow-y-auto max-lg:max-h-[60dvh] max-lg:border-b max-lg:border-base-300 max-lg:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
     >
       <div class="space-y-3 border-b border-base-300 p-4">
         <div class="flex items-center justify-between gap-2">
@@ -343,10 +359,32 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
             {Editor.ratio_text(@ratio)} com {@against}
           </p>
         </div>
+
+        <div id="picker-checks" class="space-y-2 text-xs">
+          <ul :if={@required != []} class="space-y-2">
+            <.check :for={check <- @required} check={check} />
+          </ul>
+          <details
+            :if={@optional != []}
+            id={"optional-checks-" <> @color}
+            phx-mounted={JS.ignore_attributes(["open"])}
+          >
+            <summary class="cursor-pointer py-1 font-semibold">{optional_title(@as_text, @optional)}</summary>
+            <div class="mt-1 space-y-2">
+              <p class="text-base-content/70">
+                Não é preciso corrigir: abaixo de 4,5:1, a combinação só não é usada.
+              </p>
+              <ul class="space-y-2">
+                <.check :for={check <- @optional} check={check} />
+              </ul>
+              <.text_fix :if={@as_text && !@as_text.pass} theme={@theme} pair={@as_text} />
+            </div>
+          </details>
+        </div>
       </div>
 
       <%!-- one row per hue, one column per shade: one stop for Tab, the arrows move inside --%>
-      <div class="min-h-40 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
+      <div class="p-4">
         <div :if={@logo_colors != []} id="logo-swatches" class="mb-3">
           <h3 class="mb-1 text-xs font-semibold text-base-content/70">Cores do logo</h3>
           <div class="flex flex-wrap gap-1.5">
@@ -641,6 +679,126 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   defp action(:create), do: "criar"
   defp action(:change), do: "alterar"
   defp action(:delete), do: "apagar"
+
+  attr :check, :map, required: true
+
+  defp check(assigns) do
+    ~H"""
+    <li id={"check-" <> @check.id} class="flex items-center gap-2">
+      <span
+        aria-hidden="true"
+        class="shrink-0 rounded-field border border-base-300 px-2 py-1 font-bold forced-color-adjust-none"
+        style={@check.style}
+      >
+        Aa
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold">{@check.meaning}</p>
+        <p class="text-base-content/70">{@check.title}</p>
+      </div>
+      <div class="shrink-0 text-right">
+        <p class="tabular-nums">{Editor.ratio_text(@check.ratio)}</p>
+        <p class={[
+          @check.pass && "text-success",
+          !@check.pass && @check.required && "font-bold text-error",
+          !@check.pass && !@check.required && "text-base-content/70"
+        ]}>
+          {cond do
+            @check.pass -> "Passa"
+            @check.required -> "Não passa"
+            true -> "Não usada"
+          end}
+        </p>
+      </div>
+    </li>
+    """
+  end
+
+  attr :theme, :map, required: true
+  attr :pair, :map, required: true
+
+  # for who does want the color as text: the change that makes it readable
+  defp text_fix(assigns) do
+    assigns = assign(assigns, changes: Theme.suggestion(assigns.theme, assigns.pair))
+
+    ~H"""
+    <button
+      :if={@changes}
+      type="button"
+      id={"suggest-" <> @pair.id}
+      phx-click="suggest"
+      phx-value-pair={@pair.id}
+      title={"Muda " <> Enum.map_join(@changes, ", ", fn {color, value} -> "#{color} para #{value}" end)}
+      class="btn btn-sm"
+    >
+      Ajustar a cor para usar como texto
+    </button>
+    """
+  end
+
+  # the line that stands for the uses that are only recommended
+  defp optional_title(nil, checks) do
+    case Enum.count(checks, &(!&1.pass)) do
+      0 -> "Outros usos: todos passam"
+      count -> "Outros usos: #{count} de #{length(checks)} não usados"
+    end
+  end
+
+  defp optional_title(%{pass: true}, _checks), do: "Pode ser usada como texto"
+  defp optional_title(_as_text, _checks), do: "Não é usada como texto"
+
+  # every combination of text and background that a color takes part in, one by one
+  defp checks(contrasts, theme, color) do
+    for pair <- contrasts,
+        check <- pair.checks,
+        color in [pair.text, check.on] or (color == "base-100" and check.on == "tint") do
+      opacity = if pair.opacity < 1, do: " a #{round(pair.opacity * 100)}%", else: ""
+
+      under =
+        if check.on == "tint", do: "o fundo suave de #{pair.text}", else: check.on
+
+      %{
+        id: "#{pair.id}-#{check.on}",
+        pair_id: pair.id,
+        title: "#{pair.text}#{opacity} sobre #{under}",
+        meaning: meaning(pair, check.on),
+        style: style(theme, pair, check.on),
+        ratio: check.ratio,
+        pass: check.ratio >= 4.5,
+        required: pair.required
+      }
+    end
+  end
+
+  # where a combination shows on the screens
+  defp meaning(_pair, "tint"), do: "No fundo suave da cor"
+  defp meaning(%{opacity: opacity}, _on) when opacity < 1, do: "Texto secundário"
+  defp meaning(_pair, "base-100"), do: "Na página e nos cartões"
+  defp meaning(_pair, "base-200"), do: "Em áreas secundárias"
+  defp meaning(_pair, "base-300"), do: "Sobre os divisores"
+  defp meaning(_pair, _color), do: "Texto do botão"
+
+  # the combination as it is painted, for its sample
+  defp style(theme, pair, on) do
+    text = theme.vars["--color-" <> pair.text]
+
+    background =
+      case on do
+        "tint" ->
+          "color-mix(in srgb, #{text} #{round(Theme.soft_tint() * 100)}%, " <>
+            "#{theme.vars["--color-base-100"]})"
+
+        _ ->
+          theme.vars["--color-" <> on]
+      end
+
+    painted =
+      if pair.opacity < 1,
+        do: "color-mix(in srgb, #{text} #{round(pair.opacity * 100)}%, transparent)",
+        else: text
+
+    "background-color: #{background}; color: #{painted}"
+  end
 
   # the text and background colors that are read together with a color
   defp pair("base-content"), do: {"base-content", "base-100"}

@@ -176,7 +176,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
                 type="button"
                 phx-click="preset"
                 phx-value-name={preset.name}
-                class="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1 text-xs hover:bg-base-200 pointer-coarse:min-h-11"
+                class="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-field px-1 text-xs hover:bg-base-200 pointer-coarse:min-h-11"
               >
                 <.dots variables={preset.variables} />
                 <span translate="no" class="truncate">{preset.name}</span>
@@ -195,7 +195,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     ~H"""
     <span
       aria-hidden="true"
-      class="grid size-5 shrink-0 grid-cols-2 place-items-center rounded-md border border-base-300 p-0.5 forced-color-adjust-none"
+      class="grid size-5 shrink-0 grid-cols-2 place-items-center rounded-selector border border-base-300 p-0.5 forced-color-adjust-none"
       style={"background-color: #{@variables["--color-base-100"]}"}
     >
       <span
@@ -231,15 +231,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     """
   end
 
-  # what the components paint with the color: the text on it and the color itself as text
+  # what the components always paint with the color: the text on it and, for the error color, the
+  # color itself as text. The other uses are offered by the color picker
   defp pairs_of(contrasts, "base-content"),
     do: Enum.filter(contrasts, &(&1.required and &1.text == "base-content"))
 
   defp pairs_of(contrasts, color) do
-    Enum.filter(contrasts, fn pair ->
-      (pair.required and pair.text == color <> "-content") or
-        (pair.text == color and Theme.as_text?(pair))
-    end)
+    Enum.filter(contrasts, &(&1.required and &1.text in [color, color <> "-content"]))
   end
 
   attr :theme, :map, required: true
@@ -270,7 +268,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
       <.icon name="lucide-triangle-alert" class="size-3 shrink-0" /> {@label}
     </button>
     <p :if={!@changes} class="text-xs">Difícil de ler: ajuste as cores do fundo.</p>
-    <p :if={@as_text?} class="text-xs">{consequence(@pair)}</p>
+    <p :if={@as_text?} class="text-xs">Mensagens de erro ficam ilegíveis.</p>
     """
   end
 
@@ -281,11 +279,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
 
   defp changes_text(changes),
     do: Enum.map_join(changes, ", ", fn {color, value} -> "#{color} para #{value}" end)
-
-  # what happens when a color is not readable as text: the components always paint the required
-  # ones, and design/DESIGN.md forbids the others
-  defp consequence(%{required: true}), do: "Mensagens de erro ficam ilegíveis."
-  defp consequence(_pair), do: "A IA não usará como texto."
 
   attr :theme, :map, required: true
 

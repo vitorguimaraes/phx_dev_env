@@ -383,8 +383,8 @@ cp templates/claude-settings.json .claude/settings.json
 printf "\n# local state of scripts/skill-signals.sh\n.claude/compactions.log\n.claude/skill-suggestions.shown\n" >> .gitignore
 printf "\n# Playwright CLI output (may contain credentials)\n.playwright-cli/\n" >> .gitignore
 
-# the initial design system, in assets/css/theme.css: the fonts Figtree (--font-sans) and Lato
-# (--font-display), self-hosted, and the themes light and dark of templates/themes.css: the ones
+# the initial design system, in assets/css/theme.css: the fonts Poppins (--font-display) and Figtree
+# (--font-sans), self-hosted, and the themes light and dark of templates/themes.css: the ones
 # of Phoenix with every text pair at 4.5:1 or more, in place of the ones of app.css. The page
 # /design-system rewrites theme.css; app.css imports it between two markers
 # shown by <.logo /> while the project has no logo of its own

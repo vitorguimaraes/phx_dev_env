@@ -56,7 +56,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
 
   attr :model, :map, required: true
   attr :theme, :map, required: true
-  attr :zoom, :float, required: true
   attr :upload, :any, required: true
   attr :error, :string, default: nil
   attr :downloading, :boolean, required: true
@@ -95,7 +94,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
 
       <div class="min-w-0 xl:sticky xl:top-4 xl:col-span-5 xl:self-start">
         <h2 class="mb-2 text-base font-bold">Como fica</h2>
-        <.canvas model={@model} theme={@theme} zoom={@zoom} id="type-preview" class="p-5">
+        <.canvas model={@model} theme={@theme} id="type-preview" class="p-5">
           <p class="font-display text-3xl font-bold text-balance">Pedidos de dezembro</p>
           <p class="mt-1 text-lg text-base-content/70">128 pedidos, 3 devoluções</p>
           <p class="mt-4 text-base text-pretty">
@@ -144,7 +143,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
     <p class="mb-2 text-sm text-base-content/70">
       A classe de cada tamanho e quanto ele mede com os ajustes acima.
     </p>
-    <.canvas model={@model} theme={@theme} zoom={@zoom} id="type-scale" class="px-4">
+    <.canvas model={@model} theme={@theme} id="type-scale" class="px-4">
       <ul class="divide-y divide-base-300">
         <li :for={step <- Enum.reverse(@steps)} class="flex items-center gap-3 py-2">
           <span class="w-24 shrink-0"><.copy value={@classes[step.name]} /></span>
@@ -164,6 +163,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
     """
   end
 
+  # the order of the screen only: the files of the design system keep the text first
+  defp titles_first(roles), do: Enum.sort_by(roles, &(&1.token != "display"))
+
   attr :fonts, :map, required: true
   attr :error, :string, default: nil
   attr :downloading, :boolean, required: true
@@ -180,7 +182,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
       </p>
 
       <ul class="divide-y divide-base-300 rounded-box border border-base-300">
-        <li :for={role <- @fonts.roles} id={"use-#{role.token}"}>
+        <li :for={role <- titles_first(@fonts.roles)} id={"use-#{role.token}"}>
           <.use_row
             role={role}
             fonts={@fonts}

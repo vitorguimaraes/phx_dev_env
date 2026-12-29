@@ -67,7 +67,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
   attr :model, :map, required: true
   attr :theme, :map, required: true
-  attr :zoom, :float, required: true
   attr :dialog, :any, required: true
   attr :typed, :string, default: nil
   attr :logo, :string, default: nil
@@ -80,7 +79,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
     ratings =
       for {_group, colors} <- @color_groups, {token, _name} <- colors, into: %{} do
-        {token, ratings(contrasts, token)}
+        {token, contrasts |> ratings(token) |> Enum.filter(&shown?(token, &1))}
       end
 
     assigns =
@@ -135,8 +134,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
     />
 
     <div class="grid gap-6 xl:grid-cols-12">
-      <div class={["relative min-w-0 xl:col-span-8", @picking && "lg:min-h-144"]}>
-        <div class={["space-y-4", @picking && "lg:invisible"]}>
+      <div class="min-w-0 xl:col-span-8">
+        <div class={["space-y-4", @picking && "lg:hidden"]}>
           <section :for={{group, colors} <- @groups} aria-label={group}>
             <h2 class="mb-1.5 text-xs font-semibold text-base-content/70">{group}</h2>
             <ul class="grid grid-cols-2 items-start gap-3 sm:grid-cols-4">
@@ -156,14 +155,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
           :if={@picking}
           color={elem(@dialog, 1)}
           theme={@theme}
+          contrasts={@contrasts}
           typed={@typed}
           logo_colors={@logo_colors || []}
         />
       </div>
 
-      <div class="min-w-0 xl:col-span-4">
+      <div class={["min-w-0 xl:col-span-4", @picking && "xl:sticky xl:top-4 xl:self-start"]}>
         <h2 class="mb-1.5 text-xs font-semibold text-base-content/70">As cores em uso</h2>
-        <.canvas model={@model} theme={@theme} zoom={@zoom} id="colors-preview" class="p-4">
+        <.canvas model={@model} theme={@theme} id="colors-preview" class="p-4">
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="font-display text-xl font-bold">Pedidos</p>
@@ -302,6 +302,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
       else: on_color
   end
 
+  # below 4.5:1, a use that is only recommended is one the color does not have: nothing to say.
+  # The error color is always painted as text
+  defp shown?("error", _rating), do: true
+  defp shown?(_token, {label, ratio}) when label in ["Como texto", "A 70%"], do: ratio >= 4.5
+  defp shown?(_token, _rating), do: true
+
   defp ratio(contrasts, text, background) do
     Enum.find(contrasts, &(&1.text == text and &1.background == background)).ratio
   end
@@ -344,7 +350,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
     ~H"""
     <span class="shrink-0 whitespace-nowrap">
-      <.badge color={@color} variant={@variant} size="sm">{@label}</.badge>
+      <.badge color={@color} variant={@variant} size="xs">{@label}</.badge>
     </span>
     """
   end
@@ -357,7 +363,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
   # the pairs the generator offers to fix for a color
   defp failing?(contrasts, token) do
     Enum.any?(contrasts, fn pair ->
-      not pair.pass and
+      pair.required and not pair.pass and
         if token == "base-content",
           do: pair.required and pair.text == "base-content",
           else:
@@ -378,7 +384,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
   attr :model, :map, required: true
   attr :theme, :map, required: true
-  attr :zoom, :float, required: true
   attr :all_themes, :boolean, required: true
 
   def shape(assigns) do
@@ -410,7 +415,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
         <.canvas
           model={@model}
           theme={@theme}
-          zoom={@zoom}
           surface="bg-base-200"
           class="flex h-44 items-center justify-center p-4"
         >
@@ -475,7 +479,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
         </div>
       </div>
 
-      <.canvas model={@model} theme={@theme} zoom={@zoom} id="shape-preview" class="self-start p-5">
+      <.canvas model={@model} theme={@theme} id="shape-preview" class="self-start p-5">
         <div class="space-y-3">
           <.input id="shape-name" name="shape_name" value="Ana Souza" label="Cliente" />
           <.input
@@ -509,7 +513,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
       <.canvas
         model={@model}
         theme={@theme}
-        zoom={@zoom}
         surface="bg-base-200"
         class="self-start p-5"
       >
@@ -601,7 +604,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
   attr :model, :map, required: true
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
   attr :upload, :any, required: true
-  attr :zoom, :float, required: true
 
   def logo(assigns) do
     ~H"""
@@ -636,7 +638,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
           <.canvas
             model={@model}
             theme={theme}
-            zoom={@zoom}
             id={"logo-on-#{theme.name}"}
             class="overflow-hidden"
           >
@@ -659,7 +660,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
   attr :model, :map, required: true
   attr :theme, :map, required: true
-  attr :zoom, :float, required: true
 
   def icons(assigns) do
     assigns = assign(assigns, icons: @icons)
@@ -669,7 +669,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
       title="Ícones"
       description="Lucide, com o nome completo. Clique para copiar. Ícone sem texto ao lado precisa de nome acessível."
     />
-    <.canvas model={@model} theme={@theme} zoom={@zoom} class="p-5">
+    <.canvas model={@model} theme={@theme} class="p-5">
       <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
         <li :for={icon <- @icons}>
           <button

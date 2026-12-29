@@ -250,11 +250,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
 
   @doc """
   The contrast of every text pair of a theme. WCAG asks for 4.5:1 for text. A color as text
-  (see `as_text?/1`) has the ratio of the worst surface it is read on.
+  (see `as_text?/1`) has the ratio of the worst surface it is read on, and `checks` has the
+  ratio on each: `on` is the color under the text, or `"tint"`, the soft tint of the text color
+  over base-100.
   """
   def contrasts(theme) do
     for {text, background, opacity, required} <- @pairs do
-      ratio = ratio(value(theme, text), backgrounds(theme, text, background, opacity))
+      checks =
+        for {on, spec} <- backgrounds(theme, text, background, opacity),
+            do: %{on: on, ratio: ratio(value(theme, text), [spec])}
+
+      ratio = checks |> Enum.map(& &1.ratio) |> Enum.min()
 
       %{
         id: "#{text}-on-#{background}-#{round(opacity * 100)}",
@@ -262,6 +268,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
         background: background,
         opacity: opacity,
         required: required,
+        checks: checks,
         ratio: ratio,
         pass: ratio >= 4.5
       }
@@ -304,7 +311,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
         for(name <- ~w(base-100 base-200 base-300), do: {value(theme, name), 1.0}) ++
           for(level <- opacities, name <- ~w(base-100 base-200), do: {value(theme, name), level})
       else
-        backgrounds(theme, text, background, opacity)
+        for {_on, spec} <- backgrounds(theme, text, background, opacity), do: spec
       end
 
     case Color.readable(value(theme, text), backgrounds) do
@@ -376,10 +383,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
   # tint of itself
   defp backgrounds(theme, text, "base-100", _opacity) when text in @as_text do
     base = value(theme, "base-100")
-    [{base, 1.0}, {value(theme, "base-200"), 1.0}, {:tint, base, @soft_tint}]
+    [
+      {"base-100", {base, 1.0}},
+      {"base-200", {value(theme, "base-200"), 1.0}},
+      {"tint", {:tint, base, @soft_tint}}
+    ]
   end
 
-  defp backgrounds(theme, _text, background, opacity), do: [{value(theme, background), opacity}]
+  defp backgrounds(theme, _text, background, opacity),
+    do: [{background, {value(theme, background), opacity}}]
 
   # a new color that is also a background keeps its content color readable
   defp keep_content(theme, color, value) when color in @solid do

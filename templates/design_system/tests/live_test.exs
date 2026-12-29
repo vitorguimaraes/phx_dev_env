@@ -187,16 +187,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute theme(view, "Nome Inválido")
   end
 
-  test "the page is light or dark as the theme under edit", %{conn: conn} do
+  test "shows the whole page in the theme under edit, before saving", %{conn: conn} do
     {:ok, view, _html} = open(conn)
-    scheme = fn -> attributes(view, "#design-system", "data-scheme") end
-    assert scheme.() == ["light"]
+    page = fn -> view |> element("#design-system-theme") |> render() end
+    assert page.() =~ "color-scheme: light;"
 
     view |> element("#theme-dark") |> render_click()
-    assert scheme.() == ["dark"]
+    assert attributes(view, "#design-system", "data-theme-name") == ["dark"]
+    assert page.() =~ "color-scheme: dark;"
 
-    view |> element("#flag-scheme") |> render_click()
-    assert scheme.() == ["light"]
+    go(view, "shape")
+    view |> element("#radius-field-2rem") |> render_click()
+    assert page.() =~ "--radius-field: 2rem;"
+
+    go(view, "typography")
+    view |> element("#role-sans") |> render_change(%{"family" => "System serif"})
+    assert page.() =~ "--font-sans: ui-serif, Georgia, serif;"
   end
 
   test "changes colors, shape, flags and typography", %{conn: conn} do
@@ -226,6 +232,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     go(view, "typography")
     render_change(element(view, "#typography"), %{"base" => "18", "scale" => "1.25"})
     assert %{base: 18, scale: "1.25"} = editing(view).typography
+  end
+
+  test "shows the page at the base size, before and after saving it", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "typography")
+    page = fn -> view |> element("#design-system-theme") |> render() end
+
+    render_change(element(view, "#typography"), %{"base" => "18"})
+    assert page.() =~ "font-size: 112.5%;"
+
+    view |> element("#save") |> render_click()
+    view |> element("#save-form") |> render_submit(%{"accept" => "true"})
+    assert page.() =~ "font-size: 112.5%;"
   end
 
   test "applies a radius to every theme, or only to the selected one", %{conn: conn} do
@@ -273,13 +291,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     view |> element("#swatch-secondary") |> render_click()
     render_hook(view, "color", %{"value" => "#ffd000"})
 
-    assert render(view) =~ "A IA não usará como texto."
+    # the card says nothing about a use that is not made; the picker lists it, closed
+    assert has_element?(view, "#optional-checks-secondary summary", "Não é usada como texto")
     assert has_element?(view, "#suggest-secondary-on-base-100-100")
+    refute has_element?(view, "#swatch-secondary ~ * button", "Corrigir como texto")
+
+    for on <- ~w(base-100 base-200 tint) do
+      assert has_element?(view, "#check-secondary-on-base-100-100-#{on}", "Não usada")
+    end
 
     view |> element("#save") |> render_click()
     assert view |> element("#save-not-text") |> render() =~ "secondary"
 
     view |> element(~s(#save-dialog button[aria-label="Fechar"])) |> render_click()
+    view |> element("#swatch-secondary") |> render_click()
     view |> element("#suggest-secondary-on-base-100-100") |> render_click()
     refute has_element?(view, "#suggest-secondary-on-base-100-100")
   end
@@ -306,6 +331,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     render_hook(view, "dialog", %{"name" => "css"})
     assert view |> element("#theme-css") |> render() =~ "marca"
+  end
+
+  test "lists the font of the titles before the one of the text", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "typography")
+
+    assert view |> attributes(~s(li[id^="use-"]), "id") |> Enum.take(3) ==
+             ~w(use-display use-sans use-mono)
   end
 
   test "adds and removes font roles", %{conn: conn} do
@@ -553,7 +585,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert Jason.decode!(data)["themes"]["tema"] |> Enum.member?(["--color-primary", "#ff0000"])
     assert attributes(view, "#preview-frame-0", "data-theme") == ["tema"]
 
-    [src] = attributes(view, "#preview-frame-0", "src")
+    [src] = attributes(view, "#preview-frame-0", "data-src")
     {:ok, preview, _html} = live(build_conn(), src)
     assert has_element?(preview, "h1", "Entrar")
   end
@@ -763,6 +795,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     view |> element("#swatch-primary") |> render_click()
     render_hook(view, "color", %{"value" => "#ffd400"})
 
+    # yellow as text is a use the color does not have: nothing is said about it
+    refute has_element?(view, "dd", "Não passa")
+
+    view |> element(~s(button[phx-value-color="primary-content"])) |> render_click()
+    render_hook(view, "color", %{"value" => "#ffd400"})
     assert has_element?(view, "dd", "Não passa")
     assert has_element?(view, "#wcag-summary", "no nível AA")
   end
@@ -780,7 +817,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       assert has_element?(view, ~s(#screen-#{id}[aria-current="page"]))
       assert has_element?(view, "#screen-code-#{id} pre")
       assert Screens.source(id) =~ "<"
-      assert [src] = attributes(view, "#preview-frame-0", "src")
+      assert [src] = attributes(view, "#preview-frame-0", "data-src")
       assert src =~ "/design-system/preview/#{id}?"
     end
   end
@@ -833,7 +870,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
         assert has_element?(view, ~s(#variant-#{variant}[aria-current="true"]))
         assert has_element?(view, "#screen-code-#{pattern.id}-#{variant} pre")
-        assert has_element?(view, ~s(iframe[src*="variant=#{variant}"]))
+        assert has_element?(view, ~s(iframe[data-src*="variant=#{variant}"]))
         assert Screens.source(pattern.id, variant) != Screens.source(pattern.id)
 
         view |> element("#variant-padrao") |> render_click()
@@ -948,6 +985,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe?tab=nada")
     assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+  end
+
+  test "each tab of the settings screen has its own content", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/configuracoes")
+    assert has_element?(view, "#profile-form")
+
+    view |> element("a.tab", "Segurança") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/configuracoes?tab=seguranca")
+    assert has_element?(view, "#password-form input[type=password]")
+    refute has_element?(view, "#profile-form")
+
+    view |> element("a.tab", "Cobrança") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/configuracoes?tab=cobranca")
+    assert has_element?(view, "#invoices td", "R$ 49,00")
+    refute has_element?(view, "#password-form")
   end
 
   test "confirming in the examples closes the confirmation and says it worked", %{conn: conn} do

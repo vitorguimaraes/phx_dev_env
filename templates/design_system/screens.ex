@@ -124,8 +124,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   @tabs ~w(dados itens historico)
 
-  @doc "The tabs of the detail screen, the first one being the one without `?tab=`."
-  def tabs, do: @tabs
+  @settings_tabs ~w(perfil seguranca cobranca)
+
+  @doc "The tabs of a screen, the first one being the one without `?tab=`."
+  def screen_tabs("configuracoes"), do: @settings_tabs
+  def screen_tabs(_id), do: @tabs
+
+  @invoices [
+    %{id: "3", date: "01/10/2026", total: "R$ 49,00"},
+    %{id: "2", date: "01/09/2026", total: "R$ 49,00"},
+    %{id: "1", date: "01/08/2026", total: "R$ 49,00"}
+  ]
 
   # drawings in place of the product photos
   @photos [
@@ -171,7 +180,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   attr :id, :string, required: true
   attr :variant, :string, default: nil, doc: "of the pattern, or its own screen"
   attr :page, :integer, default: 1, doc: "of the list"
-  attr :tab, :string, default: "dados", doc: "of the detail screen, one of `tabs/0`"
+  attr :tab, :string, default: "dados", doc: "of the detail and settings screens, one of `screen_tabs/1`"
   attr :selected, :list, default: ["1042", "1041"], doc: "the ids marked in the list"
   attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
   attr :expense, :map, doc: "what was typed in the form with an upload"
@@ -1083,8 +1092,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     params = %{"name" => "Ana Souza", "language" => "pt", "weekly" => true}
     assigns = assign_new(assigns, :account, fn -> %{"name" => ""} end)
 
+    # the default of the attribute is a tab of the detail screen
+    tab = if assigns[:tab] in @settings_tabs, do: assigns.tab, else: "perfil"
+
     assigns =
       assign(assigns,
+        tab: tab,
+        invoices: @invoices,
+        password_form: to_form(%{}, as: :password),
         form: to_form(params, as: :profile),
         delete_form: to_form(assigns.account, as: :account)
       )
@@ -1093,11 +1108,23 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     <div class="mx-auto w-full max-w-2xl space-y-4">
       <.header>Configurações</.header>
       <.tabs label="Seções">
-        <:tab patch={~p"/design-system/preview/configuracoes"} active>Perfil</:tab>
-        <:tab patch={~p"/design-system/preview/configuracoes"}>Segurança</:tab>
-        <:tab patch={~p"/design-system/preview/configuracoes"}>Cobrança</:tab>
+        <:tab patch={~p"/design-system/preview/configuracoes"} active={@tab == "perfil"}>
+          Perfil
+        </:tab>
+        <:tab
+          patch={~p"/design-system/preview/configuracoes?tab=seguranca"}
+          active={@tab == "seguranca"}
+        >
+          Segurança
+        </:tab>
+        <:tab
+          patch={~p"/design-system/preview/configuracoes?tab=cobranca"}
+          active={@tab == "cobranca"}
+        >
+          Cobrança
+        </:tab>
       </.tabs>
-      <.card title="Perfil">
+      <.card :if={@tab == "perfil"} title="Perfil">
         <.form for={@form} id="profile-form" phx-submit="save-profile" novalidate>
           <.input field={@form[:name]} label="Nome" />
           <.input
@@ -1112,13 +1139,62 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           </div>
         </.form>
       </.card>
-      <.card title="Apagar a conta">
+      <.card :if={@tab == "seguranca"} title="Senha">
+        <.form for={@password_form} id="password-form" phx-submit="save-password" novalidate>
+          <.input
+            field={@password_form[:current]}
+            type="password"
+            label="Senha atual"
+            autocomplete="current-password"
+          />
+          <.input
+            field={@password_form[:new]}
+            type="password"
+            label="Nova senha"
+            autocomplete="new-password"
+          />
+          <.input
+            field={@password_form[:confirmation]}
+            type="password"
+            label="Repita a nova senha"
+            autocomplete="new-password"
+          />
+          <div class="flex justify-end">
+            <.button variant="primary" phx-disable-with="Salvando…">Salvar senha</.button>
+          </div>
+        </.form>
+      </.card>
+      <.card :if={@tab == "cobranca"} title="Plano">
+        <p class="text-sm">Pro, R$ 49 por mês. Próxima cobrança em 01/11/2026.</p>
+        <:actions>
+          <.button>Mudar de plano</.button>
+        </:actions>
+      </.card>
+      <.card :if={@tab == "cobranca"} title="Forma de pagamento">
+        <p class="text-sm">Cartão com final 4242, válido até 08/2028.</p>
+        <:actions>
+          <.button>Trocar o cartão</.button>
+        </:actions>
+      </.card>
+      <.card :if={@tab == "cobranca"} title="Faturas">
+        <.table id="invoices" rows={@invoices}>
+          <:col :let={invoice} label="Data">{invoice.date}</:col>
+          <:col :let={invoice} label="Valor">{invoice.total}</:col>
+          <:col label="Situação"><.status_badge kind="success">Pago</.status_badge></:col>
+        </.table>
+      </.card>
+      <.card :if={@tab == "perfil"} title="Apagar a conta">
         <p class="text-sm">Os dados são removidos e não podem ser recuperados.</p>
         <:actions>
           <.button variant="error" phx-click={show_modal("delete-account")}>Apagar conta</.button>
         </:actions>
       </.card>
-      <.modal id="delete-account" title="Apagar a conta de Ana Souza?" close_label="Voltar">
+      <.modal
+        :if={@tab == "perfil"}
+        id="delete-account"
+        title="Apagar a conta de Ana Souza?"
+        close_label="Voltar"
+      >
         <p>Os dados são removidos. Essa ação não pode ser desfeita.</p>
         <.form
           for={@delete_form}

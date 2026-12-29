@@ -53,8 +53,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
         <div data-box class="min-h-0 flex-1 overflow-hidden rounded-box border border-base-300">
           <iframe
             id={"preview-frame-#{index}"}
+            phx-update="ignore"
             data-theme={theme.name}
-            src={src(@screen, @variant, theme, @model.logo)}
+            data-src={src(@screen, @variant, theme, @model.logo)}
             title={"Prévia do tema #{theme.name}"}
             class="block h-full w-full bg-base-100"
           ></iframe>
@@ -77,12 +78,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
               frame.watched = true
               frame.addEventListener("load", this.onLoad)
             }
+            this.show(frame)
             this.apply(frame)
           })
           this.layout()
         },
         destroyed() {
           this.observer.disconnect()
+        },
+        // another screen or variant is reached by the LiveView inside the frame: loading its
+        // document again would blank it on every click
+        show(frame) {
+          frame.title = `Prévia do tema ${frame.dataset.theme}`
+          const url = frame.dataset.src
+          if (frame.shown === url) return
+          frame.shown = url
+          const socket = frame.contentWindow?.liveSocket
+          if (socket?.isConnected()) socket.js().navigate(url, {replace: true})
+          else frame.src = url
         },
         apply(frame) {
           const doc = frame.contentDocument
@@ -218,7 +231,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
      assign(socket,
        screen: screen,
        variant: variant(screen, params["variant"]),
-       tab: tab(params["tab"])
+       tab: tab(screen, params["tab"])
      )}
   end
 
@@ -307,7 +320,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
     {:noreply, push_hide_modal(socket, "edit-delivery")}
   end
 
-  def handle_event(event, _params, socket) when event in ["save-profile", "add-to-cart"] do
+  def handle_event(event, _params, socket) when event in ["save-profile", "save-password", "add-to-cart"] do
     Process.sleep(1_000)
     {:noreply, socket}
   end
@@ -375,7 +388,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
 
   defp variant(screen, id), do: Enum.find_value(Patterns.get(screen).variants, &(&1.id == id && id))
 
-  defp tab(id), do: if(id in Screens.tabs(), do: id, else: hd(Screens.tabs()))
+  defp tab(screen, id) do
+    tabs = Screens.screen_tabs(screen)
+    if id in tabs, do: id, else: hd(tabs)
+  end
 
   # the theme may not be saved yet (new, duplicated or renamed): the parent page sets its colors
   defp theme_name(name), do: if(is_binary(name) and Theme.valid_name?(name), do: name)
