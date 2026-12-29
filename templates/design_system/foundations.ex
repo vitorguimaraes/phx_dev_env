@@ -79,7 +79,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
     ratings =
       for {_group, colors} <- @color_groups, {token, _name} <- colors, into: %{} do
-        {token, ratings(contrasts, token)}
+        {token, contrasts |> ratings(token) |> Enum.filter(&shown?(token, &1))}
       end
 
     assigns =
@@ -134,8 +134,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
     />
 
     <div class="grid gap-6 xl:grid-cols-12">
-      <div class={["relative min-w-0 xl:col-span-8", @picking && "lg:min-h-144"]}>
-        <div class={["space-y-4", @picking && "lg:invisible"]}>
+      <div class="min-w-0 xl:col-span-8">
+        <div class={["space-y-4", @picking && "lg:hidden"]}>
           <section :for={{group, colors} <- @groups} aria-label={group}>
             <h2 class="mb-1.5 text-xs font-semibold text-base-content/70">{group}</h2>
             <ul class="grid grid-cols-2 items-start gap-3 sm:grid-cols-4">
@@ -155,12 +155,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
           :if={@picking}
           color={elem(@dialog, 1)}
           theme={@theme}
+          contrasts={@contrasts}
           typed={@typed}
           logo_colors={@logo_colors || []}
         />
       </div>
 
-      <div class="min-w-0 xl:col-span-4">
+      <div class={["min-w-0 xl:col-span-4", @picking && "xl:sticky xl:top-4 xl:self-start"]}>
         <h2 class="mb-1.5 text-xs font-semibold text-base-content/70">As cores em uso</h2>
         <.canvas model={@model} theme={@theme} id="colors-preview" class="p-4">
           <div class="space-y-3">
@@ -301,6 +302,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
       else: on_color
   end
 
+  # below 4.5:1, a use that is only recommended is one the color does not have: nothing to say.
+  # The error color is always painted as text
+  defp shown?("error", _rating), do: true
+  defp shown?(_token, {label, ratio}) when label in ["Como texto", "A 70%"], do: ratio >= 4.5
+  defp shown?(_token, _rating), do: true
+
   defp ratio(contrasts, text, background) do
     Enum.find(contrasts, &(&1.text == text and &1.background == background)).ratio
   end
@@ -343,7 +350,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
 
     ~H"""
     <span class="shrink-0 whitespace-nowrap">
-      <.badge color={@color} variant={@variant} size="sm">{@label}</.badge>
+      <.badge color={@color} variant={@variant} size="xs">{@label}</.badge>
     </span>
     """
   end
@@ -356,7 +363,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Foundations do
   # the pairs the generator offers to fix for a color
   defp failing?(contrasts, token) do
     Enum.any?(contrasts, fn pair ->
-      not pair.pass and
+      pair.required and not pair.pass and
         if token == "base-content",
           do: pair.required and pair.text == "base-content",
           else:

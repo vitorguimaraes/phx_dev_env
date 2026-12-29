@@ -258,7 +258,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("configuracoes", "Configurações", "Preferências da conta ou do projeto.",
         map: "Preferências",
-        components: ~w(tab card input toggle select button),
+        components: ~w(tab card input toggle select button table badge),
         width: "2xl",
         structure: [
           "Seções em abas ou em cartões, cada uma com o próprio botão de salvar",

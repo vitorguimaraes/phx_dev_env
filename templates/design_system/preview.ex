@@ -231,7 +231,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
      assign(socket,
        screen: screen,
        variant: variant(screen, params["variant"]),
-       tab: tab(params["tab"])
+       tab: tab(screen, params["tab"])
      )}
   end
 
@@ -320,7 +320,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
     {:noreply, push_hide_modal(socket, "edit-delivery")}
   end
 
-  def handle_event(event, _params, socket) when event in ["save-profile", "add-to-cart"] do
+  def handle_event(event, _params, socket) when event in ["save-profile", "save-password", "add-to-cart"] do
     Process.sleep(1_000)
     {:noreply, socket}
   end
@@ -388,7 +388,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewLive do
 
   defp variant(screen, id), do: Enum.find_value(Patterns.get(screen).variants, &(&1.id == id && id))
 
-  defp tab(id), do: if(id in Screens.tabs(), do: id, else: hd(Screens.tabs()))
+  defp tab(screen, id) do
+    tabs = Screens.screen_tabs(screen)
+    if id in tabs, do: id, else: hd(tabs)
+  end
 
   # the theme may not be saved yet (new, duplicated or renamed): the parent page sets its colors
   defp theme_name(name), do: if(is_binary(name) and Theme.valid_name?(name), do: name)

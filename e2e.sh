@@ -606,6 +606,8 @@ defmodule ${module}Web.LooseLive do
     <Layouts.app flash={@flash}>
       <button class={["btn", "bg-red-500"]}>Salvar</button>
       <.link href="/" data-confirm="Sair?">Sair</.link>
+      <span class="hover:text-secondary bg-secondary text-secondary-content">Oferta</span>
+      <.text_link href="/" color="secondary">Ofertas</.text_link>
     </Layouts.app>
     """
   end
@@ -624,11 +626,19 @@ defmodule ${module}Web.Prototypes.LooseLive do
   end
 end
 EOF
+# a secondary color too light to be read as text on the light theme, only for this run
+cp assets/css/theme.css assets/css/theme.css.kept
+sed -i 's/--color-secondary: [^;]*;/--color-secondary: oklch(80% 0.15 70);/' assets/css/theme.css
 report=$(in_app mix test "test/${name}_web/interface_rules_test.exs" 2>&1) && refused=n || refused=y
+mv assets/css/theme.css.kept assets/css/theme.css
 check "the interface rules test fails on a loose screen" test "$refused" = y
 for found in '<button> written by hand' 'class "btn"' 'class "bg-red-500"'; do
     check "the interface rules test reports: $found" grep -qF "loose_live.ex:9: $found" <<< "$report"
 done
+for found in '11: class "hover:text-secondary"' '12: <.text_link color="secondary">'; do
+    check "the interface rules test reports a color that cannot be text: $found" grep -qF "loose_live.ex:$found" <<< "$report"
+done
+check "the interface rules test accepts the color as background" bash -c '! grep -qF -e "\"bg-secondary\"" -e "\"text-secondary-content\"" <<< "$1"' _ "$report"
 check "the interface rules test refuses data-confirm" grep -qF "loose_live.ex:10: data-confirm" <<< "$report"
 check "the interface rules test refuses a loose prototype" grep -qF "prototypes/loose_live.ex:7: <button> written by hand" <<< "$report"
 check "the interface rules test ignores comments" bash -c '! grep -q "<form> written" <<< "$1"' _ "$report"

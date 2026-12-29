@@ -285,13 +285,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     view |> element("#swatch-secondary") |> render_click()
     render_hook(view, "color", %{"value" => "#ffd000"})
 
-    assert render(view) =~ "A IA não usará como texto."
+    # the card says nothing about a use that is not made; the picker lists it, closed
+    assert has_element?(view, "#optional-checks-secondary summary", "Não é usada como texto")
     assert has_element?(view, "#suggest-secondary-on-base-100-100")
+    refute has_element?(view, "#swatch-secondary ~ * button", "Corrigir como texto")
+
+    for on <- ~w(base-100 base-200 tint) do
+      assert has_element?(view, "#check-secondary-on-base-100-100-#{on}", "Não usada")
+    end
 
     view |> element("#save") |> render_click()
     assert view |> element("#save-not-text") |> render() =~ "secondary"
 
     view |> element(~s(#save-dialog button[aria-label="Fechar"])) |> render_click()
+    view |> element("#swatch-secondary") |> render_click()
     view |> element("#suggest-secondary-on-base-100-100") |> render_click()
     refute has_element?(view, "#suggest-secondary-on-base-100-100")
   end
@@ -782,6 +789,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     view |> element("#swatch-primary") |> render_click()
     render_hook(view, "color", %{"value" => "#ffd400"})
 
+    # yellow as text is a use the color does not have: nothing is said about it
+    refute has_element?(view, "dd", "Não passa")
+
+    view |> element(~s(button[phx-value-color="primary-content"])) |> render_click()
+    render_hook(view, "color", %{"value" => "#ffd400"})
     assert has_element?(view, "dd", "Não passa")
     assert has_element?(view, "#wcag-summary", "no nível AA")
   end
@@ -967,6 +979,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe?tab=nada")
     assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+  end
+
+  test "each tab of the settings screen has its own content", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/configuracoes")
+    assert has_element?(view, "#profile-form")
+
+    view |> element("a.tab", "Segurança") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/configuracoes?tab=seguranca")
+    assert has_element?(view, "#password-form input[type=password]")
+    refute has_element?(view, "#profile-form")
+
+    view |> element("a.tab", "Cobrança") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/configuracoes?tab=cobranca")
+    assert has_element?(view, "#invoices td", "R$ 49,00")
+    refute has_element?(view, "#password-form")
   end
 
   test "confirming in the examples closes the confirmation and says it worked", %{conn: conn} do
