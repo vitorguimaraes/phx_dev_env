@@ -79,38 +79,43 @@
     },
     {
       "from": 406,
-      "to": 496,
+      "to": 526,
       "label": "2 a 4. Domínio, spec e telas"
     },
     {
-      "from": 506,
-      "to": 626,
+      "from": 536,
+      "to": 686,
       "label": "5. Protótipo"
     },
     {
-      "from": 636,
-      "to": 696,
+      "from": 696,
+      "to": 756,
       "label": "6. Tickets"
     },
     {
-      "from": 706,
-      "to": 926,
+      "from": 766,
+      "to": 1016,
       "label": "7. Implementação"
     },
     {
-      "from": 936,
-      "to": 1126,
-      "label": "8. Pull request"
+      "from": 1026,
+      "to": 1176,
+      "label": "8. Teste das telas"
     },
     {
-      "from": 1136,
-      "to": 1196,
-      "label": "9. Retrospectiva"
+      "from": 1186,
+      "to": 1376,
+      "label": "9. Pull request"
     },
     {
-      "from": 1206,
-      "to": 1266,
-      "label": "10. Depois"
+      "from": 1386,
+      "to": 1446,
+      "label": "10. Retrospectiva"
+    },
+    {
+      "from": 1456,
+      "to": 1516,
+      "label": "11. Depois"
     }
   ],
   "messages": [
@@ -195,18 +200,26 @@
       "variant": "default"
     },
     {
+      "id": "spec-issue",
+      "from": "skills",
+      "to": "github",
+      "y": 481,
+      "label": "spec e critérios: issue #1",
+      "variant": "return"
+    },
+    {
       "id": "spec-files",
       "from": "skills",
       "to": "projeto",
-      "y": 481,
-      "label": "GLOSSARY, spec, screens.md",
+      "y": 511,
+      "label": "GLOSSARY, screens.md",
       "variant": "return"
     },
     {
       "id": "proto-call",
       "from": "voce",
       "to": "ia",
-      "y": 521,
+      "y": 551,
       "label": "/prototype-screen pedidos",
       "variant": "emphasis"
     },
@@ -214,7 +227,7 @@
       "id": "proto-files",
       "from": "ia",
       "to": "projeto",
-      "y": 551,
+      "y": 581,
       "label": "/dev/prototypes: 3 estados",
       "variant": "default"
     },
@@ -222,15 +235,23 @@
       "id": "proto-check",
       "from": "ia",
       "to": "checks",
-      "y": 581,
+      "y": 611,
       "label": "mix precommit",
       "variant": "security"
+    },
+    {
+      "id": "proto-browser",
+      "from": "ia",
+      "to": "checks",
+      "label": "playwright-cli: cada estado",
+      "variant": "dashed",
+      "y": 641
     },
     {
       "id": "proto-approve",
       "from": "voce",
       "to": "projeto",
-      "y": 611,
+      "y": 671,
       "label": "aprova: approved",
       "variant": "security"
     },
@@ -238,7 +259,7 @@
       "id": "tickets-call",
       "from": "voce",
       "to": "ia",
-      "y": 651,
+      "y": 711,
       "label": "/to-tickets",
       "variant": "emphasis"
     },
@@ -246,7 +267,7 @@
       "id": "tickets-out",
       "from": "skills",
       "to": "github",
-      "y": 681,
+      "y": 741,
       "label": "4 tracer bullets",
       "variant": "return"
     },
@@ -254,7 +275,7 @@
       "id": "impl-call",
       "from": "voce",
       "to": "ia",
-      "y": 721,
+      "y": 781,
       "label": "/implement 1",
       "variant": "emphasis"
     },
@@ -262,7 +283,7 @@
       "id": "impl-tdd",
       "from": "ia",
       "to": "skills",
-      "y": 751,
+      "y": 811,
       "label": "/tdd: teste que falha",
       "variant": "default",
       "note": "antes de usar Ecto.Enum e stream/4, lê a documentação em deps/"
@@ -271,7 +292,7 @@
       "id": "impl-code",
       "from": "skills",
       "to": "projeto",
-      "y": 821,
+      "y": 881,
       "label": "migration, contexto, LiveView",
       "variant": "default"
     },
@@ -279,7 +300,7 @@
       "id": "impl-check",
       "from": "ia",
       "to": "checks",
-      "y": 851,
+      "y": 911,
       "label": "precommit: Credo, Sobelow, testes",
       "variant": "security"
     },
@@ -287,7 +308,7 @@
       "id": "impl-green",
       "from": "checks",
       "to": "ia",
-      "y": 881,
+      "y": 941,
       "label": "verde",
       "variant": "return"
     },
@@ -295,15 +316,63 @@
       "id": "impl-commit",
       "from": "ia",
       "to": "projeto",
-      "y": 911,
+      "y": 971,
       "label": "commit, /code-review e correções",
       "variant": "default"
+    },
+    {
+      "id": "impl-browser",
+      "from": "ia",
+      "to": "checks",
+      "label": "playwright-cli: compara a rota",
+      "variant": "dashed",
+      "y": 1001
+    },
+    {
+      "id": "test-call",
+      "from": "voce",
+      "to": "ia",
+      "label": "/test-screens",
+      "variant": "emphasis",
+      "y": 1041
+    },
+    {
+      "id": "test-run",
+      "from": "ia",
+      "to": "checks",
+      "label": "critérios e telas no navegador",
+      "variant": "security",
+      "y": 1071
+    },
+    {
+      "id": "test-report",
+      "from": "ia",
+      "to": "voce",
+      "label": "problemas por gravidade",
+      "variant": "return",
+      "y": 1101
+    },
+    {
+      "id": "test-choose",
+      "from": "voce",
+      "to": "ia",
+      "label": "escolhe o que corrigir",
+      "variant": "security",
+      "y": 1131
+    },
+    {
+      "id": "test-fix",
+      "from": "ia",
+      "to": "projeto",
+      "label": "correções, testes e Tested",
+      "variant": "default",
+      "y": 1161
     },
     {
       "id": "pr-call",
       "from": "voce",
       "to": "ia",
-      "y": 951,
+      "y": 1201,
       "label": "peça o PR",
       "variant": "emphasis"
     },
@@ -311,16 +380,16 @@
       "id": "pr-security",
       "from": "ia",
       "to": "skills",
-      "y": 981,
+      "y": 1231,
       "label": "/security-review",
       "variant": "security",
-      "note": "acha get_order! sem o scope do usuário; a IA corrige e testa"
+      "note": "acha um evento que lê pedido sem o scope; a IA corrige e testa"
     },
     {
       "id": "pr-open",
       "from": "skills",
       "to": "github",
-      "y": 1051,
+      "y": 1301,
       "label": "/pr",
       "variant": "emphasis"
     },
@@ -328,7 +397,7 @@
       "id": "pr-ci",
       "from": "github",
       "to": "checks",
-      "y": 1081,
+      "y": 1331,
       "label": "checks e secrets",
       "variant": "security"
     },
@@ -336,7 +405,7 @@
       "id": "merge-trivy",
       "from": "checks",
       "to": "github",
-      "y": 1111,
+      "y": 1361,
       "label": "merge: image e Trivy",
       "variant": "return"
     },
@@ -344,7 +413,7 @@
       "id": "retro-call",
       "from": "voce",
       "to": "ia",
-      "y": 1151,
+      "y": 1401,
       "label": "/retro",
       "variant": "emphasis"
     },
@@ -352,7 +421,7 @@
       "id": "retro-rule",
       "from": "ia",
       "to": "projeto",
-      "y": 1181,
+      "y": 1431,
       "label": "regra nova no AGENTS.md",
       "variant": "default"
     },
@@ -360,7 +429,7 @@
       "id": "dependabot",
       "from": "github",
       "to": "voce",
-      "y": 1221,
+      "y": 1471,
       "label": "PR semanal do Dependabot",
       "variant": "dashed"
     },
@@ -368,7 +437,7 @@
       "id": "next-step",
       "from": "voce",
       "to": "ia",
-      "y": 1251,
+      "y": 1501,
       "label": "/next-step ao retomar",
       "variant": "emphasis"
     }
@@ -379,7 +448,7 @@
       "title": "Você decide",
       "items": [
         "Aprova o design system, as telas e os protótipos",
-        "Compara a tela real com o protótipo no navegador",
+        "Escolhe o que corrigir nas telas e marca reviewed",
         "Pede o PR e faz o merge"
       ]
     },
@@ -388,6 +457,8 @@
       "title": "Verificações em camadas",
       "items": [
         "precommit: compilação, Credo, Sobelow, auditorias e testes",
+        "Entre os testes, o de interface reprova tela ou protótipo fora do design system",
+        "Navegador: cada tela ao ser construída e o conjunto no /test-screens",
         "/security-review: autorização que as ferramentas não veem",
         "CI: gitleaks no PR, Trivy na imagem da main"
       ]
@@ -397,7 +468,7 @@
       "title": "Uma conversa por etapa",
       "items": [
         "Etapas 2 a 4 na mesma conversa",
-        "Depois, /clear entre protótipos e tickets",
+        "Depois, /clear entre protótipos, tickets e o teste das telas",
         "Tudo que importa fica salvo no projeto"
       ]
     }

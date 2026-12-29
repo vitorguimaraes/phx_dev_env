@@ -14,11 +14,11 @@ defmodule __APP_WEB_MODULE__.Prototypes.FrameLive do
       separator = if String.contains?(path, "?"), do: "&", else: "?"
 
       {:noreply,
-       assign(socket, page_title: "Mobile and desktop", path: path, src: path <> separator <> "embed=1")}
+       assign(socket, page_title: "Celular e computador", path: path, src: path <> separator <> "embed=1")}
     else
       {:noreply,
        socket
-       |> put_flash(:error, "Unknown prototype")
+       |> put_flash(:error, "Protótipo desconhecido")
        |> push_navigate(to: ~p"/dev/prototypes")}
     end
   end
@@ -28,17 +28,17 @@ defmodule __APP_WEB_MODULE__.Prototypes.FrameLive do
     ~H"""
     <div class="min-h-screen bg-base-200 p-4">
       <header class="mb-4 flex flex-wrap items-center gap-2">
-        <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-sm">Prototypes</.link>
+        <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-sm">Protótipos</.link>
         <.link href={@path} class="link text-sm">{@path}</.link>
         <Layouts.theme_toggle />
       </header>
 
       <div class="flex flex-wrap items-start gap-6">
         <figure>
-          <figcaption class="mb-2 text-xs text-base-content/70">Mobile · 390px</figcaption>
+          <figcaption class="mb-2 text-xs text-base-content/70">Celular · 390px</figcaption>
           <iframe
             src={@src}
-            title="Mobile"
+            title="Celular"
             class="rounded-box border border-base-300 bg-base-100"
             style="width: 390px; height: 844px"
           >
@@ -46,14 +46,14 @@ defmodule __APP_WEB_MODULE__.Prototypes.FrameLive do
         </figure>
 
         <figure>
-          <figcaption class="mb-2 text-xs text-base-content/70">Desktop · 1440px at 50%</figcaption>
+          <figcaption class="mb-2 text-xs text-base-content/70">Computador · 1440px a 50%</figcaption>
           <div
             class="overflow-hidden rounded-box border border-base-300"
             style="width: 720px; height: 450px"
           >
             <iframe
               src={@src}
-              title="Desktop"
+              title="Computador"
               class="origin-top-left bg-base-100"
               style="width: 1440px; height: 900px; transform: scale(0.5)"
             >

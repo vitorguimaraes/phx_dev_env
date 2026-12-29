@@ -5,6 +5,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
   alias __APP_WEB_MODULE__.DesignSystem.Fonts
   alias __APP_WEB_MODULE__.DesignSystem.Logo
   alias __APP_WEB_MODULE__.DesignSystem.Model
+  alias __APP_WEB_MODULE__.DesignSystem.Patterns
   alias __APP_WEB_MODULE__.DesignSystem.Save
   alias __APP_WEB_MODULE__.DesignSystem.Theme
 
@@ -96,14 +97,69 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     # the AI reads the code of the example screen of the pattern
     assert read(root, "design/padroes/login.md") =~ "```heex"
     assert read(root, "design/padroes/login.md") =~ "<.card"
+    # and what changes when it goes into the application
+    assert read(root, "design/padroes/login.md") =~
+             ~s(width="sm" header={false}>`, que já dá a largura)
+
+    # what phx.gen.auth already has, so the AI does not build it again
+    assert read(root, "design/padroes/login.md") =~ "não gera recuperação de senha"
+    assert read(root, "design/padroes/login-cadastro.md") =~ "`register`"
+    assert read(root, "design/padroes/login-recuperacao.md") =~ "exista ou não a conta"
+    assert read(root, "design/padroes/login-confira-email.md") =~ "`resend-link`"
+    assert read(root, "design/padroes/lista.md") =~ "`export-csv`, `export-pdf`, `search`, `page`"
+    assert read(root, "design/padroes/lista-sem-resultado.md") =~ "## Ao copiar"
+    assert read(root, "design/padroes/vazio.md") =~ "no slot `:empty` dela"
+    assert read(root, "design/padroes/sucesso.md") =~ "Nunca o `id` do banco"
+    assert read(root, "design/componentes/error-summary.md") =~ "<.error_summary"
+
+    for pattern <- ~w(formulario etapas-erro) do
+      document = read(root, "design/padroes/#{pattern}.md")
+      assert document =~ "<.error_summary"
+      assert document =~ "`@submitted?` começa `false`"
+    end
+    selection = read(root, "design/padroes/lista-selecao.md")
+    assert selection =~ "`select-row`, `select-all`, `clear-selection`"
+    assert selection =~ "`push_hide_modal/2`"
+    detail = read(root, "design/padroes/detalhe.md")
+    # the e-mail of the customer is not an assign
+    refute detail =~ "`@example`"
+    assert detail =~ "`@items`"
+    assert detail =~ "`handle_params/3`"
+    assert detail =~ "`push_hide_modal/2`"
+    assert detail =~ ~s|<.table :if={@tab == "itens"}|
+    assert read(root, "design/padroes/detalhe-nao-encontrado.md") =~ "<.header>Pedido</.header>"
+    assert read(root, "design/padroes/erro.md") =~ "design/padroes/detalhe-nao-encontrado.md"
+    assert read(root, "design/padroes/sem-permissao.md") =~ "<.header>Pedidos</.header>"
+    assert read(root, "design/padroes/landing.md") =~ "layout sem cabeçalho"
+    assert read(root, "design/padroes/modal-exclusao.md") =~ "`delete-address`"
+    assert read(root, "design/padroes/etapas-revisao.md") =~ "design/padroes/sucesso.md"
+    step = read(root, "design/padroes/etapas-itens.md")
+    assert step =~ "`validate`, `next`, `remove-item`, `add-item`"
+    assert step =~ "<.inputs_for"
+    attachment = read(root, "design/padroes/formulario-arquivo.md")
+    assert attachment =~ "`validate`, `save`, `remove-upload`"
+    assert attachment =~ "`consume_uploaded_entries/3`"
+    choice = read(root, "design/padroes/formulario-escolha.md")
+    assert choice =~ "`search-customers`, `validate`, `save`"
+    assert read(root, "design/componentes/select.md") =~ "formulario-escolha.md"
+    assert read(root, "design/componentes/radio.md") =~ "formulario-escolha.md"
+
+    rows = read(root, "design/padroes/formulario-itens.md")
+    assert rows =~ "`validate`, `save`, `remove-item`, `add-item`"
+    assert rows =~ "<.inputs_for"
+    assert rows =~ "`@invalid?`"
+    assert rows =~ "sem as chaves dos campos (`%{}`)"
+    assert rows =~ ~s|to_form(linha, as: "order[items][\#{i}]"|
 
     assert read(root, "AGENTS.md") =~
              "<!-- design-system:inicio -->\n" <>
                Documents.interface() <> "<!-- design-system:fim -->"
 
+    assert read(root, "AGENTS.md") =~ "DEVE ligar toda tela nova do app"
     assert read(root, "assets/css/app.css") == @app_css
     assert read(root, "design/DESIGN.md") =~ "[button](componentes/button.md)"
     assert read(root, "design/componentes/button.md") =~ "| `variant` |"
+    assert read(root, "design/componentes/button.md") =~ "passe os textos por `gettext`"
     assert read(root, "design/DECISOES.md") =~ "Tema padrão: light"
   end
 
@@ -166,6 +222,90 @@ defmodule __APP_WEB_MODULE__.DesignSystem.SaveTest do
     assert design =~ ~s(`<.button variant="link">`)
     assert design =~ "`neutral` é cor de superfície"
     assert read(root, "design/DECISOES.md") =~ "light: `primary` como texto"
+  end
+
+  test "tells the AI which button, confirmation, steps, success and page top to use", %{
+    root: root,
+    model: model
+  } do
+    save(model, root)
+
+    design = read(root, "design/DESIGN.md")
+
+    for heading <- ["Botões", "Confirmação e modal", "Etapas", "Sucesso", "Topo e largura"] do
+      assert design =~ "\n## Qual usar\n" and design =~ "\n### #{heading}\n"
+    end
+
+    assert design =~ ~s(Ação secundária não é `variant="secondary"`)
+    assert design =~ "Nunca: `data-confirm`"
+    assert design =~ "`secondary` | Segunda cor da marca"
+    assert design =~ "Data na tela como dd/mm/aaaa"
+    assert design =~ "dd/mm/aaaa HH:MM"
+    assert design =~ "Valor em reais como R$ 1.234,56"
+
+    for {component, rule} <- [
+          {"button", "`ghost` é para cancelar"},
+          {"badge", "ao lado do título"},
+          {"modal", "Se dá para desfazer, não confirme"},
+          {"steps", "Cada etapa tem URL"},
+          {"flash", "pede uma tela de sucesso"},
+          {"header", "Toda tela do app começa com ele"},
+          {"tab", "Ficam abaixo do `header`"},
+          {"toggle", "vale ao salvar"}
+        ] do
+      assert read(root, "design/componentes/#{component}.md") =~ rule, component
+    end
+  end
+
+  test "leaves the header out of every log in screen, saying where a session brings it back", %{
+    root: root,
+    model: model
+  } do
+    save(model, root)
+
+    variants = Enum.map(Patterns.get("login").variants, & &1.id)
+
+    for name <- ["login" | Enum.map(variants, &"login-#{&1}")] do
+      doc = read(root, "design/padroes/#{name}.md")
+      assert doc =~ ~s(width="sm" header={false}>`), name
+
+      # only the screens to log in (the confirmation is told in login.md) open with a session
+      assert doc =~ "`header={!!@current_scope}`" == name in ~w(login login-erro), name
+    end
+  end
+
+  test "tells the AI the same widths the screen patterns have", %{root: root, model: model} do
+    save(model, root)
+
+    # "login `sm`, formulário, etapas e sucesso `xl`, ...", up to the ";" of the other screens
+    [_, rule] = Regex.run(~r/- Larguras[^:]*: ([^;]+);/u, read(root, "design/DESIGN.md"))
+
+    cited =
+      for [_, names, width] <- Regex.scan(~r/([^`]+) `(\w+)`/u, rule),
+          name <- names |> String.split(~r/,|\se\s/u) |> Enum.map(&String.trim/1),
+          name != "",
+          into: %{},
+          do: {name, width}
+
+    # the rule names each pattern by the first word of its title
+    expected =
+      for %{width: width, title: title} when width != nil <- Patterns.all(), into: %{} do
+        {title |> String.split() |> hd() |> String.downcase(), width}
+      end
+
+    assert cited == expected
+  end
+
+  test "maps every screen pattern in AGENTS.md, citing only files it writes", %{
+    root: root,
+    model: model
+  } do
+    save(model, root)
+
+    cited = Regex.scan(~r{design/padroes/[a-z-]+\.md}, read(root, "AGENTS.md")) |> List.flatten()
+
+    for id <- Patterns.ids(), do: assert("design/padroes/#{id}.md" in cited, id)
+    for path <- cited, do: assert(File.exists?(Path.join(root, path)), path)
   end
 
   test "restores every file when the CSS does not compile", %{root: root, model: model} do

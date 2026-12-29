@@ -21,6 +21,8 @@ defmodule __APP_WEB_MODULE__.Prototypes do
 
   Each prototype is routed in the `:prototypes` live session of the router. The state
   (`?state=`) and the variant (`?v=`) of the URL are assigned as `@state` and `@variant`.
+  The browser tab takes the `name` of the prototype, unless the screen assigns its own
+  `page_title`.
   """
   use __APP_WEB_MODULE__, :html
 
@@ -45,7 +47,8 @@ defmodule __APP_WEB_MODULE__.Prototypes do
   @doc """
   Assigns `@state`, `@variant` and `@prototype` (used by `toolbar/1`) from the URL.
 
-  Unknown states and variants fall back to the first one.
+  Unknown states and variants fall back to the first one. The name of the prototype becomes
+  the `@page_title`, unless the screen has set one.
   """
   def assign_prototype(socket, module, params, uri) do
     config = module.__prototype__()
@@ -54,7 +57,9 @@ defmodule __APP_WEB_MODULE__.Prototypes do
     state = pick(params["state"], states)
     variant = pick(params["v"], variants)
 
-    Phoenix.Component.assign(socket,
+    socket
+    |> Phoenix.Component.assign_new(:page_title, fn -> config.name end)
+    |> Phoenix.Component.assign(
       state: state,
       variant: variant,
       prototype: %{
@@ -111,11 +116,21 @@ defmodule __APP_WEB_MODULE__.Prototypes do
 
   def toolbar(assigns) do
     ~H"""
+    <%!-- one row, with the same height at any width, so that the flash fits above it. The flash goes
+    up 5rem, from bottom-4 to bottom-24, and --flash-lift tells app.css to scroll the focus above it.
+    Without a flash, the same 5rem keep the focus above the toolbar, and give the end of the page the
+    room to scroll up there --%>
     <nav
-      aria-label="Prototype"
-      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-box bg-base-300 p-2 text-xs shadow-lg"
+      aria-label="Protótipo"
+      class={[
+        "fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 p-2",
+        "w-max max-w-[calc(100vw-2rem)] overflow-x-auto whitespace-nowrap *:shrink-0",
+        "rounded-box bg-base-300 text-xs shadow-lg",
+        "[body:has(&)_.toast]:bottom-24 [html:has(&)]:[--flash-lift:5rem]",
+        "[html:has(&)]:scroll-pb-20 [body:has(&)]:pb-20"
+      ]}
     >
-      <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-xs">Prototypes</.link>
+      <.link navigate={~p"/dev/prototypes"} class="btn btn-ghost btn-xs">Protótipos</.link>
       <span class="font-semibold">{@prototype.name}</span>
       <div class="join">
         <.link
@@ -141,7 +156,7 @@ defmodule __APP_WEB_MODULE__.Prototypes do
         }
         class="btn btn-ghost btn-xs"
       >
-        Mobile and desktop
+        Celular e computador
       </.link>
       <Layouts.theme_toggle />
     </nav>

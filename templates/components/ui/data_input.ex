@@ -1,47 +1,95 @@
 defmodule __APP_WEB_MODULE__.UI.DataInput do
   @moduledoc """
-  Data input: calendar, fieldset, file input, filter, label, radio group, range, rating,
+  Data input: calendar, fieldset, file input, upload, filter, label, radio group, range, rating,
   toggle and validator. Text inputs, selects, textareas and checkboxes are
   `CoreComponents.input/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
-  import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1, translate_error: 1]
+  import __APP_WEB_MODULE__.CoreComponents,
+    only: [icon: 1, translate_error: 1, error_aria: 3, error_id: 2]
 
   @colors ~w(neutral primary secondary accent info success warning error)
   @sizes ~w(xs sm md lg xl)
-  @months ~w(janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro
-             dezembro)
+
+  defp month_names do
+    [
+      gettext("janeiro"),
+      gettext("fevereiro"),
+      gettext("março"),
+      gettext("abril"),
+      gettext("maio"),
+      gettext("junho"),
+      gettext("julho"),
+      gettext("agosto"),
+      gettext("setembro"),
+      gettext("outubro"),
+      gettext("novembro"),
+      gettext("dezembro")
+    ]
+  end
+
+  # the initial fits the column and the name is what a screen reader says; the context of
+  # pgettext tells apart the days that start with the same letter
+  defp weekdays do
+    [
+      {pgettext("domingo", "D"), gettext("domingo")},
+      {pgettext("segunda-feira", "S"), gettext("segunda-feira")},
+      {pgettext("terça-feira", "T"), gettext("terça-feira")},
+      {pgettext("quarta-feira", "Q"), gettext("quarta-feira")},
+      {pgettext("quinta-feira", "Q"), gettext("quinta-feira")},
+      {pgettext("sexta-feira", "S"), gettext("sexta-feira")},
+      {pgettext("sábado", "S"), gettext("sábado")}
+    ]
+  end
+
+  # the date in Brasília, UTC-3 all year round since Brazil dropped daylight saving time in 2019;
+  # from 21h there, the UTC date is already the next day
+  @doc false
+  def brasilia_today(now \\ DateTime.utc_now()),
+    do: now |> DateTime.add(-3, :hour) |> DateTime.to_date()
+
+  # the selected day, when the month shown has it, or else its first one
+  defp tab_stop(first, selected) do
+    if selected && Date.beginning_of_month(selected) == first, do: selected, else: first
+  end
 
   attr :month, Date, required: true, doc: "any day of the month shown"
   attr :selected, Date, default: nil
   attr :on_select, :string, default: "select-date", doc: "the event, sent with the ISO date"
   attr :on_month, :string, default: "show-month", doc: "the event, sent with the ISO date"
 
+  # one of its days is the stop of Tab, and calendar_keys.js moves it with the arrows
   def calendar(assigns) do
     first = Date.beginning_of_month(assigns.month)
     start = Date.beginning_of_week(first, :sunday)
     days = Enum.map(0..41, &Date.add(start, &1))
-    title = String.capitalize("#{Enum.at(@months, first.month - 1)} de #{first.year}")
+    month = Enum.at(month_names(), first.month - 1)
+    title = String.capitalize(gettext("%{month} de %{year}", month: month, year: first.year))
 
     assigns =
       assign(assigns,
         first: first,
         weeks: Enum.chunk_every(days, 7),
+        weekdays: weekdays(),
+        month_name: month,
         title: title,
+        tab_stop: tab_stop(first, assigns.selected),
         previous: Date.add(first, -1),
         next: Date.add(Date.end_of_month(first), 1)
       )
 
     ~H"""
-    <div class="w-fit rounded-box border border-base-300 bg-base-100 p-2">
+    <div data-calendar class="w-fit rounded-box border border-base-300 bg-base-100 p-2">
       <div class="flex items-center justify-between gap-2">
         <button
           type="button"
           class="btn btn-ghost btn-sm btn-square"
           phx-click={@on_month}
           phx-value-date={@previous}
-          aria-label="Mês anterior"
+          data-month="previous"
+          aria-label={gettext("Mês anterior")}
         >
           <.icon name="lucide-chevron-left" class="size-4" />
         </button>
@@ -51,27 +99,40 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           class="btn btn-ghost btn-sm btn-square"
           phx-click={@on_month}
           phx-value-date={@next}
-          aria-label="Próximo mês"
+          data-month="next"
+          aria-label={gettext("Próximo mês")}
         >
           <.icon name="lucide-chevron-right" class="size-4" />
         </button>
       </div>
-      <table class="text-center text-sm" aria-label={@title}>
+      <table role="grid" class="text-center text-sm" aria-label={@title}>
         <thead>
           <tr class="text-xs text-base-content/70">
-            <th :for={day <- ~w(D S T Q Q S S)} scope="col" class="size-8 font-normal">{day}</th>
+            <th :for={{initial, name} <- @weekdays} scope="col" class="relative size-8 font-normal">
+              <span aria-hidden="true">{initial}</span>
+              <span class="sr-only">{name}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr :for={week <- @weeks}>
-            <td :for={day <- week}>
+            <td :for={{day, {_initial, weekday}} <- Enum.zip(week, @weekdays)}>
               <button
                 :if={day.month == @first.month}
                 type="button"
                 class={["btn btn-sm btn-square", day_class(day, @selected)]}
                 phx-click={@on_select}
                 phx-value-date={day}
+                aria-label={
+                  gettext("%{weekday}, %{day} de %{month} de %{year}",
+                    weekday: weekday,
+                    day: day.day,
+                    month: @month_name,
+                    year: @first.year
+                  )
+                }
                 aria-pressed={to_string(day == @selected)}
+                tabindex={if day == @tab_stop, do: "0", else: "-1"}
               >
                 {day.day}
               </button>
@@ -142,6 +203,86 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     """
   end
 
+  attr :upload, Phoenix.LiveView.UploadConfig,
+    required: true,
+    doc: "of allow_upload/3: @uploads.name"
+
+  attr :label, :string, required: true
+  attr :hint, :string, default: nil, doc: "the types and size accepted, such as PDF até 2 MB"
+  attr :on_remove, :string, default: "remove-upload", doc: "the event, sent with the ref"
+
+  def upload(assigns) do
+    ~H"""
+    <div class="space-y-2">
+      <p class="text-sm font-semibold">{@label}</p>
+      <label
+        phx-drop-target={@upload.ref}
+        class="flex cursor-pointer flex-col items-center gap-1 rounded-box border border-dashed border-base-300 p-6 text-center hover:bg-base-200 focus-within:outline-2 focus-within:outline-offset-2 [&.phx-drop-target-active]:bg-base-200"
+      >
+        <.icon name="lucide-upload" class="size-6" />
+        <span class="text-sm">{gettext("Solte o arquivo aqui ou clique para escolher")}</span>
+        <span :if={@hint} class="text-xs text-base-content/70">{@hint}</span>
+        <.live_file_input upload={@upload} class="sr-only" aria-label={@label} />
+      </label>
+      <.upload_error :for={error <- upload_errors(@upload)} error={error} />
+      <ul :if={@upload.entries != []} class="space-y-2">
+        <li :for={entry <- @upload.entries} class="rounded-box border border-base-300 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="min-w-0 truncate text-sm">{entry.client_name}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              phx-click={@on_remove}
+              phx-value-ref={entry.ref}
+              aria-label={gettext("Remover %{name}", name: entry.client_name)}
+            >
+              <.icon name="lucide-x" />
+            </button>
+          </div>
+          <%!-- a refused file has no progress, and a sent one says so in words --%>
+          <p :if={entry.done?} aria-live="polite" class="flex items-center gap-2 text-sm">
+            <.icon name="lucide-circle-check" class="size-5 shrink-0" /> {gettext("Enviado")}
+          </p>
+          <progress
+            :if={!entry.done? and upload_errors(@upload, entry) == []}
+            class="progress w-full"
+            value={entry.progress}
+            max="100"
+            aria-label={gettext("Envio de %{name}", name: entry.client_name)}
+          ></progress>
+          <.upload_error :for={error <- upload_errors(@upload, entry)} error={error} />
+        </li>
+      </ul>
+    </div>
+    """
+  end
+
+  attr :error, :atom, required: true
+
+  defp upload_error(assigns) do
+    ~H"""
+    <.field_error role="alert">{upload_message(@error)}</.field_error>
+    """
+  end
+
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  # as the error below a field of CoreComponents.input/1
+  defp field_error(assigns) do
+    ~H"""
+    <p class="mt-1.5 flex items-center gap-2 text-sm text-error" {@rest}>
+      <.icon name="lucide-circle-alert" class="size-5 shrink-0" />
+      {render_slot(@inner_block)}
+    </p>
+    """
+  end
+
+  defp upload_message(:too_large), do: gettext("O arquivo é grande demais")
+  defp upload_message(:not_accepted), do: gettext("Este tipo de arquivo não é aceito")
+  defp upload_message(:too_many_files), do: gettext("Há arquivos demais")
+  defp upload_message(_error), do: gettext("O envio falhou: tente de novo")
+
   attr :name, :string, required: true
   attr :label, :string, required: true, doc: "what is filtered"
   attr :options, :list, required: true, doc: "the labels, which are also the values"
@@ -150,10 +291,24 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   def filter(assigns) do
     ~H"""
     <div class="filter" role="radiogroup" aria-label={@label}>
-      <input class="btn filter-reset btn-sm" type="radio" name={@name} value="" aria-label="Todos" />
+      <%!-- daisyUI draws the reset square, for an "×": a word needs its own width.
+          Without a choice it collapses the reset, which would still take the focus of the
+          keyboard: out of the tab order then, and shown if the arrows go back to it --%>
+      <input
+        class={[
+          "btn filter-reset btn-sm aspect-auto",
+          "[.filter:not(:has(:checked))_&]:not-focus:invisible",
+          "focus-visible:me-1 focus-visible:w-auto focus-visible:scale-100 focus-visible:opacity-100",
+          "focus-visible:border-(length:--border) focus-visible:px-(--btn-p)"
+        ]}
+        type="radio"
+        name={@name}
+        value=""
+        aria-label={gettext("Todos")}
+      />
       <input
         :for={option <- @options}
-        class="btn btn-sm"
+        class="btn btn-sm checked:btn-neutral"
         type="radio"
         name={@name}
         value={option}
@@ -164,12 +319,25 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     """
   end
 
-  attr :name, :string, required: true
+  attr :field, Phoenix.HTML.FormField, default: nil, doc: "gives the name, value and errors"
+  attr :name, :string, default: nil, doc: "needed without a field"
   attr :legend, :string, required: true
   attr :options, :list, required: true, doc: "{label, value} pairs"
-  attr :value, :string, default: nil
+  attr :value, :any, default: nil
+  attr :errors, :list, default: [], doc: "the messages, without a field"
+  attr :disabled, :boolean, default: false, doc: "of the whole group, which then sends nothing"
   attr :color, :string, default: "primary", values: @colors
   attr :size, :string, default: "md", values: @sizes
+
+  def radio_group(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+    errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
+
+    assigns
+    |> assign(field: nil, name: assigns.name || field.name)
+    |> assign(value: assigns.value || field.value)
+    |> assign(errors: Enum.map(errors, &translate_error/1))
+    |> radio_group()
+  end
 
   def radio_group(assigns) do
     colors = %{
@@ -194,19 +362,29 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     assigns = assign(assigns, classes: [colors[assigns.color], sizes[assigns.size]])
 
     ~H"""
-    <fieldset class="fieldset">
+    <fieldset class="fieldset" disabled={@disabled}>
       <legend class="fieldset-legend">{@legend}</legend>
-      <label :for={{text, value} <- @options} class="flex min-h-6 items-center gap-2 text-sm">
+      <%!-- a group with nothing chosen sends nothing: without this, used_input?/1 would keep
+          the error of a required choice from showing --%>
+      <input type="hidden" name={@name} value="" />
+      <label
+        :for={{text, value} <- @options}
+        class="flex min-h-6 items-center gap-2 text-sm wrap-anywhere"
+      >
         <input
           type="radio"
           name={@name}
           value={value}
-          checked={value == @value}
+          checked={@value != nil and to_string(value) == to_string(@value)}
           aria-label={if text == "", do: @legend}
           class={["radio" | @classes]}
+          {error_aria(%{}, @errors, @name)}
         />
         {text}
       </label>
+      <.field_error :for={{error, i} <- Enum.with_index(@errors)} id={error_id(@name, i)}>
+        {error}
+      </.field_error>
     </fieldset>
     """
   end
@@ -243,7 +421,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
     assigns = assign(assigns, classes: [colors[assigns.color], sizes[assigns.size]])
 
     ~H"""
-    <label class="flex flex-col gap-1 text-sm">
+    <label class="flex flex-col gap-1 text-sm wrap-anywhere">
       <span>{@label}</span>
       <input
         type="range"
@@ -274,7 +452,7 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
         value={star}
         checked={star == @value}
         disabled={@readonly}
-        aria-label={"#{star} de #{@max}"}
+        aria-label={gettext("%{star} de %{max}", star: star, max: @max)}
         class="mask mask-star-2 bg-warning"
       />
     </div>
@@ -285,6 +463,8 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   attr :name, :string, default: nil
   attr :checked, :boolean, default: false
   attr :label, :string, required: true
+  # declared, or the call of the first clause would drop it: rest is global
+  attr :errors, :list, default: [], doc: "the messages, without a field"
   attr :color, :string, default: "primary", values: @colors
   attr :size, :string, default: "md", values: @sizes
   attr :rest, :global, include: ~w(disabled required)
@@ -319,14 +499,11 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
       "xl" => "toggle-xl"
     }
 
-    assigns =
-      assigns
-      |> assign_new(:errors, fn -> [] end)
-      |> assign(classes: [colors[assigns.color], sizes[assigns.size]])
+    assigns = assign(assigns, classes: [colors[assigns.color], sizes[assigns.size]])
 
     ~H"""
     <div>
-      <label class="flex min-h-6 items-center gap-2 text-sm">
+      <label class="flex min-h-6 items-center gap-2 text-sm wrap-anywhere">
         <input type="hidden" name={@name} value="false" disabled={@rest[:disabled]} />
         <input
           type="checkbox"
@@ -334,11 +511,13 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
           value="true"
           checked={@checked}
           class={["toggle" | @classes]}
-          {@rest}
+          {error_aria(@rest, @errors, @name)}
         />
         {@label}
       </label>
-      <p :for={error <- @errors} class="mt-1 text-sm text-error">{error}</p>
+      <.field_error :for={{error, i} <- Enum.with_index(@errors)} id={error_id(@name, i)}>
+        {error}
+      </.field_error>
     </div>
     """
   end
@@ -370,5 +549,5 @@ defmodule __APP_WEB_MODULE__.UI.DataInput do
   defp day_class(day, selected) when day == selected, do: "btn-primary"
 
   defp day_class(day, _selected),
-    do: if(day == Date.utc_today(), do: "btn-outline", else: "btn-ghost")
+    do: if(day == brasilia_today(), do: "btn-outline", else: "btn-ghost")
 end

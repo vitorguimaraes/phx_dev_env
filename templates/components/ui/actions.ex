@@ -1,11 +1,12 @@
 defmodule __APP_WEB_MODULE__.UI.Actions do
   @moduledoc """
-  Actions: dropdown, floating action button, modal, swap and theme controller. The button is
-  `CoreComponents.button/1`.
+  Actions: dropdown, bulk actions, floating action button, modal, swap and theme controller. The
+  button is `CoreComponents.button/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
-  import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
+  import __APP_WEB_MODULE__.CoreComponents, only: [button: 1, icon: 1]
 
   alias Phoenix.LiveView.JS
 
@@ -13,7 +14,17 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   attr :label, :string, required: true
   attr :align, :string, default: "start", values: ~w(start center end)
   attr :direction, :string, default: "bottom", values: ~w(bottom top left right)
-  slot :item, required: true, doc: "one menu entry, such as a link or a button"
+  attr :open, :boolean, default: false, doc: "shown open, and a click outside does not close it"
+
+  slot :item, required: true, doc: "one action or link of the menu" do
+    attr :on_click, :any, doc: "the event or JS command of an action"
+    attr :navigate, :string
+    attr :patch, :string
+    attr :href, :string
+    attr :method, :string, doc: "of href, such as delete"
+    attr :danger, :boolean, doc: "deletes or cancels: set apart and in the error color"
+    attr :class, :any
+  end
 
   def dropdown(assigns) do
     aligns = %{
@@ -40,15 +51,80 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
       id={@id}
       class={["dropdown", @align_class, @direction_class]}
       phx-mounted={JS.ignore_attributes(["open"])}
-      phx-click-away={JS.remove_attribute("open")}
+      phx-click-away={!@open && JS.remove_attribute("open")}
+      open={@open}
     >
       <summary class="btn">
         {@label} <.icon name="lucide-chevron-down" class="size-4" />
       </summary>
       <ul class="menu dropdown-content z-10 my-1 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-sm">
-        <li :for={item <- @item}>{render_slot(item)}</li>
+        <li
+          :for={item <- @item}
+          class={[item[:danger] && "mt-1 border-t border-base-300 pt-1", item[:class]]}
+        >
+          <%= cond do %>
+            <% item[:navigate] || item[:patch] || item[:href] -> %>
+              <.link
+                navigate={item[:navigate]}
+                patch={item[:patch]}
+                href={item[:href]}
+                method={item[:method] || "get"}
+                class={item[:danger] && "text-error"}
+              >
+                {render_slot(item)}
+              </.link>
+            <% item[:on_click] -> %>
+              <button
+                type="button"
+                phx-click={choose(item[:on_click], @id)}
+                class={item[:danger] && "text-error"}
+              >
+                {render_slot(item)}
+              </button>
+            <% true -> %>
+              {render_slot(item)}
+          <% end %>
+        </li>
       </ul>
     </details>
+    """
+  end
+
+  # an action also closes the menu: it may open a modal
+  defp choose(%JS{} = js, id), do: JS.remove_attribute(js, "open", to: "##{id}")
+  defp choose(event, id), do: event |> JS.push() |> choose(id)
+
+  attr :count, :integer, required: true, doc: "how many items are selected; 0 hides the bar"
+
+  attr :on_clear, :any,
+    default: "clear-selection",
+    doc: "the event or JS command that empties the selection"
+
+  slot :inner_block, required: true, doc: "the actions on the selected items"
+
+  def bulk_actions(assigns) do
+    ~H"""
+    <div
+      data-bulk-actions
+      class={
+        if @count > 0,
+          do:
+            "flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200 px-4 py-2",
+          else: "sr-only"
+      }
+    >
+      <%!-- always in the page, so screen readers hear the count change --%>
+      <p aria-live="polite" class="text-sm font-semibold">
+        {if @count > 0,
+          do: ngettext("%{count} item selecionado", "%{count} itens selecionados", @count)}
+      </p>
+      <div :if={@count > 0} class="flex flex-wrap gap-2">
+        {render_slot(@inner_block)}
+        <.button variant="ghost" size="sm" phx-click={@on_clear}>
+          {gettext("Limpar seleção")}
+        </.button>
+      </div>
+    </div>
     """
   end
 
@@ -68,11 +144,35 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
     """
   end
 
+  # the default stays a literal in attr, which the reference of /design-system shows
+  defp close_label("Fechar"), do: gettext("Fechar")
+  defp close_label(label), do: label
+
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :close_label, :string, default: "Fechar"
+
+  attr :inline, :boolean,
+    default: false,
+    doc: "drawn in the page, always visible: to show how it looks, it does not block anything"
+
   slot :inner_block, required: true
   slot :actions
+
+  def modal(%{inline: true} = assigns) do
+    ~H"""
+    <div id={@id} role="group" aria-labelledby={"#{@id}-title"}>
+      <div class="modal-box mx-auto scale-100 text-left text-base font-normal opacity-100">
+        <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
+        <div class="py-3">{render_slot(@inner_block)}</div>
+        <div class="modal-action">
+          {render_slot(@actions)}
+          <button type="button" class="btn">{close_label(@close_label)}</button>
+        </div>
+      </div>
+    </div>
+    """
+  end
 
   def modal(assigns) do
     ~H"""
@@ -83,20 +183,31 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
       phx-hook=".Modal"
       phx-mounted={JS.ignore_attributes(["open"])}
     >
-      <div class="modal-box">
+      <div class="modal-box text-left text-base font-normal">
         <h2 id={"#{@id}-title"} class="text-lg font-bold">{@title}</h2>
         <div class="py-3">{render_slot(@inner_block)}</div>
         <div class="modal-action">
           {render_slot(@actions)}
-          <form method="dialog"><button class="btn">{@close_label}</button></form>
+          <form method="dialog">
+            <button class="btn" data-close>{close_label(@close_label)}</button>
+          </form>
         </div>
       </div>
     </dialog>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Modal">
       export default {
         mounted() {
-          this.el.addEventListener("ui:show-modal", () => this.el.showModal())
+          this.el.addEventListener("ui:show-modal", () => {
+            this.el.showModal()
+            // with no field to fill in, the focus goes to the button that closes: Enter must not
+            // confirm what cannot be undone
+            if (!this.el.querySelector("input:not([type=hidden]), select, textarea")) {
+              this.el.querySelector("[data-close]").focus()
+            }
+          })
           this.el.addEventListener("ui:hide-modal", () => this.el.close())
+          // sent by push_hide_modal/2 to every modal of the page
+          this.handleEvent("ui:hide-modal", ({id}) => id === this.el.id && this.el.close())
         }
       }
     </script>
@@ -109,6 +220,13 @@ defmodule __APP_WEB_MODULE__.UI.Actions do
   def show_modal(js \\ %JS{}, id), do: JS.dispatch(js, "ui:show-modal", to: "##{id}")
 
   def hide_modal(js \\ %JS{}, id), do: JS.dispatch(js, "ui:hide-modal", to: "##{id}")
+
+  @doc """
+  Closes a `modal/1` from the LiveView, such as after its form is saved:
+  `{:noreply, push_hide_modal(socket, "edit-order")}`.
+  """
+  def push_hide_modal(socket, id),
+    do: Phoenix.LiveView.push_event(socket, "ui:hide-modal", %{id: id})
 
   attr :label, :string, required: true
   attr :checked, :boolean, default: false

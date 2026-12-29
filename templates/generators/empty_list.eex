@@ -1,0 +1,10 @@
+        <:empty>
+          <.empty_state title={gettext("Nenhum registro ainda")}>
+            {gettext("Os registros aparecem aqui assim que o primeiro for criado.")}
+            <:actions>
+              <.button navigate={~p"<%= scope_assign_route_prefix %><%= schema.route_prefix %>/new"}>
+                {gettext("Adicionar o primeiro registro")}
+              </.button>
+            </:actions>
+          </.empty_state>
+        </:empty>

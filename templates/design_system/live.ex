@@ -56,7 +56,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
      # the Google font chosen for a use and not confirmed, and the one on its way
      |> assign(font_choice: nil, font_applying: nil)
      # the examples
-     |> assign(month: Date.utc_today(), selected_date: Date.utc_today(), page: 2)}
+     |> assign(month: brasilia_today(), selected_date: brasilia_today(), page: 2)
+     |> allow_upload(:example,
+       accept: ~w(.pdf .png .jpg),
+       max_entries: 2,
+       max_file_size: 2_000_000
+     )}
   end
 
   @impl true
@@ -64,11 +69,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
     section = known(params["section"], Enum.map(@sections, &elem(&1, 0)), "colors")
     screen = known(params["screen"], Patterns.ids(), "login")
     {_, label} = List.keyfind(@sections, section, 0)
+    variant = known(params["variant"], Enum.map(Patterns.get(screen).variants, & &1.id), nil)
     changed? = socket.assigns.section not in [nil, section]
 
     socket =
       socket
-      |> assign(section: section, screen: screen, page_title: "#{label} · Design system")
+      |> assign(section: section, screen: screen, variant: variant)
+      |> assign(page_title: "#{label} · Design system")
       |> assign(width: known(params["width"], PreviewFrames.widths(), "fit"))
       |> assign(compare: params["compare"] == "1")
       # the color picker and the font waiting for confirmation belong to their sections
@@ -164,6 +171,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
   def handle_event("show-month", %{"date" => date}, socket),
     do: {:noreply, assign(socket, month: date(date, socket.assigns.month))}
 
+  def handle_event("remove-upload", %{"ref" => ref}, socket),
+    do: {:noreply, cancel_upload(socket, :example, ref)}
+
+  def handle_event("save-demo-modal", _params, socket),
+    do: {:noreply, push_hide_modal(socket, "demo-modal-form")}
+
   # the other forms and buttons of the examples do nothing
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
@@ -220,13 +233,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
   # the address of the example screens as they are shown, without the defaults
   defp address(view, changes) do
-    view = Map.merge(Map.take(view, [:screen, :width, :compare]), Map.new(changes))
+    view = Map.merge(Map.take(view, [:screen, :variant, :width, :compare]), Map.new(changes))
 
     params =
       Enum.filter(
         [
           section: "screens",
           screen: view.screen != "login" && view.screen,
+          variant: view.variant,
           width: view.width != "fit" && view.width,
           compare: view.compare && "1"
         ],
@@ -249,7 +263,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         zoom: assigns.model.typography.base / assigns.baseline.typography.base,
         modal: assigns.dialog != nil and not match?({:color, _}, assigns.dialog),
         logo: Editing.logo_url(assigns.model.logo),
-        screen_links: Map.new(Patterns.ids(), &{&1, address(assigns, screen: &1)})
+        palette: Editing.colors_of_logo(assigns),
+        screen_links: Map.new(Patterns.ids(), &{&1, address(assigns, screen: &1, variant: nil)}),
+        variant_links:
+          Map.new(
+            [nil | Enum.map(Patterns.get(assigns.screen).variants, & &1.id)],
+            &{&1, address(assigns, variant: &1)}
+          )
       )
 
     ~H"""
@@ -257,18 +277,37 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       id="design-system"
       phx-hook=".Page"
       data-unsaved={@unsaved}
-      class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden [&_#flash-group_.toast]:top-auto! [&_#flash-group_.toast]:bottom-4!"
+      data-scheme={@theme.scheme}
+      class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden"
     >
       <style id="design-system-fonts">
         <%= font_faces(@model) %>
       </style>
 
-      <a
-        href="#content"
-        class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-field focus:bg-base-100 focus:px-4 focus:py-2 focus:shadow-md"
-      >
-        Pular para o conteúdo
-      </a>
+      <%!-- at lg the page is the height of the screen and only <main> scrolls: it gets the room that an
+      open flash asks for (app.css). The body gives its own up, as there it only added a second scroll
+      bar, except on a short screen: only the page scroll lifts what is in a sticky preview. Below lg
+      the page scrolls, and the end of <main> tops up the 6.5rem of the body to those 11.5rem --%>
+      <style>
+        @media (min-width: 64rem) {
+          html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
+            #main-content { scroll-padding-bottom: 11.5rem; }
+            /* on a short screen the body keeps its 6.5rem: this tops it up to 11.5rem */
+            #main-content > div { padding-bottom: 5rem; }
+          }
+        }
+        @media (min-width: 64rem) and (min-height: 40rem) {
+          html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
+            body { padding-bottom: 0; }
+            #main-content > div { padding-bottom: 11.5rem; }
+          }
+        }
+        @media (width < 64rem) {
+          html:has(#flash-group .toast:not([hidden], [style*="display: none"])) {
+            #main-content > div { padding-bottom: 5rem; }
+          }
+        }
+      </style>
 
       <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 px-4 py-2">
         <a href={~p"/"} class="min-w-0 truncate" aria-label="Página inicial"><.logo /></a>
@@ -329,9 +368,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         </nav>
 
         <main
-          id="content"
+          id="main-content"
           tabindex="-1"
-          class="min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
+          class="relative min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
         >
           <div class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
             <div :if={@load_error} role="alert" class="alert alert-error mb-4 text-sm">
@@ -346,6 +385,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                   zoom={@zoom}
                   dialog={@dialog}
                   typed={@typed_color}
+                  logo={@logo}
+                  logo_colors={@palette}
+                  logo_text={@logo_text}
+                  logo_all_themes={@logo_all_themes}
                 />
               <% "typography" -> %>
                 <Typography.typography
@@ -367,9 +410,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
               <% "screens" -> %>
                 <Reference.screens
                   screen={@screen}
+                  variant={@variant}
                   model={@model}
                   theme={@theme}
                   links={@screen_links}
+                  variant_links={@variant_links}
                   width={@width}
                   compare={@compare}
                   connected={connected?(@socket)}
@@ -383,13 +428,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                   month={@month}
                   selected_date={@selected_date}
                   page={@page}
+                  upload={@uploads.example}
                 />
             <% end %>
           </div>
         </main>
       </div>
 
-      <div id="copy-status" class="toast toast-center z-50" role="status" phx-update="ignore">
+      <%!-- at the top: the flash sits at the bottom and would cover it --%>
+      <div
+        id="copy-status"
+        class="toast toast-top toast-center z-50"
+        aria-live="polite"
+        phx-update="ignore"
+      >
         <span data-copy-message class="alert hidden shadow-md"></span>
       </div>
 
@@ -399,6 +451,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       </form>
 
       <Dialogs.help :if={@dialog == "help"} flash={@flash} />
+      <Dialogs.remove_theme :if={@dialog == "remove"} theme={@theme} flash={@flash} />
       <Dialogs.css :if={@dialog == "css"} css={CSS.theme_css(@model)} flash={@flash} />
       <Dialogs.import_theme
         :if={@dialog == "import"}
@@ -430,7 +483,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Page">
       // copies values, keeps the examples from leaving the page, warns before losing changes,
-      // and saves, undoes and redoes from the keyboard as /design-system does
+      // saves, undoes and redoes from the keyboard as /design-system does, and paints the page
+      // light or dark as the theme being edited is
       export default {
         mounted() {
           this.onClick = event => {
@@ -485,11 +539,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
           this.handleEvent("design-system:section", () => requestAnimationFrame(() => {
             const target = location.hash && document.getElementById(location.hash.slice(1))
             if (target) return target.scrollIntoView()
-            this.el.querySelector("#content").scrollTo(0, 0)
+            this.el.querySelector("#main-content").scrollTo(0, 0)
             window.scrollTo(0, 0)
             this.el.querySelector("#section-title")?.focus({preventScroll: true})
           }))
           this.showCurrent()
+
+          // the theme switcher script of the root layout follows the system: paint over it
+          this.observer = new MutationObserver(() => this.paint())
+          this.observer.observe(document.documentElement, {attributeFilter: ["data-theme"]})
+          this.paint()
         },
 
         beforeUpdate() {
@@ -508,12 +567,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
           const usable = control?.isConnected && !control.disabled && control.checkVisibility()
           if (control && !usable) document.getElementById(this.next)?.focus()
           if (this.current()?.id !== this.section) this.showCurrent()
+          this.paint()
         },
 
         destroyed() {
           window.removeEventListener("beforeunload", this.warn)
           window.removeEventListener("keydown", this.shortcuts)
           clearTimeout(this.timer)
+          this.observer.disconnect()
+        },
+
+        // the saved theme of the same color scheme, so a theme being edited never leaves the
+        // page itself unreadable; the preference stored for the application is not touched
+        paint() {
+          const root = document.documentElement
+          const scheme = this.el.dataset.scheme
+          const saved = getComputedStyle(root).getPropertyValue(`--ds-tema-${scheme}`).trim()
+          const name = saved || scheme
+          if (root.getAttribute("data-theme") !== name) root.setAttribute("data-theme", name)
         },
 
         current() {

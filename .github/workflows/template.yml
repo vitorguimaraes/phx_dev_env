@@ -38,4 +38,7 @@ jobs:
         flags: ["", "--auth --release", "--no-ecto"]
     steps:
       - uses: actions/checkout@v7
+      # without it, e2e.sh skips the browser test of row_focus.js; the runner already has the
+      # Node and the Google Chrome that it needs
+      - run: npm install -g @playwright/cli@0.1.27
       - run: ./e2e.sh ${{ matrix.flags }}

@@ -43,7 +43,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
     "base-300" => "Bordas e divisores",
     "base-content" => "Texto sobre os fundos base",
     "primary" => "Ação principal de cada tela e destaques da marca",
-    "secondary" => "Ações secundárias com destaque",
+    "secondary" => "Segunda cor da marca, em realces; não marca a ação secundária",
     "accent" => "Realces pontuais, com parcimônia",
     "neutral" => "Superfícies escuras ou neutras (rodapé, tooltip)",
     "info" => "Avisos informativos",
@@ -59,6 +59,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
   @as_text @solid -- ["neutral"]
   # the soft variants of daisyUI paint a color over this much of itself
   @soft_tint 0.08
+
+  def soft_tint, do: @soft_tint
 
   # {text color, background, opacity, required}: what the components paint. The required pairs
   # are the ones the application always uses as text; the others are advice. A solid color over
@@ -227,6 +229,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
           do: {"--color-" <> color, value}
 
     %{theme | vars: colors}
+  end
+
+  @doc """
+  The text color for a background: a light or a dark shade of its own hue, or white or black,
+  whichever reads first. One of the last two always reaches 4.5:1.
+  """
+  def content_of(value) do
+    {_, _, hue} = Color.lch(value)
+
+    [Color.oklch(0.97, 0.01, hue), Color.oklch(0.18, 0.04, hue)]
+    |> Enum.concat([Color.oklch(1, 0, 0), Color.oklch(0, 0, 0)])
+    |> Enum.find(&(ratio(&1, [{value, 1.0}]) >= 4.5))
   end
 
   @doc """
@@ -416,16 +430,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Theme do
     contents = for {name, value} <- colored, do: {name <> "-content", content_of(value)}
 
     [{"base-content", Color.oklch(content, 0.02, hue)} | bases] ++ colored ++ contents
-  end
-
-  # a light or a dark shade of the color's own hue, or white or black, whichever reads first:
-  # one of the last two always reaches 4.5:1
-  defp content_of(value) do
-    {_, _, hue} = Color.channels(value)
-
-    [Color.oklch(0.97, 0.01, hue), Color.oklch(0.18, 0.04, hue)]
-    |> Enum.concat([Color.oklch(1, 0, 0), Color.oklch(0, 0, 0)])
-    |> Enum.find(&(ratio(&1, [{value, 1.0}]) >= 4.5))
   end
 
   defp parse_presets(source) do

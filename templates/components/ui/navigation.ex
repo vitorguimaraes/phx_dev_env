@@ -3,6 +3,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
   Navigation: breadcrumbs, dock, links, menu, navbar, pagination, steps and tabs.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
 
@@ -14,7 +15,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
 
   def breadcrumbs(assigns) do
     ~H"""
-    <nav class="breadcrumbs text-sm" aria-label="Trilha">
+    <nav class="breadcrumbs text-sm" aria-label={gettext("Trilha")}>
       <ul>
         <li :for={{item, index} <- Enum.with_index(@item)}>
           <.link :if={item[:navigate]} navigate={item[:navigate]}>{render_slot(item)}</.link>
@@ -75,9 +76,7 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
     assigns = assign(assigns, color_class: colors[assigns.color])
 
     ~H"""
-    <.link class={["link", @color_class, @hover && "link-hover"]} {@rest}>
-      {render_slot(@inner_block)}
-    </.link>
+    <.link class={["link", @color_class, @hover && "link-hover"]} {@rest} phx-no-format>{render_slot(@inner_block)}</.link>
     """
   end
 
@@ -126,18 +125,20 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
   attr :total_pages, :integer, required: true
   attr :on_page, :string, default: "page", doc: "the event, sent with the page number"
 
+  # at the ends the arrows are aria-disabled: the browser takes the focus from a disabled button, and
+  # who reached the last page by the keyboard would be left on <body>
   def pagination(assigns) do
     assigns = assign(assigns, pages: pages(assigns.page, assigns.total_pages))
 
     ~H"""
-    <nav class="join" aria-label="Paginação">
+    <nav class="join" aria-label={gettext("Paginação")}>
       <button
         type="button"
-        class="btn join-item btn-sm"
-        phx-click={@on_page}
+        class={["btn join-item btn-sm", @page <= 1 && "btn-disabled"]}
+        phx-click={@page > 1 && @on_page}
         phx-value-page={@page - 1}
-        disabled={@page <= 1}
-        aria-label="Página anterior"
+        aria-disabled={@page <= 1 && "true"}
+        aria-label={gettext("Página anterior")}
       >
         <.icon name="lucide-chevron-left" class="size-4" />
       </button>
@@ -150,18 +151,18 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
           phx-click={@on_page}
           phx-value-page={page}
           aria-current={page == @page && "page"}
-          aria-label={"Página #{page}"}
+          aria-label={gettext("Página %{page}", page: page)}
         >
           {page}
         </button>
       <% end %>
       <button
         type="button"
-        class="btn join-item btn-sm"
-        phx-click={@on_page}
+        class={["btn join-item btn-sm", @page >= @total_pages && "btn-disabled"]}
+        phx-click={@page < @total_pages && @on_page}
         phx-value-page={@page + 1}
-        disabled={@page >= @total_pages}
-        aria-label="Próxima página"
+        aria-disabled={@page >= @total_pages && "true"}
+        aria-label={gettext("Próxima página")}
       >
         <.icon name="lucide-chevron-right" class="size-4" />
       </button>
@@ -233,7 +234,13 @@ defmodule __APP_WEB_MODULE__.UI.Navigation do
       <.link
         :for={tab <- @tab}
         patch={tab.patch}
-        class={["tab", tab[:active] && "tab-active"]}
+        class={
+          [
+            "tab",
+            # daisyUI fades the inactive ones to 50%, below 4.5:1 against the page
+            (tab[:active] && "tab-active") || "text-base-content/70 hover:text-base-content"
+          ]
+        }
         aria-current={tab[:active] && "page"}
       >
         {render_slot(tab)}

@@ -149,9 +149,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
           <button
             type="button"
             id="remove-theme"
-            phx-click="remove-theme"
-            data-confirm={remove_question(@theme)}
-            data-next="duplicate"
+            popovertarget="theme-menu"
+            popovertargetaction="hide"
+            phx-click={
+              JS.push_focus(to: "#theme-menu-button")
+              |> JS.push("dialog", value: %{name: "remove"})
+            }
             disabled={length(@themes) == 1}
             class="btn btn-sm"
           >
@@ -185,11 +188,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     </div>
     """
   end
-
-  defp remove_question(%{name: name, default: true}),
-    do: "Remover o tema #{name}? Outro tema passa a ser o padrão."
-
-  defp remove_question(%{name: name}), do: "Remover o tema #{name}?"
 
   attr :variables, :map, required: true
 
@@ -382,7 +380,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     <p
       :if={@missing != []}
       id={"role-#{@token}-weights"}
-      role="status"
+      aria-live="polite" aria-atomic="true"
       class={["mt-1 flex gap-1 text-xs", !@warn? && "text-base-content/70"]}
     >
       <.icon :if={@warn?} name="lucide-triangle-alert" class="size-3.5 shrink-0" />

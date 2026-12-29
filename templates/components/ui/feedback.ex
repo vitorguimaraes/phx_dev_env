@@ -1,9 +1,10 @@
 defmodule __APP_WEB_MODULE__.UI.Feedback do
   @moduledoc """
-  Feedback: alert, empty state, loading, progress, radial progress, skeleton, toast and
-  tooltip. Flash messages are `CoreComponents.flash/1`.
+  Feedback: alert, error summary, empty state, loading, progress, radial progress, skeleton,
+  toast and tooltip. Flash messages are `CoreComponents.flash/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
 
@@ -14,6 +15,10 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
   attr :title, :string, default: nil
   slot :inner_block, required: true
   slot :actions
+
+  attr :announce, :boolean,
+    default: true,
+    doc: "`false` when something else says it, as the focus on `error_summary/1`"
 
   def alert(assigns) do
     # alert class, icon and the color of the icon where the background is not that color
@@ -46,7 +51,9 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
 
     ~H"""
     <div
-      role={if @kind in ~w(warning error), do: "alert", else: "status"}
+      role={if @announce and @kind in ~w(warning error), do: "alert"}
+      aria-live={if @announce and @kind in ~w(info success), do: "polite"}
+      aria-atomic={if @announce and @kind in ~w(info success), do: "true"}
       class={["alert", @kind_class, @variant_class]}
     >
       <.icon name={@icon} class={["size-5 shrink-0", @icon_color]} />
@@ -59,6 +66,79 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     """
   end
 
+  @doc """
+  The summary at the top of a form: how many of its fields have an error, and which ones.
+  It shows nothing without an error. Each field still shows its own message below it.
+  After a save that fails, it takes the focus (assets/js/error_focus.js), and the focus is what
+  makes the screen reader say it: it is not an alert, which would be said a second time. So show
+  it only as the answer to a form that was submitted.
+  """
+  attr :form, Phoenix.HTML.Form, required: true
+
+  attr :fields, :list,
+    required: true,
+    doc: "`[name: \"Nome\"]`: the fields and their labels, in the order of the screen"
+
+  attr :action, :string,
+    default: "save",
+    values: ~w(save continue),
+    doc: "what the errors keep the person from doing"
+
+  def error_summary(assigns) do
+    labels = for {field, label} <- assigns.fields, assigns.form[field].errors != [], do: label
+    # one id for each action: a screen may sum up the same form for both
+    id = "#{assigns.form.id}-#{assigns.action}-summary"
+    assigns = assign(assigns, count: length(labels), labels: labels, id: id)
+
+    ~H"""
+    <div
+      :if={@count > 0}
+      data-error-summary={@form.name}
+      role="group"
+      aria-labelledby={"#{@id}-title #{@id}-text"}
+      tabindex="-1"
+      class="scroll-mt-2 rounded-box focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <.alert kind="error" announce={false}>
+        <p id={"#{@id}-title"} class="font-semibold">{summary_title(@action, @count)}</p>
+        <p id={"#{@id}-text"}>{summary_text(@labels)}</p>
+      </.alert>
+    </div>
+    """
+  end
+
+  defp summary_title("save", count) do
+    ngettext("Corrija %{count} campo para salvar", "Corrija %{count} campos para salvar", count)
+  end
+
+  defp summary_title("continue", count) do
+    ngettext(
+      "Corrija %{count} campo para continuar",
+      "Corrija %{count} campos para continuar",
+      count
+    )
+  end
+
+  defp summary_text([label]), do: gettext("%{fields} precisa de atenção.", fields: label)
+
+  # "Nome, e-mail e CPF precisam de atenção."
+  defp summary_text([first | rest]) do
+    {others, [last]} = rest |> Enum.map(&inside_sentence/1) |> Enum.split(-1)
+    names = gettext("%{items} e %{last}", items: Enum.join([first | others], ", "), last: last)
+
+    gettext("%{fields} precisam de atenção.", fields: names)
+  end
+
+  # a label loses its capital inside the sentence, unless it starts with an acronym
+  defp inside_sentence(label) do
+    if label =~ ~r/^\p{Lu}{2}/u do
+      label
+    else
+      {initial, others} = String.split_at(label, 1)
+      String.downcase(initial) <> others
+    end
+  end
+
   attr :title, :string, required: true
   attr :icon, :string, default: "lucide-inbox"
   slot :inner_block, required: true, doc: "one sentence that says why it is empty"
@@ -66,7 +146,7 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
 
   def empty_state(assigns) do
     ~H"""
-    <div class="flex flex-col items-center gap-2 rounded-box border border-dashed border-base-300 p-8 text-center">
+    <div data-empty-state class="flex flex-col items-center gap-2 rounded-box border border-dashed border-base-300 p-8 text-center">
       <.icon name={@icon} class="size-10 text-base-content/70" />
       <h2 class="text-lg font-semibold">{@title}</h2>
       <p class="max-w-sm text-sm">{render_slot(@inner_block)}</p>
@@ -76,6 +156,10 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     </div>
     """
   end
+
+  # the default stays a literal in attr, which the reference of /design-system shows
+  defp loading_label("Carregando"), do: gettext("Carregando")
+  defp loading_label(label), do: label
 
   attr :type, :string, default: "spinner", values: ~w(spinner dots ring ball bars infinity)
   attr :size, :string, default: "md", values: ~w(xs sm md lg xl)
@@ -102,9 +186,9 @@ defmodule __APP_WEB_MODULE__.UI.Feedback do
     assigns = assign(assigns, type_class: types[assigns.type], size_class: sizes[assigns.size])
 
     ~H"""
-    <span role="status">
+    <span aria-live="polite">
       <span class={["loading", @type_class, @size_class]} aria-hidden="true"></span>
-      <span class="sr-only">{@label}</span>
+      <span class="sr-only">{loading_label(@label)}</span>
     </span>
     """
   end

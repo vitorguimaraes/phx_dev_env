@@ -121,12 +121,39 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(unknown, "h1", "Cores")
   end
 
+  # the link of the root layout, before the account menu of phx.gen.auth
+  test "the skip link is the first focus and reaches the content", %{conn: conn} do
+    page = conn |> get(~p"/design-system") |> html_response(200) |> LazyHTML.from_document()
+    first = LazyHTML.query(page, "body > :first-child")
+
+    assert LazyHTML.attribute(first, "href") == ["#main-content"]
+    assert page |> LazyHTML.query("main#main-content") |> Enum.count() == 1
+    assert page |> LazyHTML.query("a[href^='#main'], a[href='#content']") |> Enum.count() == 1
+  end
+
   test "Salvar keeps its icon while it checks", %{conn: conn} do
     {:ok, view, _html} = open(conn)
 
     # phx-disable-with rewrites the text of the button and drops the icon
     refute has_element?(view, "#save[phx-disable-with]")
     assert has_element?(view, "#save .lucide-save")
+
+    view |> element("#save") |> render_click()
+    refute has_element?(view, "#confirm-save[phx-disable-with]")
+    assert has_element?(view, "#confirm-save .lucide-save")
+  end
+
+  test "removing a theme asks in a dialog of the editor", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+
+    refute has_element?(view, "#remove-theme[data-confirm]")
+    view |> element("#remove-theme") |> render_click()
+    assert has_element?(view, "#remove-dialog h2", "Remover o tema light?")
+    assert theme(view, "light")
+
+    view |> element("#confirm-remove") |> render_click()
+    refute theme(view, "light")
+    refute has_element?(view, "#remove-dialog")
   end
 
   test "creates, renames, duplicates and removes themes, with undo and redo", %{conn: conn} do
@@ -152,6 +179,18 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     assert render_hook(view, "rename", %{"name" => "Nome Inválido"}) =~ "light"
     refute theme(view, "Nome Inválido")
+  end
+
+  test "the page is light or dark as the theme under edit", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+    scheme = fn -> attributes(view, "#design-system", "data-scheme") end
+    assert scheme.() == ["light"]
+
+    view |> element("#theme-dark") |> render_click()
+    assert scheme.() == ["dark"]
+
+    view |> element("#flag-scheme") |> render_click()
+    assert scheme.() == ["light"]
   end
 
   test "changes colors, shape, flags and typography", %{conn: conn} do
@@ -295,6 +334,44 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     view |> element("#remove-logo") |> render_click()
     refute editing(view).logo
+  end
+
+  test "offers the colors of the logo and applies an alternative", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+    assert render(view) =~ "Envie um logo"
+
+    go(view, "logo")
+    upload(view, :logo, "marca.png", @png, "image/png")
+    view |> element("#use-logo-colors") |> render_click()
+    [src] = attributes(view, "#logo-reader", "data-src")
+
+    # what the browser counts
+    samples = [["#1d3a8a", 300], ["#f59e0b", 120]]
+    render_hook(view, "logo-colors", %{"src" => "/outro.png", "samples" => samples})
+    refute has_element?(view, "#logo-palette-faithful")
+
+    render_hook(view, "logo-colors", %{"src" => src, "samples" => samples})
+    assert has_element?(view, "#logo-palette-faithful")
+
+    view |> form("#logo-options", %{"text" => "logo"}) |> render_change()
+    view |> element("#logo-palette-faithful") |> render_click()
+
+    assert %{"--color-primary" => "#1d3a8a", "--color-secondary" => "#f59e0b"} =
+             theme(view, "light").vars
+
+    assert theme(view, "light").vars["--color-secondary-content"] == "#1d3a8a"
+    refute theme(view, "dark").vars["--color-primary"] == "#1d3a8a"
+
+    render_hook(view, "undo", %{})
+    assert theme(view, "light").vars["--color-primary"] == "#3b2f91"
+
+    view |> form("#logo-options", %{"all_themes" => "true"}) |> render_change()
+    view |> element("#logo-palette-faithful") |> render_click()
+    assert theme(view, "dark").vars["--color-primary"] == "#1d3a8a"
+
+    view |> element("#swatch-accent") |> render_click()
+    view |> element("#logo-swatches button[title='#f59e0b']") |> render_click()
+    assert theme(view, "light").vars["--color-accent"] == "#f59e0b"
   end
 
   test "uses an uploaded TTF and saves it", %{conn: conn, tmp_dir: root} do
@@ -601,7 +678,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, "dialog#css-dialog")
 
     render_hook(view, "copied", %{"ok" => true})
-    assert has_element?(view, "#css-dialog [role=status] p", "CSS copiado.")
+    assert has_element?(view, "#css-dialog [aria-live=polite]:not([role]) p", "CSS copiado.")
     refute has_element?(view, "#flash-group #flash-info")
   end
 
@@ -702,6 +779,63 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     end
   end
 
+  test "shows the code marked in the structure of a pattern as code", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "screens")
+
+    for {id, code} <- [{"vazio", "<.table>"}, {"etapas", "steps"}] do
+      view |> element("#screen-#{id}") |> render_click()
+
+      assert has_element?(view, "li code", code)
+      refute has_element?(view, "li", "`")
+    end
+  end
+
+  test "leaves the tables of the model screens without a second frame", %{conn: conn} do
+    for {path, id} <- [
+          {~p"/design-system/preview/painel", "dashboard-orders"},
+          {~p"/design-system/preview/etapas?variant=revisao", "review-items"}
+        ] do
+      {:ok, view, _html} = live(conn, path)
+
+      assert has_element?(view, "##{id}")
+      refute has_element?(view, ".card ##{id}")
+    end
+  end
+
+  test "loads the content with skeletons only, and says so to screen readers", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/carregando")
+
+    assert has_element?(view, ".skeleton")
+    assert has_element?(view, ~s|p.sr-only[aria-live="polite"]:not([role])|, "Carregando os pedidos")
+    refute has_element?(view, ".loading")
+  end
+
+  test "every variant of a screen is one click away, with its code", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "screens")
+
+    for pattern <- Patterns.all() do
+      view |> element("#screen-#{pattern.id}") |> render_click()
+      assert has_element?(view, "#variants") == (pattern.variants != []), pattern.id
+
+      for %{id: variant} <- pattern.variants do
+        view |> element("#variant-#{variant}") |> render_click()
+
+        # login is the screen shown without `?screen=`
+        screen = if pattern.id != "login", do: pattern.id
+        params = [section: "screens", screen: screen, variant: variant]
+        assert_patched(view, ~p"/design-system?#{Enum.filter(params, &elem(&1, 1))}")
+
+        assert has_element?(view, ~s(#variant-#{variant}[aria-current="true"]))
+        assert has_element?(view, "#screen-code-#{pattern.id}-#{variant} pre")
+        assert has_element?(view, ~s(iframe[src*="variant=#{variant}"]))
+        assert Screens.source(pattern.id, variant) != Screens.source(pattern.id)
+
+        view |> element("#variant-padrao") |> render_click()
+        assert has_element?(view, "#screen-code-#{pattern.id} pre")
+      end
+    end
+  end
+
   test "shows every component of the catalog, with its code", %{conn: conn} do
     sections = ~w(actions inputs data feedback navigation layout mockups)
 
@@ -720,6 +854,30 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     assert Enum.sort(shown) ==
              Enum.sort(for component <- Catalog.all(), do: "component-#{component.id}")
+  end
+
+  test "closes the modal of the form example from the server", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "actions")
+
+    view |> form("#demo-modal-save", %{note: "ok"}) |> render_submit()
+
+    assert_push_event(view, "ui:hide-modal", %{id: "demo-modal-form"})
+  end
+
+  test "sends a file to the upload example and removes it", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "inputs")
+
+    view
+    |> file_input("#demo-upload-form", :example, [
+      %{name: "nota.pdf", content: "%PDF", type: "application/pdf"}
+    ])
+    |> render_upload("nota.pdf")
+
+    assert has_element?(view, "#component-upload p[aria-live=polite]:not([role])", "Enviado")
+
+    view |> element("#component-upload button[aria-label='Remover nota.pdf']") |> render_click()
+
+    refute has_element?(view, "#component-upload p[aria-live=polite]:not([role])")
   end
 
   test "changes the page of the pagination example", %{conn: conn} do
@@ -755,13 +913,239 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert has_element?(view, ~s(img[src="/design-system/files/logo/#{logo}"]))
   end
 
+  test "each tab of the detail screen has its own address", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe")
+    assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+    refute has_element?(view, "#order-items")
+
+    view |> element("a.tab", "Itens") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/detalhe?tab=itens")
+    assert has_element?(view, "a.tab[aria-current=page]", "Itens")
+    assert has_element?(view, "#order-items td", "Meia esportiva")
+
+    view |> element("a.tab", "Histórico") |> render_click()
+    assert_patched(view, ~p"/design-system/preview/detalhe?tab=historico")
+
+    # who did it, what and when, the newest first
+    times =
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("ul.timeline time")
+      |> Enum.map(&LazyHTML.text/1)
+
+    assert times == ["15/10/2026 08:40", "14/10/2026 09:20", "14/10/2026 09:12"]
+    assert has_element?(view, "ul.timeline li strong", "Rafael Nunes")
+
+    # the dangerous action is on every tab
+    assert has_element?(view, "#cancel-order")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe?tab=nada")
+    assert has_element?(view, "a.tab[aria-current=page]", "Dados")
+  end
+
+  test "confirming in the examples closes the confirmation and says it worked", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
+    view |> element("#cancel-orders button", "Cancelar pedidos") |> render_click()
+    assert_push_event(view, "ui:hide-modal", %{id: "cancel-orders"})
+    assert has_element?(view, "#flash-info", "2 pedidos cancelados.")
+    refute has_element?(view, "input[type=checkbox][checked]")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/detalhe")
+    view |> element("#cancel-order button", "Cancelar pedido") |> render_click()
+    assert_push_event(view, "ui:hide-modal", %{id: "cancel-order"})
+    assert has_element?(view, "#flash-info", "Pedido 1042 cancelado.")
+  end
+
+  test "the form with an upload shows the progress, the file sent and the one refused", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=arquivo")
+    assert has_element?(view, "#expense-form button[phx-disable-with='Salvando…']")
+    refute has_element?(view, "#expense-form ul")
+
+    view |> form("#expense-form", %{expense: %{description: "Hotel"}}) |> render_change()
+    receipt = receipt(view, "nota.pdf", "application/pdf")
+
+    render_upload(receipt, "nota.pdf", 50)
+    assert has_element?(view, "#expense-form progress[value='50']")
+    render_upload(receipt, "nota.pdf", 50)
+    assert has_element?(view, "#expense-form p[aria-live=polite]:not([role])", "Enviado")
+    refute has_element?(view, "#expense-form progress")
+    # what was typed survives the render of the upload
+    assert has_element?(view, "#expense_description[value='Hotel']")
+
+    view |> element("button[aria-label='Remover nota.pdf']") |> render_click()
+    refute has_element?(view, "#expense-form ul")
+
+    refused = receipt(view, "nota.exe", "application/x-msdownload")
+    assert {:error, [[_ref, :not_accepted]]} = render_upload(refused, "nota.exe")
+    assert has_element?(view, "#expense-form [role=alert]", "Este tipo de arquivo não é aceito")
+    refute has_element?(view, "#expense-form progress")
+  end
+
+  test "the form that picks a record searches, keeps the choice and does not move it", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=escolha")
+
+    radios = fn -> view |> render() |> String.split(~s(type="radio")) |> length() |> Kernel.-(1) end
+    status = fn -> view |> element("p[aria-live=polite]") |> render() end
+
+    assert radios.() == 5
+    assert status.() =~ "12 clientes encontrados"
+    # Enter in the search field submits its own form, not the one that saves
+    assert has_element?(view, "#customer-search[phx-submit=search-customers] input[type=search]")
+    refute has_element?(view, "#purchase-form input[type=search]")
+
+    # saved without a customer: the summary on top and the error below the options
+    refute has_element?(view, "[data-error-summary]", "Corrija")
+    view |> form("#purchase-form") |> render_submit()
+    assert has_element?(view, "[data-error-summary]", "Corrija 1 campo para salvar")
+    assert has_element?(view, "#purchase-form fieldset", "escolha um cliente")
+
+    view |> form("#customer-search", %{"q" => "marcos"}) |> render_change()
+    assert radios.() == 1
+    assert status.() =~ "1 cliente encontrado"
+
+    render_change(view, "validate", %{"purchase" => %{"customer_id" => "12"}})
+    assert has_element?(view, "input[type=radio][value='12'][checked]")
+    refute has_element?(view, "#purchase-form fieldset", "escolha um cliente")
+    refute has_element?(view, "[data-error-summary]", "Corrija")
+
+    # the chosen one stays in sight under a search that does not match it
+    view |> form("#customer-search", %{"q" => "ana"}) |> render_change()
+    assert has_element?(view, "input[type=radio][value='12'][checked]")
+    assert radios.() == 3
+
+    # choosing another one does not search again, so the options stay where they are
+    render_change(view, "validate", %{"purchase" => %{"customer_id" => "1"}})
+    assert has_element?(view, "input[type=radio][value='12']")
+    assert has_element?(view, "input[type=radio][value='1'][checked]")
+
+    view |> form("#customer-search", %{"q" => "zz"}) |> render_change()
+    assert status.() =~ "Nenhum cliente encontrado"
+    assert radios.() == 1
+  end
+
+  test "the step of the items has its rows, and the review goes back to it", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/etapas?variant=revisao")
+    view |> element("a", "os itens") |> render_click()
+    assert_patch(view, ~p"/design-system/preview/etapas?variant=itens")
+
+    # the same items as the review, with nothing to fix
+    assert has_element?(view, "#items-step input[name='order[items][1][product]']")
+    assert has_element?(view, "#items-step input[name='order[items][1][quantity]'][value='2']")
+    refute render(view) =~ "Há itens para corrigir"
+    view |> element("button", "Adicionar item") |> render_click()
+    assert has_element?(view, "#items-step input[name='order[items][2][product]']")
+    view |> element("button[aria-label='Remover o item 3']") |> render_click()
+    refute has_element?(view, "#items-step input[name='order[items][2][product]']")
+  end
+
+  test "the form with repeated rows adds, removes and shows the error of each row", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=itens")
+    assert has_element?(view, "input[name='order[items][0][product]'][value='Tênis de caminhada']")
+    assert has_element?(view, "#order-form", "precisa ser maior que zero")
+    refute has_element?(view, "#order-form", "escolha um produto")
+
+    # the price is typed with a comma, in a text input
+    price = "input[name='order[items][0][price]'][inputmode='decimal'][value='199,90']"
+    assert has_element?(view, price)
+    refute has_element?(view, "#order-form", "escreva um valor")
+
+    items = %{"0" => %{"_persistent_id" => "0", "price" => "doze"}}
+    render_change(view, "validate", %{"order" => %{"items" => items}})
+    assert has_element?(view, "#order-form", "escreva um valor, como 12,50")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/formulario?variant=itens")
+
+    # a sample row keeps its error while the person changes another field
+    meia = %{"_persistent_id" => "1", "quantity" => "0", "_unused_quantity" => ""}
+    tenis = %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1"}
+    items = %{"0" => tenis, "1" => Map.put(meia, "product", "Meia esportiva")}
+    render_change(view, "validate", %{"order" => %{"items" => items}})
+    assert has_element?(view, "#order-form", "precisa ser maior que zero")
+
+    view |> element("button", "Adicionar item") |> render_click()
+    assert has_element?(view, "input[name='order[items][2][product]']")
+    # a row just added has no error
+    refute has_element?(view, "#order-form", "escolha um produto")
+
+    view
+    |> form("#order-form", %{order: %{items: %{"2" => %{product: "", quantity: "3"}}}})
+    |> render_change()
+
+    assert has_element?(view, "#order-form", "escolha um produto")
+
+    view |> element("button[aria-label='Remover o item 2']") |> render_click()
+    refute has_element?(view, "input[value='Meia esportiva']")
+    refute has_element?(view, "#order-form", "precisa ser maior que zero")
+    # the added row is now the second, with what was typed in it
+    assert has_element?(view, "input[name='order[items][1][quantity]'][value='3']")
+
+    for _ <- 1..2 do
+      view |> element("button[aria-label='Remover o item 1']") |> render_click()
+    end
+
+    refute has_element?(view, "input[name^='order[items]']")
+    refute has_element?(view, "[role=alert]", "Há itens para corrigir")
+  end
+
+  defp receipt(view, name, type) do
+    file_input(view, "#expense-form", :receipt, [%{name: name, content: "%PDF-1.4", type: type}])
+  end
+
   test "the preview renders each screen and ignores unknown parameters", %{conn: conn} do
     for id <- Patterns.ids() do
       assert {:ok, _view, html} = live(conn, ~p"/design-system/preview/#{id}")
       assert html =~ "<", id
     end
 
-    {:ok, view, _html} = live(conn, ~p"/design-system/preview/nada?theme=nada&logo=../x")
+    for pattern <- Patterns.all(), %{id: variant} <- pattern.variants do
+      assert {:ok, _view, _html} =
+               live(conn, ~p"/design-system/preview/#{pattern.id}?variant=#{variant}")
+    end
+
+    for {variant, title} <- [
+          {"cadastro", "Criar conta"},
+          {"recuperacao", "Recuperar senha"},
+          {"confira-email", "Confira seu e-mail"}
+        ] do
+      {:ok, view, _html} = live(conn, ~p"/design-system/preview/login?variant=#{variant}")
+      assert has_element?(view, "h1", title)
+    end
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/login?variant=erro")
+    assert has_element?(view, "[role=alert]", "E-mail ou senha incorretos.")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=sem-resultado")
+    # in the place of the table, so that the copy also works with a stream
+    assert has_element?(view, "table + div button", "Limpar busca")
+
+    {:ok, view, _html} =
+      live(conn, ~p"/design-system/preview/detalhe?variant=nao-encontrado")
+
+    # the top of the page stays above the empty state
+    assert has_element?(view, "h1", "Pedido")
+    assert has_element?(view, "[data-empty-state] h2", "Pedido não encontrado")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/sem-permissao")
+    assert has_element?(view, "h1", "Pedidos")
+    assert has_element?(view, "[data-empty-state] a", "Voltar ao início")
+
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/lista?variant=selecao")
+    assert has_element?(view, "p[aria-live=polite]:not([role])", "2 itens selecionados")
+    view |> element("thead input[type=checkbox]") |> render_click()
+    assert has_element?(view, "p[aria-live=polite]:not([role])", "4 itens selecionados")
+    view |> element("input[phx-value-id='1042']") |> render_click()
+    assert has_element?(view, "p[aria-live=polite]:not([role])", "3 itens selecionados")
+    view |> element("button", "Limpar seleção") |> render_click()
+    refute has_element?(view, "input[type=checkbox][checked]")
+
+    {:ok, view, _html} =
+      live(conn, ~p"/design-system/preview/nada?theme=nada&logo=../x&variant=nada")
+
     assert has_element?(view, "h1", "Entrar")
     render_hook(view, "page", %{"page" => "-1"})
     assert has_element?(view, "h1", "Entrar")

@@ -47,6 +47,14 @@ msgstr "ainda está associado a este registro"
 msgid "are still associated with this entry"
 msgstr "ainda estão associados a este registro"
 
+## From Ecto.Changeset.foreign_key_constraint/3 and assoc_constraint/3
+msgid "does not exist"
+msgstr "não existe"
+
+## From Ecto.Changeset.exclusion_constraint/3
+msgid "violates an exclusion constraint"
+msgstr "entra em conflito com outro registro"
+
 ## From Ecto.Changeset.validate_length/3
 msgid "should have %{count} item(s)"
 msgid_plural "should have %{count} item(s)"
@@ -108,3 +116,6 @@ msgstr "deve ser maior ou igual a %{number}"
 
 msgid "must be equal to %{number}"
 msgstr "deve ser igual a %{number}"
+
+msgid "must be not equal to %{number}"
+msgstr "deve ser diferente de %{number}"

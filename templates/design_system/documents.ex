@@ -14,8 +14,62 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
 
   @generated "<!-- Gerado por /design-system. Não edite: altere na página e salve. -->"
 
+  # which component or behavior to use when more than one would work
+  @which_one ~S"""
+  ## Qual usar
+
+  ### Botões
+
+  | Papel | Código | Regra |
+  | --- | --- | --- |
+  | Principal | `variant="primary"` | Um por área; conclui a tarefa da tela |
+  | Secundário | sem `variant` | As outras ações visíveis |
+  | Discreto | `variant="ghost"` | Cancelar, voltar, ações de barra |
+  | Perigoso | `variant="error"` | Só apagar ou cancelar algo, e na confirmação disso |
+
+  Ação secundária não é `variant="secondary"`. Essa variante, `accent`, `neutral`, `info`,
+  `success`, `warning`, `outline` e `link` ficam fora das telas do app sem um pedido explícito.
+
+  ### Confirmação e modal
+
+  | Situação | O que usar |
+  | --- | --- |
+  | Dá para desfazer | Execute direto e avise com `flash` |
+  | Apaga ou cancela um item | Modal: o título pergunta, o botão repete o verbo |
+  | Irreversível e amplo (conta, muitos itens) | Modal com a consequência e a digitação do nome ou da quantidade |
+  | Edição de até 3 campos, sem precisar de URL | Modal com formulário |
+  | Edição maior, ou que se queira abrir por link | Página de formulário |
+
+  Nunca: `data-confirm`, modal sobre modal, modal que abre sozinho ou modal só para dizer que deu
+  certo.
+
+  ### Etapas
+
+  - Use com três ou mais partes em ordem fixa, quando uma depende da outra. Senão, um formulário só
+    com `fieldset`.
+  - Cada etapa tem URL e valida ao avançar. Voltar não perde dados.
+  - A última etapa revisa tudo, e seu botão diz a ação real ("Enviar pedido", não "Concluir").
+
+  ### Sucesso
+
+  | Situação | O que mostrar |
+  | --- | --- |
+  | Salvou e continua no app | `flash`, de volta à lista ou ao detalhe |
+  | A mudança já aparece na tela (ligar, marcar) | Só a própria mudança |
+  | Terminou um fluxo (etapas, compra, cadastro) | Tela de sucesso: o que houve, o identificador (nunca o `id` do banco) e o próximo passo |
+
+  ### Topo e largura
+
+  - Toda tela do app começa com `<.header>`: título, subtítulo opcional e ações à direita, com uma
+    só `primary`. `<.breadcrumbs>` vem acima, só em telas dentro de outra.
+  - O status usa `<.status_badge>` e fica ao lado do título. As abas ficam abaixo do `<.header>`.
+  - Título próprio só na landing (dentro de `<.hero>`) e no login (dentro do cartão).
+  - Larguras, pelo `width` do `<Layouts.app>`: login `sm`, formulário, etapas e sucesso `xl`,
+    configurações `2xl`; as demais, sem `width`, usam a largura toda.
+  """
+
   @doc """
-  The "Interface" section of `AGENTS.md`.
+  The "Interface" section of `AGENTS.md`, with the map of which screen pattern to follow.
   """
   def interface do
     """
@@ -28,8 +82,28 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     - NUNCA alterar o logo.
     - DEVE tratar carregando, vazio e erro em telas com dados.
     - DEVE funcionar a partir de 320 px de largura.
+    - DEVE definir o `page_title` de toda tela nova: é o nome que aparece na aba do navegador.
+    - DEVE ligar toda tela nova do app às que já existem: a de criar, ao botão do topo e ao do estado
+      vazio da lista; sem lista, e as outras telas, a um link onde a pessoa vai procurá-las.
     - NUNCA declarar uma tela pronta sem rodar mix precommit.
+
+    ### Qual tela seguir
+
+    Antes de criar uma tela, leia o arquivo do modelo e siga a estrutura dele.
+
+    #{screen_map()}
+    Toda tela com dados trata: vazio, busca sem resultado, carregando, erro e sem permissão
+    (design/padroes/vazio.md, design/padroes/lista-sem-resultado.md, design/padroes/carregando.md,
+    design/padroes/erro.md, design/padroes/sem-permissao.md).
+
+    Nenhum modelo serve? Pergunte antes de inventar um padrão.
     """
+  end
+
+  defp screen_map do
+    for %{map: need, id: id} when is_binary(need) <- Patterns.all(), into: "" do
+      "- #{need} → design/padroes/#{id}.md\n"
+    end
   end
 
   @doc """
@@ -39,7 +113,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
   def files(model, extra) do
     [{"design/DESIGN.md", design(model, extra)}] ++
       for(component <- Catalog.all(), do: {component_path(component.id), component(component)}) ++
-      for(pattern <- Patterns.all(), do: {"design/padroes/#{pattern.id}.md", pattern(pattern)})
+      for(pattern <- Patterns.all(), do: {"design/padroes/#{pattern.id}.md", pattern(pattern)}) ++
+      for(
+        pattern <- Patterns.all(),
+        variant <- pattern.variants,
+        do: {"design/padroes/#{pattern.id}-#{variant.id}.md", variant(pattern, variant)}
+      )
   end
 
   def component_path(id), do: "design/componentes/#{id}.md"
@@ -63,10 +142,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
       raio por `rounded-box`, `rounded-field` e `rounded-selector`.
     - Texto pelos tamanhos `text-xs` a `text-6xl` e pelas classes de fonte abaixo.
     - Ícones: `<.icon name="lucide-..." />`. Logo: `<.logo />`, sem alterá-lo.
-    - Funciona a partir de 320 px; tabelas rolam dentro de `overflow-x-auto`.
+    - Data na tela como dd/mm/aaaa (`Calendar.strftime(data, "%d/%m/%Y")`); com hora,
+      dd/mm/aaaa HH:MM (`"%d/%m/%Y %H:%M"`). Vale em lista, detalhe, subtítulo e histórico.
+    - Valor em reais como R$ 1.234,56, e no campo do formulário com vírgula nos centavos. Com Ecto,
+      o app tem o tipo e a formatação prontos: o módulo `Money`, descrito no `AGENTS.md`.
+    - Funciona a partir de 320 px; `<.table>` já rola na própria moldura e empilha as linhas
+      no celular.
     - Toda tela com dados trata carregando, vazio e erro.
     - Componente ou variante novos só com aprovação, com o arquivo em `design/componentes/`.
 
+    #{@which_one}
     ## Temas
 
     #{themes(model)}
@@ -221,7 +306,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     ## Quando usar
 
     #{component.when}
-
+    #{if component[:rule], do: "\n## Regra\n\n#{component.rule}\n"}
     ## Quando não usar
 
     #{component.when_not}
@@ -236,6 +321,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     #{component.keyboard}
 
     ## Exemplo
+
+    Na tela do app, passe os textos por `gettext`, com o português como id:
+    `gettext("Meus pedidos")`. O exemplo os traz sem, para ficar curto.
 
     ```heex
     #{String.trim(component.example)}
@@ -318,16 +406,206 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Documents do
     ## Estados
 
     #{pattern.states}
+    #{variants(pattern)}
+    #{example(pattern, Screens.source(pattern.id), pattern.notes)}\
+    """
+  end
 
+  defp variants(%{variants: []}), do: ""
+
+  defp variants(pattern) do
+    """
+
+    ## Variações
+
+    Leia só a que a tela precisar.
+
+    #{Enum.map_join(pattern.variants, "", &"- [#{&1.title}](#{pattern.id}-#{&1.id}.md): #{&1.when}\n")}\
+    """
+  end
+
+  defp variant(pattern, variant) do
+    # opening with a session is up to each screen of the pattern
+    screen = %{pattern | signed_in: variant.signed_in}
+
+    """
+    #{@generated}
+
+    # #{pattern.title}: #{variant.title} (`#{pattern.id}-#{variant.id}`)
+
+    ## Quando usar
+
+    #{variant.when}
+
+    Estrutura, componentes e estados em [#{pattern.title}](#{pattern.id}.md).
+
+    #{example(screen, Screens.source(pattern.id, variant.id), variant.notes)}\
+    """
+  end
+
+  defp example(pattern, code, notes) do
+    """
+    ## Ao copiar
+
+    #{Enum.map_join(copy_notes(pattern, code) ++ notes, "", &"- #{&1}\n")}
     ## Exemplo
 
-    Tela de referência, com dados de exemplo (`@orders`, `@page`, `@logo`): troque-os pelos reais.
-    Código em `#{Screens.path()}`.
+    Tela de referência, com dados de exemplo. Código em `#{Screens.path()}`.
 
     ```heex
-    #{Screens.source(pattern.id)}
+    #{code}
     ```
     """
+  end
+
+  # what changes when the code of an example screen goes into the application, read from it
+  defp copy_notes(pattern, code) do
+    [
+      frame_note(pattern, code),
+      "Passe os textos por `gettext`, com o português como id: `gettext(\"Meus pedidos\")`.",
+      data_note(code),
+      summary_note(code),
+      String.contains?(code, "<.status_badge") &&
+        "O `kind` e o texto de cada status saem de uma função por recurso, como `order_kind/1`.",
+      String.contains?(code, "<.tabs") &&
+        "Cada aba tem a própria URL: leia o parâmetro em `handle_params/3`, aceite só os " <>
+          "valores conhecidos e marque a aba atual com `active`.",
+      event_note(code),
+      upload_note(code),
+      rows_note(code),
+      String.contains?(code, "selected={@selected}") &&
+        "`@selected` guarda os ids marcados. `select-all` marca ou desmarca só as linhas da " <>
+          "página; ao trocar de página, buscar ou filtrar, esvazie a seleção, para a ação não " <>
+          "pegar linhas fora da vista.",
+      String.contains?(code, "<.bulk_actions") &&
+        "Depois de executar a ação em massa, esvazie a seleção, feche a confirmação com " <>
+          "`push_hide_modal/2` e avise com `flash`, dizendo a quantidade com `ngettext`.",
+      String.contains?(code, "show_modal(") and not String.contains?(code, "<.bulk_actions") &&
+        "Depois de executar a ação do modal, feche-o com `push_hide_modal/2` e avise com " <>
+          "`flash`; se der erro, ele continua aberto.",
+      String.contains?(code, "<.form") &&
+        "`novalidate` deixa o erro por conta do servidor, embaixo do campo e em português: " <>
+          "mantenha o atributo e valide tudo no changeset.",
+      String.contains?(code, "/design-system") &&
+        "Troque os endereços `/design-system` pelas rotas do app."
+    ]
+    |> Enum.filter(& &1)
+  end
+
+  defp upload_note(code) do
+    String.contains?(code, "<.upload") &&
+      "`@upload` é o `@uploads.receipt` de `allow_upload/3`, chamado no `mount/3` com " <>
+        "`accept`, `max_file_size` e `auto_upload: true`, os limites que o `hint` diz. " <>
+        "`remove-upload` chama `cancel_upload/3`, e o `save` lê o arquivo com " <>
+        "`consume_uploaded_entries/3`."
+  end
+
+  defp rows_note(code) do
+    String.contains?(code, "<.inputs_for") &&
+      "`add-item` e `remove-item` mexem nos parâmetros guardados em `validate`. A linha nova " <>
+        "vai sem as chaves dos campos (`%{}`): com a chave, mesmo vazia, o campo conta como " <>
+        "usado e a linha já aparece com erros. Com Ecto, o " <>
+        "`<.inputs_for>` tira do changeset as linhas e o erro de cada uma (`cast_assoc` ou " <>
+        "`cast_embed`, com `on_replace: :delete`). Sem Ecto, o form de um mapa não leva erros " <>
+        "às linhas: monte um por linha, com `to_form(linha, as: \"order[items][\#{i}]\", " <>
+        "errors: erros)`, e percorra-os com `:for` no lugar do `<.inputs_for>`."
+  end
+
+  defp frame_note(%{public: true}, _code) do
+    "Página pública: a `<.navbar>` da tela ocupa o lugar do cabeçalho do app. Em vez de " <>
+      "`<Layouts.app>`, crie em `Layouts` um layout sem cabeçalho, com o `<.flash_group>`."
+  end
+
+  defp frame_note(%{width: nil}, _code), do: "Envolva a tela em `<Layouts.app flash={@flash}>`."
+
+  # the screen sets its own width, for the preview: in the application Layouts.app does it
+  defp frame_note(%{width: width} = pattern, code) do
+    header = if pattern.header, do: "", else: " header={false}"
+    note = "Envolva a tela em `<Layouts.app flash={@flash} width=\"#{width}\"#{header}>`"
+
+    width_note =
+      if String.contains?(code, "max-w-#{width}"),
+        do: ", que já dá a largura: tire o `max-w-#{width}` da primeira `div`.",
+        else: "."
+
+    note <> width_note <> header_note(pattern)
+  end
+
+  defp header_note(%{header: true}), do: ""
+
+  defp header_note(%{signed_in: signed_in}) do
+    without = " O cabeçalho do app fica de fora, para o logo não aparecer duas vezes."
+
+    session =
+      " Com `phx.gen.auth`, entrar e confirmar também abrem com a sessão (antes de uma ação " <>
+        "sensível): nelas, use `header={!!@current_scope}`, para o menu da conta dar a saída."
+
+    if signed_in, do: without <> session, else: without
+  end
+
+  defp summary_note(code) do
+    String.contains?(code, "<.error_summary") &&
+      "`@submitted?` começa `false` e vira `true` quando salvar ou continuar falha: antes " <>
+        "disso, o resumo apareceria enquanto a pessoa ainda digita. Em etapas, volta a " <>
+        "`false` ao avançar."
+  end
+
+  defp data_note(code) do
+    assigns =
+      # not the @ of an e-mail address
+      ~r/(?<![\w.])@[a-z_]+\??/
+      |> Regex.scan(code)
+      |> List.flatten()
+      |> Enum.uniq()
+      |> Enum.map_join(", ", &"`#{&1}`")
+
+    form =
+      if String.contains?(code, "@form"),
+        do: " O `@form` vem de `to_form/2`, sobre o changeset ou, sem Ecto, os parâmetros.",
+        else: ""
+
+    case assigns do
+      "" -> "Troque os textos e valores de exemplo pelos reais."
+      _ -> "Troque os dados de exemplo pelos reais, inclusive #{assigns}.#{form}"
+    end
+  end
+
+  defp event_note(code) do
+    events =
+      ~r/(?:(?:phx-click|phx-change|phx-submit|on_click)="|JS\.push\(")([a-z-]+)"/
+      |> Regex.scan(code, capture: :all_but_first)
+      |> List.flatten()
+
+    # <.pagination>, <.upload> and <.table selected> send theirs without the screen naming them
+    events =
+      events ++
+        for {part, sent} <- [
+              {"<.pagination", ["page"]},
+              {"<.upload", ["remove-upload"]},
+              {"selected={@selected}", ["select-row", "select-all", "clear-selection"]}
+            ],
+            String.contains?(code, part),
+            event <- sent,
+            do: event
+
+    buttons = "os botões sem ação ganham `navigate` ou `phx-click`"
+
+    cond do
+      events != [] ->
+        {word, names} =
+          case Enum.uniq(events) do
+            [event] -> {"o evento", "`#{event}`"}
+            events -> {"os eventos", Enum.map_join(events, ", ", &"`#{&1}`")}
+          end
+
+        "Trate em `handle_event/3` #{word} #{names}; #{buttons}."
+
+      String.contains?(code, "<.button") ->
+        "Na aplicação, #{buttons}."
+
+      true ->
+        nil
+    end
   end
 
   @doc """

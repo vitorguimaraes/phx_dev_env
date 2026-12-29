@@ -21,12 +21,13 @@ pedido e saber em que etapa ele está. O projeto se chama `loja` e usa Ecto, UUI
 | 0. Criar e publicar | `/setup-matt-pocock-skills` | `run.sh`, `gh`, a primeira CI, o Dependabot, o plugin das skills do Matt Pocock |
 | 1. Design system | — | a página `/design-system`, daisyUI, Tailwind, Figtree e Lato |
 | 2 a 4. Domínio, spec e telas | `/grill-with-docs`, `/research`, `/to-spec`, `/screens` | `GLOSSARY.md`, ADR, spec, `docs/ui/screens.md`, `docs/ui/flows/` |
-| 5. Protótipo | `/prototype-screen` | `/dev/prototypes`, Lucide, Gettext, `mix precommit` |
+| 5. Protótipo | `/prototype-screen` | `/dev/prototypes`, Lucide, Gettext, `mix precommit`, `playwright-cli` |
 | 6. Tickets | `/to-tickets` | tracer bullets |
-| 7. Implementação | `/implement`, `/tdd`, `/code-review` | Ecto, scopes, streams, LiveViewTest, a regra do `deps/`, o `precommit` inteiro, o hook `commit-msg` |
-| 8. PR | `/security-review`, `/pr` | a CI (`checks`, `secrets`, `image` com o Trivy) |
-| 9. Retrospectiva | `/retro` | `AGENTS.md` |
-| 10. Depois | `/next-step`, `/diagnosing-bugs` | Dependabot |
+| 7. Implementação | `/implement`, `/tdd`, `/code-review` | Ecto, scopes, streams, LiveViewTest, a regra do `deps/`, o `precommit` inteiro, o hook `commit-msg`, `playwright-cli` |
+| 8. Teste das telas | `/test-screens` | `playwright-cli`, os critérios de aceite, o `design/` e o `GLOSSARY.md` |
+| 9. PR | `/security-review`, `/pr` | a CI (`checks`, `secrets`, `image` com o Trivy) |
+| 10. Retrospectiva | `/retro` | `AGENTS.md` |
+| 11. Depois | `/next-step`, `/diagnosing-bugs` | Dependabot |
 
 ## 0. Criar e publicar
 
@@ -45,7 +46,11 @@ gh repo create loja --private --source . --push
 (`mix phx.gen.auth`), escolhe portas livres (por exemplo, a app em `localhost:4000` e o banco
 em `localhost:6032`, as duas só nesta máquina), troca os Heroicons pelo Lucide, instala as
 fontes, define a Content-Security-Policy com nonce, adiciona o Credo, o Sobelow e as auditorias
-ao `mix precommit` e escreve o `AGENTS.md`, o `CLAUDE.md` e as skills do projeto.
+ao `mix precommit`, grava o `interface_rules_test.exs`, que reprova ali as telas fora do design
+system, e escreve o `AGENTS.md`, o `CLAUDE.md` e as skills do projeto. As telas e os e-mails da
+conta, que o `phx.gen.auth` escreve em inglês, saem em português, e a página inicial do
+`phx.new` dá lugar a uma simples, também em português, com o nome do projeto. As páginas de erro
+também saem em português; em desenvolvimento, o Phoenix segue mostrando a tela de depuração dele.
 
 **No push**, a CI roda três jobs: `checks` (as mesmas verificações do `precommit`, com o
 PostgreSQL como serviço), `secrets` (o gitleaks no histórico) e `image` (o build da release e o
@@ -77,8 +82,10 @@ os componentes e as telas de exemplo em 320 px e nos dois temas. Então clica em
 lista dos arquivos que vão mudar e confirma.
 
 **A página** grava o `assets/css/theme.css`, o `design/tokens.json`, a fonte e o logo, o
-`design/DESIGN.md` com um arquivo por componente e por padrão de tela, o `design/DECISOES.md` e a
-seção “Interface” do `AGENTS.md`.
+`design/DESIGN.md` com um arquivo por componente, por padrão de tela e por variação de tela, o
+`design/DECISOES.md` e a seção “Interface” do `AGENTS.md`. Essa seção traz o mapa “Qual tela
+seguir”, do que a tela precisa mostrar até o modelo (por exemplo, “Vários registros” →
+`design/padroes/lista.md`).
 
 **Você** confere com `git diff` e faz o commit. A partir daí, toda tela que a IA cria usa só
 esses componentes, cores e fontes.
@@ -105,7 +112,7 @@ inteiro?"), você pede um `/research`, e um agente lê a documentação em segun
 um arquivo com as citações.
 
 **Spec.** `/to-spec` escreve o problema, a solução e as user stories numeradas, sem entrevistar
-de novo:
+de novo, e publica a spec como a issue `#1`:
 
 > 1. Como cliente, quero ver a lista dos meus pedidos, para saber o que já comprei.
 > 2. Como cliente, quero abrir um pedido, para ver os itens e a etapa em que ele está.
@@ -118,21 +125,24 @@ a spec não diz:
 > - Dado um pedido de outro cliente, quando abro o endereço dele, então vejo "Pedido não
 >   encontrado".
 
-Em seguida, propõe duas telas e o protótipo de cada uma. Depois da sua confirmação, grava as
+Com os critérios confirmados por você, ela pergunta se pode registrá-los em um comentário na
+issue `#1`. Em seguida, propõe duas telas e, para cada uma, o `Pattern` (o modelo de
+`design/padroes/` que ela segue) e se precisa de protótipo. Depois da sua confirmação, grava as
 entradas em `docs/ui/screens.md` e o fluxo em `docs/ui/flows/pedidos.md`:
 
 ```markdown
 ## Pedidos
 
 - Route: `/orders` — LiveView: `LojaWeb.OrderLive.Index`
-- Specs: `docs/specs/pedidos.md` (stories 1, 3)
+- Specs: #1 (stories 1, 3)
 - States: com pedidos, vazio, outro cliente
+- Pattern: lista
 - Prototype: required
 - Status: specified
 ```
 
-A tela `/orders/:id` fica com `Prototype: none`, porque os componentes existentes bastam. Com
-isso a spec está definida, e você roda `/clear`.
+A tela `/orders/:id` fica com `Pattern: detalhe` e `Prototype: none`, porque os componentes
+existentes bastam. Com isso a spec está definida, e você roda `/clear`.
 
 ## 5. Protótipo
 
@@ -142,12 +152,16 @@ Numa conversa nova:
 /prototype-screen pedidos
 ```
 
-**A IA** cria `LojaWeb.Prototypes.OrderLive.Index` em `dev/loja_web/prototypes/`, com os estados
-`filled`, `empty` e `not_found` e dados falsos em português (nomes longos, listas compridas,
-etapas variadas). Ela usa só o design system: os componentes do daisyUI, os ícones do Lucide
+**A IA** cria `LojaWeb.Prototypes.OrderLive.Index` em `dev/loja_web/prototypes/`, seguindo o
+modelo do `Pattern` da tela (`design/padroes/lista.md`), com os estados `filled`, `empty` e
+`not_found` e dados falsos em português (nomes longos, listas compridas, etapas variadas). Ela
+usa só o design system: os componentes de `design/componentes/`, os ícones do Lucide
 (`lucide-package` para o pedido, `lucide-truck` para `enviado`) e `gettext` em todo texto. Roda
-o `mix precommit`, cujo teste dos protótipos renderiza todos os estados, marca a tela como
-`prototyped` e faz o commit.
+o `mix precommit`, no qual o teste dos protótipos renderiza todos os estados e o
+`interface_rules_test.exs` reprova botão, campo, tabela ou formulário escrito em HTML, classe de
+componente, cor fora do tema e `data-confirm`. Depois marca a tela como `prototyped` e faz o
+commit. Antes de passar os links, ela usa os três estados no navegador com o `playwright-cli`
+(320 e 1280 px, temas, teclado, console) e corrige o que encontrar.
 
 **Você** abre `localhost:4000/dev/prototypes/orders`, troca os estados e o tema na barra de
 ferramentas e vê a tela no celular e no desktop. Você pede "mostre a data prevista de entrega
@@ -161,7 +175,7 @@ bloqueado por ele.
 
 ## 6. Tickets
 
-Numa conversa nova, `/to-tickets docs/specs/pedidos.md`. A IA propõe os tracer bullets, você
+Numa conversa nova, `/to-tickets #1`. A IA propõe os tracer bullets, você
 ajusta e ela os publica:
 
 | Ticket | Critérios | Bloqueado por |
@@ -200,27 +214,57 @@ Antes de usar o `Ecto.Enum` e o `stream/4`, ela lê a documentação em `deps/`,
 `mix.lock`, como manda o `AGENTS.md`.
 
 Antes do commit, roda o `mix precommit`: compila com warnings como erros, formata, roda o Credo,
-o Sobelow, o `mix deps.audit`, o `mix hex.audit` e os testes. Então faz o commit, que o hook
-`commit-msg` valida, roda o `/code-review` (o que foge das convenções e da spec, e os code
-smells) e commita as correções que ele apontar:
+o Sobelow, o `mix deps.audit`, o `mix hex.audit` e os testes, entre eles o
+`interface_rules_test.exs`, que cobra das telas em `lib/` as mesmas regras dos protótipos. Então
+faz o commit, que o hook `commit-msg` valida, roda o `/code-review` (o que foge das convenções e
+da spec, e os code smells) e commita as correções que ele apontar:
 
 ```
 ✨ feat(orders): list the customer's orders
 ```
 
-**Você** compara `/orders` com o estado `filled` do protótipo no navegador, porque a IA não vê a
-tela. Os tickets 2 a 4 seguem igual, com `/clear` entre eles. Quando o último ticket da tela
-fecha, ela vai para `implemented`, e você a marca como `reviewed` depois de conferi-la.
+**A IA** compara `/orders` com o estado `filled` do protótipo no navegador, entrando com uma
+conta de teste, e diz o que conferiu. Os tickets 2 a 4 seguem igual, com `/clear` entre eles.
+Quando o último ticket da tela fecha, ela vai para `implemented`.
 
-## 8. Pull request
+## 8. Teste das telas
 
-**Você** pede o PR. Como o diff toca `lib/` e as migrations, a IA roda antes o
+Depois do commit do último ticket, numa conversa nova:
+
+```
+/test-screens #1
+```
+
+**A IA** lê os critérios de aceite, o `design/` e o `GLOSSARY.md`, cria duas contas de teste
+(os links de acesso chegam em `/dev/mailbox`), executa cada critério em `/orders` e
+`/orders/:id`, tenta quebrar as duas telas (recarregar, voltar, o endereço do pedido de outra
+conta) e as compara. Então entrega a lista, sem mudar o código:
+
+> 1. **alta** — `/orders`, 320 px: o número do pedido e a etapa se sobrepõem. Esperado: nada
+>    cortado nem sobreposto a partir de 320 px (`design/DESIGN.md`)
+> 2. **baixa** — a data prevista aparece como `20/12/2026` na lista e como `2026-12-20` no
+>    detalhe
+> 3. **baixa** — o detalhe volta para a lista por um botão "Retornar"; o resto do app usa
+>    "Voltar"
+>
+> Critérios: 6 de 6 passaram. Não testado: o e-mail de aviso, que ainda não tem tela.
+
+**Você** pede a correção das três. A IA corrige no componente, e não tela por tela, acrescenta um
+teste de LiveView para a data e o texto do botão (a sobreposição só se vê no navegador, e ela
+confere de novo lá), faz o commit e grava `Tested: <commit>` nas duas telas. Você as confere no
+navegador e as marca como `reviewed`.
+
+## 9. Pull request
+
+**Você** pede o PR, na mesma conversa. Como o diff toca `lib/` e as migrations, a IA roda antes o
 `/security-review`, que encontra o que as ferramentas automáticas não pegam:
 
-> `Orders.get_order!/1`, usado em `OrderLive.Show`, busca o pedido só pelo id, sem o scope do
-> usuário. Um cliente que souber o id de outro pedido consegue abri-lo.
+> Um `handle_event` de `OrderLive.Show` busca o pedido com `Orders.get_order!/1`, pelo id que
+> vem do navegador e sem o scope do usuário. A tela só envia o id do próprio pedido, mas um
+> evento forjado lê o de outro cliente.
 
-O Sobelow não detecta isso, porque a query é válida: o erro é de autorização. A IA troca a
+O teste das telas não vê isso, porque pela tela só aparecem os próprios pedidos. O Sobelow
+também não, porque a query é válida: o erro é de autorização. A IA troca a
 função por `get_order!(scope, id)`, acrescenta um teste para o caso e roda o `precommit` de
 novo. Então usa o `/pr` para escrever o corpo do PR, com a mudança, as evidências e o risco do
 merge.
@@ -229,9 +273,9 @@ Na CI, o PR passa pelo `checks` e pelo `secrets`. Depois do merge na `main`, o j
 gera a imagem de produção e o Trivy confirma que ela não tem vulnerabilidades altas ou críticas
 com correção publicada.
 
-## 9. Retrospectiva
+## 10. Retrospectiva
 
-Na conversa do último ticket, antes do `/clear`, `/retro`. A IA aponta o que travou o trabalho e
+Na conversa do PR, antes do `/clear`, `/retro`. A IA aponta o que travou o trabalho e
 propõe uma melhoria no ambiente, não no código, por exemplo:
 
 > O `get_order!` sem scope só apareceu no `/security-review`. Proponho uma regra no `AGENTS.md`:
@@ -239,7 +283,7 @@ propõe uma melhoria no ambiente, não no código, por exemplo:
 
 Você aplica as que fizerem sentido, e a próxima funcionalidade começa na etapa 2.
 
-## 10. Depois
+## 11. Depois
 
 - Ao voltar ao projeto depois de uma pausa, `/next-step` lê o design system, as specs, o
   `docs/ui/screens.md`, os tickets e o git, e diz qual skill rodar agora

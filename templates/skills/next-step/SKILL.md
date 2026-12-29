@@ -20,8 +20,8 @@ Read only what exists; a missing file is information, not an error.
 - `GLOSSARY.md` and `docs/adr/`: whether the domain was ever discussed
 - The specs: where `/setup-matt-pocock-skills` put them (GitHub issues, with
   `gh issue list --state open`, or files in `docs/`); with an argument, only that spec
-- `docs/ui/screens.md` and `docs/ui/flows/`: every screen with its `Specs`, `Prototype` and
-  `Status`
+- `docs/ui/screens.md` and `docs/ui/flows/`: every screen with its `Specs`, `Prototype`,
+  `Status` and `Tested`
 - The tickets of each spec (issues or files, as above) and which ones are open or blocked
 - `git status` and `git log --oneline -10`: uncommitted work and the current branch
 - Matt Pocock's skills: whether they are among your available skills (e.g. `grill-with-docs`),
@@ -39,17 +39,18 @@ For each spec, the first rule that matches is its step:
 | `required` screens `specified` or `prototyped` | Prototype | `/prototype-screen <screen>`, one conversation per screen; `prototyped` ones wait for the developer's review |
 | All `required` screens `approved` (or none `required`), no tickets | Tickets | `/to-tickets <spec>` |
 | Open tickets | Implementation | `/implement <ticket>` for the first unblocked one (the skeleton first), or `/implement-spec <spec>` |
-| Screens `implemented` | Review | the developer checks them in the browser and sets `reviewed` (optionally after `/web-design-guidelines`) |
+| Screens `implemented` without `Tested`, or whose LiveView or components changed after that commit | Screen test | `/test-screens <spec>`, in a new conversation |
+| Screens `implemented` and tested | Review | the developer checks them in the browser and sets `reviewed` (optionally after `/web-design-guidelines`) |
 | All tickets closed, branch not merged | Pull request | `/pr` |
 | All screens `reviewed` and merged | Retrospective / next feature | `/retro` in the implementation conversation, then `/grill-with-docs` for the next feature; after a few merged features, or when a retro pointed to code that is hard to change or test, `/improve-codebase-architecture` first |
 
-Before any spec, check Matt Pocock's skills, which steps 2 to 9 depend on:
+Before any spec, check Matt Pocock's skills, which steps 2 to 10 depend on:
 
 - Not available: the plugin is enabled in `.claude/settings.json` but not installed. Tell the
   developer to accept the install offer or run
   `/plugin install mattpocock-skills@claude-plugins-official`, then restart Claude Code
 - Available, but no `docs/agents/issue-tracker.md`: the next step is
-  `/setup-matt-pocock-skills`, before any other skill of steps 2 to 9. It does not block the
+  `/setup-matt-pocock-skills`, before any other skill of steps 2 to 10. It does not block the
   design system
 
 When every screen is `reviewed` and merged and the `security-audit` skill (Cloudflare) is among

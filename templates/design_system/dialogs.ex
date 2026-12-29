@@ -40,7 +40,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
           </button>
         </div>
         {render_slot(@inner_block)}
-        <div role="status">
+        <div aria-live="polite">
           <p
             :for={{kind, message} <- @flash}
             class={["alert mt-3 text-sm", (kind == "error" && "alert-error") || "alert-info"]}
@@ -68,6 +68,34 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
         }
       }
     </script>
+    """
+  end
+
+  attr :theme, :map, required: true
+  attr :flash, :map, required: true
+
+  def remove_theme(assigns) do
+    ~H"""
+    <.dialog id="remove-dialog" class="max-w-md" flash={@flash}>
+      <:title>Remover o tema {@theme.name}?</:title>
+      <p class="text-sm">
+        <span :if={@theme.default}>Outro tema passa a ser o padrão.</span>
+        Dá para voltar com Desfazer.
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" phx-click="close" class="btn btn-ghost btn-sm" autofocus>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          id="confirm-remove"
+          phx-click="remove-theme"
+          class="btn btn-error btn-sm"
+        >
+          <.icon name="lucide-trash" /> Remover
+        </button>
+      </div>
+    </.dialog>
     """
   end
 
@@ -215,6 +243,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
   attr :color, :string, required: true
   attr :theme, :map, required: true
   attr :typed, :string, default: nil, doc: "a typed value that is not a color"
+  attr :logo_colors, :list, default: [], doc: "the colors read from the logo"
 
   def picker(assigns) do
     {text, background} = pair(assigns.color)
@@ -309,7 +338,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
           >
             Aa
           </span>
-          <p id="picker-contrast" role="status" class="text-xs">
+          <p id="picker-contrast" aria-live="polite" aria-atomic="true" class="text-xs">
             <span class="block font-bold">{grade(@ratio)}</span>
             {Editor.ratio_text(@ratio)} com {@against}
           </p>
@@ -318,6 +347,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
 
       <%!-- one row per hue, one column per shade: one stop for Tab, the arrows move inside --%>
       <div class="min-h-40 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
+        <div :if={@logo_colors != []} id="logo-swatches" class="mb-3">
+          <h3 class="mb-1 text-xs font-semibold text-base-content/70">Cores do logo</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              :for={color <- @logo_colors}
+              type="button"
+              phx-click="swatch"
+              phx-value-option={color}
+              aria-label={"Cor do logo #{color}"}
+              aria-pressed={to_string(color == @value)}
+              title={color}
+              class="size-7 cursor-pointer rounded-full border border-base-content/20 forced-color-adjust-none hover:scale-115 aria-pressed:outline-2 aria-pressed:outline-offset-1 aria-pressed:outline-base-content pointer-coarse:size-9"
+              style={"background-color: #{color}"}
+            ></button>
+          </div>
+        </div>
         <div
           id="color-grid"
           role="grid"
@@ -560,10 +605,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Dialogs do
               type="submit"
               id="confirm-save"
               autofocus={@failures == []}
-              phx-disable-with="Conferindo…"
               class="btn btn-primary btn-sm"
             >
-              <.icon name="lucide-save" /> Salvar {count(@changes, "arquivo")}
+              <span class="contents phx-submit-loading:hidden">
+                <.icon name="lucide-save" /> Salvar {count(@changes, "arquivo")}
+              </span>
+              <span class="hidden phx-submit-loading:contents">Conferindo…</span>
             </button>
           </div>
         </form>

@@ -107,6 +107,13 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   and scroll features) over a JS hook written by hand. When the `modern-web-guidance` skill is
   available, search it before writing JS or CSS for a UI behavior, and apply its guides within
   these rules (theme colors only, no inline event handlers)
+<!-- db:start -->
+- Amounts in reais use the type `__APP_MODULE__.Money` (`lib/__APP__/money.ex`), never a bare
+  `:decimal` field, which does not read "12,50": `field :price, __APP_MODULE__.Money` in the schema
+  (`add :price, :decimal` in the migration; a generator takes `price:decimal`, then change the type
+  of the field), a text input with `value={__APP_MODULE__.Money.input_value(@form[:price].value)}`
+  and `inputmode="decimal"`, and `__APP_MODULE__.Money.format/1` to show it ("R$ 1.234,56")
+<!-- db:end -->
 - Accessibility: every input has a `label`, icon-only buttons have `aria-label`
 - When reviewing with the `web-design-guidelines` skill (optional), these conventions win over
   its rules, which assume React and English text:
@@ -116,7 +123,7 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
     `<.link>`, `onKeyDown` as `phx-keydown`, state in the URL as `handle_params/3` with `patch`,
     and virtualized lists (`virtua`) as `stream/3` or pagination
   - Format dates and numbers in Elixir (e.g. `Calendar.strftime/3`), not with a JS hook for
-    `Intl.*`
+    `Intl.*`; dates are dd/mm/aaaa, with the time dd/mm/aaaa HH:MM
   - Do not add `preconnect` or any other external origin (see "Security")
 - Icons: always `<.icon name="lucide-...">` with a **literal, full name**
   (e.g. `lucide-shopping-cart`); never build icon names dynamically, because
@@ -127,6 +134,38 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - Heroicons are not installed; generators already produce Lucide icons through the
   custom templates in `priv/templates/`
 - When upgrading Phoenix, compare `priv/templates/` with the new generator templates
+
+## Browser check (usability and UI)
+
+LiveView tests do not see the layout or run JavaScript. After building or changing a screen or
+a prototype, and before handing it to the developer, use it in the browser with the
+`playwright-cli` skill (`.claude/skills/playwright-cli/SKILL.md`), with the app running at
+`http://localhost:__APP_HOST_PORT__`:
+
+- Every state in scope, at a mobile (320 px) and a desktop (1280 px) width: nothing cut,
+  overlapping or scrolling sideways
+- Light and dark themes: text and focus stay visible
+- Keyboard only: logical Tab order, visible focus, `Esc` closes dialogs and focus returns
+- The main flow as a user would do it, including a wrong input: each action gives feedback and
+  each error says how to recover
+- No errors in the browser console (CSP violations show up there)
+- For a ticket, the real route looks like the prototype states it lists
+
+Fix what you find, and say what you checked and what you could not. Prefer `snapshot`, which
+is cheaper; take a screenshot only to judge something visual. This check replaces neither the
+tests nor the developer's review: only the developer sets `approved` and `reviewed`. If the
+`playwright-cli` command is missing, tell the developer how to install it (see "Ferramentas"
+in `README.md`); never install it yourself.
+<!-- auth:start -->
+
+To reach a screen behind the login, register a test account at `/users/register` and open the
+access link in `/dev/mailbox`.
+<!-- auth:end -->
+
+This check is of the screen you built. Once the last ticket of a spec is done, tell the
+developer that `/test-screens <spec>`, in a new conversation, comes before the pull request: it
+tests the screens together, for bugs and inconsistencies
+(`.claude/skills/test-screens/SKILL.md`; agents without skills follow that file).
 
 ## Security
 
@@ -162,13 +201,28 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   (`onclick=`) or `javascript:` URLs, which the policy blocks
 - When adding an external resource (CDN script, font, image host, analytics, iframe), add only
   that origin to the matching directive, and only after the developer agrees to use it
+<!-- nologin:start -->
+- This project was created without authentication. If the developer asks for it, run
+  `mix phx.gen.auth Accounts User users --live` and `mix deps.get`. `mix precommit` fails
+  right after, and the same task fixes it:
+  - the screens of `__APP_WEB__/live/user_live/` come with plain HTML and English text: rewrite
+    them with the UI components and in Portuguese, following the "Interface" section, and update
+    their tests
+  - add a `@moduledoc` to `__APP_WEB__/user_auth.ex` and `lib/__APP__/accounts/user_notifier.ex`
+  - in the generated tests, expect the Ecto errors in pt_BR, as in `errors.po`
+  - in `__APP_WEB__/components/layouts/root.html.heex`, move the account menu after the
+    "Pular para o conteúdo" link, which must stay the first focus
+
+  Its messages and e-mails also come in English, which no check catches: translate them, with
+  their tests, in the same task (see "Language")
+<!-- nologin:end -->
 <!-- auth:start -->
 - Authentication was generated by `mix phx.gen.auth` (`Accounts` context, `User` schema,
   LiveView pages). Protect new routes with the `:require_authenticated_user` pipeline and
   the `{__APP_MODULE__Web.UserAuth, :require_authenticated}` `on_mount` hook, and scope every
   query to `current_scope.user` (see the authentication rules below)
-- Its pages and emails were generated with English text: the first task that touches
-  authentication translates them to Portuguese with `gettext` (see "Language")
+- Its screens, messages and e-mails are already in Brazilian Portuguese, through `gettext`
+  (see "Language")
 <!-- auth:end -->
 
 ## Domain, specs and screens
@@ -226,7 +280,34 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - NUNCA alterar o logo.
 - DEVE tratar carregando, vazio e erro em telas com dados.
 - DEVE funcionar a partir de 320 px de largura.
+- DEVE definir o `page_title` de toda tela nova: é o nome que aparece na aba do navegador.
+- DEVE ligar toda tela nova do app às que já existem: a de criar, ao botão do topo e ao do estado
+  vazio da lista; sem lista, e as outras telas, a um link onde a pessoa vai procurá-las.
 - NUNCA declarar uma tela pronta sem rodar mix precommit.
+
+### Qual tela seguir
+
+Antes de criar uma tela, leia o arquivo do modelo e siga a estrutura dele.
+
+- Entrar, cadastrar ou recuperar o acesso → design/padroes/login.md
+- Números e resumo → design/padroes/painel.md
+- Vários registros → design/padroes/lista.md
+- Um registro → design/padroes/detalhe.md
+- Criar ou editar → design/padroes/formulario.md
+- Edição curta ou exclusão → design/padroes/modal.md
+- Tarefa longa com ordem fixa → design/padroes/etapas.md
+- Fim de um fluxo → design/padroes/sucesso.md
+- Preferências → design/padroes/configuracoes.md
+- Página pública → design/padroes/landing.md
+- Um produto à venda → design/padroes/produto.md
+- Planos e preços → design/padroes/precos.md
+- A conexão caiu → design/padroes/offline.md
+
+Toda tela com dados trata: vazio, busca sem resultado, carregando, erro e sem permissão
+(design/padroes/vazio.md, design/padroes/lista-sem-resultado.md, design/padroes/carregando.md,
+design/padroes/erro.md, design/padroes/sem-permissao.md).
+
+Nenhum modelo serve? Pergunte antes de inventar um padrão.
 <!-- design-system:fim -->
 
 ## Design system and screens
@@ -245,8 +326,9 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - Never load fonts or images from external origins (the Content-Security-Policy blocks them):
   `/design-system` downloads Google Fonts and serves them from the project
 - Every screen is listed in `docs/ui/screens.md` before it is built:
-  - `Prototype: none`: build it from the specs and the screen entry, set it to `implemented`
-    and ask the developer to review it in the browser; only the developer sets `reviewed`
+  - `Prototype: none`: build it from the specs, the screen entry and the model of its `Pattern`
+    (`design/padroes/`), set it to `implemented` and ask the developer to review it in the
+    browser; only the developer sets `reviewed`
   - `Prototype: required`: its prototype is built and approved before the screen is built
     (see "Prototypes"); only the developer sets `approved`, and only approved screens are
     implemented. Once implemented, it follows the same review as `Prototype: none`
@@ -267,8 +349,8 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
 - States (`?state=`) come from the screen's acceptance criteria; variants (`?v=`) only to
   compare layouts, and the rejected ones are deleted after the choice
 - Only the design system's resources, and the screen's text in Brazilian Portuguese through
-  `gettext`. The prototype pages (the index, the frames and the toolbar) are not translated:
-  labels in English. `/design-system` is in Portuguese
+  `gettext`. The prototype pages (the index, the frames and the toolbar) and `/design-system`
+  are dev tools, in Portuguese without `gettext`
 - After the approval, the screen's markup becomes a function component in
   `__APP_WEB__/components/<feature>_components.ex`: the real LiveView renders it with the
   real data and the prototype with its fake data. The real LiveView never copies the markup
@@ -292,5 +374,8 @@ them normally, but run every `mix`, `iex` and `make` command inside the containe
   This includes page titles, labels, placeholders, buttons and flash messages
 - The default locale is `pt_BR`; Ecto validation errors are translated in
   `priv/gettext/pt_BR/LC_MESSAGES/errors.po`
-- Generators (`mix phx.gen.*`) create English UI text: translate it to Portuguese with
-  `gettext` and update the generated tests that assert on those texts
+- Generated code follows the same rules. `mix phx.gen.live` and `mix phx.gen.html` write their
+  fixed texts in Portuguese, but the names given to the generator stay in English ("Adicionar
+  product", the label "Name"). Any other generator, including `mix phx.gen.auth` run after the
+  project was created, writes English. Translate what is in English, put through `gettext` what
+  is not there yet, and update the generated tests that assert on those texts

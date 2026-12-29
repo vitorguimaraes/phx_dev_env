@@ -1,0 +1,29 @@
+          <.link data-delete id={"#{id}-delete"} phx-click={show_modal("delete-#{id}")}>
+            {gettext("Excluir")}
+          </.link>
+          <.modal
+            id={"delete-#{id}"}
+            title={gettext("Excluir <%= String.downcase(schema.human_singular) %>?")}
+            close_label={gettext("Cancelar")}
+          >
+            {gettext("Essa ação não pode ser desfeita.")}
+            <:actions>
+              <.button
+                id={"#{id}-confirm"}
+                variant="error"
+                phx-click={
+                  JS.push("delete", value: %{<%= primary_key %>: <%= schema.singular %>.<%= primary_key %>})
+                  |> hide_modal("delete-#{id}")
+                  |> hide("##{id}")
+                  # the row leaves with its "Excluir": the focus goes to the one of the next row, of
+                  # the previous one or, with no other row, to the title of the page
+                  |> JS.set_attribute({"tabindex", "-1"}, to: "h1")
+                  |> JS.focus(to: "h1")
+                  |> JS.focus(to: "tr:has(+ ##{id}) [data-delete]")
+                  |> JS.focus(to: "##{id} + tr [data-delete]")
+                }
+              >
+                {gettext("Excluir")}
+              </.button>
+            </:actions>
+          </.modal>

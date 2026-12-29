@@ -61,6 +61,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Color do
   end
 
   @doc """
+  Lightness (0 to 1), chroma and hue of any accepted color.
+  """
+  def lch(value) do
+    {:ok, rgb} = parse(value)
+    from_rgb(rgb)
+  end
+
+  @doc """
   The canonical `oklch()` of a lightness from 0 to 1, a chroma and a hue.
   """
   def oklch(lightness, chroma, hue),

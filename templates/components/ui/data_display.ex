@@ -5,6 +5,7 @@ defmodule __APP_WEB_MODULE__.UI.DataDisplay do
   the data list are `CoreComponents.table/1` and `CoreComponents.list/1`.
   """
   use Phoenix.Component
+  use Gettext, backend: __APP_WEB_MODULE__.Gettext
 
   import __APP_WEB_MODULE__.CoreComponents, only: [icon: 1]
 
@@ -134,6 +135,34 @@ defmodule __APP_WEB_MODULE__.UI.DataDisplay do
 
     ~H"""
     <span class={["badge" | @classes]}>{render_slot(@inner_block)}</span>
+    """
+  end
+
+  attr :kind, :string,
+    required: true,
+    values: ~w(neutral info success warning error),
+    doc: "what the status means; it sets the color and the icon"
+
+  slot :inner_block, required: true, doc: "the status, in words"
+
+  def status_badge(assigns) do
+    # solid: the only style readable with any theme
+    kinds = %{
+      "neutral" => {"badge-neutral", "lucide-circle-dashed"},
+      "info" => {"badge-info", "lucide-info"},
+      "success" => {"badge-success", "lucide-check"},
+      "warning" => {"badge-warning", "lucide-clock"},
+      "error" => {"badge-error", "lucide-x"}
+    }
+
+    {kind_class, icon} = Map.fetch!(kinds, assigns.kind)
+    assigns = assign(assigns, kind_class: kind_class, icon: icon)
+
+    ~H"""
+    <span class={["badge whitespace-nowrap", @kind_class]}>
+      <.icon name={@icon} class="size-3" />
+      {render_slot(@inner_block)}
+    </span>
     """
   end
 
@@ -388,7 +417,7 @@ defmodule __APP_WEB_MODULE__.UI.DataDisplay do
             name={if event[:done], do: "lucide-circle-check", else: "lucide-circle"}
             class="size-4"
           />
-          <span class="sr-only">{if event[:done], do: "concluído", else: "pendente"}</span>
+          <span class="sr-only">{if event[:done], do: gettext("concluído"), else: gettext("pendente")}</span>
         </div>
         <div class="timeline-end mb-4 ml-1">
           <time class="block text-xs text-base-content/70">{event.time}</time>

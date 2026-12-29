@@ -66,6 +66,78 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
       outline: 2px solid currentColor;
       outline-offset: -2px;
     }
+
+    /* o botão que envia fica desabilitado, e o "Salvando…" dele precisa continuar legível */
+    .btn:is(.phx-submit-loading, .phx-click-loading):disabled {
+      color: var(--color-base-content);
+    }
+
+    /* correções sobre o daisyUI. Em :where(), para as classes utilitárias continuarem valendo */
+    @layer utilities {
+      /* o botão do daisyUI tem altura fixa, e um rótulo de duas linhas saía dela: --size passa a
+         ser o mínimo. max-content não estica o botão ao lado de algo mais alto, e o recuo cabe na
+         folga de uma linha só */
+      :where(.btn:not(.btn-square, .btn-circle)) {
+        height: max-content;
+        min-height: var(--size);
+        max-width: 100%;
+        padding-block: clamp(0px, (var(--size) - 1lh) / 2 - var(--border, 1px), 0.25rem);
+      }
+
+      /* a trilha corta o que passa da borda, e isso cortava o anel de foco do link na ponta: o recuo
+         dá lugar aos 4 px dele, e a margem negativa mantém o texto alinhado com o resto da tela */
+      :where(.breadcrumbs) {
+        max-width: calc(100% + 0.5rem);
+        margin-inline: -0.25rem;
+        padding-inline: 0.25rem;
+      }
+
+      /* a trilha quebra a linha em vez de rolar de lado: o Chromium não rola até um link que já
+         aparece em parte, e o foco ficava em um link cortado. Um nome maior que a linha quebra no meio,
+         e o vão entre as linhas afasta os alvos de toque */
+      :where(.breadcrumbs > :is(menu, ul, ol)) {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      /* o último item não quebra: fica na linha enquanto couberem 6rem dele, e o que não couber termina
+         em reticências */
+      :where(.breadcrumbs li:last-child) {
+        min-width: 6rem;
+        flex: 1 1 0%;
+        white-space: nowrap;
+      }
+
+      /* a seta antes de cada item também é um item flex, e encolhia junto */
+      :where(.breadcrumbs li)::before {
+        flex-shrink: 0;
+      }
+
+      :where(.breadcrumbs li:last-child > *) {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* a borda do cartão vem em base-200, quase igual ao fundo */
+      :where(.card-border, .card-dash) {
+        border-color: var(--color-base-300);
+      }
+
+      /* rótulos no tamanho e na cor do texto: 12 px em cinza se leem como legenda */
+      :where(.fieldset, label.label) {
+        font-size: var(--text-sm);
+      }
+
+      :where(label:not(.input, .select) > .label, label.label) {
+        color: var(--color-base-content);
+        /* o daisyUI não quebra o rótulo, e um comprido fazia a página rolar de lado */
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
     """
   end
 

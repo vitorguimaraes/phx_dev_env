@@ -8,7 +8,7 @@ defmodule __APP_WEB_MODULE__.Prototypes.IndexLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Prototypes", prototypes: Prototypes.list())}
+    {:ok, assign(socket, page_title: "Protótipos", prototypes: Prototypes.list())}
   end
 
   @impl true
@@ -16,12 +16,12 @@ defmodule __APP_WEB_MODULE__.Prototypes.IndexLive do
     ~H"""
     <Layouts.app flash={@flash}>
       <.header>
-        Prototypes
-        <:subtitle>Screens with fake data, for review before they are built</:subtitle>
+        Protótipos
+        <:subtitle>Telas com dados falsos, para revisar antes de construir</:subtitle>
       </.header>
 
       <p :if={@prototypes == []} class="text-sm text-base-content/70">
-        No prototypes yet: see "Prototypes" in AGENTS.md.
+        Ainda não há protótipos: veja "Prototypes" no AGENTS.md.
       </p>
 
       <ul class="space-y-4">
@@ -47,7 +47,7 @@ defmodule __APP_WEB_MODULE__.Prototypes.IndexLive do
               navigate={~p"/dev/prototypes/frame?#{[path: prototype.path]}"}
               class="btn btn-xs btn-ghost"
             >
-              Mobile and desktop
+              Celular e computador
             </.link>
           </div>
         </li>

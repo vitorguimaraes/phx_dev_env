@@ -21,14 +21,16 @@ defmodule __APP_WEB_MODULE__.UI.Brand do
     end) != @file_name
   end
 
-  attr :class, :any, default: "h-8 w-auto max-w-48"
+  attr :class, :any, default: "h-8", doc: "the height"
   attr :name, :string, default: "__APP_TITLE__"
+  attr :src, :string, default: nil, doc: "only for /design-system to preview the file being sent"
 
   def logo(assigns) do
-    assigns = assign(assigns, file: @file_name || "phoenix-logo.svg")
+    file = @file_name || "phoenix-logo.svg"
+    assigns = assign(assigns, src: assigns.src || ~p"/images/#{file}")
 
     ~H"""
-    <img src={~p"/images/#{@file}"} alt={@name} class={["object-contain", @class]} />
+    <img src={@src} alt={@name} class={["w-auto max-w-48 object-contain", @class]} />
     """
   end
 end

@@ -1,73 +1,304 @@
 defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   @moduledoc """
-  The example screens of the preview, one for each pattern of `Patterns`, built with the
-  application's components and made-up data.
+  The example screens of the preview, one for each pattern of `Patterns` and one for each of its
+  variants, built with the application's components and made-up data. The clause of a variant
+  comes before the one of its pattern, which would match it too.
   """
   use __APP_WEB_MODULE__, :html
 
+  alias __APP_WEB_MODULE__.DesignSystem.ExampleForm
+
   # the HEEx of each screen, read from this file when it compiles: design/padroes/<id>.md and
-  # /design-system carry it as the example of the pattern
+  # /design-system carry it as the example of the pattern or of the variant
   @path Path.relative_to_cwd(__ENV__.file)
-  @sources (for [id, code] <-
+  @sources (for [id, variant, code] <-
                   Regex.scan(
-                    ~r/^  def screen\(%\{id: "([a-z-]+)"\}.*?~H"""\n(.*?)\n    """$/ms,
+                    ~r/^  def screen\(%\{id: "([a-z-]+)"(?:, variant: "([a-z-]+)")?\}.*?~H"""\n(.*?)\n    """$/ms,
                     File.read!(__ENV__.file),
                     capture: :all_but_first
                   ),
                 into: %{} do
-              {id, String.replace(code, ~r/^    /m, "")}
+              # src previews the logo being edited: the screens of the app have only <.logo />
+              code = code |> String.replace(~r/^    /m, "") |> String.replace(" src={@logo}", "")
+              {{id, variant}, code}
             end)
 
   def path, do: @path
-  def source(id), do: Map.fetch!(@sources, id)
+  # the group that did not match, on the screen of the pattern itself, is an empty string
+  def source(id, variant \\ nil), do: Map.fetch!(@sources, {id, variant || ""})
 
   @orders [
-    %{id: "1042", customer: "Ana Souza", status: {"success", "Pago"}, total: "R$ 249,90"},
-    %{id: "1041", customer: "João Lima", status: {"warning", "Aguardando"}, total: "R$ 89,00"},
+    %{id: "1042", customer: "Ana Souza", kind: "success", status: "Pago", total: "R$ 249,90"},
+    %{id: "1041", customer: "João Lima", kind: "warning", status: "Aguardando", total: "R$ 89,00"},
     %{
       id: "1040",
       customer: "Márcia Gonçalves",
-      status: {"info", "Enviado"},
+      kind: "info", status: "Enviado",
       total: "R$ 1.320,50"
     },
-    %{id: "1039", customer: "Caio Araújo", status: {"error", "Cancelado"}, total: "R$ 45,00"}
+    %{id: "1039", customer: "Caio Araújo", kind: "error", status: "Cancelado", total: "R$ 45,00"}
   ]
 
   def orders, do: @orders
 
-  attr :logo, :string, default: nil
-  attr :class, :any, default: "h-8"
+  # of the order of the detail screen: its items and what happened to it, the newest first
+  @order_items [
+    %{id: "1", product: "Tênis de caminhada", quantity: 1, price: "R$ 199,90", total: "R$ 199,90"},
+    %{id: "2", product: "Meia esportiva", quantity: 2, price: "R$ 25,00", total: "R$ 50,00"}
+  ]
+
+  # more than the 5 a search shows
+  @customers [
+    %{id: "1", name: "Ana Souza", email: "ana.souza@example.com"},
+    %{id: "2", name: "Bruno Lima", email: "bruno.lima@example.com"},
+    %{id: "3", name: "Carla Mendes", email: "carla.mendes@example.com"},
+    %{id: "4", name: "Daniel Rocha", email: "daniel.rocha@example.com"},
+    %{id: "5", name: "Elisa Prado", email: "elisa.prado@example.com"},
+    %{id: "6", name: "Fábio Nunes", email: "fabio.nunes@example.com"},
+    %{id: "7", name: "Gabriela Reis", email: "gabriela.reis@example.com"},
+    %{id: "8", name: "Heitor Alves", email: "heitor.alves@example.com"},
+    %{id: "9", name: "Ana Beatriz Costa", email: "ana.costa@example.com"},
+    %{id: "10", name: "João Pereira", email: "joao.pereira@example.com"},
+    %{id: "11", name: "Larissa Gomes", email: "larissa.gomes@example.com"},
+    %{id: "12", name: "Marcos Vieira", email: "marcos.vieira@example.com"}
+  ]
+
+  @order_history [
+    %{at: "15/10/2026 08:40", who: "Rafael Nunes", what: "alterou o endereço de entrega"},
+    %{at: "14/10/2026 09:20", who: "Sistema", what: "aprovou o pagamento"},
+    %{at: "14/10/2026 09:12", who: "Ana Souza", what: "criou o pedido"}
+  ]
+
+  # what was typed in the forms with an upload and with repeated rows, the second row wrong
+  @new_expense %{"description" => "Táxi até o cliente"}
+
+  @new_order %{
+    "customer" => "Ana Souza",
+    "items" => [
+      %{"_persistent_id" => "0", "product" => "Tênis de caminhada", "quantity" => "1", "price" => "199,90"},
+      %{"_persistent_id" => "1", "product" => "Meia esportiva", "quantity" => "0", "price" => "25,00"}
+    ]
+  }
+
+  # of the screens with a modal and with steps
+  @addresses [
+    %{id: "1", name: "Casa", street: "Rua das Acácias, 120, São José"},
+    %{id: "2", name: "Trabalho", street: "Avenida Brasil, 900, sala 42"}
+  ]
+
+  @delivery %{"name" => "Ana Souza", "address" => "Rua das Acácias, 120", "phone" => ""}
+
+  def new_expense, do: @new_expense
+  def new_order, do: @new_order
+
+  @doc "The items as the step of the items opens: nothing wrong, and the same as the review."
+  def new_step_order, do: put_in(@new_order, ["items", Access.at(1), "quantity"], "2")
+
+  @doc "The choice of the customer of an order, as it opens."
+  def new_choice,
+    do: search_customers(%{params: %{"customer_id" => ""}, submitted?: false}, "")
 
   @doc """
-  `<.logo>` with the logo being edited: the component shows the saved file.
+  `choice` after a search for `term`: at most 5 customers, the chosen one among them even when
+  the term does not match it, and how many matched. Choosing does not search again, so the
+  options do not move under the arrow keys.
   """
-  def brand(assigns) do
+  def search_customers(choice, term) do
+    typed = term |> String.trim() |> String.downcase()
+
+    matches =
+      Enum.filter(@customers, &String.contains?(String.downcase("#{&1.name} #{&1.email}"), typed))
+
+    chosen = Enum.find(@customers, &(&1.id == choice.params["customer_id"]))
+    first = Enum.take(matches, 5)
+
+    found =
+      if chosen && chosen not in first, do: [chosen | Enum.take(first, 4)], else: first
+
+    Map.merge(choice, %{term: term, found: found, total: length(matches)})
+  end
+
+  @doc "What allow_upload/3 takes for the file of the form with an upload."
+  def upload_options,
+    do: [accept: ~w(.pdf .png .jpg .jpeg), max_file_size: 2_000_000, auto_upload: true]
+
+  @tabs ~w(dados itens historico)
+
+  @doc "The tabs of the detail screen, the first one being the one without `?tab=`."
+  def tabs, do: @tabs
+
+  # drawings in place of the product photos
+  @photos [
+    %{
+      alt: "Vista lateral",
+      src:
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Crect width='240' height='240' fill='%23ddd'/%3E%3Cpath d='M30 150 L80 90 L130 125 L200 135 Q225 145 215 165 L30 165 Z' fill='%23667'/%3E%3C/svg%3E"
+    },
+    %{
+      alt: "Sola",
+      src:
+        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Crect width='240' height='240' fill='%23ccc'/%3E%3Crect x='80' y='30' width='80' height='180' rx='40' fill='%23556'/%3E%3C/svg%3E"
+    }
+  ]
+
+  @plans [
+    %{
+      name: "Grátis",
+      price: "R$ 0",
+      features: ["1 usuário", "50 pedidos por mês"],
+      action: "Plano atual",
+      recommended: false,
+      current: true
+    },
+    %{
+      name: "Pro",
+      price: "R$ 49",
+      features: ["5 usuários", "Pedidos ilimitados"],
+      action: "Assinar o Pro",
+      recommended: true,
+      current: false
+    },
+    %{
+      name: "Equipe",
+      price: "R$ 129",
+      features: ["20 usuários", "Relatórios e API"],
+      action: "Assinar o Equipe",
+      recommended: false,
+      current: false
+    }
+  ]
+
+  attr :id, :string, required: true
+  attr :variant, :string, default: nil, doc: "of the pattern, or its own screen"
+  attr :page, :integer, default: 1, doc: "of the list"
+  attr :tab, :string, default: "dados", doc: "of the detail screen, one of `tabs/0`"
+  attr :selected, :list, default: ["1042", "1041"], doc: "the ids marked in the list"
+  attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
+  attr :expense, :map, doc: "what was typed in the form with an upload"
+  attr :order, :map, doc: "what was typed in the form with repeated rows"
+  attr :choice, :map, doc: "the search and the choice of the form that picks a record"
+  attr :upload, Phoenix.LiveView.UploadConfig, doc: "of the form with an upload"
+  attr :account, :map, doc: "what was typed to confirm that the account is deleted"
+
+  def screen(%{id: "login", variant: "cadastro"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"email" => ""}, as: :user))
+
     ~H"""
-    <img
-      src={@logo || ~p"/images/phoenix-logo.svg"}
-      alt="__APP_TITLE__"
-      class={["w-auto max-w-48 object-contain", @class]}
-    />
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <h1 class="text-lg font-semibold">Criar conta</h1>
+        <p class="text-sm">Enviamos um link ao seu e-mail para confirmar a conta.</p>
+        <.form for={@form} id="register-form" phx-submit="register" class="flex flex-col" novalidate>
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.button variant="primary" phx-disable-with="Criando…">Criar conta</.button>
+        </.form>
+        <p class="text-center text-sm">
+          Já tem conta? <.text_link href="#">Entrar</.text_link>
+        </p>
+      </.card>
+    </div>
     """
   end
 
-  attr :id, :string, required: true
-  attr :page, :integer, default: 1, doc: "of the list"
-  attr :logo, :string, default: nil, doc: "the URL of the logo being edited"
+  def screen(%{id: "login", variant: "recuperacao"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"email" => ""}, as: :user))
 
-  def screen(%{id: "login"} = assigns) do
     ~H"""
     <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
-      <div class="flex justify-center"><.brand logo={@logo} class="h-10" /></div>
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
       <.card>
-        <h1 class="card-title">Entrar</h1>
-        <form id="login-form" phx-submit="noop">
-          <.input id="login-email" name="email" value="" type="email" label="E-mail" />
-          <.input id="login-password" name="password" value="" type="password" label="Senha" />
-          <.button variant="primary" class="btn btn-primary mt-2 w-full">Entrar</.button>
-        </form>
+        <h1 class="text-lg font-semibold">Recuperar senha</h1>
+        <p class="text-sm">Informe o e-mail da conta para receber o link de uma senha nova.</p>
+        <.form for={@form} id="recover-form" phx-submit="recover" class="flex flex-col" novalidate>
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.button variant="primary" phx-disable-with="Enviando…">Enviar link</.button>
+        </.form>
+        <p class="text-center text-sm">
+          <.text_link href="#">Voltar para o login</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
+  def screen(%{id: "login", variant: "confira-email"} = assigns) do
+    assigns = assign(assigns, email: "ana.souza@exemplo.com.br")
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <div class="flex flex-col items-center gap-2 text-center">
+          <.icon name="lucide-mail-check" class="size-10" />
+          <h1 class="text-lg font-semibold">Confira seu e-mail</h1>
+          <p class="text-sm">
+            Se houver uma conta para <strong class="break-all">{@email}</strong>, o link chega em
+            alguns minutos.
+          </p>
+        </div>
+        <.button phx-click="resend-link" phx-disable-with="Enviando…">Reenviar o link</.button>
+        <p class="text-center text-sm">
+          <.text_link href="#">Usar outro e-mail</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
+  def screen(%{id: "login", variant: "erro"} = assigns) do
+    # the e-mail stays as typed, the password does not
+    assigns =
+      assign(assigns,
+        form: to_form(%{"email" => "ana.souza@exemplo.com.br", "password" => ""}, as: :user)
+      )
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <h1 class="text-lg font-semibold">Entrar</h1>
+        <.alert kind="error" title="Não foi possível entrar">E-mail ou senha incorretos.</.alert>
+        <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col" novalidate>
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.input
+            field={@form[:password]}
+            type="password"
+            label="Senha"
+            autocomplete="current-password"
+          />
+          <.button variant="primary" phx-disable-with="Entrando…">Entrar</.button>
+        </.form>
         <.divider>ou</.divider>
-        <.button variant="outline">Receber um link por e-mail</.button>
+        <.button>Receber um link por e-mail</.button>
+        <p class="text-center text-sm">
+          Não tem conta? <.text_link href="#">Criar conta</.text_link>
+        </p>
+      </.card>
+    </div>
+    """
+  end
+
+  def screen(%{id: "login"} = assigns) do
+    assigns = assign(assigns, form: to_form(%{"email" => "", "password" => ""}, as: :user))
+
+    ~H"""
+    <div class="mx-auto flex min-h-[32rem] w-full max-w-sm flex-col justify-center gap-4">
+      <div class="flex justify-center"><.logo src={@logo} class="h-10" /></div>
+      <.card>
+        <h1 class="text-lg font-semibold">Entrar</h1>
+        <.form for={@form} id="login-form" phx-submit="log-in" class="flex flex-col" novalidate>
+          <.input field={@form[:email]} type="email" label="E-mail" autocomplete="username" />
+          <.input
+            field={@form[:password]}
+            type="password"
+            label="Senha"
+            autocomplete="current-password"
+          />
+          <.button variant="primary" phx-disable-with="Entrando…">Entrar</.button>
+        </.form>
+        <.divider>ou</.divider>
+        <.button>Receber um link por e-mail</.button>
         <p class="text-center text-sm">
           Não tem conta? <.text_link href="#">Criar conta</.text_link>
         </p>
@@ -92,18 +323,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:stat title="Clientes novos" value="19" />
       </.stats>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <.card title="Pedidos recentes" class="lg:col-span-2">
-          <div class="overflow-x-auto">
-            <.table id="dashboard-orders" rows={@orders}>
-              <:col :let={order} label="Pedido">{order.id}</:col>
-              <:col :let={order} label="Cliente">{order.customer}</:col>
-              <:col :let={order} label="Status">
-                <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
-              </:col>
-              <:col :let={order} label="Total">{order.total}</:col>
-            </.table>
-          </div>
-        </.card>
+        <section class="space-y-2 lg:col-span-2">
+          <h2 class="text-lg font-semibold">Pedidos recentes</h2>
+          <.table id="dashboard-orders" rows={@orders}>
+            <:col :let={order} label="Pedido">{order.id}</:col>
+            <:col :let={order} label="Cliente">{order.customer}</:col>
+            <:col :let={order} label="Status">
+              <.status_badge kind={order.kind}>{order.status}</.status_badge>
+            </:col>
+            <:col :let={order} label="Total" numeric>{order.total}</:col>
+          </.table>
+        </section>
         <.card title="Meta do mês">
           <div class="flex justify-center">
             <.radial_progress label="Meta atingida" value={80} color="primary" />
@@ -116,8 +346,96 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
-  def screen(%{id: "lista"} = assigns) do
+  def screen(%{id: "lista", variant: "sem-resultado"} = assigns) do
+    assigns = assign(assigns, orders: [], form: to_form(%{"q" => "Marina Alves"}, as: :search))
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Pedidos
+        <:actions>
+          <.button variant="primary">Novo pedido</.button>
+        </:actions>
+      </.header>
+      <.form
+        for={@form}
+        id="list-search-form"
+        phx-change="search"
+        phx-submit="search"
+        class="w-full max-w-xs"
+        novalidate
+      >
+        <.input field={@form[:q]} type="search" label="Buscar por cliente" />
+      </.form>
+      <.table id="list-orders" rows={@orders}>
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+        <:col :let={order} label="Status">
+          <.status_badge kind={order.kind}>{order.status}</.status_badge>
+        </:col>
+        <:col :let={order} label="Total" numeric>{order.total}</:col>
+        <:action :let={order}>
+          <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
+        </:action>
+        <:empty>
+          <.empty_state title="Nenhum pedido para “Marina Alves”" icon="lucide-search-x">
+            Confira o nome ou busque por outro cliente.
+            <:actions><.button phx-click="clear-search">Limpar busca</.button></:actions>
+          </.empty_state>
+        </:empty>
+      </.table>
+    </div>
+    """
+  end
+
+  def screen(%{id: "lista", variant: "selecao"} = assigns) do
     assigns = assign(assigns, orders: @orders)
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Pedidos
+        <:actions><.button variant="primary">Novo pedido</.button></:actions>
+      </.header>
+      <.bulk_actions count={length(@selected)}>
+        <.button size="sm" phx-click="export-selected">Exportar</.button>
+        <.button size="sm" variant="error" phx-click={show_modal("cancel-orders")}>
+          Cancelar pedidos
+        </.button>
+      </.bulk_actions>
+      <.table
+        id="selection-orders"
+        rows={@orders}
+        selected={@selected}
+        select_label={&"o pedido #{&1.id}"}
+      >
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+        <:col :let={order} label="Status">
+          <.status_badge kind={order.kind}>{order.status}</.status_badge>
+        </:col>
+        <:col :let={order} label="Total" numeric>{order.total}</:col>
+      </.table>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm">4 de 128 pedidos</p>
+        <.pagination page={@page} total_pages={32} />
+      </div>
+      <.modal id="cancel-orders" title="Cancelar os pedidos marcados?" close_label="Voltar">
+        Pedidos marcados: {length(@selected)}. O valor é devolvido em até 7 dias. Essa ação não
+        pode ser desfeita.
+        <:actions>
+          <.button variant="error" phx-click="cancel-selected" phx-disable-with="Cancelando…">
+            Cancelar pedidos
+          </.button>
+        </:actions>
+      </.modal>
+    </div>
+    """
+  end
+
+  def screen(%{id: "lista"} = assigns) do
+    form = to_form(%{"q" => "", "status" => ""}, as: :search)
+    assigns = assign(assigns, orders: @orders, form: form)
 
     ~H"""
     <div class="space-y-4">
@@ -125,31 +443,49 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         Pedidos
         <:actions>
           <.dropdown id="list-export" label="Exportar" align="end">
-            <:item><button type="button">CSV</button></:item>
-            <:item><button type="button">PDF</button></:item>
+            <:item on_click="export-csv">CSV</:item>
+            <:item on_click="export-pdf">PDF</:item>
           </.dropdown>
           <.button variant="primary">Novo pedido</.button>
         </:actions>
       </.header>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <form id="list-search-form" phx-change="noop" phx-submit="noop" class="w-full max-w-xs">
-          <.input id="list-search" name="q" value="" type="search" label="Buscar por cliente" />
-        </form>
-        <.filter name="list-status" label="Status" options={["Pagos", "Pendentes", "Enviados"]} />
-      </div>
-      <div class="overflow-x-auto rounded-box border border-base-300">
-        <.table id="list-orders" rows={@orders}>
-          <:col :let={order} label="Pedido">{order.id}</:col>
-          <:col :let={order} label="Cliente">{order.customer}</:col>
-          <:col :let={order} label="Status">
-            <.badge color={elem(order.status, 0)} variant="soft">{elem(order.status, 1)}</.badge>
-          </:col>
-          <:col :let={order} label="Total">{order.total}</:col>
-          <:action :let={order}>
-            <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
-          </:action>
-        </.table>
-      </div>
+      <.form
+        for={@form}
+        id="list-search-form"
+        phx-change="search"
+        phx-submit="search"
+        class="flex flex-wrap items-end justify-between gap-3"
+        novalidate
+      >
+        <div class="w-full max-w-xs">
+          <.input field={@form[:q]} type="search" label="Buscar por cliente" />
+        </div>
+        <div class="sm:mb-4">
+          <.filter
+            name={@form[:status].name}
+            value={@form[:status].value}
+            label="Status"
+            options={["Pagos", "Pendentes", "Enviados"]}
+          />
+        </div>
+      </.form>
+      <.table id="list-orders" rows={@orders}>
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+        <:col :let={order} label="Status">
+          <.status_badge kind={order.kind}>{order.status}</.status_badge>
+        </:col>
+        <:col :let={order} label="Total" numeric>{order.total}</:col>
+        <:action :let={order}>
+          <.text_link href="#">Abrir<span class="sr-only"> o pedido {order.id}</span></.text_link>
+        </:action>
+        <:empty>
+          <.empty_state title="Nenhum pedido ainda">
+            Os pedidos aparecem aqui assim que o primeiro for criado.
+            <:actions><.button>Criar o primeiro pedido</.button></:actions>
+          </.empty_state>
+        </:empty>
+      </.table>
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm">4 de 128 pedidos</p>
         <.pagination page={@page} total_pages={32} />
@@ -158,7 +494,27 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "detalhe", variant: "nao-encontrado"} = assigns) do
+    ~H"""
+    <div class="space-y-4">
+      <.breadcrumbs>
+        <:item navigate="/design-system">Pedidos</:item>
+        <:item>Pedido</:item>
+      </.breadcrumbs>
+      <.header>Pedido</.header>
+      <.empty_state title="Pedido não encontrado" icon="lucide-search-x">
+        Ele pode ter sido excluído, ou o endereço está errado.
+        <:actions>
+          <.button variant="primary" navigate="/design-system">Voltar aos pedidos</.button>
+        </:actions>
+      </.empty_state>
+    </div>
+    """
+  end
+
   def screen(%{id: "detalhe"} = assigns) do
+    assigns = assign(assigns, items: @order_items, history: @order_history)
+
     ~H"""
     <div class="space-y-4">
       <.breadcrumbs>
@@ -167,80 +523,572 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
       </.breadcrumbs>
       <.header>
         Pedido 1042
-        <.badge color="success">Pago</.badge>
-        <:subtitle>Criado em 14 de outubro</:subtitle>
+        <.status_badge kind="success">Pago</.status_badge>
+        <:subtitle>Criado em 14/10/2026</:subtitle>
         <:actions><.button>Editar</.button></:actions>
       </.header>
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <.card title="Dados">
-          <.list>
-            <:item title="Cliente">Ana Souza</:item>
-            <:item title="Endereço">Rua das Acácias, 120, São José</:item>
-            <:item title="Total">R$ 249,90</:item>
-          </.list>
-        </.card>
-        <.card title="Histórico">
-          <.timeline>
-            <:event time="14/10 09:12" done>Pedido criado</:event>
-            <:event time="14/10 09:20" done>Pagamento aprovado</:event>
-            <:event time="15/10">Envio</:event>
-          </.timeline>
-        </.card>
-      </div>
-      <div class="flex justify-end">
-        <.button variant="error" phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
-      </div>
+      <.tabs label="Pedido 1042">
+        <:tab patch={~p"/design-system/preview/detalhe"} active={@tab == "dados"}>Dados</:tab>
+        <:tab patch={~p"/design-system/preview/detalhe?tab=itens"} active={@tab == "itens"}>
+          Itens
+        </:tab>
+        <:tab patch={~p"/design-system/preview/detalhe?tab=historico"} active={@tab == "historico"}>
+          Histórico
+        </:tab>
+      </.tabs>
+      <.card :if={@tab == "dados"}>
+        <.list>
+          <:item title="Cliente">Ana Souza</:item>
+          <:item title="E-mail">ana@example.com</:item>
+          <:item title="Endereço">Rua das Acácias, 120, São José</:item>
+          <:item title="Total">R$ 249,90</:item>
+        </.list>
+      </.card>
+      <.table :if={@tab == "itens"} id="order-items" rows={@items}>
+        <:col :let={item} label="Produto">{item.product}</:col>
+        <:col :let={item} label="Quantidade" numeric>{item.quantity}</:col>
+        <:col :let={item} label="Preço" numeric>{item.price}</:col>
+        <:col :let={item} label="Total" numeric>{item.total}</:col>
+      </.table>
+      <.card :if={@tab == "historico"}>
+        <.timeline>
+          <:event :for={event <- @history} time={event.at} done>
+            <strong>{event.who}</strong> {event.what}
+          </:event>
+        </.timeline>
+      </.card>
+      <.card title="Cancelar o pedido">
+        <p class="text-sm">O valor é devolvido em até 7 dias, e o pedido não volta a valer.</p>
+        <:actions>
+          <.button variant="error" phx-click={show_modal("cancel-order")}>Cancelar pedido</.button>
+        </:actions>
+      </.card>
       <.modal id="cancel-order" title="Cancelar o pedido 1042?" close_label="Voltar">
         O valor é devolvido em até 7 dias. Essa ação não pode ser desfeita.
-        <:actions><.button variant="error">Cancelar pedido</.button></:actions>
+        <:actions>
+          <.button variant="error" phx-click="cancel-order" phx-disable-with="Cancelando…">
+            Cancelar pedido
+          </.button>
+        </:actions>
       </.modal>
     </div>
     """
   end
 
+  def screen(%{id: "formulario", variant: "arquivo"} = assigns) do
+    assigns =
+      assigns
+      |> assign_new(:expense, &new_expense/0)
+      |> assign_new(:upload, &empty_upload/0)
+
+    assigns = assign(assigns, form: to_form(assigns.expense, as: :expense))
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Nova despesa</.header>
+      <.form for={@form} id="expense-form" phx-change="validate" phx-submit="save" class="space-y-3" novalidate>
+        <.input field={@form[:description]} label="Descrição" />
+        <.upload upload={@upload} label="Comprovante" hint="PDF ou imagem, até 2 MB" />
+        <div class="flex justify-end gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar despesa</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "formulario", variant: "itens"} = assigns) do
+    assigns = assign_new(assigns, :order, &new_order/0)
+    invalid? = Enum.any?(assigns.order["items"], &(ExampleForm.row_errors(&1) != []))
+    assigns = assign(assigns, form: ExampleForm.new(assigns.order), invalid?: invalid?)
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.alert :if={@invalid?} kind="error" title="Há itens para corrigir">
+        Veja os campos marcados abaixo.
+      </.alert>
+      <.form for={@form} id="order-form" phx-change="validate" phx-submit="save" class="space-y-3" novalidate>
+        <.input field={@form[:customer]} label="Cliente" />
+        <.fieldset legend="Itens">
+          <.inputs_for :let={item} field={@form[:items]}>
+            <div class="grid grid-cols-[1fr_1fr_auto] items-start gap-x-2 border-b border-base-300 sm:grid-cols-[1fr_6rem_8rem_auto]">
+              <div class="col-span-3 sm:col-span-1">
+                <.input field={item[:product]} label="Produto" />
+              </div>
+              <.input field={item[:quantity]} type="number" label="Quantidade" />
+              <%!-- com Ecto, o preço é do tipo `Money` e leva `value={Money.input_value(...)}` --%>
+              <.input field={item[:price]} label="Preço (R$)" inputmode="decimal" />
+              <div class="pt-6">
+                <.button
+                  type="button"
+                  variant="ghost"
+                  phx-click="remove-item"
+                  phx-value-index={item.index}
+                  aria-label={"Remover o item #{item.index + 1}"}
+                >
+                  <.icon name="lucide-trash" />
+                </.button>
+              </div>
+            </div>
+          </.inputs_for>
+          <div>
+            <.button type="button" phx-click="add-item">
+              <.icon name="lucide-plus" class="size-4" /> Adicionar item
+            </.button>
+          </div>
+        </.fieldset>
+        <div class="flex justify-end gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar pedido</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "formulario", variant: "escolha"} = assigns) do
+    choice = Map.get_lazy(assigns, :choice, &new_choice/0)
+    missing? = choice.submitted? and choice.params["customer_id"] == ""
+    errors = if missing?, do: [customer_id: {"escolha um cliente", []}], else: []
+
+    assigns =
+      assign(assigns,
+        customers: choice.found,
+        total: choice.total,
+        submitted?: choice.submitted?,
+        search: to_form(%{"q" => choice.term}),
+        form: to_form(choice.params, as: :purchase, errors: errors)
+      )
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.error_summary :if={@submitted?} form={@form} fields={[customer_id: "Cliente"]} />
+      <.form
+        for={@search}
+        id="customer-search"
+        phx-change="search-customers"
+        phx-submit="search-customers"
+        novalidate
+      >
+        <.input
+          field={@search[:q]}
+          type="search"
+          label="Buscar por nome ou e-mail"
+          phx-debounce="300"
+        />
+      </.form>
+      <p aria-live="polite" class="text-sm text-base-content/70">
+        <span :if={@total == 0}>Nenhum cliente encontrado.</span>
+        <span :if={@total == 1}>1 cliente encontrado.</span>
+        <span :if={@total > 1}>{@total} clientes encontrados.</span>
+        <span :if={@total > 5}>Escreva mais para ver os outros.</span>
+      </p>
+      <.form
+        for={@form}
+        id="purchase-form"
+        phx-change="validate"
+        phx-submit="save"
+        class="space-y-3"
+        novalidate
+      >
+        <.radio_group
+          field={@form[:customer_id]}
+          legend="Cliente"
+          options={
+            for customer <- @customers, do: {"#{customer.name} · #{customer.email}", customer.id}
+          }
+        />
+        <div class="flex justify-end gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar pedido</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
   def screen(%{id: "formulario"} = assigns) do
+    params = %{"name" => "", "email" => "ana@", "notes" => "", "person" => "person"}
+    errors = [name: {"não pode ficar em branco", []}, email: {"precisa ter um domínio", []}]
+    assigns = assign(assigns, form: to_form(params, as: :customer, errors: errors))
+    assigns = assign_new(assigns, :submitted?, fn -> true end)
+
     ~H"""
     <div class="mx-auto w-full max-w-xl space-y-4">
       <.header>Novo cliente</.header>
-      <.alert kind="error" title="Corrija 2 campos para salvar">
-        Nome e e-mail precisam de atenção.
-      </.alert>
-      <form id="order-form" phx-submit="noop" class="space-y-3">
+      <.error_summary :if={@submitted?} form={@form} fields={[name: "Nome", email: "E-mail"]} />
+      <.form
+        for={@form}
+        id="customer-form"
+        phx-change="validate"
+        phx-submit="save"
+        class="space-y-3"
+        novalidate
+      >
         <.fieldset legend="Contato">
-          <.input
-            id="form-name"
-            name="name"
-            value=""
-            label="Nome"
-            errors={["não pode ficar em branco"]}
-          />
-          <.input
-            id="form-email"
-            name="email"
-            value="ana@"
-            type="email"
-            label="E-mail"
-            errors={["precisa ter um domínio"]}
-          />
-          <.input id="form-notes" name="notes" value="" type="textarea" label="Observações" />
+          <.input field={@form[:name]} label="Nome" />
+          <.input field={@form[:email]} type="email" label="E-mail" />
+          <.input field={@form[:notes]} type="textarea" label="Observações" />
         </.fieldset>
         <.radio_group
-          name="person"
+          field={@form[:person]}
           legend="Tipo"
           options={[{"Pessoa física", "person"}, {"Empresa", "company"}]}
-          value="person"
         />
-        <.toggle name="news" label="Enviar novidades por e-mail" />
+        <.toggle field={@form[:news]} label="Enviar novidades por e-mail" />
         <div class="flex justify-end gap-2">
-          <.button variant="ghost">Cancelar</.button>
-          <.button variant="primary">Salvar cliente</.button>
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Salvando…">Salvar cliente</.button>
         </div>
-      </form>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "modal", variant: "exclusao"} = assigns) do
+    assigns = assign(assigns, addresses: @addresses)
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Endereços
+        <:actions><.button variant="primary">Novo endereço</.button></:actions>
+      </.header>
+      <.table id="addresses" rows={@addresses}>
+        <:col :let={address} label="Nome">{address.name}</:col>
+        <:col :let={address} label="Endereço">{address.street}</:col>
+        <:action :let={address}>
+          <.button variant="ghost" size="sm" phx-click={show_modal("delete-address-#{address.id}")}>
+            Excluir<span class="sr-only"> o endereço {address.name}</span>
+          </.button>
+          <.modal
+            id={"delete-address-#{address.id}"}
+            title={"Excluir o endereço #{address.name}?"}
+            close_label="Voltar"
+          >
+            Os pedidos já feitos continuam com ele. Essa ação não pode ser desfeita.
+            <:actions>
+              <.button
+                variant="error"
+                phx-click={
+                  JS.push("delete-address", value: %{id: address.id})
+                  |> hide_modal("delete-address-#{address.id}")
+                }
+              >
+                Excluir endereço
+              </.button>
+            </:actions>
+          </.modal>
+        </:action>
+      </.table>
+    </div>
+    """
+  end
+
+  def screen(%{id: "modal", variant: "exclusao-ampla"} = assigns) do
+    assigns = assign_new(assigns, :account, fn -> %{"name" => ""} end)
+    assigns = assign(assigns, form: to_form(assigns.account, as: :account))
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>Conta</.header>
+      <.card title="Apagar a conta">
+        <p class="text-sm">Os 128 pedidos e os 3 acessos são apagados junto.</p>
+        <:actions>
+          <.button variant="error" phx-click={show_modal("delete-account")}>Apagar conta</.button>
+        </:actions>
+      </.card>
+      <.modal id="delete-account" title="Apagar a conta da Loja Aurora?" close_label="Voltar">
+        <p>
+          Os 128 pedidos e os 3 acessos são apagados. Essa ação não pode ser desfeita.
+        </p>
+        <.form
+          for={@form}
+          id="delete-account-form"
+          phx-change="validate"
+          phx-submit="delete-account"
+          class="mt-3"
+          novalidate
+        >
+          <.input field={@form[:name]} label="Digite Loja Aurora para confirmar" autocomplete="off" />
+        </.form>
+        <:actions>
+          <.button
+            variant="error"
+            form="delete-account-form"
+            disabled={@form[:name].value != "Loja Aurora"}
+            phx-disable-with="Apagando…"
+          >
+            Apagar conta
+          </.button>
+        </:actions>
+      </.modal>
+    </div>
+    """
+  end
+
+  def screen(%{id: "modal"} = assigns) do
+    assigns = assign(assigns, form: to_form(@delivery, as: :delivery))
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Pedido 1042
+        <:subtitle>Criado em 14/10/2026</:subtitle>
+        <:actions>
+          <.button variant="primary" phx-click={show_modal("edit-delivery")}>Editar entrega</.button>
+        </:actions>
+      </.header>
+      <.card title="Entrega">
+        <.list>
+          <:item title="Destinatário">Ana Souza</:item>
+          <:item title="Endereço">Rua das Acácias, 120</:item>
+          <:item title="Telefone">Não informado</:item>
+        </.list>
+      </.card>
+      <.modal id="edit-delivery" title="Editar a entrega" close_label="Cancelar">
+        <.form for={@form} id="delivery-form" phx-submit="save" novalidate>
+          <.input field={@form[:name]} label="Destinatário" />
+          <.input field={@form[:address]} label="Endereço" />
+          <.input field={@form[:phone]} type="tel" label="Telefone" />
+        </.form>
+        <:actions>
+          <.button variant="primary" form="delivery-form" phx-disable-with="Salvando…">
+            Salvar entrega
+          </.button>
+        </:actions>
+      </.modal>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas", variant: "erro"} = assigns) do
+    params = %{"zip" => "0100", "address" => "Rua das Acácias, 120", "shipping" => "normal"}
+    errors = [zip: {"precisa ter 8 números", []}]
+    assigns = assign(assigns, form: to_form(params, as: :delivery, errors: errors))
+    assigns = assign_new(assigns, :submitted?, fn -> true end)
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step done>Cliente</:step>
+        <:step done>Itens</:step>
+        <:step current>Entrega</:step>
+        <:step>Revisão</:step>
+      </.steps>
+      <.error_summary :if={@submitted?} form={@form} fields={[zip: "CEP"]} action="continue" />
+      <.form
+        for={@form}
+        id="delivery-step"
+        phx-change="validate"
+        phx-submit="next"
+        class="space-y-3"
+        novalidate
+      >
+        <.input field={@form[:zip]} label="CEP" inputmode="numeric" />
+        <.input field={@form[:address]} label="Endereço" />
+        <.radio_group
+          field={@form[:shipping]}
+          legend="Envio"
+          options={[{"Normal, 5 dias", "normal"}, {"Expresso, 1 dia", "express"}]}
+        />
+        <div class="flex justify-between gap-2">
+          <.button variant="ghost" patch={~p"/design-system/preview/etapas?variant=itens"}>
+            Voltar
+          </.button>
+          <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas", variant: "itens"} = assigns) do
+    assigns = assign_new(assigns, :order, &new_step_order/0)
+    invalid? = Enum.any?(assigns.order["items"], &(ExampleForm.row_errors(&1) != []))
+    assigns = assign(assigns, form: ExampleForm.new(assigns.order), invalid?: invalid?)
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step done>Cliente</:step>
+        <:step current>Itens</:step>
+        <:step>Entrega</:step>
+        <:step>Revisão</:step>
+      </.steps>
+      <.alert :if={@invalid?} kind="error" title="Há itens para corrigir">
+        Veja os campos marcados abaixo.
+      </.alert>
+      <.form for={@form} id="items-step" phx-change="validate" phx-submit="next" class="space-y-3" novalidate>
+        <.fieldset legend="Itens">
+          <.inputs_for :let={item} field={@form[:items]}>
+            <div class="grid grid-cols-[1fr_1fr_auto] items-start gap-x-2 border-b border-base-300 sm:grid-cols-[1fr_6rem_8rem_auto]">
+              <div class="col-span-3 sm:col-span-1">
+                <.input field={item[:product]} label="Produto" />
+              </div>
+              <.input field={item[:quantity]} type="number" label="Quantidade" />
+              <%!-- com Ecto, o preço é do tipo `Money` e leva `value={Money.input_value(...)}` --%>
+              <.input field={item[:price]} label="Preço (R$)" inputmode="decimal" />
+              <div class="pt-6">
+                <.button
+                  type="button"
+                  variant="ghost"
+                  phx-click="remove-item"
+                  phx-value-index={item.index}
+                  aria-label={"Remover o item #{item.index + 1}"}
+                >
+                  <.icon name="lucide-trash" />
+                </.button>
+              </div>
+            </div>
+          </.inputs_for>
+          <div>
+            <.button type="button" phx-click="add-item">
+              <.icon name="lucide-plus" class="size-4" /> Adicionar item
+            </.button>
+          </div>
+        </.fieldset>
+        <div class="flex justify-between gap-2">
+          <.button variant="ghost" patch={~p"/design-system/preview/etapas"}>Voltar</.button>
+          <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas", variant: "revisao"} = assigns) do
+    assigns = assign(assigns, items: @order_items)
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step done>Cliente</:step>
+        <:step done>Itens</:step>
+        <:step done>Entrega</:step>
+        <:step current>Revisão</:step>
+      </.steps>
+      <.card title="Cliente">
+        <.list>
+          <:item title="Nome">Ana Souza</:item>
+          <:item title="E-mail">ana@example.com</:item>
+        </.list>
+        <:actions>
+          <.button variant="ghost" size="sm" patch={~p"/design-system/preview/etapas"}>
+            Alterar<span class="sr-only"> o cliente</span>
+          </.button>
+        </:actions>
+      </.card>
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold">Itens</h2>
+          <.button variant="ghost" size="sm" patch={~p"/design-system/preview/etapas?variant=itens"}>
+            Alterar<span class="sr-only"> os itens</span>
+          </.button>
+        </div>
+        <.table id="review-items" rows={@items}>
+          <:col :let={item} label="Produto">{item.product}</:col>
+          <:col :let={item} label="Quantidade" numeric>{item.quantity}</:col>
+          <:col :let={item} label="Preço" numeric>{item.price}</:col>
+          <:col :let={item} label="Total" numeric>{item.total}</:col>
+        </.table>
+      </section>
+      <.card title="Entrega">
+        <.list>
+          <:item title="Endereço">Rua das Acácias, 120, 01001-000</:item>
+          <:item title="Envio">Normal, 5 dias</:item>
+        </.list>
+        <:actions>
+          <.button variant="ghost" size="sm" patch={~p"/design-system/preview/etapas?variant=erro"}>
+            Alterar<span class="sr-only"> a entrega</span>
+          </.button>
+        </:actions>
+      </.card>
+      <div class="flex justify-between gap-2">
+        <.button variant="ghost" patch={~p"/design-system/preview/etapas?variant=erro"}>Voltar</.button>
+        <.button variant="primary" phx-click="send-order" phx-disable-with="Enviando…">
+          Enviar pedido
+        </.button>
+      </div>
+    </div>
+    """
+  end
+
+  def screen(%{id: "etapas"} = assigns) do
+    params = %{"name" => "Ana Souza", "email" => "ana@example.com"}
+    assigns = assign(assigns, form: to_form(params, as: :customer))
+
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>Novo pedido</.header>
+      <.steps label="Etapas do pedido">
+        <:step current>Cliente</:step>
+        <:step>Itens</:step>
+        <:step>Entrega</:step>
+        <:step>Revisão</:step>
+      </.steps>
+      <.form
+        for={@form}
+        id="customer-step"
+        phx-change="validate"
+        phx-submit="next"
+        class="space-y-3"
+        novalidate
+      >
+        <.input field={@form[:name]} label="Nome" />
+        <.input field={@form[:email]} type="email" label="E-mail" />
+        <div class="flex justify-between gap-2">
+          <.button variant="ghost" navigate={~p"/design-system/preview/lista"}>Cancelar</.button>
+          <.button variant="primary" phx-disable-with="Validando…">Continuar</.button>
+        </div>
+      </.form>
+    </div>
+    """
+  end
+
+  def screen(%{id: "sucesso"} = assigns) do
+    ~H"""
+    <div class="mx-auto w-full max-w-xl space-y-4">
+      <.header>
+        Pedido enviado
+        <:subtitle>Pedido 1043</:subtitle>
+      </.header>
+      <.alert kind="success" title="Recebemos o pedido">
+        O comprovante chega a ana@example.com em alguns minutos.
+      </.alert>
+      <.card title="Resumo">
+        <.list>
+          <:item title="Cliente">Ana Souza</:item>
+          <:item title="Envio">Normal, 5 dias</:item>
+          <:item title="Total">R$ 249,90</:item>
+        </.list>
+      </.card>
+      <div class="flex flex-wrap justify-end gap-2">
+        <.button variant="ghost" navigate={~p"/design-system/preview/etapas"}>Fazer outro pedido</.button>
+        <.button variant="primary" navigate={~p"/design-system/preview/detalhe"}>
+          Acompanhar o pedido
+        </.button>
+      </div>
     </div>
     """
   end
 
   def screen(%{id: "configuracoes"} = assigns) do
+    params = %{"name" => "Ana Souza", "language" => "pt", "weekly" => true}
+    assigns = assign_new(assigns, :account, fn -> %{"name" => ""} end)
+
+    assigns =
+      assign(assigns,
+        form: to_form(params, as: :profile),
+        delete_form: to_form(assigns.account, as: :account)
+      )
+
     ~H"""
     <div class="mx-auto w-full max-w-2xl space-y-4">
       <.header>Configurações</.header>
@@ -250,26 +1098,49 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
         <:tab patch={~p"/design-system/preview/configuracoes"}>Cobrança</:tab>
       </.tabs>
       <.card title="Perfil">
-        <form id="profile-form" phx-submit="noop">
-          <.input id="settings-name" name="name" value="Ana Souza" label="Nome" />
+        <.form for={@form} id="profile-form" phx-submit="save-profile" novalidate>
+          <.input field={@form[:name]} label="Nome" />
           <.input
-            id="settings-language"
-            name="language"
+            field={@form[:language]}
             type="select"
             label="Idioma"
             options={[{"Português", "pt"}, {"English", "en"}]}
-            value="pt"
           />
-          <.toggle name="weekly" label="Resumo semanal por e-mail" checked />
-          <div class="card-actions justify-end">
-            <.button variant="primary">Salvar perfil</.button>
+          <.toggle field={@form[:weekly]} label="Resumo semanal por e-mail" />
+          <div class="flex justify-end">
+            <.button variant="primary" phx-disable-with="Salvando…">Salvar perfil</.button>
           </div>
-        </form>
+        </.form>
       </.card>
       <.card title="Apagar a conta">
         <p class="text-sm">Os dados são removidos e não podem ser recuperados.</p>
-        <:actions><.button variant="error">Apagar conta</.button></:actions>
+        <:actions>
+          <.button variant="error" phx-click={show_modal("delete-account")}>Apagar conta</.button>
+        </:actions>
       </.card>
+      <.modal id="delete-account" title="Apagar a conta de Ana Souza?" close_label="Voltar">
+        <p>Os dados são removidos. Essa ação não pode ser desfeita.</p>
+        <.form
+          for={@delete_form}
+          id="delete-account-form"
+          phx-change="validate"
+          phx-submit="delete-account"
+          class="mt-3"
+          novalidate
+        >
+          <.input field={@delete_form[:name]} label="Digite Ana Souza para confirmar" autocomplete="off" />
+        </.form>
+        <:actions>
+          <.button
+            variant="error"
+            form="delete-account-form"
+            disabled={@delete_form[:name].value != "Ana Souza"}
+            phx-disable-with="Apagando…"
+          >
+            Apagar conta
+          </.button>
+        </:actions>
+      </.modal>
     </div>
     """
   end
@@ -278,7 +1149,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     ~H"""
     <div class="space-y-6">
       <.navbar>
-        <:start><.brand logo={@logo} /></:start>
+        <:start><.logo src={@logo} /></:start>
         <:actions>
           <.button variant="ghost" size="sm">Entrar</.button>
           <.button variant="primary" size="sm">Criar conta</.button>
@@ -310,20 +1181,65 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
-  def screen(%{id: "produto"} = assigns) do
+  def screen(%{id: "produto", variant: "esgotado"} = assigns) do
+    assigns = assign(assigns, photos: @photos)
+
     ~H"""
     <div class="space-y-4">
       <.breadcrumbs>
         <:item navigate="/design-system">Calçados</:item>
         <:item>Tênis de corrida</:item>
       </.breadcrumbs>
+      <.header>Tênis de corrida</.header>
       <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
         <.carousel id="product-photos" label="Fotos do produto">
-          <:item><.photo tone="bg-base-200" label="Vista lateral" /></:item>
-          <:item><.photo tone="bg-base-300" label="Sola" /></:item>
+          <:item :for={photo <- @photos}>
+            <.mask src={photo.src} alt={photo.alt} shape="square" class="aspect-square w-full" />
+          </:item>
         </.carousel>
         <div class="space-y-3">
-          <h1 class="text-3xl font-bold">Tênis de corrida</h1>
+          <div class="flex items-center gap-2">
+            <.rating name="product-score" label="Nota média" value={4} readonly />
+            <span class="text-sm">420 avaliações</span>
+          </div>
+          <p>
+            <span class="text-3xl font-bold">R$ 329</span>
+            <.badge color="warning">Esgotado</.badge>
+          </p>
+          <.button variant="primary" size="lg" disabled aria-describedby="sold-out-reason">
+            <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
+          </.button>
+          <p id="sold-out-reason" class="text-sm text-base-content/70">
+            Sem estoque em todas as numerações.
+            <.text_link href="#">Ver outros calçados</.text_link>
+          </p>
+          <.accordion id="product-details">
+            <:item title="Descrição" open>Leve, com amortecimento para treinos longos.</:item>
+            <:item title="Trocas">Até 30 dias, sem custo.</:item>
+          </.accordion>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  def screen(%{id: "produto"} = assigns) do
+    assigns = assign(assigns, photos: @photos, form: to_form(%{"size" => "39"}, as: :item))
+
+    ~H"""
+    <div class="space-y-4">
+      <.breadcrumbs>
+        <:item navigate="/design-system">Calçados</:item>
+        <:item>Tênis de corrida</:item>
+      </.breadcrumbs>
+      <.header>Tênis de corrida</.header>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <.carousel id="product-photos" label="Fotos do produto">
+          <:item :for={photo <- @photos}>
+            <.mask src={photo.src} alt={photo.alt} shape="square" class="aspect-square w-full" />
+          </:item>
+        </.carousel>
+        <div class="space-y-3">
           <div class="flex items-center gap-2">
             <.rating name="product-score" label="Nota média" value={4} readonly />
             <span class="text-sm">420 avaliações</span>
@@ -333,15 +1249,19 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
             <span class="text-sm text-base-content/70 line-through">R$ 399</span>
             <.badge color="success">Oferta</.badge>
           </p>
-          <.radio_group
-            name="size"
-            legend="Numeração"
-            options={[{"38", "38"}, {"39", "39"}, {"40", "40"}]}
-            value="39"
-          />
-          <.button variant="primary" size="lg">
-            <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
-          </.button>
+          <.form for={@form} id="buy-form" phx-submit="add-to-cart" class="space-y-3" novalidate>
+            <.radio_group
+              field={@form[:size]}
+              legend="Numeração"
+              options={[{"38", "38"}, {"39", "39"}, {"40", "40"}]}
+            />
+            <.button variant="primary" size="lg">
+              <span class="contents phx-submit-loading:hidden">
+                <.icon name="lucide-shopping-bag" class="size-5" /> Adicionar à sacola
+              </span>
+              <span class="hidden phx-submit-loading:contents">Adicionando…</span>
+            </.button>
+          </.form>
           <.accordion id="product-details">
             <:item title="Descrição" open>Leve, com amortecimento para treinos longos.</:item>
             <:item title="Trocas">Até 30 dias, sem custo.</:item>
@@ -353,20 +1273,37 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   end
 
   def screen(%{id: "precos"} = assigns) do
+    assigns = assign(assigns, plans: @plans, form: to_form(%{"yearly" => false}, as: :billing))
+
     ~H"""
-    <div class="space-y-4 text-center">
-      <h1 class="text-3xl font-bold">Planos</h1>
-      <.toggle name="yearly" label="Cobrança anual (2 meses grátis)" />
-      <div class="grid grid-cols-1 gap-4 text-left md:grid-cols-3">
-        <.price name="Grátis" value="R$ 0" features={["1 usuário", "50 pedidos por mês"]}>
-          <.button>Plano atual</.button>
-        </.price>
-        <.price name="Pro" value="R$ 49" recommended features={["5 usuários", "Pedidos ilimitados"]}>
-          <.button variant="primary">Assinar o Pro</.button>
-        </.price>
-        <.price name="Equipe" value="R$ 129" features={["20 usuários", "Relatórios e API"]}>
-          <.button variant="outline">Assinar o Equipe</.button>
-        </.price>
+    <div class="space-y-4">
+      <.header>
+        Planos
+        <:subtitle>Troque de plano quando quiser</:subtitle>
+      </.header>
+      <.form for={@form} id="billing-form" phx-change="change-billing" novalidate>
+        <.toggle field={@form[:yearly]} label="Cobrança anual (2 meses grátis)" />
+      </.form>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <.card
+          :for={plan <- @plans}
+          title={plan.name}
+          class={plan.recommended && "border-2 border-primary"}
+        >
+          <.badge :if={plan.recommended} color="primary">Recomendado</.badge>
+          <.badge :if={plan.current} color="neutral">Plano atual</.badge>
+          <p><span class="text-3xl font-bold">{plan.price}</span> por mês</p>
+          <ul class="space-y-1 text-sm">
+            <li :for={feature <- plan.features} class="flex items-center gap-2">
+              <.icon name="lucide-check" class="size-4 text-success" /> {feature}
+            </li>
+          </ul>
+          <:actions>
+            <.button variant={if plan.recommended, do: "primary"} disabled={plan.current}>
+              {plan.action}
+            </.button>
+          </:actions>
+        </.card>
       </div>
     </div>
     """
@@ -391,10 +1328,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
   def screen(%{id: "carregando"} = assigns) do
     ~H"""
     <div class="space-y-4" aria-busy="true">
-      <div class="flex items-center justify-between">
-        <.skeleton class="h-8 w-40" />
-        <.loading label="Carregando os pedidos" />
-      </div>
+      <.header>Pedidos</.header>
+      <p aria-live="polite" class="sr-only">Carregando os pedidos</p>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <.skeleton class="h-24 w-full" />
         <.skeleton class="h-24 w-full" />
@@ -423,10 +1358,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   def screen(%{id: "sem-permissao"} = assigns) do
     ~H"""
-    <div class="flex min-h-[24rem] flex-col justify-center">
+    <div class="space-y-4">
+      <.header>Pedidos</.header>
       <.empty_state title="Você não tem acesso a esta página" icon="lucide-lock">
         Peça acesso a quem administra a conta.
-        <:actions><.button variant="primary">Voltar ao início</.button></:actions>
+        <:actions>
+          <.button variant="primary" navigate="/design-system">Voltar ao início</.button>
+        </:actions>
       </.empty_state>
     </div>
     """
@@ -437,57 +1375,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
     ~H"""
     <div class="space-y-4">
+      <.header>Pedidos</.header>
       <.alert kind="warning" title="Sem conexão">
         Os dados abaixo podem estar desatualizados.
         <:actions><.loading size="sm" label="Reconectando" /></:actions>
       </.alert>
-      <.header>Pedidos</.header>
-      <div class="overflow-x-auto">
-        <.table id="offline-orders" rows={@orders}>
-          <:col :let={order} label="Pedido">{order.id}</:col>
-          <:col :let={order} label="Cliente">{order.customer}</:col>
-        </.table>
-      </div>
+      <.table id="offline-orders" rows={@orders}>
+        <:col :let={order} label="Pedido">{order.id}</:col>
+        <:col :let={order} label="Cliente">{order.customer}</:col>
+      </.table>
     </div>
     """
   end
 
-  attr :tone, :string, required: true
-  attr :label, :string, required: true
-
-  defp photo(assigns) do
-    ~H"""
-    <div
-      role="img"
-      aria-label={@label}
-      class={["flex aspect-square w-full items-center justify-center", @tone]}
-    >
-      <.icon name="lucide-footprints" class="size-24 opacity-70" />
-    </div>
-    """
-  end
-
-  attr :name, :string, required: true
-  attr :value, :string, required: true
-  attr :features, :list, required: true
-  attr :recommended, :boolean, default: false
-  slot :inner_block, required: true
-
-  defp price(assigns) do
-    ~H"""
-    <.card class={@recommended && "border-2 border-primary"}>
-      <div class="flex items-center justify-between">
-        <h2 class="card-title">{@name}</h2>
-        <.badge :if={@recommended} color="primary">Recomendado</.badge>
-      </div>
-      <p><span class="text-3xl font-bold">{@value}</span> por mês</p>
-      <ul class="space-y-1 text-sm">
-        <li :for={feature <- @features} class="flex items-center gap-2">
-          <.icon name="lucide-check" class="size-4 text-success" /> {feature}
-        </li>
-      </ul>
-      <div class="card-actions">{render_slot(@inner_block)}</div>
-    </.card>
-    """
+  defp empty_upload do
+    %Phoenix.LiveView.Socket{}
+    |> Phoenix.LiveView.allow_upload(:receipt, upload_options())
+    |> then(& &1.assigns.uploads.receipt)
   end
 end

@@ -16,15 +16,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
   alias __APP_WEB_MODULE__.DesignSystem.Screens
   alias __APP_WEB_MODULE__.DesignSystem.Toolbar
 
-  # section of this page, group of the catalog, what it gathers
+  # section of this page, group of the catalog, the principle of the group
   @groups [
-    {"actions", "acoes", "Disparar ações e abrir o que não precisa estar sempre à vista."},
-    {"inputs", "entrada", "Campos e seletores. Todo campo tem rótulo visível."},
-    {"data", "exibicao", "Mostrar itens, status e números."},
-    {"feedback", "retorno", "Avisar, mostrar progresso e tratar o que está vazio."},
-    {"navigation", "navegacao", "Ir de um lugar a outro e saber onde se está."},
-    {"layout", "layout", "Organizar a página."},
-    {"mockups", "mockups", "Molduras para mostrar o produto."}
+    {"actions", "acoes",
+     "Cada tela tem uma ação principal. As outras ficam mais discretas para que ela se destaque."},
+    {"inputs", "entrada",
+     "Rótulo sempre visível acima do campo. O exemplo dentro do campo ajuda, mas não o substitui."},
+    {"data", "exibicao", "Mostre primeiro o que a pessoa procura: quem, em que estado e quanto."},
+    {"feedback", "retorno",
+     "Diga o que aconteceu e o que fazer agora. Nada some antes de dar tempo de ler."},
+    {"navigation", "navegacao",
+     "A pessoa precisa saber onde está e como voltar. O item atual recebe aria-current."},
+    {"layout", "layout",
+     "Espaço e alinhamento organizam a página; linhas e caixas, só quando preciso."},
+    {"mockups", "mockups",
+     "Molduras servem para apresentar o produto, fora das telas de trabalho."}
   ]
 
   @group_sections for {section, group, _} <- @groups, into: %{}, do: {group, section}
@@ -38,6 +44,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
   attr :month, Date, required: true
   attr :selected_date, Date, required: true
   attr :page, :integer, required: true
+  attr :upload, Phoenix.LiveView.UploadConfig, required: true, doc: "of the upload example"
 
   def components(assigns) do
     {_, group, description} = List.keyfind(@groups, assigns.section, 0)
@@ -59,74 +66,112 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
       </a>
     </nav>
 
-    <div class="space-y-10">
+    <div class="divide-y divide-base-300">
       <article
         :for={component <- @components}
         id={"component-#{component.id}"}
         aria-labelledby={"component-#{component.id}-title"}
-        class="scroll-mt-4"
+        class="grid scroll-mt-4 gap-x-8 gap-y-4 py-10 first:pt-0 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:grid-rows-[auto_1fr]"
       >
-        <div class="mb-2 flex flex-wrap items-end justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <h2 id={"component-#{component.id}-title"} class="text-base font-bold">
-              {component.title}
-              <code class="font-mono text-xs font-normal text-base-content/70" translate="no">
-                {component.id}
-              </code>
-            </h2>
-            <p class="max-w-2xl text-sm text-pretty text-base-content/70">
-              {inline_code(component.when)}
-            </p>
-          </div>
-          <button
-            type="button"
-            data-copy={Documents.component(component)}
-            data-copy-what="referência"
-            class="btn btn-sm"
-          >
-            <.icon name="lucide-bot" /> Copiar para a IA
-          </button>
+        <div class="min-w-0 space-y-2">
+          <h2 id={"component-#{component.id}-title"} class="text-xl font-bold">
+            {component.title}
+            <code class="font-mono text-xs font-normal text-base-content/70" translate="no">
+              {component.id}
+            </code>
+          </h2>
+          <p class="text-sm text-pretty text-base-content/70">{inline_code(component.when)}</p>
+          <p :if={component[:rule]} class="text-sm font-medium text-pretty">
+            {inline_code(component.rule)}
+          </p>
         </div>
 
-        <.canvas model={@model} theme={@theme} zoom={@zoom} class="p-4 sm:p-6">
+        <.canvas
+          model={@model}
+          theme={@theme}
+          zoom={@zoom}
+          class="min-w-0 self-start p-4 sm:p-6 xl:col-start-2 xl:row-span-2 xl:row-start-1"
+        >
           <div class="space-y-3">
             <Demos.demo
               id={component.id}
               month={@month}
               selected_date={@selected_date}
               page={@page}
+              upload={@upload}
             />
           </div>
         </.canvas>
 
-        <.code_block id={"code-#{component.id}"} summary="Código e regras" code={component.example}>
-          <dl class="grid gap-3 p-4 text-sm sm:grid-cols-2">
-            <div :for={
-              {term, text} <- [
-                {"Quando não usar", component.when_not},
-                {"Proibido", component.forbidden},
-                {"Estados", component.states},
-                {"Teclado", component.keyboard}
-              ]
-            }>
-              <dt class="text-xs font-semibold">{term}</dt>
-              <dd class="text-base-content/70">{inline_code(text)}</dd>
+        <div class="min-w-0 space-y-2">
+          <div id={"code-#{component.id}"} class="rounded-box border border-base-300 bg-base-100">
+            <pre
+              translate="no"
+              tabindex="0"
+              aria-label={"Código: #{component.title}"}
+              class="max-h-64 overflow-auto whitespace-pre-wrap break-words p-3 font-mono text-xs"
+            ><code>{String.trim(component.example)}</code></pre>
+            <div class="flex flex-wrap justify-end gap-1 border-t border-base-300 p-1">
+              <button
+                type="button"
+                data-copy={component.example}
+                data-copy-what="código"
+                class="btn btn-ghost btn-xs"
+              >
+                <.icon name="lucide-copy" class="size-3" /> Copiar código
+              </button>
+              <button
+                type="button"
+                data-copy={Documents.component(component)}
+                data-copy-what="referência"
+                class="btn btn-ghost btn-xs"
+              >
+                <.icon name="lucide-bot" class="size-3" /> Copiar para a IA
+              </button>
             </div>
-          </dl>
-          <p class="border-t border-base-300 px-4 py-2 text-xs text-base-content/70">
-            Referência que a IA lê:
-            <code class="font-mono" translate="no">{Documents.component_path(component.id)}</code>
-          </p>
-        </.code_block>
+          </div>
+
+          <details
+            id={"rules-#{component.id}"}
+            class="group"
+            phx-mounted={JS.ignore_attributes(["open"])}
+          >
+            <summary class="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold">
+              <.icon name="lucide-chevron-right" class="size-4 group-open:rotate-90" />
+              Quando não usar e teclado
+            </summary>
+            <dl class="mt-2 space-y-2 text-sm">
+              <div :for={
+                {term, text} <- [
+                  {"Quando não usar", component.when_not},
+                  {"Proibido", component.forbidden},
+                  {"Estados", component.states},
+                  {"Teclado", component.keyboard}
+                ]
+              }>
+                <dt class="text-xs font-semibold">{term}</dt>
+                <dd class="text-base-content/70">{inline_code(text)}</dd>
+              </div>
+            </dl>
+            <p class="mt-2 text-xs text-base-content/70">
+              Referência que a IA lê:
+              <code class="break-all font-mono" translate="no">
+                {Documents.component_path(component.id)}
+              </code>
+            </p>
+          </details>
+        </div>
       </article>
     </div>
     """
   end
 
   attr :screen, :string, required: true
+  attr :variant, :string, required: true, doc: "nil on the screen of the pattern itself"
   attr :model, :map, required: true
   attr :theme, :map, required: true
   attr :links, :map, required: true, doc: "the address of each screen"
+  attr :variant_links, :map, required: true, doc: "the address of each variant of the screen"
   attr :width, :string, required: true
   attr :compare, :boolean, required: true
   attr :connected, :boolean, required: true
@@ -143,6 +188,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
       assign(assigns,
         patterns: patterns,
         pattern: patterns[assigns.screen],
+        shown: shown(patterns[assigns.screen], assigns.variant),
+        file: Enum.join(Enum.reject([assigns.screen, assigns.variant], &is_nil/1), "-"),
+        code: Screens.source(assigns.screen, assigns.variant),
         components: components,
         sections: @group_sections,
         widths: PreviewFrames.widths()
@@ -182,13 +230,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
         <div class="mb-2 flex flex-wrap items-end justify-between gap-2">
           <div class="min-w-0">
             <h2 class="text-base font-bold">{@pattern.title}</h2>
-            <p class="text-sm text-base-content/70">{@pattern.when}</p>
+            <p class="text-sm text-base-content/70">{@shown.when}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Toolbar.preview_tools widths={@widths} width={@width} compare={@compare} />
             <button
               type="button"
-              data-copy={Screens.source(@screen)}
+              data-copy={@code}
               data-copy-what="código"
               class="btn btn-sm"
             >
@@ -197,8 +245,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
           </div>
         </div>
 
+        <nav
+          :if={@pattern.variants != []}
+          id="variants"
+          aria-label="Variações da tela"
+          class="mb-2 flex flex-wrap gap-1"
+        >
+          <.link
+            :for={variant <- [%{id: nil, title: "Padrão"} | @pattern.variants]}
+            id={"variant-#{variant.id || "padrao"}"}
+            patch={@variant_links[variant.id]}
+            aria-current={variant.id == @variant && "true"}
+            class={[
+              "flex min-h-8 items-center rounded-field px-2 text-sm",
+              (variant.id == @variant && "bg-base-300 font-semibold") || "hover:bg-base-200"
+            ]}
+          >
+            {variant.title}
+          </.link>
+        </nav>
+
         <PreviewFrames.frames
           screen={@screen}
+          variant={@variant}
           model={@model}
           theme={@theme}
           width={@width}
@@ -211,7 +280,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
             <dt class="text-xs font-semibold">Estrutura</dt>
             <dd>
               <ul class="list-disc pl-4 text-base-content/70">
-                <li :for={item <- @pattern.structure}>{item}</li>
+                <li :for={item <- @pattern.structure}>{inline_code(item)}</li>
               </ul>
             </dd>
           </div>
@@ -236,16 +305,20 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
           </div>
         </dl>
 
-        <.code_block id={"screen-code-#{@screen}"} summary="Código" code={Screens.source(@screen)}>
+        <.code_block id={"screen-code-#{@file}"} summary="Código" code={@code}>
           <p class="border-t border-base-300 px-4 py-2 text-xs text-base-content/70">
             Referência que a IA lê:
-            <code class="font-mono" translate="no">design/padroes/{@screen}.md</code>
+            <code class="font-mono" translate="no">design/padroes/{@file}.md</code>
           </p>
         </.code_block>
       </article>
     </div>
     """
   end
+
+  # the title and the use of the screen as shown: of the variant, or of the pattern itself
+  defp shown(pattern, nil), do: pattern
+  defp shown(pattern, id), do: Enum.find(pattern.variants, &(&1.id == id))
 
   attr :id, :string, required: true
   attr :summary, :string, required: true
