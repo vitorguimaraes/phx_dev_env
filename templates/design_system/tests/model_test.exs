@@ -520,6 +520,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
       end
     end
 
+    test "the tinted text is told apart from white and black", %{model: model} do
+      theme = hd(model.themes)
+      [tinted | _] = LogoPalette.options(theme, ["#1d3a8a"], "tint")
+      [plain | _] = LogoPalette.options(theme, ["#1d3a8a"], "plain")
+      {_, chroma, _} = Color.lch(tinted.changes["primary-content"])
+
+      assert plain.changes["primary-content"] == "#ffffff"
+      assert chroma > 0.02
+    end
+
     test "the text over a button can be another color of the logo", %{model: model} do
       theme = hd(model.themes)
       colors = LogoPalette.colors(@samples)

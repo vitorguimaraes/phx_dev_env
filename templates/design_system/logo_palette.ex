@@ -20,6 +20,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LogoPalette do
   @min_share 0.015
   # below this chroma a color reads as white, gray or black
   @chromatic 0.05
+  # below this one it has no hue to give to the text over it
+  @hued 0.01
+  # {lightness, chroma} of the pale and of the deep shade, from the most colored to the least
+  @tints [
+    [{0.93, 0.08}, {0.27, 0.09}],
+    [{0.95, 0.06}, {0.22, 0.08}],
+    [{0.965, 0.04}, {0.17, 0.06}]
+  ]
 
   @brand ~w(primary secondary accent neutral)
 
@@ -244,9 +252,31 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LogoPalette do
   end
 
   defp text_over(background, colors, "logo"),
-    do: logo_color_over(background, colors) || Theme.content_of(background)
+    do: logo_color_over(background, colors) || tinted_over(background)
 
-  defp text_over(background, _colors, _tint), do: Theme.content_of(background)
+  defp text_over(background, _colors, _tint), do: tinted_over(background)
+
+  # a pale or deep shade of the hue of the background, told apart from white and black: the
+  # most colored pair of shades with one that reads. A gray, or a background where none does,
+  # takes the text of any other color
+  defp tinted_over(background) do
+    {_, chroma, hue} = lch(background)
+    ladder = if chroma >= @hued, do: @tints, else: []
+
+    Enum.find_value(ladder, &tint_over(&1, hue, background)) || Theme.content_of(background)
+  end
+
+  defp tint_over(shades, hue, background) do
+    shades
+    |> Enum.map(fn {l, c} -> hex(Color.oklch(l, c, hue)) end)
+    |> Enum.map(&{&1, Color.contrast(rgb(&1), rgb(background))})
+    |> Enum.filter(fn {_, ratio} -> ratio >= 4.5 end)
+    |> Enum.max_by(&elem(&1, 1), fn -> {nil, 0} end)
+    |> elem(0)
+  end
+
+  # hex, so what is measured is what the browser paints, even out of the sRGB gamut
+  defp hex(value), do: Color.to_hex(value)
 
   # the color of the logo that reads best over a background, or nil when none reaches 4.5:1
   defp logo_color_over(background, colors) do
