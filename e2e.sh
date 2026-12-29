@@ -197,7 +197,7 @@ check "no Heroicons left" bash -c '! grep -rhoE "hero-[a-z0-9-]+" lib priv/templ
 check "Lucide dependency" grep -q '{:lucide,' mix.exs
 check "Lucide Tailwind plugin" bash -c '[[ -f assets/vendor/lucide.js && ! -e assets/vendor/heroicons.js ]] && grep -q "lucide" assets/css/app.css'
 check "generator templates with Lucide" grep -rq 'lucide-' priv/templates
-check "fonts installed" bash -c 'ls priv/static/fonts/{figtree,lato}-*.woff2 && grep -q -- "--font-sans: \"Lato\"" assets/css/theme.css && grep -q -- "--font-display: \"Figtree\"" assets/css/theme.css'
+check "fonts installed" bash -c 'ls priv/static/fonts/{poppins,figtree}-*.woff2 && grep -q -- "--font-sans: \"Figtree\"" assets/css/theme.css && grep -q -- "--font-display: \"Poppins\"" assets/css/theme.css'
 check "pt_BR default locale" grep -q 'default_locale: "pt_BR"' config/config.exs
 check "pt_BR Ecto errors" test -f priv/gettext/pt_BR/LC_MESSAGES/errors.po
 check "Credo, Sobelow, mix_audit and hex.audit in mix precommit" bash -c 'grep -q "\"credo\"," mix.exs && grep -q "\"sobelow --skip --exit low --ignore Vuln\"" mix.exs && grep -q "\"deps.audit\"" mix.exs && grep -q "\"hex.audit\"" mix.exs'
@@ -707,7 +707,7 @@ check "app.css keeps the focus above the flash" bash -c "curl -s $url/assets/css
 check "the prototype toolbar raises that room with the flash" bash -c "curl -s $url/assets/css/app.css | grep -q -- '--flash-lift: 5rem'"
 check "the focus scrolls above the prototype toolbar without a flash" bash -c "curl -s $url/assets/css/app.css | grep -qF 'scroll-pb-20'"
 check "the design system keeps the room of the flash in its main area, on a short screen too" bash -c "curl -s $url/design-system | grep -A2 -F '@media (min-width: 64rem) {' | grep -qF '#main-content { scroll-padding-bottom: 11.5rem; }'"
-check "fonts are served" bash -c "for f in figtree-latin-wght-normal figtree-latin-wght-italic lato-latin-400-normal lato-latin-400-italic lato-latin-700-normal lato-latin-700-italic; do [[ \$(curl -s -o /dev/null -w '%{http_code}' $url/fonts/\$f.woff2) == 200 ]] || exit 1; done"
+check "fonts are served" bash -c "for f in figtree-latin-wght-normal figtree-latin-wght-italic poppins-latin-{400,500,600,700}-{normal,italic}; do [[ \$(curl -s -o /dev/null -w '%{http_code}' $url/fonts/\$f.woff2) == 200 ]] || exit 1; done"
 check "prototypes index lists the sample" bash -c "curl -s $url/dev/prototypes | grep -q 'Sample'"
 check "CSP nonce on the prototypes index" csp_page_ok /dev/prototypes
 check "CSP nonce on a prototype state" csp_page_ok "/dev/prototypes/sample?state=empty&v=wide"
