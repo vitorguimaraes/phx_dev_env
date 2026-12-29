@@ -131,6 +131,12 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert page |> LazyHTML.query("a[href^='#main'], a[href='#content']") |> Enum.count() == 1
   end
 
+  test "the page goes without the header of the application", %{conn: conn} do
+    page = conn |> get(~p"/design-system") |> html_response(200) |> LazyHTML.from_document()
+
+    assert page |> LazyHTML.query("main#main-content[data-no-header]") |> Enum.count() == 1
+  end
+
   test "Salvar keeps its icon while it checks", %{conn: conn} do
     {:ok, view, _html} = open(conn)
 

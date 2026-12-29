@@ -369,6 +369,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
         <main
           id="main-content"
+          data-no-header
           tabindex="-1"
           class="relative min-w-0 flex-1 lg:overflow-y-auto lg:overscroll-contain"
         >
