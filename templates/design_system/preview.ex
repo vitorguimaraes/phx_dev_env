@@ -53,8 +53,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
         <div data-box class="min-h-0 flex-1 overflow-hidden rounded-box border border-base-300">
           <iframe
             id={"preview-frame-#{index}"}
+            phx-update="ignore"
             data-theme={theme.name}
-            src={src(@screen, @variant, theme, @model.logo)}
+            data-src={src(@screen, @variant, theme, @model.logo)}
             title={"Prévia do tema #{theme.name}"}
             class="block h-full w-full bg-base-100"
           ></iframe>
@@ -77,12 +78,24 @@ defmodule __APP_WEB_MODULE__.DesignSystem.PreviewFrames do
               frame.watched = true
               frame.addEventListener("load", this.onLoad)
             }
+            this.show(frame)
             this.apply(frame)
           })
           this.layout()
         },
         destroyed() {
           this.observer.disconnect()
+        },
+        // another screen or variant is reached by the LiveView inside the frame: loading its
+        // document again would blank it on every click
+        show(frame) {
+          frame.title = `Prévia do tema ${frame.dataset.theme}`
+          const url = frame.dataset.src
+          if (frame.shown === url) return
+          frame.shown = url
+          const socket = frame.contentWindow?.liveSocket
+          if (socket?.isConnected()) socket.js().navigate(url, {replace: true})
+          else frame.src = url
         },
         apply(frame) {
           const doc = frame.contentDocument

@@ -30,7 +30,9 @@ defmodule __APP_WEB_MODULE__.UI.Brand do
     assigns = assign(assigns, src: assigns.src || ~p"/images/#{file}")
 
     ~H"""
-    <img src={@src} alt={@name} class={["w-auto max-w-48 object-contain", @class]} />
+    <%!-- the height attribute holds the size while the CSS is not applied: an SVG without a size
+    of its own would fill the screen. The class wins over it --%>
+    <img src={@src} alt={@name} height="32" class={["w-auto max-w-48 object-contain", @class]} />
     """
   end
 end

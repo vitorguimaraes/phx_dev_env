@@ -572,7 +572,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert Jason.decode!(data)["themes"]["tema"] |> Enum.member?(["--color-primary", "#ff0000"])
     assert attributes(view, "#preview-frame-0", "data-theme") == ["tema"]
 
-    [src] = attributes(view, "#preview-frame-0", "src")
+    [src] = attributes(view, "#preview-frame-0", "data-src")
     {:ok, preview, _html} = live(build_conn(), src)
     assert has_element?(preview, "h1", "Entrar")
   end
@@ -799,7 +799,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       assert has_element?(view, ~s(#screen-#{id}[aria-current="page"]))
       assert has_element?(view, "#screen-code-#{id} pre")
       assert Screens.source(id) =~ "<"
-      assert [src] = attributes(view, "#preview-frame-0", "src")
+      assert [src] = attributes(view, "#preview-frame-0", "data-src")
       assert src =~ "/design-system/preview/#{id}?"
     end
   end
@@ -852,7 +852,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
         assert has_element?(view, ~s(#variant-#{variant}[aria-current="true"]))
         assert has_element?(view, "#screen-code-#{pattern.id}-#{variant} pre")
-        assert has_element?(view, ~s(iframe[src*="variant=#{variant}"]))
+        assert has_element?(view, ~s(iframe[data-src*="variant=#{variant}"]))
         assert Screens.source(pattern.id, variant) != Screens.source(pattern.id)
 
         view |> element("#variant-padrao") |> render_click()

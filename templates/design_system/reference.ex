@@ -243,25 +243,29 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
           </div>
         </div>
 
-        <nav
-          :if={@pattern.variants != []}
-          id="variants"
-          aria-label="Variações da tela"
-          class="mb-2 flex flex-wrap gap-1"
-        >
-          <.link
-            :for={variant <- [%{id: nil, title: "Padrão"} | @pattern.variants]}
-            id={"variant-#{variant.id || "padrao"}"}
-            patch={@variant_links[variant.id]}
-            aria-current={variant.id == @variant && "true"}
-            class={[
-              "flex min-h-8 items-center rounded-field px-2 text-sm",
-              (variant.id == @variant && "bg-base-300 font-semibold") || "hover:bg-base-200"
-            ]}
+        <%!-- the wrapper stays in screens without variants: an element coming or going before the
+        preview makes its frame move in the page, and a moved frame loads again --%>
+        <div>
+          <nav
+            :if={@pattern.variants != []}
+            id="variants"
+            aria-label="Variações da tela"
+            class="mb-2 flex flex-wrap gap-1"
           >
-            {variant.title}
-          </.link>
-        </nav>
+            <.link
+              :for={variant <- [%{id: nil, title: "Padrão"} | @pattern.variants]}
+              id={"variant-#{variant.id || "padrao"}"}
+              patch={@variant_links[variant.id]}
+              aria-current={variant.id == @variant && "true"}
+              class={[
+                "flex min-h-8 items-center rounded-field px-2 text-sm",
+                (variant.id == @variant && "bg-base-300 font-semibold") || "hover:bg-base-200"
+              ]}
+            >
+              {variant.title}
+            </.link>
+          </nav>
+        </div>
 
         <PreviewFrames.frames
           screen={@screen}
