@@ -160,14 +160,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.CSS do
       ]
   end
 
-  # the base size, only when it is not the one of the browser. The editor keeps its own
+  # the base size, only when it is not the one of the browser
   defp root_rule(%{base: 16}), do: ""
 
   defp root_rule(typography) do
     """
 
-      /* o tamanho base; o painel do /design-system não muda com ele */
-      html:not(:has(#design-system)) {
+      /* o tamanho base */
+      html {
         font-size: #{TypeScale.root_size(typography)};
       }
     """

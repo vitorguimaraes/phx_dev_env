@@ -181,16 +181,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute theme(view, "Nome Inválido")
   end
 
-  test "the page is light or dark as the theme under edit", %{conn: conn} do
+  test "shows the whole page in the theme under edit, before saving", %{conn: conn} do
     {:ok, view, _html} = open(conn)
-    scheme = fn -> attributes(view, "#design-system", "data-scheme") end
-    assert scheme.() == ["light"]
+    page = fn -> view |> element("#design-system-theme") |> render() end
+    assert page.() =~ "color-scheme: light;"
 
     view |> element("#theme-dark") |> render_click()
-    assert scheme.() == ["dark"]
+    assert attributes(view, "#design-system", "data-theme-name") == ["dark"]
+    assert page.() =~ "color-scheme: dark;"
 
-    view |> element("#flag-scheme") |> render_click()
-    assert scheme.() == ["light"]
+    go(view, "shape")
+    view |> element("#radius-field-2rem") |> render_click()
+    assert page.() =~ "--radius-field: 2rem;"
+
+    go(view, "typography")
+    view |> element("#role-sans") |> render_change(%{"family" => "System serif"})
+    assert page.() =~ "--font-sans: ui-serif, Georgia, serif;"
   end
 
   test "changes colors, shape, flags and typography", %{conn: conn} do
@@ -222,15 +228,16 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert %{base: 18, scale: "1.25"} = editing(view).typography
   end
 
-  test "shows the examples at the base size, before and after saving it", %{conn: conn} do
+  test "shows the page at the base size, before and after saving it", %{conn: conn} do
     {:ok, view, _html} = open(conn, "typography")
+    page = fn -> view |> element("#design-system-theme") |> render() end
 
     render_change(element(view, "#typography"), %{"base" => "18"})
-    assert style(view, "#type-preview") =~ "zoom: 1.125"
+    assert page.() =~ "font-size: 112.5%;"
 
     view |> element("#save") |> render_click()
     view |> element("#save-form") |> render_submit(%{"accept" => "true"})
-    assert style(view, "#type-preview") =~ "zoom: 1.125"
+    assert page.() =~ "font-size: 112.5%;"
   end
 
   test "applies a radius to every theme, or only to the selected one", %{conn: conn} do

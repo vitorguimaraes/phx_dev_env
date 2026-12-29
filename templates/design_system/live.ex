@@ -228,6 +228,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
     |> Phoenix.HTML.raw()
   end
 
+  # the variables of the theme under edit, on the root of the page. The selector weighs more
+  # than the ones of the saved themes
+  defp page_style(model, theme) do
+    declarations =
+      for {name, value} <- CSS.variables(model, theme), do: "#{name}: #{value};"
+
+    "html:has(#design-system) { #{Enum.join(declarations, " ")} }"
+    |> String.replace("<", "")
+    |> Phoenix.HTML.raw()
+  end
+
   defp patch(socket, changes),
     do: push_patch(socket, to: address(socket.assigns, changes), replace: true)
 
@@ -260,8 +271,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         navigation: @navigation,
         status: Editing.save_status(assigns),
         unsaved: assigns.model != assigns.baseline,
-        # the root of this page stays at the 16px of the browser, whatever size is saved
-        zoom: assigns.model.typography.base / 16,
         modal: assigns.dialog != nil and not match?({:color, _}, assigns.dialog),
         logo: Editing.logo_url(assigns.model.logo),
         palette: Editing.colors_of_logo(assigns),
@@ -278,11 +287,15 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
       id="design-system"
       phx-hook=".Page"
       data-unsaved={@unsaved}
-      data-scheme={@theme.scheme}
+      data-theme-name={@theme.name}
       class="flex min-h-screen flex-col bg-base-100 text-base-content lg:h-screen lg:overflow-hidden"
     >
       <style id="design-system-fonts">
         <%= font_faces(@model) %>
+      </style>
+      <%!-- the whole page is shown in the design system being edited, not only the examples --%>
+      <style id="design-system-theme">
+        <%= page_style(@model, @theme) %>
       </style>
 
       <%!-- at lg the page is the height of the screen and only <main> scrolls: it gets the room that an
@@ -383,7 +396,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                 <Foundations.colors
                   model={@model}
                   theme={@theme}
-                  zoom={@zoom}
                   dialog={@dialog}
                   typed={@typed_color}
                   logo={@logo}
@@ -395,7 +407,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                 <Typography.typography
                   model={@model}
                   theme={@theme}
-                  zoom={@zoom}
                   upload={@uploads.font}
                   error={@role_error}
                   downloading={@downloading}
@@ -403,11 +414,11 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                   applying={@font_applying}
                 />
               <% "shape" -> %>
-                <Foundations.shape model={@model} theme={@theme} zoom={@zoom} all_themes={@shape_all} />
+                <Foundations.shape model={@model} theme={@theme} all_themes={@shape_all} />
               <% "logo" -> %>
-                <Foundations.logo model={@model} logo={@logo} upload={@uploads.logo} zoom={@zoom} />
+                <Foundations.logo model={@model} logo={@logo} upload={@uploads.logo} />
               <% "icons" -> %>
-                <Foundations.icons model={@model} theme={@theme} zoom={@zoom} />
+                <Foundations.icons model={@model} theme={@theme} />
               <% "screens" -> %>
                 <Reference.screens
                   screen={@screen}
@@ -425,7 +436,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
                   section={section}
                   model={@model}
                   theme={@theme}
-                  zoom={@zoom}
                   month={@month}
                   selected_date={@selected_date}
                   page={@page}
@@ -484,8 +494,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
 
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Page">
       // copies values, keeps the examples from leaving the page, warns before losing changes,
-      // saves, undoes and redoes from the keyboard as /design-system does, and paints the page
-      // light or dark as the theme being edited is
+      // saves, undoes and redoes from the keyboard as /design-system does, and names the theme
+      // being edited on the root of the page
       export default {
         mounted() {
           this.onClick = event => {
@@ -578,13 +588,10 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
           this.observer.disconnect()
         },
 
-        // the saved theme of the same color scheme, so a theme being edited never leaves the
-        // page itself unreadable; the preference stored for the application is not touched
+        // the variables come from the style of the page; the name is for what selects by it
         paint() {
           const root = document.documentElement
-          const scheme = this.el.dataset.scheme
-          const saved = getComputedStyle(root).getPropertyValue(`--ds-tema-${scheme}`).trim()
-          const name = saved || scheme
+          const name = this.el.dataset.themeName
           if (root.getAttribute("data-theme") !== name) root.setAttribute("data-theme", name)
         },
 

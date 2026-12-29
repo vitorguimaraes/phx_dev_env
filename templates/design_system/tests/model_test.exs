@@ -331,13 +331,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.ModelTest do
   test "the base size is the size of the root, and the steps are multiples of it", %{
     model: model
   } do
-    refute CSS.theme_css(model) =~ "html:not(:has(#design-system))"
+    refute CSS.theme_css(model) =~ "html {"
 
     model = %{model | typography: TypeScale.put(model.typography, :base, "18")}
     css = CSS.theme_css(model)
 
     # the editor at /design-system keeps its own size
-    assert css =~ ~r/html:not\(:has\(#design-system\)\) \{\s+font-size: 112\.5%;/
+    assert css =~ ~r/html \{\s+font-size: 112\.5%;/
     assert css =~ "--text-base: 1rem;"
 
     [theme | _] = model.themes

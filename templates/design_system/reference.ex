@@ -40,7 +40,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
   attr :section, :string, required: true
   attr :model, :map, required: true
   attr :theme, :map, required: true
-  attr :zoom, :float, required: true
   attr :month, Date, required: true
   attr :selected_date, Date, required: true
   attr :page, :integer, required: true
@@ -89,7 +88,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Reference do
         <.canvas
           model={@model}
           theme={@theme}
-          zoom={@zoom}
           class="min-w-0 self-start p-4 sm:p-6 xl:col-start-2 xl:row-span-2 xl:row-start-1"
         >
           <div class="space-y-3">

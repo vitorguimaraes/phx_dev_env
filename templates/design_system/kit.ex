@@ -31,7 +31,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Kit do
   """
   attr :model, :map, required: true
   attr :theme, :map, required: true
-  attr :zoom, :float, default: 1.0, doc: "the edited base size over the 16px of the page"
   attr :surface, :string, default: "bg-base-100"
   attr :class, :any, default: nil
   attr :rest, :global
@@ -42,7 +41,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Kit do
     <div
       data-canvas
       data-theme={@theme.name}
-      style={style(@model, @theme, @zoom)}
+      style={style(@model, @theme)}
       class={[
         "transform-gpu rounded-box border border-base-300 font-sans text-base text-base-content",
         @surface,
@@ -55,18 +54,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Kit do
     """
   end
 
-  # the size of the root cannot be set on an element: the canvas is zoomed by the same amount
-  defp style(model, theme, zoom) do
-    variables =
-      for {name, value} <- CSS.variables(model, theme), name != "font-size" do
-        "#{name}: #{value}"
-      end
-
-    # Tailwind reads the font of <code> and <kbd> from a variable that the root resolves with the
-    # saved font: declared again here, it takes the edited one
-    variables = variables ++ ["--default-mono-font-family: var(--font-mono)"]
-
-    Enum.join(if(zoom == 1.0, do: variables, else: variables ++ ["zoom: #{zoom}"]), "; ")
+  # the size of the root is set by the page, on the root itself
+  defp style(model, theme) do
+    Enum.map_join(
+      for({name, value} <- CSS.variables(model, theme), name != "font-size", do: {name, value}),
+      "; ",
+      fn {name, value} -> "#{name}: #{value}" end
+    )
   end
 
   @doc """
