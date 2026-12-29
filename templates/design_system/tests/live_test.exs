@@ -790,14 +790,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     end
   end
 
-  test "loads the content with skeletons only, and says so to screen readers", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/design-system/preview/carregando")
-
-    assert has_element?(view, ".skeleton")
-    assert has_element?(view, ~s|p.sr-only[aria-live="polite"]:not([role])|, "Carregando os pedidos")
-    refute has_element?(view, ".loading")
-  end
-
   test "leaves the tables of the model screens without a second frame", %{conn: conn} do
     for {path, id} <- [
           {~p"/design-system/preview/painel", "dashboard-orders"},
@@ -808,6 +800,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
       assert has_element?(view, "##{id}")
       refute has_element?(view, ".card ##{id}")
     end
+  end
+
+  test "loads the content with skeletons only, and says so to screen readers", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/carregando")
+
+    assert has_element?(view, ".skeleton")
+    assert has_element?(view, ~s|p.sr-only[aria-live="polite"]:not([role])|, "Carregando os pedidos")
+    refute has_element?(view, ".loading")
   end
 
   test "every variant of a screen is one click away, with its code", %{conn: conn} do
@@ -984,21 +984,6 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     refute has_element?(view, "#expense-form progress")
   end
 
-  test "the step of the items has its rows, and the review goes back to it", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/design-system/preview/etapas?variant=revisao")
-    view |> element("a", "os itens") |> render_click()
-    assert_patch(view, ~p"/design-system/preview/etapas?variant=itens")
-
-    # the same items as the review, with nothing to fix
-    assert has_element?(view, "#items-step input[name='order[items][1][product]']")
-    assert has_element?(view, "#items-step input[name='order[items][1][quantity]'][value='2']")
-    refute render(view) =~ "Há itens para corrigir"
-    view |> element("button", "Adicionar item") |> render_click()
-    assert has_element?(view, "#items-step input[name='order[items][2][product]']")
-    view |> element("button[aria-label='Remover o item 3']") |> render_click()
-    refute has_element?(view, "#items-step input[name='order[items][2][product]']")
-  end
-
   test "the form that picks a record searches, keeps the choice and does not move it", %{
     conn: conn
   } do
@@ -1041,6 +1026,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     view |> form("#customer-search", %{"q" => "zz"}) |> render_change()
     assert status.() =~ "Nenhum cliente encontrado"
     assert radios.() == 1
+  end
+
+  test "the step of the items has its rows, and the review goes back to it", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/design-system/preview/etapas?variant=revisao")
+    view |> element("a", "os itens") |> render_click()
+    assert_patch(view, ~p"/design-system/preview/etapas?variant=itens")
+
+    # the same items as the review, with nothing to fix
+    assert has_element?(view, "#items-step input[name='order[items][1][product]']")
+    assert has_element?(view, "#items-step input[name='order[items][1][quantity]'][value='2']")
+    refute render(view) =~ "Há itens para corrigir"
+    view |> element("button", "Adicionar item") |> render_click()
+    assert has_element?(view, "#items-step input[name='order[items][2][product]']")
+    view |> element("button[aria-label='Remover o item 3']") |> render_click()
+    refute has_element?(view, "#items-step input[name='order[items][2][product]']")
   end
 
   test "the form with repeated rows adds, removes and shows the error of each row", %{conn: conn} do
