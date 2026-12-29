@@ -41,6 +41,46 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   def orders, do: @orders
 
+  # of the variants with workshops: the cards of the dashboard, the summary and the grouped list
+  @workshops [
+    %{
+      id: "ceramica",
+      title: "Oficina de cerâmica",
+      date: "24/10/2026",
+      days: "Faltam 10 dias",
+      taken: 9,
+      seats: 12,
+      vacancies: "3 vagas",
+      pending: "2 inscritos com dados incompletos"
+    },
+    %{
+      id: "fotografia",
+      title: "Oficina de fotografia",
+      date: "07/11/2026",
+      days: "Faltam 24 dias",
+      taken: 15,
+      seats: 15,
+      vacancies: "Lotada",
+      pending: nil
+    }
+  ]
+
+  @workshop_history [
+    %{at: "15/10/2026 08:40", who: "Rafael Nunes", what: "mudou o local"},
+    %{at: "14/10/2026 09:12", who: "Ana Souza", what: "criou a oficina"}
+  ]
+
+  @classes [
+    %{id: "manha", name: "Turma da manhã", taken: 6, seats: 6, vacancies: "Lotada"},
+    %{id: "tarde", name: "Turma da tarde", taken: 3, seats: 6, vacancies: "3 vagas"}
+  ]
+
+  @participants [
+    %{id: "1", name: "Ana Souza", class: "manha", phone: "(85) 90000-0001", paid: true},
+    %{id: "2", name: "João Lima", class: "manha", phone: "(85) 90000-0002", paid: false},
+    %{id: "3", name: "Márcia Gonçalves", class: "tarde", phone: "(85) 90000-0003", paid: true}
+  ]
+
   # of the order of the detail screen: its items and what happened to it, the newest first
   @order_items [
     %{id: "1", product: "Tênis de caminhada", quantity: 1, price: "R$ 199,90", total: "R$ 199,90"},
@@ -128,6 +168,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
 
   @doc "The tabs of a screen, the first one being the one without `?tab=`."
   def screen_tabs("configuracoes"), do: @settings_tabs
+  def screen_tabs("lista"), do: ~w(todas manha tarde)
   def screen_tabs(_id), do: @tabs
 
   @invoices [
@@ -316,6 +357,84 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "painel", variant: "cartoes"} = assigns) do
+    assigns = assign(assigns, workshops: @workshops, search: to_form(%{"q" => ""}))
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Visão geral
+        <:actions><.button variant="primary">Nova oficina</.button></:actions>
+      </.header>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <.link
+          :for={
+            {title, value, description, icon} <- [
+              {"Próxima oficina", "10 dias", "Oficina de cerâmica, 24/10/2026", "lucide-calendar"},
+              {"Falta receber", "R$ 1.240,00", "Das inscrições ativas", "lucide-hand-coins"},
+              {"Pendências", "2", "Nas oficinas abertas", "lucide-info"}
+            ]
+          }
+          navigate="/design-system"
+          class="group block"
+        >
+          <.card size="sm" class="h-full group-hover:bg-base-200">
+            <div class="flex items-center gap-2">
+              <.icon name={icon} class="size-6 shrink-0 text-primary" />
+              <span class="grow text-sm font-semibold">{title}</span>
+              <.icon name="lucide-chevron-right" class="size-4 shrink-0 text-base-content/70" />
+            </div>
+            <p class="font-display text-2xl font-bold tabular-nums">{value}</p>
+            <p class="text-xs text-base-content/70">{description}</p>
+          </.card>
+        </.link>
+      </div>
+      <section class="space-y-2">
+        <h2 class="text-xl font-semibold">Oficinas abertas</h2>
+        <.form
+          for={@search}
+          id="workshop-search"
+          phx-change="search"
+          phx-submit="search"
+          role="search"
+          class="w-full max-w-sm"
+          novalidate
+        >
+          <.input field={@search[:q]} type="search" label="Buscar por título" autocomplete="off" />
+        </.form>
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <.card :for={workshop <- @workshops} size="sm" class="h-full overflow-hidden">
+            <:figure>
+              <div class="relative flex h-32 w-full items-center justify-center bg-base-200">
+                <.icon name="lucide-image" class="size-10 text-base-content/40" />
+                <div class="absolute top-2 right-2"><.badge>{workshop.days}</.badge></div>
+              </div>
+            </:figure>
+            <h3 class="truncate text-base font-semibold">
+              <.text_link href="#" hover>{workshop.title}</.text_link>
+            </h3>
+            <p class="flex items-center gap-2 text-sm">
+              <.icon name="lucide-calendar" class="size-4 shrink-0 text-base-content/70" />
+              {workshop.date}
+            </p>
+            <p class="text-sm font-semibold">{workshop.vacancies}</p>
+            <.progress
+              label={"Ocupação: #{workshop.title}"}
+              value={workshop.taken}
+              max={workshop.seats}
+              color="primary"
+            />
+            <p :if={workshop.pending} class="flex items-center gap-2 text-sm">
+              <.icon name="lucide-info" class="size-4 shrink-0 text-warning" />
+              <.text_link href="#">{workshop.pending}</.text_link>
+            </p>
+          </.card>
+        </div>
+      </section>
+    </div>
+    """
+  end
+
   def screen(%{id: "painel"} = assigns) do
     assigns = assign(assigns, orders: @orders)
 
@@ -447,6 +566,89 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
     """
   end
 
+  def screen(%{id: "lista", variant: "grupos"} = assigns) do
+    groups =
+      for class <- @classes,
+          assigns.tab in ["todas", class.id],
+          do: {class, Enum.filter(@participants, &(&1.class == class.id))}
+
+    assigns = assign(assigns, groups: groups, classes: @classes)
+
+    ~H"""
+    <div class="space-y-4">
+      <.header>
+        Lista de presença
+        <:subtitle>Oficina de cerâmica, 24/10/2026</:subtitle>
+      </.header>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <.tabs label="Turmas" variant="box">
+          <:tab
+            patch={~p"/design-system/preview/lista?variant=grupos"}
+            active={@tab == "todas"}
+          >
+            Todas
+          </:tab>
+          <:tab
+            :for={class <- @classes}
+            patch={~p"/design-system/preview/lista?variant=grupos&tab=#{class.id}"}
+            active={@tab == class.id}
+          >
+            {class.name} · {class.taken}/{class.seats}
+          </:tab>
+        </.tabs>
+        <.button size="sm"><.icon name="lucide-download" class="size-4" /> Baixar lista</.button>
+      </div>
+      <.form
+        for={%{}}
+        id="participant-filter"
+        phx-change="filter"
+        phx-submit="filter"
+        class="grid grid-cols-1 gap-x-3 sm:grid-cols-2"
+        novalidate
+      >
+        <.input name="q" value="" type="search" label="Buscar por nome" autocomplete="off" />
+        <.input
+          name="payment"
+          value=""
+          type="select"
+          label="Pagamento"
+          prompt="Todos"
+          options={[{"Pago", "paid"}, {"Aguardando", "waiting"}]}
+        />
+      </.form>
+      <section :for={{class, rows} <- @groups} class="space-y-2">
+        <h2 class="flex flex-wrap items-center gap-2 text-lg font-semibold">
+          {class.name}
+          <span class="text-sm font-normal text-base-content/70">({length(rows)})</span>
+        </h2>
+        <div class="sm:hidden">
+          <.accordion id={"participants-short-#{class.id}"}>
+            <:item :for={person <- rows} title={person.name}>
+              <.list>
+                <:item title="Telefone">{person.phone}</:item>
+                <:item title="Pagamento">
+                  {if person.paid, do: "Pago", else: "Aguardando"}
+                </:item>
+              </.list>
+            </:item>
+          </.accordion>
+        </div>
+        <div class="hidden sm:block">
+          <.table id={"participants-#{class.id}"} rows={rows}>
+            <:col :let={person} label="Nome">{person.name}</:col>
+            <:col :let={person} label="Telefone">{person.phone}</:col>
+            <:col :let={person} label="Pagamento">
+              <.status_badge kind={if person.paid, do: "success", else: "warning"}>
+                {if person.paid, do: "Pago", else: "Aguardando"}
+              </.status_badge>
+            </:col>
+          </.table>
+        </div>
+      </section>
+    </div>
+    """
+  end
+
   def screen(%{id: "lista"} = assigns) do
     form = to_form(%{"q" => "", "status" => ""}, as: :search)
     assigns = assign(assigns, orders: @orders, form: form)
@@ -522,6 +724,102 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Screens do
           <.button variant="primary" navigate="/design-system">Voltar aos pedidos</.button>
         </:actions>
       </.empty_state>
+    </div>
+    """
+  end
+
+  def screen(%{id: "detalhe", variant: "resumo"} = assigns) do
+    assigns = assign(assigns, classes: @classes, history: @workshop_history)
+
+    ~H"""
+    <div class="space-y-4">
+      <.breadcrumbs>
+        <:item navigate="/design-system">Oficinas</:item>
+        <:item>Oficina de cerâmica</:item>
+      </.breadcrumbs>
+      <.header>
+        Oficina de cerâmica
+        <.status_badge kind="info">Aberta</.status_badge>
+        <:subtitle>Ateliê Central, 24/10/2026 às 09:00</:subtitle>
+        <:actions><.button>Editar</.button></:actions>
+      </.header>
+      <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div class="min-w-0 space-y-6 xl:col-span-2">
+          <section class="space-y-2">
+            <h2 class="text-xl font-semibold">Pendências</h2>
+            <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <li :for={
+                pending <- ["2 inscritos com dados incompletos", "1 inscrição sem pagamento"]
+              }>
+                <.link
+                  navigate="/design-system"
+                  class="flex h-full min-h-11 items-center gap-2 rounded-field border border-base-300 p-2 text-sm hover:bg-base-200"
+                >
+                  <.icon name="lucide-info" class="size-4 shrink-0 text-warning" />
+                  <span class="grow">{pending}</span>
+                  <.icon name="lucide-chevron-right" class="size-4 shrink-0 text-base-content/70" />
+                </.link>
+              </li>
+            </ul>
+          </section>
+          <section class="space-y-2">
+            <h2 class="text-xl font-semibold">Turmas</h2>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <.card :for={class <- @classes} size="sm" class="border-l-4 border-l-primary">
+                <div class="flex items-center gap-3">
+                  <span class="flex size-10 shrink-0 items-center justify-center rounded-field bg-neutral text-neutral-content">
+                    <.icon name="lucide-users" class="size-6" />
+                  </span>
+                  <h3 class="grow text-base font-semibold">{class.name}</h3>
+                </div>
+                <p class="flex flex-wrap items-baseline gap-x-2">
+                  <span class="font-display text-lg font-bold">{class.vacancies}</span>
+                  <span class="text-sm tabular-nums text-base-content/70">
+                    {class.taken} de {class.seats} ocupados
+                  </span>
+                </p>
+                <.progress
+                  label={"Ocupação: #{class.name}"}
+                  value={class.taken}
+                  max={class.seats}
+                  color={if class.taken == class.seats, do: "success", else: "primary"}
+                />
+              </.card>
+            </div>
+          </section>
+        </div>
+        <div class="min-w-0 space-y-4">
+          <.card title="Dados da oficina" size="sm">
+            <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <div
+                :for={
+                  {label, value, icon} <- [
+                    {"Local", "Ateliê Central", "lucide-map-pin"},
+                    {"Data", "24/10/2026", "lucide-calendar"},
+                    {"Preço por pessoa", "R$ 180,00", "lucide-banknote"}
+                  ]
+                }
+                class="relative flex min-h-10 flex-col justify-center pl-13"
+              >
+                <dt class="text-xs text-base-content/70">
+                  <span class="absolute top-0 left-0 flex size-10 items-center justify-center rounded-field bg-neutral text-neutral-content">
+                    <.icon name={icon} class="size-5" />
+                  </span>
+                  {label}
+                </dt>
+                <dd class="text-base font-semibold wrap-anywhere">{value}</dd>
+              </div>
+            </dl>
+          </.card>
+          <.card title="Histórico" size="sm">
+            <.timeline>
+              <:event :for={event <- @history} time={event.at} done>
+                <strong>{event.who}</strong> {event.what}
+              </:event>
+            </.timeline>
+          </.card>
+        </div>
+      </div>
     </div>
     """
   end

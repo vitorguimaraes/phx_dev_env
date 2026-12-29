@@ -77,7 +77,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
       ),
       pattern("painel", "Painel", "Visão geral com indicadores e itens recentes.",
         map: "Números e resumo",
-        components: ~w(header stat card table badge progress),
+        components: ~w(header stat card table badge progress input link icon),
         structure: [
           "Título da página com a ação principal à direita",
           "Indicadores em linha (empilham no celular)",
@@ -85,11 +85,22 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "em um cartão"
         ],
         states:
-          "Carregando com skeleton, vazio com ação para criar o primeiro item, erro com tentar de novo"
+          "Carregando com skeleton, vazio com ação para criar o primeiro item, erro com tentar de novo",
+        variants: [
+          variant(
+            "cartoes",
+            "Indicadores e itens em cartões",
+            "Cada indicador leva a uma tela, e há poucos itens em andamento, cada um com a sua situação.",
+            [
+              "O cartão do indicador é o próprio link: não ponha outro link nem botão dentro dele.",
+              "Para muitos itens, use a `lista`, com paginação, no lugar dos cartões."
+            ]
+          )
+        ]
       ),
       pattern("lista", "Lista com filtros e paginação", "Procurar entre muitos itens.",
         map: "Vários registros",
-        components: ~w(header input filter table empty-state badge pagination dropdown bulk-actions modal),
+        components: ~w(header input filter table empty-state badge pagination dropdown bulk-actions modal tab accordion),
         structure: [
           "Título e ação principal",
           "Busca e filtros acima da tabela, que no celular empilha cada linha com o nome das colunas",
@@ -106,12 +117,21 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
             "selecao",
             "Seleção com ação em massa",
             "Agir sobre vários itens de uma vez: marcar linhas ou a página, exportar ou cancelar."
+          ),
+          variant(
+            "grupos",
+            "Agrupada",
+            "Os itens se dividem em poucos conjuntos, vistos um por vez ou todos, como quem vai em cada turma.",
+            [
+              "No celular, cada linha vira um item de acordeão, com o resto ao tocar.",
+              "Guarde a aba e os filtros na URL, com `patch`."
+            ]
           )
         ]
       ),
       pattern("detalhe", "Detalhe", "Um item e as ações sobre ele.",
         map: "Um registro",
-        components: ~w(breadcrumbs header badge tab list table card timeline modal button),
+        components: ~w(breadcrumbs header badge tab list table card timeline modal button progress link),
         structure: [
           "Breadcrumbs e título com o status",
           "Abas abaixo do título, cada uma com a própria URL: dados, itens e histórico",
@@ -121,6 +141,14 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Patterns do
         ],
         states: "Carregando, não encontrado, sem permissão",
         variants: [
+          variant(
+            "resumo",
+            "Resumo em duas colunas",
+            "O registro reúne o que falta resolver, partes com ocupação ou andamento e os dados dele.",
+            [
+              "No celular as colunas se empilham: ponha primeiro o que pede ação."
+            ]
+          ),
           variant(
             "nao-encontrado",
             "Não encontrado",
