@@ -260,7 +260,8 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Live do
         navigation: @navigation,
         status: Editing.save_status(assigns),
         unsaved: assigns.model != assigns.baseline,
-        zoom: assigns.model.typography.base / assigns.baseline.typography.base,
+        # the root of this page stays at the 16px of the browser, whatever size is saved
+        zoom: assigns.model.typography.base / 16,
         modal: assigns.dialog != nil and not match?({:color, _}, assigns.dialog),
         logo: Editing.logo_url(assigns.model.logo),
         palette: Editing.colors_of_logo(assigns),

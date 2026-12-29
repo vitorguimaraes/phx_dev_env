@@ -138,7 +138,7 @@ O que o projeto usa, para que serve e quando entra em ação. As versões exatas
 | daisyUI 5 | componentes e temas sobre o Tailwind; vem do GitHub, fixado por tag no `mix.lock` | nos componentes; os temas são escolhidos em `/design-system` (passo 1) |
 | esbuild | empacota o `assets/js`, também sem Node | ao gerar os assets |
 | Lucide | ícones (`<.icon name="lucide-...">`) no lugar dos Heroicons, inclusive nos geradores `mix phx.gen.*` | em toda tela com ícones |
-| Figtree e Lato | fontes iniciais da interface e dos títulos, servidas pelo próprio projeto (sem Google Fonts, o que mantém a CSP restrita); dá para trocar em `/design-system` | sempre |
+| Figtree e Lato | fontes iniciais dos títulos e da interface, servidas pelo próprio projeto (sem Google Fonts, o que mantém a CSP restrita); dá para trocar em `/design-system` | sempre |
 | `phoenix_live_reload` | recarrega o navegador quando um arquivo muda | em dev |
 | `/design-system` e `/dev/prototypes` | o gerador do design system e os protótipos das telas, compilados só em dev e test | nos passos 1 e 5 |
 | componentes de `UI` | um componente de função para cada componente do daisyUI, em `lib/__APP___web/components/ui/`; botões, campos e tabelas continuam no `core_components.ex` | em toda tela |
@@ -366,8 +366,8 @@ porque tudo o que ele precisa já está salvo: a spec, o `GLOSSARY.md`, os ADRs,
 ### 1. Design system
 
 Uma vez, antes da primeira tela (pode ser feito enquanto os passos 2 a 4 andam). Este passo é
-seu e não usa skill: o projeto começa com o tema padrão do Phoenix e as fontes Figtree (texto)
-e Lato (títulos), e você escolhe o resto na página `/design-system`. A IA não faz perguntas
+seu e não usa skill: o projeto começa com o tema padrão do Phoenix e as fontes Figtree (títulos)
+e Lato (texto), e você escolhe o resto na página `/design-system`. A IA não faz perguntas
 sobre marca e não escolhe cores, fontes nem logo por você.
 
 1. Suba os serviços e o servidor (`docker compose up -d` e `make app`) e abra

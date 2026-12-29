@@ -164,6 +164,9 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
     """
   end
 
+  # the order of the screen only: the files of the design system keep the text first
+  defp titles_first(roles), do: Enum.sort_by(roles, &(&1.token != "display"))
+
   attr :fonts, :map, required: true
   attr :error, :string, default: nil
   attr :downloading, :boolean, required: true
@@ -180,7 +183,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Typography do
       </p>
 
       <ul class="divide-y divide-base-300 rounded-box border border-base-300">
-        <li :for={role <- @fonts.roles} id={"use-#{role.token}"}>
+        <li :for={role <- titles_first(@fonts.roles)} id={"use-#{role.token}"}>
           <.use_row
             role={role}
             fonts={@fonts}

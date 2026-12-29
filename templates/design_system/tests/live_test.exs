@@ -222,6 +222,17 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
     assert %{base: 18, scale: "1.25"} = editing(view).typography
   end
 
+  test "shows the examples at the base size, before and after saving it", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "typography")
+
+    render_change(element(view, "#typography"), %{"base" => "18"})
+    assert style(view, "#type-preview") =~ "zoom: 1.125"
+
+    view |> element("#save") |> render_click()
+    view |> element("#save-form") |> render_submit(%{"accept" => "true"})
+    assert style(view, "#type-preview") =~ "zoom: 1.125"
+  end
+
   test "applies a radius to every theme, or only to the selected one", %{conn: conn} do
     {:ok, view, _html} = open(conn, "shape")
 
@@ -300,6 +311,13 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LiveTest do
 
     render_hook(view, "dialog", %{"name" => "css"})
     assert view |> element("#theme-css") |> render() =~ "marca"
+  end
+
+  test "lists the font of the titles before the one of the text", %{conn: conn} do
+    {:ok, view, _html} = open(conn, "typography")
+
+    assert view |> attributes(~s(li[id^="use-"]), "id") |> Enum.take(3) ==
+             ~w(use-display use-sans use-mono)
   end
 
   test "adds and removes font roles", %{conn: conn} do

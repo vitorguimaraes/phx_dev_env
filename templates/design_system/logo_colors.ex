@@ -62,7 +62,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.LogoColors do
           >
             <span
               aria-hidden="true"
-              class="size-4 rounded border border-base-content/20 forced-color-adjust-none"
+              class="size-4 rounded-selector border border-base-content/20 forced-color-adjust-none"
               style={"background-color: #{color}"}
             ></span>
             {color}

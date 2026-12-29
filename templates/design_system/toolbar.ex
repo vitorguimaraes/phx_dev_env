@@ -127,7 +127,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Toolbar do
       <div
         role="group"
         aria-label="Largura da prévia"
-        class="flex gap-0.5 rounded-xl bg-base-200 p-0.5 ring-1 ring-base-300"
+        class="flex gap-0.5 rounded-field bg-base-200 p-0.5 ring-1 ring-base-300"
       >
         <button
           :for={{value, {label, icon}} <- @widths}

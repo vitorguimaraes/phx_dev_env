@@ -176,7 +176,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
                 type="button"
                 phx-click="preset"
                 phx-value-name={preset.name}
-                class="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-1 text-xs hover:bg-base-200 pointer-coarse:min-h-11"
+                class="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-field px-1 text-xs hover:bg-base-200 pointer-coarse:min-h-11"
               >
                 <.dots variables={preset.variables} />
                 <span translate="no" class="truncate">{preset.name}</span>
@@ -195,7 +195,7 @@ defmodule __APP_WEB_MODULE__.DesignSystem.Editor do
     ~H"""
     <span
       aria-hidden="true"
-      class="grid size-5 shrink-0 grid-cols-2 place-items-center rounded-md border border-base-300 p-0.5 forced-color-adjust-none"
+      class="grid size-5 shrink-0 grid-cols-2 place-items-center rounded-selector border border-base-300 p-0.5 forced-color-adjust-none"
       style={"background-color: #{@variables["--color-base-100"]}"}
     >
       <span
