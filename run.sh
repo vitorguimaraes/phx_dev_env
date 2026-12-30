@@ -294,6 +294,26 @@ rm -rf "$project_name"
 # keep .env out of git and provide a template for other developers
 cp .env .env.example
 printf "\n# environment variables\n.env\n" >> .gitignore
+cat >> .gitignore <<'GITIGNORE'
+
+# Local configuration and development data
+/*.seed
+/dev/dev.secret.exs
+/config/*.secret.exs
+/.elixir_ls/
+/data/
+
+# Logs and build artifacts
+/*.log
+/*.log.*
+/log/
+/logs/
+/.eunit/
+/ebin/
+/*.app
+/*.beam
+/*.tar.gz
+GITIGNORE
 
 # project conventions for AI agents (Docker, commits, tests, UI and language)
 app_module=$(sed -E 's/(^|_)([a-z0-9])/\U\2/g' <<< "$project_name")

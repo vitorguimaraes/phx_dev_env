@@ -282,6 +282,9 @@ check "dev/ in live reload, Tailwind, formatter and Credo" bash -c "grep -qF '~r
 check "AGENTS.md conventions and CLAUDE.md" bash -c 'grep -q "^## Development environment (Docker)" AGENTS.md && grep -qx "@AGENTS.md" CLAUDE.md'
 check "Docker names from the project name" bash -c "grep -qx APP_CONTAINER_NAME=${name}_app .env && grep -qx APP_IMAGE_NAME=${name}_app .env"
 check ".env ignored, .env.example created" bash -c 'grep -qx ".env" .gitignore && test -f .env.example'
+check "local secrets ignored" git check-ignore -q config/dev.secret.exs
+check "rotated logs ignored" git check-ignore -q app.log.1
+check "ElixirLS state ignored" git check-ignore -q .elixir_ls/cache
 check "host ports reserved for this run" bash -c 'grep -qx "APP_HOST_PORT=$1" .env && { ! grep -q "^DB_HOST_PORT=" .env || grep -qx "DB_HOST_PORT=$2" .env; }' _ "$app_port" "$db_port"
 check "port registered once, at the project folder" bash -c 'test "$(wc -l < "$1")" -eq 1 && grep -qxE "$2" "$1"' _ "$XDG_CONFIG_HOME/phx_dev_env/projects" "${name}	${APP_HOST_PORT}	([0-9]+|-)	${project}"
 check "docker-compose.yaml is valid" docker compose config -q
